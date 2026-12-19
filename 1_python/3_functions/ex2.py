@@ -24,33 +24,29 @@ test_cases = [
 #   - Unpack each tuple straight in the loop:  for tokens, urgent, tier in test_cases:
 #   - You can "return" from inside each if-branch.
 
-# Write your code below
+# ---- Solution ----
 
-def route_model(estimated_tokens, is_urgent, user_tier="free"):
-
+# Step 1: write the rules once, inside a function.
+# Each `return` exits immediately, so plain `if`s are enough and the
+# order of the checks is the priority.
+def route_model(estimated_tokens: int, is_urgent: bool, user_tier: str = "free") -> str:
+    """Pick a model name based on request size, urgency and user tier."""
     if estimated_tokens > 8000:
         return "large-context-model"
-
-    elif is_urgent is True:
+    if is_urgent:                      # a bool can be tested directly
         return "fast-model"
-
-    elif user_tier == "premium":
+    if user_tier == "premium":
         return "best-model"
+    return "cheap-model"
 
-    else:
-        return "cheap-model"
 
-# Run all test cases using one loop
+# Step 2: run every test case with one loop. Each tuple is unpacked
+# straight into three variables.
 for tokens, urgent, tier in test_cases:
-
     model = route_model(tokens, urgent, tier)
-
     print(f"{tokens} tokens | urgent={urgent} | tier={tier} -> {model}")
 
-
-# Keyword arguments in a different order
-print(route_model(
-    user_tier="premium",
-    is_urgent=False,
-    estimated_tokens=100
-))
+# Step 3: keyword arguments can come in any order, because each value is
+# matched to its parameter by name.
+model = route_model(user_tier="premium", is_urgent=False, estimated_tokens=100)
+print(f"Keyword call -> {model}")      # best-model

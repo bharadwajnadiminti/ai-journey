@@ -24,54 +24,45 @@ results = [
     {"question": "Largest planet?", "expected": "Jupiter", "predicted": "Jupiter"},
 ]
 
-# Write your code below
+# ---- Solution ----
 
-def normalize(text):
-    return text.lower().strip()
+# Step 1: a tiny helper so "  Paris " and "paris" compare as equal.
+def normalize(text: str) -> str:
+    """Lower-case the text and strip surrounding spaces."""
+    return text.strip().lower()
 
 
-def score_predictions(results):
+# Step 2: score everything and return the results as a dict,
+# so the caller decides how to display them.
+def score_predictions(results: list[dict]) -> dict:
+    """Score predictions against expected answers."""
     correct = 0
-    total = len(results)
     failures = []
 
     for item in results:
-        expected = normalize(item["expected"])
-        predicted = normalize(item["predicted"])
-
-        if expected == predicted:
+        if normalize(item["predicted"]) == normalize(item["expected"]):
             correct += 1
         else:
             failures.append(item)
 
-    # Handle empty results safely
-    accuracy = correct / total if total > 0 else 0.0
+    total = len(results)
+    accuracy = correct / total if total > 0 else 0.0   # no ZeroDivisionError on []
 
-    return {
-        "correct": correct,
-        "total": total,
-        "accuracy": accuracy,
-        "failures": failures
-    }
+    return {"correct": correct, "total": total, "accuracy": accuracy, "failures": failures}
 
-# Score predictions
+
+# Step 3: use the returned dict to print a report.
 report = score_predictions(results)
 
-# Print evaluation report
-print("===== EVALUATION REPORT =====")
-print(f"Correct: {report['correct']}/{report['total']}")
-print(f"Accuracy: {report['accuracy'] * 100:.2f}%")
+print("===== Evaluation report =====")
+print(f"Accuracy: {report['accuracy']:.2%} ({report['correct']}/{report['total']})")
 
 print("\nFailures:")
-
 if report["failures"]:
-    for failure in report["failures"]:
-        print(f"Question: {failure['question']}")
-        print(f"Expected: {failure['expected']}")
-        print(f"Predicted: {failure['predicted']}")
-        print("-" * 30)
+    for item in report["failures"]:
+        print(f"- {item['question']} | expected: {item['expected']} | got: {item['predicted']}")
 else:
-    print("No failures!")
+    print("None")
 
-# Test empty list
-print("\nEmpty results:", score_predictions([]))
+# Step 4: the edge case. An empty list returns zeros instead of crashing.
+print(f"\nEmpty input: {score_predictions([])}")
