@@ -1,28 +1,19 @@
 # ai-journey
 
 My hands-on log of moving from data analytics into AI engineering.
-Each folder is one lesson: short exercises, written by hand, reviewed and then cleaned up.
+I came in with SQL, Excel, some Pandas and statistics, and I'm building up the engineering side from the ground up:
+Python, APIs, auth, Docker, LLMs, RAG, agents, evals, cloud and system design.
 
-## What's here
+Each `lessonNN/` folder has small exercises written by hand, then reviewed and cleaned up.
+Most of them are tiny pieces of real LLM work: token cost estimates, prompt builders, model routing, eval harnesses.
 
-| Folder | Topics |
-|---|---|
-| `lesson01/` | Python setup, variables, data types, f-strings for building prompts, numbers, lists |
-| `lesson02/` | if/elif/else, for and while loops, dicts, tuples and sets |
-| `lesson03/` | Functions, arguments, scope, modules |
+## Lessons so far
 
-Most exercises are small pieces of real LLM work: token cost estimates, prompt builders,
-model routing rules, a tiny eval harness, chat message history.
-
-## Roadmap
-
-- [x] Python basics
-- [ ] Python: OOP, decorators, generators, async, testing with pytest
-- [ ] Git, FastAPI, auth (JWT, OAuth2, RBAC), Docker
-- [ ] LLM APIs, RAG, evals
-- [ ] Agents, MCP, observability
-- [ ] AWS deployment, system design
-- [ ] DSA alongside everything (NeetCode 150)
+| Folder | Topics | Status |
+|---|---|---|
+| [`lesson01/`](lesson01) | Setup, variables, data types, f-strings for prompts, numbers, lists | Done |
+| [`lesson02/`](lesson02) | if/elif/else, for and while loops, dicts, tuples, sets | Done |
+| [`lesson03/`](lesson03) | Functions, arguments, scope, modules | In progress |
 
 ## Running the code
 
@@ -34,4 +25,214 @@ py -3.13 -m venv .venv
 python lesson01\ex2.py
 ```
 
-For `lesson03`, run the files from inside that folder so the imports work.
+For `lesson03`, run the files from inside that folder so the imports resolve.
+
+## Skill map
+
+🔴 must be strong · 🟡 working knowledge · 🟢 good to have
+
+1. **Python** 🔴: basics, functions, OOP, comprehensions, decorators, generators, type hints, async/await, logging, pytest, venv/uv, requests/httpx, Pydantic, Pandas/NumPy
+2. **DSA** 🔴: arrays, hashing, two pointers, sliding window, stacks, binary search, linked lists, trees, BFS/DFS, heaps, graphs, DP, backtracking, Big-O. Target: NeetCode 150
+3. **SQL & data** 🟡: joins, window functions, CTEs, indexing, Postgres, pgvector, ETL basics, Spark/Kafka awareness
+4. **Git & engineering** 🔴: branching, commits, PRs, merge conflicts, rebase basics, GitHub Actions CI/CD, clean code, code review
+5. **APIs & backend** 🔴: HTTP methods, status codes, REST design, FastAPI, Pydantic validation, pagination, streaming (SSE), background tasks, Redis caching, queues (Celery) 🟢, microservices basics
+6. **Authentication & authorization** 🔴
+   - Authentication: API keys, sessions and cookies, password hashing (bcrypt/argon2), JWT access + refresh tokens, OAuth 2.0 (authorization code + PKCE, client credentials), OpenID Connect, SSO, MFA
+   - Authorization: RBAC, ABAC, scopes/permissions, least privilege, multi-tenant isolation
+   - API security: HTTPS/TLS, CORS, rate limiting, input validation, OWASP API Top 10, secrets management, never hardcoding keys
+   - AI-specific: securing LLM API keys, per-user rate limits and token budgets, prompt-injection defense, permission-aware RAG (document-level ACLs), least-privilege agent tools, human approval for risky actions, MCP server auth, PII redaction, audit logging
+7. **Docker & deployment** 🔴: Dockerfile, images, Compose; Kubernetes 🟢
+8. **Cloud (AWS)** 🟡: EC2, Lambda, ECS, S3, RDS, IAM, Secrets Manager, API Gateway, Cognito, Bedrock
+9. **ML & DL foundations** 🟡: scikit-learn, regression, trees, XGBoost, metrics, PyTorch training loop, neural nets, transformers
+10. **LLM engineering** 🔴: prompting, system prompts, few-shot, structured output, tool calling, OpenAI/Anthropic/Gemini APIs, open models, tokens, cost, caching, latency
+11. **RAG** 🔴: embeddings, chunking, vector DBs (pgvector/Qdrant), hybrid search, reranking, query rewriting, LangChain/LlamaIndex, plus one RAG built without a framework
+12. **Agents** 🔴: agent loop, tools, memory, planning, LangGraph, multi-agent patterns, MCP, guardrails, human-in-the-loop
+13. **Evals & observability** 🔴: eval datasets, LLM-as-judge, RAGAS, hallucination measurement, Langfuse/LangSmith tracing, A/B tests
+14. **Fine-tuning & LLMOps** 🟢: LoRA/QLoRA, Hugging Face, vLLM, quantization, fine-tune vs RAG
+15. **System design** 🔴: caching, load balancing, databases, queues, scaling; AI design (chatbot, enterprise search, doc-AI pipeline, LLM inference/batching, multi-tenant AI SaaS auth)
+
+## Roadmap
+
+DSA runs alongside everything: 3–4 problems a week, never zero.
+
+| Phase | Focus | Milestone |
+|---|---|---|
+| Month 1 | Python foundations, Git, start DSA | Python lessons 1–8 done, clean commits on GitHub, ~15 DSA problems |
+| Month 2 | FastAPI, auth, testing, Docker, first LLM API app | Dockerised FastAPI service with JWT auth, role-based routes and pytest tests |
+| Months 3–4 | LLM engineering, RAG, evals | Project 1: text-to-SQL "ask your data in English" with JWT + RBAC, or permission-aware RAG with an eval dashboard |
+| Months 5–6 | Agents, MCP, observability, PyTorch/transformer basics | Project 2: data-analyst agent (query → analyze → chart → summary) with least-privilege tools and an approval step |
+| Month 7 | AWS, deployment, fine-tuning intro | All projects deployed on AWS |
+| Month 8 | System design (classic + AI), DSA graphs/DP | 6+ design problems worked end to end, 120+ DSA problems |
+
+## Progress
+
+| Counter | Done | Target |
+|---|---|---|
+| DSA problems (NeetCode 150) | 0 | 150 |
+| Projects | 0 | 3 |
+
+### Python foundations
+- [x] L1: Setup, variables, int/float/str/bool, strings and f-strings, numbers, lists
+- [x] L2: if/elif/else, for/while loops, dicts, tuples, sets
+- [ ] L3: Functions, args/kwargs, scope, modules and imports
+- [ ] L4: Comprehensions, exceptions, file I/O, JSON
+- [ ] L5: OOP: classes, dataclasses, inheritance
+- [ ] L6: Decorators, generators, context managers, type hints
+- [ ] L7: venv/uv, logging, pytest, requests/httpx, Pydantic
+- [ ] L8: async/await, Pandas/NumPy refresh, mini project
+
+### Git & engineering
+- [ ] Git basics: init, add, commit, log, .gitignore
+- [ ] Branching and merging
+- [ ] GitHub: remotes, push/pull, pull requests
+- [ ] Merge conflicts
+- [ ] Rebase basics
+- [ ] Code review and clean code habits
+- [ ] GitHub Actions CI (lint + tests on every PR)
+
+### APIs & FastAPI
+- [ ] HTTP methods and status codes
+- [ ] REST design
+- [ ] FastAPI: routes, path/query params, request bodies
+- [ ] Pydantic validation
+- [ ] Pagination
+- [ ] Streaming responses (SSE)
+- [ ] Background tasks
+- [ ] Redis caching
+- [ ] Testing APIs with pytest
+- [ ] Queues with Celery (good to have)
+- [ ] Microservices basics
+
+### Authentication & authorization
+- [ ] API keys
+- [ ] Sessions and cookies
+- [ ] Password hashing (bcrypt/argon2)
+- [ ] JWT access + refresh tokens
+- [ ] OAuth 2.0: authorization code + PKCE
+- [ ] OAuth 2.0: client credentials
+- [ ] OpenID Connect, SSO basics, MFA concepts
+- [ ] RBAC (roles)
+- [ ] ABAC (attributes)
+- [ ] Scopes/permissions and least privilege
+- [ ] Multi-tenant isolation
+- [ ] HTTPS/TLS, CORS, rate limiting, input validation
+- [ ] OWASP API Top 10
+- [ ] Secrets management (.env, AWS Secrets Manager)
+- [ ] Hands-on: FastAPI + OAuth2 password flow + JWT + role-based routes
+- [ ] Hands-on: "Login with Google" via OAuth
+
+### Docker
+- [ ] Dockerfile basics
+- [ ] Images, layers, tags, registries
+- [ ] Docker Compose (app + Postgres + Redis)
+- [ ] Dockerise the FastAPI app
+- [ ] Kubernetes concepts (good to have)
+
+### LLM engineering
+- [ ] First LLM API app
+- [ ] Tokens, cost and latency
+- [ ] Prompting, system prompts, few-shot
+- [ ] Structured output
+- [ ] Tool/function calling
+- [ ] Open models
+- [ ] Caching LLM responses
+- [ ] Key handling, per-user rate limits and token budgets
+- [ ] Prompt-injection defense, PII redaction
+
+### RAG
+- [ ] Embeddings
+- [ ] Chunking strategies
+- [ ] Vector DBs: pgvector / Qdrant
+- [ ] Hybrid search
+- [ ] Reranking
+- [ ] Query rewriting
+- [ ] RAG built without a framework
+- [ ] RAG with LangChain or LlamaIndex
+- [ ] Permission-aware RAG (document-level ACLs)
+
+### Evals & observability
+- [ ] Building eval datasets
+- [ ] LLM-as-judge
+- [ ] RAGAS
+- [ ] Hallucination measurement
+- [ ] Tracing with Langfuse/LangSmith
+- [ ] A/B tests
+
+### Agents
+- [ ] Agent loop
+- [ ] Tools and least-privilege tool permissions
+- [ ] Memory
+- [ ] Planning
+- [ ] LangGraph
+- [ ] Multi-agent patterns
+- [ ] MCP (incl. MCP server auth)
+- [ ] Guardrails
+- [ ] Human-in-the-loop approval for risky actions
+- [ ] Audit logging
+
+### ML & DL foundations
+- [ ] scikit-learn: regression, trees, XGBoost, metrics
+- [ ] Neural nets and the PyTorch training loop
+- [ ] Transformers: attention, tokenization, embeddings
+
+### Cloud (AWS)
+- [ ] IAM: roles and policies
+- [ ] EC2
+- [ ] S3
+- [ ] Lambda
+- [ ] ECS
+- [ ] RDS
+- [ ] API Gateway
+- [ ] Secrets Manager
+- [ ] Cognito
+- [ ] Bedrock
+- [ ] Deploy all projects to AWS
+- [ ] Fine-tuning intro: LoRA/QLoRA, Hugging Face (good to have)
+
+### System design
+- [ ] Caching
+- [ ] Load balancing
+- [ ] Databases: SQL vs NoSQL, indexing, replication
+- [ ] Queues
+- [ ] Scaling
+- [ ] AI design: chatbot
+- [ ] AI design: enterprise search
+- [ ] AI design: doc-AI pipeline
+- [ ] AI design: LLM inference/batching
+- [ ] AI design: auth for multi-tenant AI SaaS
+
+### DSA patterns
+- [ ] Big-O
+- [ ] Arrays & hashing
+- [ ] Two pointers
+- [ ] Sliding window
+- [ ] Stacks
+- [ ] Binary search
+- [ ] Linked lists
+- [ ] Trees
+- [ ] BFS/DFS
+- [ ] Heaps
+- [ ] Graphs
+- [ ] Backtracking
+- [ ] Dynamic programming
+
+### Projects
+- [ ] Project 1: text-to-SQL with JWT + RBAC, or permission-aware RAG with an eval dashboard
+- [ ] Project 2: data-analyst agent with least-privilege tools and an approval step
+- [ ] Project 3: an LLM project shipped in a real work setting
+
+## Resources
+
+| Area | Resource |
+|---|---|
+| Python | [Official Python tutorial](https://docs.python.org/3/tutorial/), [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python/) |
+| Git | [Pro Git](https://git-scm.com/book/en/v2), [Learn Git Branching](https://learngitbranching.js.org/) |
+| DSA | [NeetCode 150](https://neetcode.io/practice), [Tech Interview Handbook](https://www.techinterviewhandbook.org/) |
+| FastAPI & auth | [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/), [FastAPI security](https://fastapi.tiangolo.com/tutorial/security/), [OAuth 2.0](https://oauth.net/2/), [OWASP API Security Top 10](https://owasp.org/API-Security/) |
+| Docker | [Docker: Get started](https://docs.docker.com/get-started/) |
+| LLMs | [Anthropic prompt engineering tutorial](https://github.com/anthropics/prompt-eng-interactive-tutorial), [OpenAI Cookbook](https://cookbook.openai.com/), [Hugging Face LLM Course](https://huggingface.co/learn/llm-course) |
+| Agents | [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [Hugging Face Agents Course](https://huggingface.co/learn/agents-course), [LangGraph](https://langchain-ai.github.io/langgraph/), [Model Context Protocol](https://modelcontextprotocol.io/) |
+| Evals & observability | [Ragas](https://docs.ragas.io/), [Langfuse](https://langfuse.com/docs) |
+| ML / DL | [Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html), [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) |
+| Cloud | [AWS Skill Builder](https://skillbuilder.aws/) |
+| System design | [System Design Primer](https://github.com/donnemartin/system-design-primer) |
