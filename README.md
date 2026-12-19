@@ -11,10 +11,9 @@ Most of them are tiny pieces of real LLM work: token cost estimates, prompt buil
 
 | Folder | What's inside |
 |---|---|
-| [`python/`](python) | One folder per lesson: `notes.md` with the theory, plus the exercises |
-| [`dsa/`](dsa) | NeetCode 150 solutions, grouped by pattern |
+| [`1_python/`](1_python) | One folder per lesson: `notes.md` with the theory, plus the exercises |
 
-More folders (`fastapi/`, `llm/`, `rag/`, `agents/`, `projects/`) get added as the roadmap moves on.
+New numbered folders get added as each part of the roadmap starts.
 
 ## Running the code
 
@@ -23,10 +22,10 @@ Python 3.13.
 ```powershell
 py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1
-python python\lesson01_basics\ex2.py
+python 1_python\1_basics\ex2.py
 ```
 
-For lessons with imports (like `lesson03_functions`), run the files from inside that folder so the imports resolve.
+For lessons with imports (like `3_functions`), run the files from inside that folder so the imports resolve.
 
 ## Skill map
 
