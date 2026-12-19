@@ -26,3 +26,31 @@ test_cases = [
 
 # Write your code below
 
+def route_model(estimated_tokens, is_urgent, user_tier="free"):
+
+    if estimated_tokens > 8000:
+        return "large-context-model"
+
+    elif is_urgent is True:
+        return "fast-model"
+
+    elif user_tier == "premium":
+        return "best-model"
+
+    else:
+        return "cheap-model"
+
+# Run all test cases using one loop
+for tokens, urgent, tier in test_cases:
+
+    model = route_model(tokens, urgent, tier)
+
+    print(f"{tokens} tokens | urgent={urgent} | tier={tier} -> {model}")
+
+
+# Keyword arguments in a different order
+print(route_model(
+    user_tier="premium",
+    is_urgent=False,
+    estimated_tokens=100
+))

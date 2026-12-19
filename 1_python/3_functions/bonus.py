@@ -26,3 +26,52 @@ results = [
 
 # Write your code below
 
+def normalize(text):
+    return text.lower().strip()
+
+
+def score_predictions(results):
+    correct = 0
+    total = len(results)
+    failures = []
+
+    for item in results:
+        expected = normalize(item["expected"])
+        predicted = normalize(item["predicted"])
+
+        if expected == predicted:
+            correct += 1
+        else:
+            failures.append(item)
+
+    # Handle empty results safely
+    accuracy = correct / total if total > 0 else 0.0
+
+    return {
+        "correct": correct,
+        "total": total,
+        "accuracy": accuracy,
+        "failures": failures
+    }
+
+# Score predictions
+report = score_predictions(results)
+
+# Print evaluation report
+print("===== EVALUATION REPORT =====")
+print(f"Correct: {report['correct']}/{report['total']}")
+print(f"Accuracy: {report['accuracy'] * 100:.2f}%")
+
+print("\nFailures:")
+
+if report["failures"]:
+    for failure in report["failures"]:
+        print(f"Question: {failure['question']}")
+        print(f"Expected: {failure['expected']}")
+        print(f"Predicted: {failure['predicted']}")
+        print("-" * 30)
+else:
+    print("No failures!")
+
+# Test empty list
+print("\nEmpty results:", score_predictions([]))

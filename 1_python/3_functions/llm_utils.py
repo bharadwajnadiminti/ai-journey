@@ -17,3 +17,20 @@
 
 # Write your code below
 
+import math
+
+def estimate_tokens(text, chars_per_token=4):
+    return math.ceil(len(text)/chars_per_token)
+
+def calculate_cost(input_tokens, output_tokens, input_price_per_million, output_price_per_million) -> float:
+    input_cost = input_tokens / 1_000_000 * input_price_per_million
+    output_cost = output_tokens / 1_000_000 * output_price_per_million
+    return input_cost + output_cost
+
+if __name__ == "__main__":
+    result = calculate_cost(3_500, 800, 0.15, 0.60)
+
+    print("Self-test:", result)
+    assert math.isclose(result, 0.001005)
+
+    print("Self-test passed!")

@@ -23,4 +23,16 @@
 #   - Add a one-line docstring under each def.
 
 # Write your code below
+import math
 
+def estimate_tokens(text, chars_per_token=4):
+    return math.ceil(len(text)/chars_per_token)
+
+def fits_in_context(text, context_limit):
+    return estimate_tokens(text) <= context_limit
+
+print(estimate_tokens("Hello"))
+print(estimate_tokens("Hello", chars_per_token=2))
+print(estimate_tokens(""))
+print(fits_in_context("a" * 200, 50))
+print(fits_in_context("a" * 201, 50))

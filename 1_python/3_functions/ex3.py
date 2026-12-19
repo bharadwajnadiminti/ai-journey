@@ -27,3 +27,52 @@
 
 # Write your code below
 
+def build_prompt(role, question, rules=None):
+
+    # Strip unnecessary spaces
+    role = role.strip()
+    question = question.strip()
+
+    # Validate question
+    if not question:
+        raise ValueError("question must not be empty")
+
+    # Ensure question ends with ?
+    if not question.endswith("?"):
+        question += "?"
+
+    # Start building the prompt
+    prompt = f"You are a {role}.\n"
+
+    # Add rules only if rules are provided
+    if rules:
+        prompt += "Rules:\n"
+
+        # Add each rule one by one
+        for rule in rules:
+            prompt += f"- {rule}\n"
+
+    # Add the question
+    prompt += f"\nQuestion: {question}"
+
+    return prompt
+
+
+# Test 1
+print(build_prompt(
+    "SQL expert",
+    "what is a CTE",
+    ["Answer in 3 bullets", "Use simple words"]
+))
+
+# Test 2
+print(build_prompt(
+    "  data analyst ",
+    "How do joins work?"
+))
+
+# Test 3
+try:
+    print(build_prompt("tutor", "   "))
+except ValueError as e:
+    print("Error:", e)
