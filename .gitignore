@@ -233,3 +233,9 @@ desktop.ini
 *.env
 secrets.*
 scratch/
+
+# Files the exercises create when you run them
+1_python/**/prompts.txt
+1_python/**/parsed_replies.json
+1_python/**/eval_data.jsonl
+1_python/**/eval_report.json
