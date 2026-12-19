@@ -19,22 +19,25 @@
 messages = []
 
 # Write your code below
-while True: 
-    input_str = input()
 
-    if input_str.lower() == 'exit':
+while True:  # FIX: removed trailing space
+    # FIX: show a prompt so the user knows to type; strip once and reuse the clean value
+    user_message = input("You (type 'exit' to quit): ").strip()
+
+    # FIX: strip first, so "  exit  " or "EXIT " also stop the loop
+    if user_message.lower() == "exit":
         break
 
-    elif input_str.strip() == '':
-        print("Warning : Please enter a valid message.")
+    if user_message == "":
+        print("Warning: please enter a valid message.")
         continue
 
-    else:
-        messages.append({"role": "user", "content": input_str})
+    # FIX: save the CLEANED message (spec step 4). No elif/else needed after break/continue
+    messages.append({"role": "user", "content": user_message})
 
-len_char = 0 
-for counter, message in enumerate(messages, start=1):
-    print(f"Message_id #{counter} : {message['content']}")
-    len_char += len(message['content'])
+total_chars = 0  # FIX: clearer name, no trailing space
+for number, message in enumerate(messages, start=1):
+    print(f"Message #{number}: {message['content']}")
+    total_chars += len(message["content"])
 
-print(f"Total number of characters : {len_char}")
+print(f"Total number of characters: {total_chars}")

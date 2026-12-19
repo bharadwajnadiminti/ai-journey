@@ -16,26 +16,20 @@
 
 # Write your code below
 
-# 1. Ask the user for their role and question
-role = input("Enter your role (e.g. SQL expert): ")
-question = input("Enter your question: ")
-
-# 2. Clean the question
-question = question.strip()
+# FIX: strip the role too ("  SQL expert " gave "You are a   SQL expert .")
+role = input("Enter your role (e.g. SQL expert): ").strip()
+question = input("Enter your question: ").strip()
 
 if not question.endswith("?"):
     question += "?"
 
-# 3. Build a multi-line f-string prompt
-prompt = f"""
-You are a {role}.
+# FIX: text starts right after f""" so there's no blank first line inflating the count
+prompt = f"""You are a {role}.
 Answer in exactly 3 bullet points.
 
-Question: {question}
-"""
+Question: {question}"""
 
-# 4. Print the prompt and its character count
 print("\nGenerated Prompt:")
 print(prompt)
 
-print("Character count:", len(prompt))
+print(f"Character count: {len(prompt)}")

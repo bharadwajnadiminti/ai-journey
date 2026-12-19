@@ -17,3 +17,19 @@ context_limit = 50
 
 # Write your code below
 
+import math  # normally this goes at the very top of the file
+
+chars_per_token = 4
+prompt = """You are a SQL expert.
+Answer in exactly 3 bullet points.
+
+Question: How do window functions work?"""
+
+# Round UP: a partial token still costs a whole token, so never under-count.
+estimated_tokens = math.ceil(len(prompt) / chars_per_token)
+fits = estimated_tokens <= context_limit
+
+print(f"Characters       : {len(prompt)}")
+print(f"Estimated tokens : {estimated_tokens}")
+print(f"Context limit    : {context_limit}")
+print(f"Fits in limit?   : {fits}")

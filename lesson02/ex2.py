@@ -16,14 +16,19 @@
 token_counts = [1200, 850, 4000, 300, 2500, 6100, 3000]
 # Write your code below
 
+heavy_threshold = 3000  # FIX: named constant instead of a magic number in the if
 heavy_requests = 0
 total_tokens = 0
 
-for counter , token_count in enumerate(token_counts, start=1):
+# FIX: "position" says what it is better than "counter"; no space before the comma
+for position, token_count in enumerate(token_counts, start=1):
     total_tokens += token_count
 
-    if token_count > 3000 :
+    if token_count > heavy_threshold:  # FIX: no space before the colon
         heavy_requests += 1
-        print(f"Request #{counter} is heavy: {token_count} tokens")
+        print(f"Request #{position} is heavy: {token_count} tokens")
 
-print(f"the average tokens per request : {total_tokens/len(token_counts):.1f}")
+# FIX: parts 1 and 3 were calculated but never printed
+print(f"Total tokens              : {total_tokens}")
+print(f"Heavy requests            : {heavy_requests}")
+print(f"Average tokens per request: {total_tokens / len(token_counts):.1f}")

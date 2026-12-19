@@ -26,6 +26,9 @@
 
 # Write your code below
 
+# ANSWER (FIX: this comment was missing): in Case 2, rule 2 (is_urgent) and rule 3
+# (premium) both match, but rule 2 wins because an if/elif chain runs only the FIRST
+# branch that is True and skips the rest. Rule order = priority.
 
 # Case 1
 estimated_tokens = 9500
@@ -34,7 +37,7 @@ user_tier = "free"
 
 if estimated_tokens > 8000:
     model = "large-context-model"
-elif is_urgent is True:
+elif is_urgent:  # FIX: was "is_urgent is True". A bool is already True/False, test it directly
     model = "fast-model"
 elif user_tier == "premium":
     model = "best-model"
@@ -51,7 +54,7 @@ user_tier = "premium"
 
 if estimated_tokens > 8000:
     model = "large-context-model"
-elif is_urgent is True:
+elif is_urgent:
     model = "fast-model"
 elif user_tier == "premium":
     model = "best-model"
@@ -68,7 +71,7 @@ user_tier = "premium"
 
 if estimated_tokens > 8000:
     model = "large-context-model"
-elif is_urgent is True:
+elif is_urgent:
     model = "fast-model"
 elif user_tier == "premium":
     model = "best-model"
@@ -77,7 +80,4 @@ else:
 
 print(f"Case 3: {estimated_tokens} tokens, urgent={is_urgent}, tier={user_tier} -> {model}")
 
-
-# Answer: Case 2 matches both urgent and premium rules.
-# The urgent rule wins because it appears before the premium rule.
-# Only the first matching branch in an if/elif chain executes.
+# Note: copying the block 3 times is exactly the problem functions solve (L3 Ex 2).

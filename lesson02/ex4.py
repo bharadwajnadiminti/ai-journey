@@ -25,11 +25,19 @@ results = [
 
 # Write your code below
 
-counter = len(results)
+# FIX (readability): count correct answers UP from 0. Your version started at the
+# total and subtracted failures, which works but makes the reader do mental maths.
+correct = 0
 
 for result in results:
-    if result['expected'].strip().lower() != result['predicted'].strip().lower():
-        counter -= 1
+    expected = result["expected"].strip().lower()
+    predicted = result["predicted"].strip().lower()
+    if predicted == expected:
+        correct += 1
+    else:
         print(f"FAIL: {result['question']} | expected: {result['expected']} | got: {result['predicted']}")
 
-print(f"Accuracy: {counter/len(results):.2%} ({counter}/{len(results)})")
+total = len(results)
+# FIX (edge case): an empty results list would crash with ZeroDivisionError
+accuracy = correct / total if total > 0 else 0.0
+print(f"Accuracy: {accuracy:.2%} ({correct}/{total})")

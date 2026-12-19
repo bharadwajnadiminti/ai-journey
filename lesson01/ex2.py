@@ -19,23 +19,27 @@
 
 # Write your code below
 
-input_tokens  = 3_500
+input_tokens = 3_500
 output_tokens = 800
-input_price   = 0.15 / (10 ** 6)
-output_price  = 0.60 / (10 ** 6)
+# FIX: after dividing by 10**6 these are prices PER TOKEN, so the names say so
+input_price_per_token = 0.15 / (10 ** 6)
+output_price_per_token = 0.60 / (10 ** 6)
+
 #   1. Cost of ONE request in USD
-one_request_USD = input_tokens * input_price + output_tokens * output_price
-print(f"{one_request_USD:,.2f}")
+# FIX: lowercase snake_case name
+one_request_usd = input_tokens * input_price_per_token + output_tokens * output_price_per_token
+# FIX: .2f printed 0.00 and hid the real value, so use 6 decimals for tiny amounts; added a label
+print(f"Cost per request : ${one_request_usd:.6f}")
 
 #   2. Cost of 20,000 requests per day in USD
-
-requests = 20_000
-print(f"{(requests * one_request_USD):,.2f}")
-
+requests_per_day = 20_000
+daily_cost_usd = requests_per_day * one_request_usd
+print(f"Daily cost       : ${daily_cost_usd:,.2f}")
 
 #   3. Monthly cost in rupees (1 USD = Rs 85, 30 days)
-
-rate_USD_INR = 85 
+usd_to_inr = 85
 days_in_month = 30
-
-print(f"{(rate_USD_INR * days_in_month * one_request_USD):,.2f}")
+# FIX (the real bug): start from the DAILY cost, not the cost of one request.
+# Before, this printed Rs 2.56 instead of Rs 51,255.
+monthly_cost_inr = daily_cost_usd * days_in_month * usd_to_inr
+print(f"Monthly cost     : Rs {monthly_cost_inr:,.2f}")

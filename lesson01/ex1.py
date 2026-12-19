@@ -4,12 +4,13 @@
 
 model_name = "gpt-4o-mini"
 max_tokens = 500
-temperature = 0.70
-streaming_flag = True
+temperature = 0.7
+is_streaming = True  # FIX: booleans read best as yes/no questions (was streaming_flag)
 
 print(model_name, type(model_name))
 print(max_tokens, type(max_tokens))
 print(f"{temperature:.2f}", type(temperature))
-print(streaming_flag, type(streaming_flag))
+print(is_streaming, type(is_streaming))
 
-print(f"Model {model_name} | {max_tokens} tokens | temp {temperature:.2f} | streaming: {streaming_flag} ")
+# FIX: removed the trailing space before the closing quote
+print(f"Model {model_name} | {max_tokens} tokens | temp {temperature:.2f} | streaming: {is_streaming}")

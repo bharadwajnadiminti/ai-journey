@@ -23,19 +23,20 @@ words = text.lower().split()
 
 counts = {}
 for word in words:
-    word = word.strip('.,?')
+    word = word.strip(".,?")
     counts[word] = counts.get(word, 0) + 1
 
-for key, value in counts.items():
-    print(f"{key} : {value}")
+# FIX (style): word/count say what the loop variables are; key/value are generic
+for word, count in counts.items():
+    print(f"{word} : {count}")
 
 best_word = ""
 best_count = 0
 
-for key, value in counts.items():
-    if value > best_count :
-        best_count = value
-        best_word = key
+for word, count in counts.items():
+    if count > best_count:  # FIX: no space before the colon
+        best_count = count
+        best_word = word
 
 print(f"Most frequent word: {best_word}")
 print(f"Count: {best_count}")
