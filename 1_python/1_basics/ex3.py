@@ -14,22 +14,25 @@
 #   - Look at the .endswith() string method.
 #   - Triple quotes (f"""...""") let a string span several lines.
 
-# Write your code below
+# ---- Solution ----
 
-# FIX: strip the role too ("  SQL expert " gave "You are a   SQL expert .")
+# Step 1: read both inputs and clean them straight away.
+# input() always returns a str, and users often type extra spaces.
 role = input("Enter your role (e.g. SQL expert): ").strip()
 question = input("Enter your question: ").strip()
 
+# Step 2: make sure the question ends with a question mark.
 if not question.endswith("?"):
     question += "?"
 
-# FIX: text starts right after f""" so there's no blank first line inflating the count
+# Step 3: build the prompt. The text starts on the same line as f"""
+# so there's no empty first line.
 prompt = f"""You are a {role}.
 Answer in exactly 3 bullet points.
 
 Question: {question}"""
 
-print("\nGenerated Prompt:")
+# Step 4: show the prompt and its size.
+print("\nGenerated prompt:")
 print(prompt)
-
 print(f"Character count: {len(prompt)}")

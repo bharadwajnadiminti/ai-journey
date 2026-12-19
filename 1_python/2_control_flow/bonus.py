@@ -18,26 +18,29 @@
 
 messages = []
 
-# Write your code below
+# ---- Solution ----
 
-while True:  # FIX: removed trailing space
-    # FIX: show a prompt so the user knows to type; strip once and reuse the clean value
+# Step 1: keep asking until the user types exit.
+while True:
+    # Clean the input once, then use the clean value everywhere.
     user_message = input("You (type 'exit' to quit): ").strip()
 
-    # FIX: strip first, so "  exit  " or "EXIT " also stop the loop
+    # Step 2: stop on "exit" in any case, e.g. "EXIT" or "  Exit ".
     if user_message.lower() == "exit":
         break
 
+    # Step 3: empty or spaces-only input: warn and ask again without saving.
     if user_message == "":
-        print("Warning: please enter a valid message.")
+        print("Warning: please enter a message.")
         continue
 
-    # FIX: save the CLEANED message (spec step 4). No elif/else needed after break/continue
+    # Step 4: save it in the same shape chat APIs expect.
     messages.append({"role": "user", "content": user_message})
 
-total_chars = 0  # FIX: clearer name, no trailing space
+# Step 5: show the history and the total character count.
+total_chars = 0
 for number, message in enumerate(messages, start=1):
     print(f"Message #{number}: {message['content']}")
     total_chars += len(message["content"])
 
-print(f"Total number of characters: {total_chars}")
+print(f"Total characters: {total_chars}")

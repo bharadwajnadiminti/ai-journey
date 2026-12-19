@@ -17,26 +17,31 @@
 
 text = "RAG retrieves documents. The model reads the documents, then the model answers. Is RAG better than fine-tuning?"
 
-# Write your code below
+# ---- Solution ----
 
+# Step 1: lower-case everything so "RAG" and "rag" count as the same word,
+# then split on whitespace.
 words = text.lower().split()
 
+# Step 2: count each word. .get(word, 0) returns 0 the first time we see a word.
 counts = {}
 for word in words:
-    word = word.strip(".,?")
+    word = word.strip(".,?")                 # drop punctuation at the ends
     counts[word] = counts.get(word, 0) + 1
 
-# FIX (style): word/count say what the loop variables are; key/value are generic
+# Step 3: print every word with its count.
 for word, count in counts.items():
-    print(f"{word} : {count}")
+    print(f"{word}: {count}")
 
+# Step 4: find the most frequent word with the best-so-far pattern.
 best_word = ""
 best_count = 0
-
 for word, count in counts.items():
-    if count > best_count:  # FIX: no space before the colon
-        best_count = count
+    if count > best_count:
         best_word = word
+        best_count = count
 
-print(f"Most frequent word: {best_word}")
-print(f"Count: {best_count}")
+print(f"Most frequent word: '{best_word}' ({best_count} times)")
+
+# In real code you'd use collections.Counter(words).most_common(1),
+# but writing it by hand is the classic interview version.

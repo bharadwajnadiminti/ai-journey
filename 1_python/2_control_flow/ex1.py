@@ -24,20 +24,21 @@
 #   - For now it's fine to copy the if-block 3 times. In Lesson 3 (functions)
 #     you'll learn how to write it once.
 
-# Write your code below
+# ---- Solution ----
 
-# ANSWER (FIX: this comment was missing): in Case 2, rule 2 (is_urgent) and rule 3
-# (premium) both match, but rule 2 wins because an if/elif chain runs only the FIRST
-# branch that is True and skips the rest. Rule order = priority.
+# Answer to the question: in Case 2 both rule 2 (urgent) and rule 3 (premium)
+# match, but rule 2 wins. An if/elif chain runs only the FIRST branch that is
+# True and skips the rest, so the order of the rules is their priority.
 
-# Case 1
+# Step 1: Case 1 inputs.
 estimated_tokens = 9500
 is_urgent = False
 user_tier = "free"
 
+# Step 2: apply the rules top to bottom.
 if estimated_tokens > 8000:
     model = "large-context-model"
-elif is_urgent:  # FIX: was "is_urgent is True". A bool is already True/False, test it directly
+elif is_urgent:                      # a bool can be tested directly
     model = "fast-model"
 elif user_tier == "premium":
     model = "best-model"
@@ -46,8 +47,7 @@ else:
 
 print(f"Case 1: {estimated_tokens} tokens, urgent={is_urgent}, tier={user_tier} -> {model}")
 
-
-# Case 2
+# Same rules for Case 2.
 estimated_tokens = 1200
 is_urgent = True
 user_tier = "premium"
@@ -63,8 +63,7 @@ else:
 
 print(f"Case 2: {estimated_tokens} tokens, urgent={is_urgent}, tier={user_tier} -> {model}")
 
-
-# Case 3
+# Same rules for Case 3.
 estimated_tokens = 300
 is_urgent = False
 user_tier = "premium"
@@ -80,4 +79,5 @@ else:
 
 print(f"Case 3: {estimated_tokens} tokens, urgent={is_urgent}, tier={user_tier} -> {model}")
 
-# Note: copying the block 3 times is exactly the problem functions solve (L3 Ex 2).
+# Copying the same block 3 times is exactly the problem functions solve.
+# See 3_functions/ex2.py for the clean version.

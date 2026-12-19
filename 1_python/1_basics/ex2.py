@@ -17,29 +17,32 @@
 #     never type 85 or 30 directly inside a formula.
 #   - Try the ":," and ":.2f" format specs, e.g. f"{x:,.2f}".
 
-# Write your code below
+# ---- Solution ----
 
+# Step 1: inputs. Every fixed number gets a name, so no magic numbers in formulas.
 input_tokens = 3_500
 output_tokens = 800
-# FIX: after dividing by 10**6 these are prices PER TOKEN, so the names say so
-input_price_per_token = 0.15 / (10 ** 6)
-output_price_per_token = 0.60 / (10 ** 6)
-
-#   1. Cost of ONE request in USD
-# FIX: lowercase snake_case name
-one_request_usd = input_tokens * input_price_per_token + output_tokens * output_price_per_token
-# FIX: .2f printed 0.00 and hid the real value, so use 6 decimals for tiny amounts; added a label
-print(f"Cost per request : ${one_request_usd:.6f}")
-
-#   2. Cost of 20,000 requests per day in USD
+input_price_per_million = 0.15     # USD
+output_price_per_million = 0.60    # USD
 requests_per_day = 20_000
-daily_cost_usd = requests_per_day * one_request_usd
-print(f"Daily cost       : ${daily_cost_usd:,.2f}")
-
-#   3. Monthly cost in rupees (1 USD = Rs 85, 30 days)
 usd_to_inr = 85
-days_in_month = 30
-# FIX (the real bug): start from the DAILY cost, not the cost of one request.
-# Before, this printed Rs 2.56 instead of Rs 51,255.
-monthly_cost_inr = daily_cost_usd * days_in_month * usd_to_inr
+days_per_month = 30
+
+# Step 2: cost of one request = input cost + output cost.
+# Prices are per million tokens, so divide the token count by 1,000,000 first.
+input_cost = input_tokens / 1_000_000 * input_price_per_million
+output_cost = output_tokens / 1_000_000 * output_price_per_million
+cost_per_request_usd = input_cost + output_cost
+
+# Step 3: scale up to a day, then to a month, and only convert to rupees at the end.
+daily_cost_usd = cost_per_request_usd * requests_per_day
+monthly_cost_usd = daily_cost_usd * days_per_month
+monthly_cost_inr = monthly_cost_usd * usd_to_inr
+
+# Step 4: print with labels. Tiny amounts need more decimals or they show as 0.00.
+print(f"Cost per request : ${cost_per_request_usd:.6f}")
+print(f"Daily cost       : ${daily_cost_usd:,.2f}")
 print(f"Monthly cost     : Rs {monthly_cost_inr:,.2f}")
+
+# Sanity check: about $0.001 per request x 20,000 = about $20 a day,
+# x 30 days x 85 = about Rs 51,000 a month. The output should match that.
