@@ -4,16 +4,17 @@ My hands-on log of moving from data analytics into AI engineering.
 I came in with SQL, Excel, some Pandas and statistics, and I'm building up the engineering side from the ground up:
 Python, APIs, auth, Docker, LLMs, RAG, agents, evals, cloud and system design.
 
-Each `lessonNN/` folder has small exercises written by hand, then reviewed and cleaned up.
+Each lesson folder has small exercises written by hand, then reviewed and cleaned up.
 Most of them are tiny pieces of real LLM work: token cost estimates, prompt builders, model routing, eval harnesses.
 
-## Lessons so far
+## Repo layout
 
-| Folder | Topics | Status |
-|---|---|---|
-| [`lesson01/`](lesson01) | Setup, variables, data types, f-strings for prompts, numbers, lists | Done |
-| [`lesson02/`](lesson02) | if/elif/else, for and while loops, dicts, tuples, sets | Done |
-| [`lesson03/`](lesson03) | Functions, arguments, scope, modules | In progress |
+| Folder | What's inside |
+|---|---|
+| [`python/`](python) | One folder per lesson: `notes.md` with the theory, plus the exercises |
+| [`dsa/`](dsa) | NeetCode 150 solutions, grouped by pattern |
+
+More folders (`fastapi/`, `llm/`, `rag/`, `agents/`, `projects/`) get added as the roadmap moves on.
 
 ## Running the code
 
@@ -22,10 +23,10 @@ Python 3.13.
 ```powershell
 py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1
-python lesson01\ex2.py
+python python\lesson01_basics\ex2.py
 ```
 
-For `lesson03`, run the files from inside that folder so the imports resolve.
+For lessons with imports (like `lesson03_functions`), run the files from inside that folder so the imports resolve.
 
 ## Skill map
 
