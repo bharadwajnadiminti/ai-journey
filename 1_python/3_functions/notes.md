@@ -156,6 +156,290 @@ import math          # standard library
 
 ---
 
+## 6. Deep dive: how a function call works
+
+```python
+def add_tax(amount, rate=0.18):
+    total = amount * (1 + rate)
+    return round(total, 2)
+
+price = add_tax(100)
+```
+1. Python creates a fresh local scope for this call.
+2. `amount` is bound to `100`, `rate` falls back to `0.18`.
+3. The body runs; `total` lives only in this call.
+4. `return` hands back `118.0` and the local scope is thrown away.
+5. `price` now points at `118.0`.
+
+### Passing a list into a function
+Arguments are passed as references to the same object. If the function **changes** a mutable object, the caller sees it.
+```python
+def add_system_prompt(messages):
+    messages.insert(0, {"role": "system", "content": "Be concise."})
+
+msgs = [{"role": "user", "content": "Hi"}]
+add_system_prompt(msgs)
+len(msgs)   # 2, the original list was changed
+```
+To avoid surprises, either document that the function modifies its input, or return a new list:
+```python
+def with_system_prompt(messages):
+    return [{"role": "system", "content": "Be concise."}] + messages
+```
+
+---
+
+## 7. Deep dive: scope (LEGB)
+
+When you use a name, Python looks it up in this order:
+1. **L**ocal: inside the current function
+2. **E**nclosing: inside any outer function (for nested functions)
+3. **G**lobal: the top level of the file
+4. **B**uilt-in: `len`, `print`, `sum`, ...
+
+```python
+model = "global-model"
+
+def outer():
+    model = "outer-model"
+    def inner():
+        return model        # finds "outer-model" (Enclosing)
+    return inner()
+
+outer()     # 'outer-model'
+model       # 'global-model', untouched
+```
+Shadowing a built-in breaks it for the rest of the scope:
+```python
+sum = 10
+sum([1, 2])   # TypeError: 'int' object is not callable
+```
+
+### Constants
+Module-level values that never change are written in CAPS by convention:
+```python
+DEFAULT_MODEL = "gpt-4o-mini"
+MAX_RETRIES = 3
+```
+
+---
+
+## 8. Deep dive: more on arguments
+
+### Unpacking when calling
+```python
+def make_request(model, temperature, max_tokens):
+    ...
+
+args = ["gpt-4o-mini", 0.2, 500]
+make_request(*args)            # same as make_request("gpt-4o-mini", 0.2, 500)
+
+config = {"model": "gpt-4o-mini", "temperature": 0.2, "max_tokens": 500}
+make_request(**config)         # same as the keyword version
+```
+`**config` is used constantly: load settings into a dict, then pass them straight into an SDK call.
+
+### Keyword-only arguments
+Anything after a bare `*` must be passed by name:
+```python
+def search(query, *, top_k=5, min_score=0.0):
+    ...
+
+search("refund policy", top_k=3)   # fine
+search("refund policy", 3)         # TypeError, forces readable calls
+```
+
+### Type hints you'll see often
+```python
+def chunk(text: str, size: int = 500) -> list[str]: ...
+def score(results: list[dict]) -> dict[str, float]: ...
+def find_user(user_id: int) -> dict | None: ...       # may return None
+```
+
+---
+
+## 9. Deep dive: functions are values
+
+A function is an object like any other. You can store it, pass it, return it.
+
+```python
+def shout(text):
+    return text.upper()
+
+def whisper(text):
+    return text.lower()
+
+style = shout
+style("hi")     # 'HI'
+
+def apply(func, text):
+    return func(text)
+
+apply(whisper, "HELLO")   # 'hello'
+```
+
+### lambda: tiny one-line functions
+```python
+scores = {"rag": 0.91, "llm": 0.75, "agents": 0.88}
+sorted(scores.items(), key=lambda pair: pair[1], reverse=True)
+# [('rag', 0.91), ('agents', 0.88), ('llm', 0.75)]
+```
+`key=` takes a function that says what to sort by. Same for `max` and `min`:
+```python
+max(scores, key=scores.get)   # 'rag'
+```
+
+### A tool registry, the core idea behind agents
+```python
+def get_weather(city: str) -> str:
+    """Return the current weather for a city."""
+    return f"Sunny in {city}"
+
+def calculate(expression: str) -> str:
+    """Evaluate a simple maths expression like '2 + 2'."""
+    a, op, b = expression.split()
+    a, b = float(a), float(b)
+    if op == "+":
+        return str(a + b)
+    if op == "-":
+        return str(a - b)
+    raise ValueError(f"unsupported operator: {op}")
+
+TOOLS = {"get_weather": get_weather, "calculate": calculate}
+
+# Pretend the LLM decided to call this:
+llm_choice = {"tool": "calculate", "args": {"expression": "2 + 3"}}
+
+tool = TOOLS[llm_choice["tool"]]
+result = tool(**llm_choice["args"])
+print(result)    # 5.0
+```
+That's an agent's tool-calling step in miniature: the model picks a tool name and arguments, your code looks up the function and calls it with `**args`.
+
+---
+
+## 10. Deep dive: modules and packages
+
+### Ways to import
+```python
+import math                    # math.ceil(2.1)
+from math import ceil          # ceil(2.1)
+from math import ceil, floor
+import numpy as np             # alias, a common convention
+```
+
+### Packages
+A folder of modules is a **package**:
+```
+my_app/
+  __init__.py        # marks the folder as a package (can be empty)
+  prompts.py
+  llm_client.py
+main.py
+```
+```python
+# main.py
+from my_app.prompts import build_prompt
+```
+
+### Standard library highlights (no install needed)
+| Module | Use |
+|---|---|
+| `math` | `ceil`, `floor`, `sqrt`, `isclose` |
+| `random` | random choices, shuffling test data |
+| `json` | read/write JSON (Lesson 4) |
+| `os` / `pathlib` | files, folders, environment variables |
+| `datetime` | dates and times |
+| `time` | `sleep`, timing code |
+| `collections` | `Counter`, `defaultdict` |
+| `logging` | proper logs instead of print (Lesson 7) |
+
+```python
+from collections import Counter
+Counter("the model reads the docs the end".split()).most_common(1)   # [('the', 3)]
+```
+You built this by hand in L2 Ex 3. In real code, reach for `Counter`.
+
+### Installed packages
+Third-party libraries come from PyPI with `pip install requests` inside your activated venv. `pip freeze > requirements.txt` records versions so others can rebuild the same environment.
+
+### Common import errors
+| Error | Usual cause |
+|---|---|
+| `ModuleNotFoundError: No module named 'llm_utils'` | running from a different folder, or a typo |
+| `ModuleNotFoundError: No module named 'requests'` | not installed, or venv not activated |
+| `ImportError: cannot import name 'x'` | the function name is misspelled or doesn't exist in that module |
+| Your file called `json.py` or `random.py` | it hides the real standard library module. Never name files after stdlib modules |
+
+---
+
+## 11. Worked example: a mini prompt toolkit as a module
+
+`prompt_tools.py`
+```python
+"""Small helpers for building and sizing prompts."""
+import math
+
+CHARS_PER_TOKEN = 4
+
+
+def estimate_tokens(text: str) -> int:
+    """Estimate tokens, rounding up."""
+    return math.ceil(len(text) / CHARS_PER_TOKEN)
+
+
+def build_prompt(role: str, question: str, rules: list[str] | None = None) -> str:
+    """Build a prompt with an optional rules section."""
+    question = question.strip()
+    if not question:
+        raise ValueError("question must not be empty")
+    if not question.endswith("?"):
+        question += "?"
+
+    lines = [f"You are a {role.strip()}."]
+    if rules:
+        lines.append("Rules:")
+        for rule in rules:
+            lines.append(f"- {rule}")
+    lines.append("")
+    lines.append(f"Question: {question}")
+    return "\n".join(lines)
+
+
+def fits(text: str, limit: int) -> bool:
+    """True if the estimated tokens are within the limit."""
+    return estimate_tokens(text) <= limit
+
+
+if __name__ == "__main__":
+    p = build_prompt("SQL expert", "what is a CTE", ["Answer in 3 bullets"])
+    print(p)
+    print(estimate_tokens(p), fits(p, 50))
+```
+`app.py`
+```python
+from prompt_tools import build_prompt, fits
+
+prompt = build_prompt("data analyst", "How do window functions work")
+print("OK to send" if fits(prompt, 100) else "Too long, trim it")
+```
+Notice: constants in CAPS, one job per function, type hints, docstrings, a self-test guarded by `__name__`, and the caller only imports what it needs.
+
+---
+
+## Interview questions on this lesson
+
+1. **What's the difference between a parameter and an argument?** Parameter is the name in the `def`; argument is the value passed in the call.
+2. **What are `*args` and `**kwargs`?** Extra positional arguments as a tuple, extra keyword arguments as a dict.
+3. **Explain the mutable default argument problem.** Defaults are evaluated once at definition time, so a list default is shared across calls. Use `None`.
+4. **What does `if __name__ == "__main__":` do?** Runs code only when the file is executed directly, not on import.
+5. **What is LEGB?** The scope lookup order: Local, Enclosing, Global, Built-in.
+6. **Are Python arguments passed by value or by reference?** Neither exactly: "by object reference". The function gets the same object; mutating it is visible outside, rebinding the name isn't.
+7. **What is a lambda and when would you use one?** A one-expression anonymous function, mostly for `key=` in `sorted`, `max`, `min`.
+8. **Module vs package?** A module is a `.py` file; a package is a folder of modules (usually with `__init__.py`).
+
+---
+
 ## Checklist for a good function
 
 - [ ] Does one job, and the name says what (`estimate_tokens`, not `process`)

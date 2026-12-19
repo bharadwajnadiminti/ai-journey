@@ -195,6 +195,256 @@ set([1, 2, 2, 3])               # {1, 2, 3}  dedupe a list
 
 ---
 
+## 7. Deep dive: conditions
+
+### Chained comparisons
+```python
+temperature = 0.7
+0 <= temperature <= 2      # True, reads like maths
+```
+
+### `and` / `or` short-circuit
+Python stops as soon as it knows the answer.
+```python
+docs = []
+if docs and docs[0] == "intro":   # docs is empty → stops at `docs`, no IndexError
+    ...
+```
+`or` returns the first truthy value, which gives you a quick default:
+```python
+user_model = ""
+model = user_model or "gpt-4o-mini"   # "gpt-4o-mini"
+```
+
+### `in` works everywhere
+```python
+"rag" in "what is rag?"          # substring in a string
+"rag" in ["rag", "llm"]          # item in a list
+"model" in {"model": "x"}        # key in a dict
+"rag" in {"rag", "llm"}          # item in a set (fastest)
+```
+
+### Nested conditions vs flat ones
+```python
+# Hard to read
+if user:
+    if user["active"]:
+        if user["tier"] == "premium":
+            allow = True
+
+# Easier
+allow = bool(user) and user["active"] and user["tier"] == "premium"
+```
+
+### `match` (Python 3.10+)
+Good when you're comparing one value against many fixed options:
+```python
+match status_code:
+    case 200:
+        result = "ok"
+    case 401 | 403:
+        result = "auth problem"
+    case 429:
+        result = "rate limited, retry later"
+    case _:
+        result = "something else"
+```
+
+---
+
+## 8. Deep dive: loops
+
+### Loop with an index only when you need it
+```python
+for name in names:                      # usually all you need
+for i, name in enumerate(names):        # when position matters
+for i in range(len(names)):             # avoid, enumerate is cleaner
+```
+
+### Looping over two lists together: `zip`
+```python
+questions = ["Capital of France?", "2 + 2?"]
+answers = ["Paris", "4"]
+for q, a in zip(questions, answers):
+    print(f"{q} -> {a}")
+```
+`zip` stops at the shorter list.
+
+### Nested loops
+```python
+models = ["small", "large"]
+temperatures = [0.0, 0.7]
+for m in models:
+    for t in temperatures:
+        print(f"run eval: model={m}, temperature={t}")   # 4 runs
+```
+Inner loop runs fully for every outer item. 1000 × 1000 = a million steps, so watch nested loops on big data (this is what Big-O is about in DSA).
+
+### `range` details
+```python
+range(5)          # 0 1 2 3 4
+range(2, 5)       # 2 3 4
+range(0, 10, 2)   # 0 2 4 6 8
+range(5, 0, -1)   # 5 4 3 2 1
+```
+
+### `for ... else` (rare but asked in interviews)
+The `else` runs only if the loop **didn't** `break`.
+```python
+for doc in docs:
+    if "refund" in doc:
+        print("found it")
+        break
+else:
+    print("no refund policy found")
+```
+
+### Batching, a pattern you'll use for embeddings
+APIs often limit how many items you can send at once.
+```python
+texts = [f"chunk {i}" for i in range(23)]   # list comprehension, Lesson 4
+batch_size = 10
+for start in range(0, len(texts), batch_size):
+    batch = texts[start:start + batch_size]
+    print(f"sending {len(batch)} texts")    # 10, 10, 3
+```
+
+### Retry with backoff, a real `while` loop
+```python
+import time
+
+attempt = 0
+max_attempts = 3
+success = False
+while attempt < max_attempts and not success:
+    attempt += 1
+    print(f"attempt {attempt}")
+    success = attempt == 3          # pretend the 3rd call works
+    if not success:
+        time.sleep(2 ** attempt)    # wait 2s, 4s, ... (exponential backoff)
+```
+
+---
+
+## 9. Deep dive: dicts
+
+### Nested dicts (this is what JSON looks like)
+```python
+response = {
+    "id": "msg_123",
+    "model": "gpt-4o-mini",
+    "usage": {"input_tokens": 120, "output_tokens": 45},
+    "choices": [{"message": {"role": "assistant", "content": "RAG is..."}}],
+}
+response["usage"]["input_tokens"]                 # 120
+response["choices"][0]["message"]["content"]      # 'RAG is...'
+response.get("usage", {}).get("cache_tokens", 0)  # 0, safe when keys might be missing
+```
+
+### Useful dict methods
+| Method | What it does |
+|---|---|
+| `d.get(k, default)` | value or default, never errors |
+| `d.keys()` / `d.values()` / `d.items()` | views for looping |
+| `d.update(other)` | merge another dict in (overwrites matching keys) |
+| `d.pop(k, default)` | remove a key and return its value |
+| `d.setdefault(k, default)` | get the value, or insert default if missing |
+| `{**a, **b}` / `a \| b` | new merged dict (right side wins) |
+
+```python
+defaults = {"model": "gpt-4o-mini", "temperature": 0.2}
+overrides = {"temperature": 0.9}
+config = defaults | overrides     # {'model': 'gpt-4o-mini', 'temperature': 0.9}
+```
+
+### Grouping, a very common pattern
+```python
+chunks = [
+    {"source": "hr.pdf", "text": "leave policy"},
+    {"source": "it.pdf", "text": "vpn setup"},
+    {"source": "hr.pdf", "text": "notice period"},
+]
+by_source = {}
+for c in chunks:
+    by_source.setdefault(c["source"], []).append(c["text"])
+# {'hr.pdf': ['leave policy', 'notice period'], 'it.pdf': ['vpn setup']}
+```
+
+### Facts worth knowing
+- Since Python 3.7, dicts **keep insertion order**.
+- Lookup by key is O(1) on average (hash table), list search is O(n). This is why "use a dict/set" is the answer to so many DSA problems.
+- Don't add/remove keys while looping over the same dict. Loop over `list(d.keys())` if you must.
+
+---
+
+## 10. Deep dive: tuples and sets
+
+### Tuple gotchas
+```python
+single = (5,)     # a one-item tuple needs the comma
+not_tuple = (5)   # just the int 5
+a, b = b, a       # swap two variables using tuple unpacking
+first, *rest = [1, 2, 3, 4]   # first=1, rest=[2, 3, 4]
+```
+
+### Set uses
+```python
+emails = ["a@x.com", "b@x.com", "a@x.com"]
+unique = set(emails)                 # removes duplicates
+len(unique)                          # 2
+
+allowed_roles = {"admin", "editor"}
+user_roles = {"viewer", "editor"}
+if allowed_roles & user_roles:       # any overlap?
+    print("access granted")          # this is RBAC in one line
+```
+Sets have no order and no indexing: `my_set[0]` is an error.
+
+---
+
+## 11. Worked example: scoring a small eval run
+
+```python
+results = [
+    {"id": 1, "category": "math", "expected": "4", "predicted": "4"},
+    {"id": 2, "category": "geo", "expected": "Paris", "predicted": "paris "},
+    {"id": 3, "category": "math", "expected": "9", "predicted": "8"},
+    {"id": 4, "category": "geo", "expected": "Tokyo", "predicted": "Kyoto"},
+    {"id": 5, "category": "math", "expected": "10", "predicted": "10"},
+]
+
+per_category = {}
+for r in results:
+    stats = per_category.setdefault(r["category"], {"correct": 0, "total": 0})
+    stats["total"] += 1
+    if r["predicted"].strip().lower() == r["expected"].strip().lower():
+        stats["correct"] += 1
+
+for category, stats in per_category.items():
+    accuracy = stats["correct"] / stats["total"]
+    print(f"{category:<6} {stats['correct']}/{stats['total']}  {accuracy:.0%}")
+```
+Output:
+```
+math   2/3  67%
+geo    1/2  50%
+```
+Accuracy per category is exactly how real eval dashboards slice results.
+
+---
+
+## Interview questions on this lesson
+
+1. **List vs tuple vs set vs dict, when to use each?** See the table above.
+2. **Why are dict lookups fast?** Keys are hashed, so Python jumps straight to the slot instead of scanning.
+3. **Why must dict keys be immutable?** The hash must never change, or the key couldn't be found again.
+4. **What does `for ... else` do?** The `else` runs when the loop finished without `break`.
+5. **How do you remove duplicates from a list?** `list(set(items))` (loses order) or `list(dict.fromkeys(items))` (keeps order).
+6. **How do you merge two dicts?** `a | b` or `{**a, **b}`.
+7. **Find the most frequent element in a list.** Count with a dict, track the best.
+
+---
+
 ## Mistakes I made (from code review)
 
 - Calculated totals but never printed them. Re-read the question against the output before saying done.
