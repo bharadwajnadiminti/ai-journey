@@ -31,4 +31,61 @@ replies = [
 ]
 
 # Write your code below
+import json
 
+
+def parse_reply(text):
+    try:
+        data = json.loads(text)
+
+        if isinstance(data, dict) and "answer" in data and "confidence" in data:
+            return data
+
+        return None
+
+    except json.JSONDecodeError:
+        return None
+
+
+parsed = []
+failures = 0
+
+for number, reply in enumerate(replies, start=1):
+    result = parse_reply(reply)
+
+    if result is not None:
+        parsed.append(result)
+    else:
+        failures += 1
+        print(f"Reply number {number} failed.")
+
+
+if parsed:
+    average_confidence = sum(
+        item["confidence"] for item in parsed
+    ) / len(parsed)
+
+    print(f"\nAverage confidence: {average_confidence:.2f}")
+else:
+    average_confidence = 0.0
+    print("\nAverage confidence: 0.00")
+
+
+summary = {
+    "total": len(replies),
+    "valid": len(parsed),
+    "invalid": failures,
+    "answers": [item["answer"] for item in parsed]
+}
+
+with open("parsed_replies.json", "w", encoding="utf-8") as f:
+    json.dump(summary, f, indent=2)
+
+print("\nSummary saved successfully.")
+
+
+# 5. Load the JSON file and verify
+with open("parsed_replies.json", "r", encoding="utf-8") as f:
+    loaded_data = json.load(f)
+
+print("Valid replies loaded from file:", loaded_data["valid"])

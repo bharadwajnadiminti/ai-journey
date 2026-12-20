@@ -27,4 +27,82 @@ dataset = [
 ]
 
 # Write your code below
+import json
 
+with open("eval_data.jsonl", "w", encoding="utf-8") as f:
+    for record in dataset:
+        f.write(json.dumps(record) + "\n")
+
+with open("eval_data.jsonl", "a", encoding="utf-8") as f:
+    f.write("not json at all\n")
+
+
+def load_jsonl(path):
+    records = []
+    bad_line_count = 0
+
+    with open(path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+
+            if not line:
+                continue
+
+            try:
+                records.append(json.loads(line))
+            except json.JSONDecodeError:
+                bad_line_count += 1
+
+    return records, bad_line_count
+
+
+records, bad_line_count = load_jsonl("eval_data.jsonl")
+
+for record in records:
+    expected = record["expected"].strip().lower()
+    predicted = record["predicted"].strip().lower()
+    record["correct"] = expected == predicted
+
+
+by_category = {}
+
+for record in records:
+    category = record["category"]
+
+    stats = by_category.setdefault(
+        category,
+        {"correct": 0, "total": 0}
+    )
+
+    stats["total"] += 1
+
+    if record["correct"]:
+        stats["correct"] += 1
+
+
+for stats in by_category.values():
+    stats["accuracy"] = stats["correct"] / stats["total"]
+
+
+total_correct = sum(record["correct"] for record in records)
+total_records = len(records)
+
+overall_accuracy = total_correct / total_records if total_records else 0.0
+
+failures = [
+    record["question"]
+    for record in records
+    if not record["correct"]
+]
+
+report = {
+    "overall_accuracy": overall_accuracy,
+    "by_category": by_category,
+    "failures": failures,
+    "skipped_bad_lines": bad_line_count
+}
+
+with open("eval_report.json", "w", encoding="utf-8") as f:
+    json.dump(report, f, indent=2)
+
+print(json.dumps(report, indent=2))

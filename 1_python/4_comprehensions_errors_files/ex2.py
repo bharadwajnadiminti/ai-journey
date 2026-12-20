@@ -32,3 +32,41 @@ raw_counts = ["1200", "850", "abc", "4000", "", "  300 ", "12.5", "2500"]
 
 # Write your code below
 
+def to_int(value):
+    try:
+        return int(value)
+    except ValueError:
+        return None
+
+valid = [to_int(i) for i in raw_counts if to_int(i)]
+print(f"Valid list : {valid}")
+print(f"Bad count: {len(raw_counts) - len(valid)}")
+print(f"Total of valid: {len(valid)}")
+
+def safe_average(numbers):
+    try:
+        avg = sum(numbers)/len(numbers)
+        return avg
+    except ZeroDivisionError:
+        return 0.0
+
+print(safe_average(valid))
+print(safe_average([]))
+
+def check_tokens(n):
+    if n <= 0:
+        raise ValueError("tokens must be positive")
+    return n
+
+print(check_tokens(500))
+
+try:
+    check_tokens(-3)
+except ValueError as e:
+    print(e)
+
+# Assertions
+assert to_int("42") == 42
+assert to_int("abc") == None
+
+print("all checks passed")

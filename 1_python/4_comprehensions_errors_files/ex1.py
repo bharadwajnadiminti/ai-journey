@@ -29,4 +29,28 @@ chunks = [
 ]
 
 # Write your code below
+texts = [chunk['text'].strip() for chunk in chunks]
+print(texts)
 
+non_empty = [chunk['text'].strip() for chunk in chunks if chunk['text'].strip()]
+print(non_empty)
+
+confident = [chunk for chunk in chunks if chunk["score"] >= 0.75]
+print(confident)
+
+labels = ["keep" if chunk["score"] >= 0.75 else "drop" for chunk in chunks]
+print(labels)
+
+sources = {chunk['source'] for chunk in chunks}
+print(sources)
+
+score_by_id = {chunk['id']:chunk['score'] for chunk in chunks}
+print(score_by_id)
+
+
+total_chars = sum(
+    len(chunk["text"].strip())
+    for chunk in chunks
+    if chunk["text"].strip()
+)
+print(total_chars)

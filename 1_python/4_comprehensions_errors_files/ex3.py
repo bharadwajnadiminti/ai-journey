@@ -26,3 +26,40 @@ prompts = [
 
 # Write your code below
 
+with open('prompts.txt', 'w', encoding='utf-8') as f:
+    for prompt in prompts:
+        f.write(prompt + '\n')
+
+with open('prompts.txt', 'a', encoding='utf-8') as f:
+    f.write('What is an AI agent?')
+
+cleaned_prompts = []
+try:
+    with open('prompts.txt', 'r', encoding='utf-8') as f:
+        for line in f.readlines():
+            line = line.strip()
+            if line:
+                cleaned_prompts.append(line)
+except FileNotFoundError:
+    print("File doesn't exists")
+
+print(f"Total prompts : {len(cleaned_prompts)}")
+
+for num, prompt in enumerate(prompts, start= 1):
+    print(f"{num}. {prompt}")
+
+longest_prompt = max(prompts, key=len)
+print(longest_prompt)
+print(len(longest_prompt))
+
+def load_prompts(path):
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            return f.readlines()
+        
+    except FileNotFoundError as e:
+        print(f"{path} file is not present")
+        return []
+
+print(load_prompts('prompts.txt'))
+print(load_prompts('missing.txt'))
