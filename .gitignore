@@ -239,3 +239,5 @@ scratch/
 1_python/**/parsed_replies.json
 1_python/**/eval_data.jsonl
 1_python/**/eval_report.json
+1_python/**/documents.json
+1_python/**/model_comparison.json
