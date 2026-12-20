@@ -30,62 +30,57 @@ replies = [
     '{"answer": "cold", "confidence": 0.7}',
 ]
 
-# Write your code below
+# ---- Solution ----
+
 import json
+from pathlib import Path
+
+SUMMARY_FILE = Path(__file__).parent / "parsed_replies.json"
 
 
-def parse_reply(text):
+def parse_reply(text: str) -> dict | None:
+    """Return the reply as a dict if it's valid JSON with answer + confidence, else None."""
+    # Step 1: only json.loads can fail, so only it goes inside try.
     try:
         data = json.loads(text)
-
-        if isinstance(data, dict) and "answer" in data and "confidence" in data:
-            return data
-
+    except json.JSONDecodeError:       # not JSON at all, or single quotes
         return None
 
-    except json.JSONDecodeError:
-        return None
+    # Step 2: valid JSON could still be a list or a number, and keys could be missing.
+    if isinstance(data, dict) and "answer" in data and "confidence" in data:
+        return data
+    return None
 
 
+# Step 3: parse every reply, keeping the good ones and noting the bad ones.
 parsed = []
 failures = 0
-
 for number, reply in enumerate(replies, start=1):
     result = parse_reply(reply)
-
-    if result is not None:
-        parsed.append(result)
-    else:
+    if result is None:
         failures += 1
-        print(f"Reply number {number} failed.")
+        print(f"Reply #{number} failed: {reply}")
+    else:
+        parsed.append(result)
 
-
+# Step 4: average confidence, guarded against an empty list.
 if parsed:
-    average_confidence = sum(
-        item["confidence"] for item in parsed
-    ) / len(parsed)
-
-    print(f"\nAverage confidence: {average_confidence:.2f}")
+    average_confidence = sum(item["confidence"] for item in parsed) / len(parsed)
 else:
     average_confidence = 0.0
-    print("\nAverage confidence: 0.00")
+print(f"Average confidence: {average_confidence:.2f}")
 
-
+# Step 5: save a summary. json.dump writes to a file; indent=2 keeps it readable.
 summary = {
     "total": len(replies),
     "valid": len(parsed),
     "invalid": failures,
-    "answers": [item["answer"] for item in parsed]
+    "answers": [item["answer"] for item in parsed],
 }
-
-with open("parsed_replies.json", "w", encoding="utf-8") as f:
+with open(SUMMARY_FILE, "w", encoding="utf-8") as f:
     json.dump(summary, f, indent=2)
 
-print("\nSummary saved successfully.")
-
-
-# 5. Load the JSON file and verify
-with open("parsed_replies.json", "r", encoding="utf-8") as f:
-    loaded_data = json.load(f)
-
-print("Valid replies loaded from file:", loaded_data["valid"])
+# Step 6: load it back to prove the round trip worked.
+with open(SUMMARY_FILE, encoding="utf-8") as f:
+    loaded = json.load(f)
+print(f"Valid replies read back from file: {loaded['valid']}")

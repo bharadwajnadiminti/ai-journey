@@ -75,7 +75,7 @@ DSA runs alongside everything: 3–4 problems a week, never zero.
 - [x] L1: Setup, variables, int/float/str/bool, strings and f-strings, numbers, lists
 - [x] L2: if/elif/else, for/while loops, dicts, tuples, sets
 - [x] L3: Functions, args/kwargs, scope, modules and imports
-- [ ] L4: Comprehensions, exceptions, file I/O, JSON
+- [x] L4: Comprehensions, exceptions, file I/O, JSON
 - [ ] L5: OOP: classes, dataclasses, inheritance
 - [ ] L6: Decorators, generators, context managers, type hints
 - [ ] L7: venv/uv, logging, pytest, requests/httpx, Pydantic

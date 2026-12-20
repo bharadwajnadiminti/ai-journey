@@ -28,29 +28,35 @@ chunks = [
     {"id": "c5", "source": "it_guide.pdf", "text": "Use the VPN when remote.", "score": 0.83},
 ]
 
-# Write your code below
-texts = [chunk['text'].strip() for chunk in chunks]
-print(texts)
+# ---- Solution ----
 
-non_empty = [chunk['text'].strip() for chunk in chunks if chunk['text'].strip()]
-print(non_empty)
+# Step 1: every text, stripped. "Put chunk['text'].strip() in the list, for each chunk".
+texts = [chunk["text"].strip() for chunk in chunks]
 
+# Step 2: same, but the `if` at the END drops chunks that are empty after stripping.
+non_empty = [chunk["text"].strip() for chunk in chunks if chunk["text"].strip()]
+
+# Step 3: keep the whole dict when the score is high enough.
 confident = [chunk for chunk in chunks if chunk["score"] >= 0.75]
-print(confident)
 
+# Step 4: a label for EVERY chunk, so if/else goes at the FRONT (nothing is dropped).
 labels = ["keep" if chunk["score"] >= 0.75 else "drop" for chunk in chunks]
-print(labels)
 
-sources = {chunk['source'] for chunk in chunks}
-print(sources)
+# Step 5: curly braces with a single value build a set, so duplicates disappear.
+sources = {chunk["source"] for chunk in chunks}
 
-score_by_id = {chunk['id']:chunk['score'] for chunk in chunks}
-print(score_by_id)
+# Step 6: curly braces with key: value build a dict.
+score_by_id = {chunk["id"]: chunk["score"] for chunk in chunks}
 
+# Step 7: a generator expression inside sum(). We already have the cleaned
+# texts in non_empty, so reuse them instead of stripping again.
+total_chars = sum(len(text) for text in non_empty)
 
-total_chars = sum(
-    len(chunk["text"].strip())
-    for chunk in chunks
-    if chunk["text"].strip()
-)
-print(total_chars)
+# Step 8: print everything with labels.
+print(f"texts       : {texts}")
+print(f"non_empty   : {non_empty}")
+print(f"confident   : {[chunk['id'] for chunk in confident]}")   # just the ids, easier to read
+print(f"labels      : {labels}")
+print(f"sources     : {sources}")
+print(f"score_by_id : {score_by_id}")
+print(f"total_chars : {total_chars}")

@@ -30,43 +30,64 @@
 
 raw_counts = ["1200", "850", "abc", "4000", "", "  300 ", "12.5", "2500"]
 
-# Write your code below
+# ---- Solution ----
 
-def to_int(value):
+# ----- Part A -----
+def to_int(value: str) -> int | None:
+    """Convert text to an int, or return None if it isn't a whole number."""
     try:
-        return int(value)
-    except ValueError:
+        return int(value)          # int() ignores surrounding spaces: "  300 " -> 300
+    except ValueError:             # "abc", "" and "12.5" all raise ValueError
         return None
 
-valid = [to_int(i) for i in raw_counts if to_int(i)]
-print(f"Valid list : {valid}")
-print(f"Bad count: {len(raw_counts) - len(valid)}")
-print(f"Total of valid: {len(valid)}")
 
-def safe_average(numbers):
+# ----- Part B -----
+# Step 1: convert each value once, and sort it into good or bad.
+valid = []
+bad_count = 0
+for raw in raw_counts:
+    number = to_int(raw)
+    if number is None:             # `is None`, not just `if number`: 0 is a valid count but falsy
+        bad_count += 1
+    else:
+        valid.append(number)
+
+# Step 2: report. "Total" means the sum of the values, not how many there are.
+print(f"Valid counts   : {valid}")
+print(f"Bad values     : {bad_count}")
+print(f"Total of valid : {sum(valid)}")
+
+
+# ----- Part C -----
+def safe_average(numbers: list[int]) -> float:
+    """Average of the numbers, or 0.0 for an empty list."""
     try:
-        avg = sum(numbers)/len(numbers)
-        return avg
-    except ZeroDivisionError:
+        return sum(numbers) / len(numbers)
+    except ZeroDivisionError:      # len([]) is 0
         return 0.0
 
-print(safe_average(valid))
-print(safe_average([]))
 
-def check_tokens(n):
+print(f"Average of valid : {safe_average(valid):.1f}")
+print(f"Average of []    : {safe_average([])}")
+
+
+# ----- Part D -----
+def check_tokens(n: int) -> int:
+    """Return n, or raise ValueError if it isn't positive."""
     if n <= 0:
         raise ValueError("tokens must be positive")
     return n
 
-print(check_tokens(500))
 
+print(f"check_tokens(500) -> {check_tokens(500)}")
 try:
     check_tokens(-3)
 except ValueError as e:
-    print(e)
+    print(f"check_tokens(-3)  -> error: {e}")
 
-# Assertions
+
+# ----- Part E -----
+# assert stops the program with AssertionError if the condition is False.
 assert to_int("42") == 42
-assert to_int("abc") == None
-
+assert to_int("abc") is None       # compare with None using `is`
 print("all checks passed")

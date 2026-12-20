@@ -26,83 +26,71 @@ dataset = [
     {"question": "10 / 2?", "category": "math", "expected": "5", "predicted": "5 "},
 ]
 
-# Write your code below
+# ---- Solution ----
+
 import json
+from pathlib import Path
 
-with open("eval_data.jsonl", "w", encoding="utf-8") as f:
-    for record in dataset:
-        f.write(json.dumps(record) + "\n")
-
-with open("eval_data.jsonl", "a", encoding="utf-8") as f:
-    f.write("not json at all\n")
+HERE = Path(__file__).parent
+DATA_FILE = HERE / "eval_data.jsonl"
+REPORT_FILE = HERE / "eval_report.json"
 
 
-def load_jsonl(path):
+def load_jsonl(path: Path) -> tuple[list[dict], int]:
+    """Load a JSONL file. Return (records, number of lines that weren't valid JSON)."""
     records = []
-    bad_line_count = 0
-
-    with open(path, "r", encoding="utf-8") as f:
+    bad_lines = 0
+    with open(path, encoding="utf-8") as f:
         for line in f:
-            line = line.strip()
-
-            if not line:
-                continue
-
+            if not line.strip():
+                continue                       # skip blank lines quietly
             try:
                 records.append(json.loads(line))
             except json.JSONDecodeError:
-                bad_line_count += 1
-
-    return records, bad_line_count
-
-
-records, bad_line_count = load_jsonl("eval_data.jsonl")
-
-for record in records:
-    expected = record["expected"].strip().lower()
-    predicted = record["predicted"].strip().lower()
-    record["correct"] = expected == predicted
+                bad_lines += 1
+    return records, bad_lines
 
 
+def normalize(text: str) -> str:
+    """Lower-case and strip, so ' paris' matches 'Paris'."""
+    return text.strip().lower()
+
+
+# Step 1: write the dataset as JSONL (one json.dumps per line), then add a broken line.
+with open(DATA_FILE, "w", encoding="utf-8") as f:
+    for row in dataset:
+        f.write(json.dumps(row) + "\n")
+with open(DATA_FILE, "a", encoding="utf-8") as f:
+    f.write("not json at all\n")
+
+# Step 2: load it back. The broken line is counted, not fatal.
+records, bad_lines = load_jsonl(DATA_FILE)
+
+# Step 3: score with a comprehension. True/False per record, in the same order.
+is_correct = [normalize(r["predicted"]) == normalize(r["expected"]) for r in records]
+
+# Step 4: per-category counts. setdefault creates the inner dict the first time.
 by_category = {}
-
-for record in records:
-    category = record["category"]
-
-    stats = by_category.setdefault(
-        category,
-        {"correct": 0, "total": 0}
-    )
-
+for record, correct in zip(records, is_correct):
+    stats = by_category.setdefault(record["category"], {"correct": 0, "total": 0})
     stats["total"] += 1
-
-    if record["correct"]:
+    if correct:
         stats["correct"] += 1
-
-
 for stats in by_category.values():
-    stats["accuracy"] = stats["correct"] / stats["total"]
+    stats["accuracy"] = round(stats["correct"] / stats["total"], 4)
 
+# Step 5: overall numbers. sum() on booleans counts the Trues.
+overall_accuracy = sum(is_correct) / len(records) if records else 0.0
+failures = [r["question"] for r, correct in zip(records, is_correct) if not correct]
 
-total_correct = sum(record["correct"] for record in records)
-total_records = len(records)
-
-overall_accuracy = total_correct / total_records if total_records else 0.0
-
-failures = [
-    record["question"]
-    for record in records
-    if not record["correct"]
-]
-
+# Step 6: save and show the report.
 report = {
-    "overall_accuracy": overall_accuracy,
+    "overall_accuracy": round(overall_accuracy, 4),
     "by_category": by_category,
     "failures": failures,
-    "skipped_bad_lines": bad_line_count
+    "skipped_bad_lines": bad_lines,
 }
-
-with open("eval_report.json", "w", encoding="utf-8") as f:
+with open(REPORT_FILE, "w", encoding="utf-8") as f:
     json.dump(report, f, indent=2)
 
 print(json.dumps(report, indent=2))
