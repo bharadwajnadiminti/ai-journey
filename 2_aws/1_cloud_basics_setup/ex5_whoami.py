@@ -1,4 +1,4 @@
-# AWS Lesson 1 - Ex 5: Who am I? (your first boto3 script)
+# AWS Topic 1 - Ex 4: Who am I, and where am I? (your first boto3 script)
 #
 # Before running:
 #   1. Activate your venv and run:  pip install boto3
@@ -14,7 +14,9 @@
 #   3. Uses the EC2 client's describe_regions() to print:
 #        - how many Regions are available
 #        - the names of the Regions that start with "ap-", sorted
-#   4. Wraps everything in try/except so that:
+#   4. Uses describe_availability_zones() to print each Mumbai AZ on its own line:
+#        ap-south-1a  aps1-az1  available
+#   5. Wraps everything in try/except so that:
 #        - an expired/missing SSO login prints "Run: aws sso login --profile learn"
 #        - any other AWS ClientError prints its error code
 #
@@ -22,6 +24,7 @@
 #   mask_account(account_id: str) -> str
 #   get_identity(session) -> dict        # {"account": ..., "role": ..., "user": ...}
 #   asia_pacific_regions(session) -> list[str]
+#   mumbai_zones(session) -> list[tuple[str, str, str]]   # (zone name, zone id, state)
 #   main()                               # called under  if __name__ == "__main__":
 #
 # Hints:

@@ -12,7 +12,7 @@ Most of them are tiny pieces of real LLM work: token cost estimates, prompt buil
 | Folder | What's inside |
 |---|---|
 | [`1_python/`](1_python) | One folder per lesson: `notes.md` with the theory, plus the exercises |
-| [`2_aws/`](2_aws) | Hands-on AWS for AI apps: IAM, S3, Lambda, API Gateway, Bedrock, ending in a deployed app |
+| [`2_aws/`](2_aws) | AWS for AI engineering in 14 topics: infrastructure, IAM, storage, networking, serverless, containers, SageMaker, Bedrock, RAG, agents, MLOps, system design |
 
 New numbered folders get added as each part of the roadmap starts.
 
