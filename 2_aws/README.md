@@ -14,7 +14,7 @@ The first nine topics are documented and linked below. The order follows the les
 |---:|---|---|
 | 01 | IAM: users, roles, policies and permissions | [01-iam-fundamentals.md](01-iam-fundamentals.md) | [Diagram](assets/01-iam-fundamentals.svg) |
 | 02 | Identity-based vs resource-based policies | [02-iam-policy-types.md](02-iam-policy-types.md) | [Diagram](assets/02-iam-policy-types.svg) |
-| 03 | Regions, Availability Zones and edge locations | [03-global-infrastructure.md](03-global-infrastructure.md) |
+| 03 | Regions, Availability Zones and edge locations | [03-global-infrastructure.md](03-global-infrastructure.md) | [Diagram](assets/03-global-infrastructure.svg) |
 | 04 | Amazon S3 | [04-amazon-s3.md](04-amazon-s3.md) | [Diagram](assets/04-amazon-s3.svg) |
 | 05 | Amazon EC2 | [05-amazon-ec2.md](05-amazon-ec2.md) | [Diagram](assets/05-amazon-ec2.svg) |
 | 06 | Amazon VPC | [06-amazon-vpc.md](06-amazon-vpc.md) | [Diagram](assets/06-amazon-vpc.svg) |
@@ -82,7 +82,7 @@ D. **Integration** — Python/Boto3, FastAPI, LangChain/LangGraph and related AW
 E. **Interview questions and answers** — 3–5 relevant questions; every answer immediately follows its question.  
 F. **Quick revision** — key points, terminology, real-world takeaway and exact next topic.
 
-Diagrams use Mermaid so GitHub renders them natively and they remain editable. Examples are illustrative; confirm current regional availability, API versions, quotas and pricing before deploying.
+Each published topic includes a locally stored SVG diagram under assets/, embedded directly in its Markdown page. The SVG files are scalable and remain version-controlled in this repository. Examples are illustrative; confirm current regional availability, API versions, quotas and pricing before deploying.
 
 ## Production safety checklist
 
