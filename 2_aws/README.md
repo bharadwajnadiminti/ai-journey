@@ -2,7 +2,7 @@
 
 AWS from fundamentals to production AI systems, written for AI Engineer / GenAI Engineer / LLM Engineer roles at the 3-5 years level. The focus is building, securing, scaling and running real AI applications (RAG, agents, model serving) on AWS, and explaining those designs in interviews.
 
-**Progress: 9 of 42 topics written.**
+**Progress: 16 of 42 topics written.**
 
 ## How every topic is organised
 
@@ -43,13 +43,13 @@ AWS from fundamentals to production AI systems, written for AI Engineer / GenAI 
 
 | # | Topic | Status |
 |---|---|---|
-| 10 | Amazon Bedrock Architecture and Foundation Models | Not written yet |
-| 11 | Bedrock Model Access and APIs: Converse API and InvokeModel API | Not written yet |
-| 12 | Amazon Titan Embeddings | Not written yet |
-| 13 | Bedrock Knowledge Bases | Not written yet |
-| 14 | Bedrock Agents | Not written yet |
-| 15 | Bedrock Guardrails | Not written yet |
-| 16 | Model Evaluation and Fine-tuning | Not written yet |
+| 10 | [Amazon Bedrock Architecture and Foundation Models](level_2_aws_generative_ai_services/10-bedrock-architecture.md) | Written |
+| 11 | [Bedrock Model Access and APIs: Converse API and InvokeModel API](level_2_aws_generative_ai_services/11-bedrock-apis.md) | Written |
+| 12 | [Amazon Titan Embeddings](level_2_aws_generative_ai_services/12-bedrock-embeddings.md) | Written |
+| 13 | [Bedrock Knowledge Bases](level_2_aws_generative_ai_services/13-bedrock-knowledge-bases.md) | Written |
+| 14 | [Bedrock Agents](level_2_aws_generative_ai_services/14-bedrock-agents.md) | Written |
+| 15 | [Bedrock Guardrails](level_2_aws_generative_ai_services/15-bedrock-guardrails.md) | Written |
+| 16 | [Model Evaluation and Fine-tuning](level_2_aws_generative_ai_services/16-model-evaluation-finetuning.md) | Written |
 
 ### Level 3: Vector Databases and RAG on AWS
 

@@ -1,6 +1,6 @@
 # Topic 9: AWS KMS
 
-**Level 1: AWS Core Fundamentals** · Topic 9 of 42 · Previous: [Topic 8: AWS Secrets Manager](08-secrets-manager.md) · Next: Topic 10: Bedrock Architecture and Foundation Models
+**Level 1: AWS Core Fundamentals** · Topic 9 of 42 · Previous: [Topic 8: AWS Secrets Manager](08-secrets-manager.md) · Next: [Topic 10: Bedrock Architecture and Foundation Models](../level_2_aws_generative_ai_services/10-bedrock-architecture.md)
 
 ---
 
@@ -619,7 +619,7 @@ KMS is regional and highly available; use multi-Region keys for cross-Region dec
 
 **Production considerations:** key strategy, separation of duties, rotation, alarms, Bucket Keys, quotas.
 
-**Next topic:** Topic 10: Amazon Bedrock Architecture and Foundation Models
+**Next topic:** [Topic 10: Amazon Bedrock Architecture and Foundation Models](../level_2_aws_generative_ai_services/10-bedrock-architecture.md)
 
 ---
 
