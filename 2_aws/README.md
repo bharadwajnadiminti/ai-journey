@@ -10,8 +10,8 @@ Each of the nine published lessons now includes an embedded, locally stored SVG 
 
 The first nine topics are documented and linked below. The order follows the lessons already covered in this learning journey.
 
-| # | Topic | Notes |
-|---:|---|---|
+| # | Topic | Notes | Diagram |
+|---:|---|---|---|
 | 01 | IAM: users, roles, policies and permissions | [01-iam-fundamentals.md](01-iam-fundamentals.md) | [Diagram](assets/01-iam-fundamentals.svg) |
 | 02 | Identity-based vs resource-based policies | [02-iam-policy-types.md](02-iam-policy-types.md) | [Diagram](assets/02-iam-policy-types.svg) |
 | 03 | Regions, Availability Zones and edge locations | [03-global-infrastructure.md](03-global-infrastructure.md) | [Diagram](assets/03-global-infrastructure.svg) |
