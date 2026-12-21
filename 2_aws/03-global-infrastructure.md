@@ -1,5 +1,8 @@
 # 03 — AWS Global Infrastructure: Regions, Availability Zones and Edge Locations
 
+![AWS Regions and Availability Zones](assets/03-global-infrastructure.svg)
+
+
 **Level:** 1 — AWS Core Fundamentals
 
 ## A. Topic overview
@@ -99,3 +102,47 @@ If the Region becomes unavailable, multi-AZ alone is insufficient. A second Regi
 - [AWS Global Infrastructure](https://aws.amazon.com/about-aws/global-infrastructure/)
 - [AWS Regions and AZs](https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html)
 - [CloudFront documentation](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+
+## G. Choosing an infrastructure location for an AI system
+
+A Region choice should be made before creating persistent resources. Moving a system later can require data export, re-ingestion, DNS changes, new network endpoints and model compatibility testing.
+
+| Design question | Why it matters |
+|---|---|
+| Where are users? | Affects network latency and user experience |
+| Where may data reside? | Compliance and contractual constraints |
+| Is the model available? | Bedrock foundation models and inference profiles are Region-specific or have defined cross-Region behaviour |
+| Where is the vector store? | Retrieval latency can dominate end-to-end response time |
+| What is the failure target? | Determines whether multi-AZ or multi-Region is justified |
+| What does it cost? | Replication and cross-Region transfer add cost |
+
+### Understand the AI request path
+
+An LLM request has more than one latency component:
+
+- Client-to-API network time.
+- Authentication and API processing.
+- Vector retrieval time.
+- Reranking or tool execution time.
+- Model inference time.
+- Response streaming and client rendering.
+
+Moving the API to a closer Region may not help if the vector store or model endpoint remains far away. Keep tightly coupled components close where compliance and service availability permit.
+
+### Multi-AZ and multi-Region are different decisions
+
+Multi-AZ is normally the first resilience step for a Regional application. Multi-Region adds complexity: data replication, secrets/configuration replication, model availability, DNS/traffic failover, duplicate capacity and consistency must all be designed.
+
+Define RTO (how quickly service should recover) and RPO (how much recent data loss is acceptable) before choosing a disaster-recovery pattern.
+
+## H. Common mistakes and troubleshooting
+
+- **Model unavailable:** confirm exact model ID, inference profile and supported Region. Do not assume the console's default Region has the model.
+- **Unexpected latency:** trace API, retrieval and model latency separately before changing Regions.
+- **Single-AZ dependency:** check database, NAT, endpoints and queues as well as application compute.
+- **DR does not work:** test actual data restore and traffic cutover, not only infrastructure deployment.
+- **Data residency confusion:** verify where logs, prompts, outputs, backups and vector data are stored and processed, not only the source documents.
+
+### Mini scenario: choose between multi-AZ and multi-Region
+
+An internal assistant has a 99.9% availability objective and can tolerate a short recovery after a Regional outage. Start with multi-AZ production deployment and reliable backups. Add a secondary Region only if the business RTO/RPO justifies its additional cost and operational complexity.

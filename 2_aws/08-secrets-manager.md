@@ -1,5 +1,8 @@
 # 08 — AWS Secrets Manager: Secure Credential Management
 
+![Secrets Manager lifecycle](assets/08-secrets-manager.svg)
+
+
 **Level:** 1 — AWS Core Fundamentals
 
 ## A. Topic overview
@@ -107,3 +110,41 @@ Use an IAM role in the running workload. Do not add access keys to code.
 - [AWS Secrets Manager User Guide](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html)
 - [Rotate secrets](https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html)
 - [Boto3 GetSecretValue](https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/secretsmanager/client/get_secret_value.html)
+
+## G. Production secret lifecycle
+
+### 1. Separate secrets by ownership and rotation boundary
+
+A database password and an external provider API key should generally be separate secrets. They may have different owners, expiry schedules, application consumers and incident response actions.
+
+### 2. Retrieval at deployment vs runtime
+
+For ECS, secrets can be configured for injection into container environment variables when a task starts. Alternatively, application code can retrieve the secret at runtime. The task role and execution role requirements differ depending on the mechanism and configuration. Environment variables can be exposed through process inspection, crash reports or debugging, so restrict access and avoid logging them.
+
+Runtime retrieval can offer more control over refresh behaviour. In either design, only the intended workload should access the secret.
+
+### 3. Cache and refresh
+
+Retrieving the secret on every request adds latency and service calls. Use a bounded cache and a refresh policy aligned with the rotation schedule. Handle a rotation event by creating new connections and retiring old connection pools safely. Never assume a process restart happens immediately after rotation.
+
+### 4. Rotation lifecycle
+
+A typical rotation workflow creates a pending credential, tests it against the target system, and promotes it to the current version only when validation succeeds. Monitor failed rotations and keep a recovery procedure. Do not build an application that permanently pins a secret version unless that is an intentional rollback design.
+
+### 5. Cross-account access
+
+A secret can be shared with an authorised principal in another account using a resource policy and an appropriate customer-managed KMS key configuration. The consuming role still needs the necessary permissions, and both the secret policy and KMS key policy must be reviewed.
+
+## H. Secret handling mistakes and troubleshooting
+
+- Never write secret values into application logs, traces, exception messages or support tickets.
+- Do not commit .env files containing real credentials.
+- Avoid broad GetSecretValue permissions on all secrets.
+- Do not grant the query service secret rotation or deletion permissions.
+- Do not rotate a database password without validating connection pool refresh.
+- Monitor rotation Lambda errors and Secrets Manager API throttling/failures.
+- Treat a presigned URL or temporary third-party credential as a secret too.
+
+### Mini scenario: external provider key compromised
+
+Disable or revoke the provider key at the provider, create a replacement, store it as a new secret version, validate the integration, promote the new version and monitor for unusual usage. Review logs and rotate any other credentials that may have been exposed in the same system.

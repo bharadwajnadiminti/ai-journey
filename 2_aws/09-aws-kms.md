@@ -1,5 +1,8 @@
 # 09 — AWS KMS: Encryption Keys and Data Protection
 
+![KMS envelope encryption](assets/09-aws-kms.svg)
+
+
 **Level:** 1 — AWS Core Fundamentals
 
 ## A. Topic overview
@@ -95,3 +98,42 @@ Encryption does not decide which employee may retrieve a document from the RAG a
 - [AWS KMS Developer Guide](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html)
 - [KMS key policies](https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html)
 - [S3 SSE-KMS](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html)
+
+## G. Key governance for production AI systems
+
+### 1. Separate key administration from data use
+
+A security or platform team can administer the KMS key policy while application roles receive only the required cryptographic operations. This separation reduces the risk that a compromised application can change key policy or disable the key.
+
+### 2. Encryption context
+
+Some KMS operations support an encryption context: non-secret key/value data that is cryptographically bound to the encrypted operation. It can be used in policy conditions and must be supplied consistently for decryption. Never put passwords, tokens, personal data or other secrets in encryption context because it is not encrypted as a secret field.
+
+### 3. Grants and service integrations
+
+AWS services may use KMS grants to perform operations on behalf of a principal. A KMS AccessDenied investigation should consider the caller role, key policy, IAM permission, grants, service integration and encryption context.
+
+### 4. Key rotation is not re-encryption
+
+Automatic rotation changes key material used by the logical KMS key. KMS can continue to decrypt ciphertext created under older backing material for that key. Rotating a key does not automatically rewrite every object, database record or backup under a new key ARN. If policy requires re-encryption under another key, plan a separate data migration.
+
+### 5. Key deletion and availability
+
+Disabling a key or scheduling its deletion can make dependent data inaccessible. Key lifecycle events should be controlled, audited and tested. Before deleting a key, identify every bucket, database, secret, backup, snapshot and application payload that depends on it.
+
+## H. KMS troubleshooting and common mistakes
+
+| Symptom | Possible cause | Check |
+|---|---|---|
+| S3 write fails with KMS error | GenerateDataKey not permitted | IAM permission, key policy and bucket encryption setting |
+| S3 read fails | Decrypt not permitted | Caller role, key policy, grants and object key ARN |
+| Works for admin but not app | Admin has broader key access | Runtime role and key policy |
+| Decrypt fails with context | Encryption context differs | Original context values and exact matching |
+| Historical data unavailable | Key disabled/deleted or wrong key | Key state, aliases, key ARN and lifecycle |
+| Unexpected KMS calls/cost | High request volume or poor application pattern | Service metrics, request patterns and caching where applicable |
+
+### Mini scenario: protect a RAG bucket
+
+Use a customer-managed key for the bucket when key-level separation, audit and control are required. Grant upload roles the encryption operations they need and query/ingestion roles only the decryption operations required. Keep key administration separate. Test both upload and read paths using the actual workload role before production.
+
+**Reminder:** encryption at rest does not enforce document-level access in a RAG retriever. Keep tenant/user authorisation checks in the application and retrieval layer.

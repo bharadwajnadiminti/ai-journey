@@ -1,5 +1,8 @@
 # 02 — Identity-Based vs Resource-Based Policies
 
+![IAM policy layers](assets/02-iam-policy-types.svg)
+
+
 **Level:** 1 — AWS Core Fundamentals
 
 ## A. Topic overview
@@ -117,3 +120,45 @@ For many same-account S3 cases, an identity-based Allow is sufficient; a bucket 
 - [IAM policies and permissions](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html)
 - [Policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
 - [S3 bucket policies](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-policies.html)
+
+## G. Additional policy layers used in production
+
+Identity-based and resource-based policies are the starting point. Production AWS accounts commonly use several other policy mechanisms.
+
+| Policy/control | Attached or applied to | What it does |
+|---|---|---|
+| Trust policy | IAM role | Who may assume the role |
+| Permissions boundary | IAM user or role | Maximum permissions identity policies can grant |
+| SCP | AWS Organization/account/OU | Maximum permissions available within governed accounts |
+| Session policy | Role session | Further restricts a session's permissions |
+| VPC endpoint policy | VPC endpoint | Controls which requests may pass through that endpoint |
+| KMS key policy | KMS key | Controls principals and services allowed to use the key |
+
+These mechanisms are not interchangeable. For example, an SCP does not grant S3 access; it can restrict the maximum permissions available to an account.
+
+### Policy evaluation: a useful debugging model
+
+For an ordinary same-account identity request, begin by identifying whether an applicable Allow exists in the identity policy or resource policy. Then check for an explicit Deny and applicable permission limits. For cross-account requests, the caller-side and resource-owner-side authorisation requirements both matter. Resource policy behaviour can vary by principal type, so consult the service-specific policy evaluation rules for complex cases.
+
+### Cross-account S3 access example
+
+Assume the RAG workload runs in Account A and documents live in Account B.
+
+- The task role in Account A has an identity policy allowing the required S3 action on the Account B object ARN.
+- The Account B bucket policy grants that exact Account A role access to the required prefix.
+- If SSE-KMS is used with a customer-managed key, the KMS key policy and caller's KMS permissions allow the required operation.
+- Any SCP, permissions boundary, endpoint policy or explicit Deny must not block the request.
+
+## H. Common mistakes and troubleshooting
+
+1. **Bucket ARN vs object ARN:** ListBucket uses the bucket ARN; GetObject uses object ARNs such as bucket-name/prefix/*.
+2. **Wrong Principal:** a resource policy naming an IAM user does not automatically grant the intended ECS task role.
+3. **KMS omitted:** S3 access can be allowed while KMS decryption is denied.
+4. **Endpoint policy overlooked:** a request through a VPC endpoint can be blocked even when the identity policy looks correct.
+5. **Over-broad wildcard:** Action:* or Resource:* makes reviews difficult and expands blast radius.
+
+Useful tools include IAM Policy Simulator, IAM Access Analyzer, CloudTrail and the policy validation tools in the IAM console. Simulators are aids, not a replacement for testing the actual request path.
+
+### Scenario: SNS to SQS for document ingestion
+
+An ingestion service publishes an event to an SNS topic and SQS receives it. The producer role needs permission to publish to the topic. The SQS queue policy must allow the intended SNS topic to send messages. The consumer role separately needs permission to receive and delete messages. This is a good example of identity and resource policies working together.

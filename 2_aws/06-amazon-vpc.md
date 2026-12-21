@@ -1,5 +1,8 @@
 # 06 — Amazon VPC: Private Networking for AI Applications
 
+![VPC network segmentation](assets/06-amazon-vpc.svg)
+
+
 **Level:** 1 — AWS Core Fundamentals
 
 ## A. Topic overview
@@ -108,3 +111,49 @@ This reduces public exposure and can avoid NAT processing for traffic routed thr
 - [Amazon VPC User Guide](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html)
 - [VPC endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html)
 - [Bedrock interface endpoints](https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html)
+
+## G. VPC design details for enterprise AI workloads
+
+### 1. Plan CIDR ranges before deploying
+
+Choose non-overlapping address ranges for VPCs, subnets and connected on-premises networks. CIDR overlap makes future peering, Transit Gateway connectivity and VPN routing difficult. Reserve capacity for additional AZs, endpoints and services.
+
+### 2. Place network paths intentionally
+
+| Traffic | Typical path |
+|---|---|
+| User to API | Internet Gateway → public ALB → private app target |
+| Private app to S3 | S3 Gateway Endpoint route |
+| Private app to Bedrock | Supported Bedrock Runtime Interface Endpoint |
+| Private app to external API | NAT Gateway or approved egress proxy |
+| App to private database | Local VPC routing plus Security Group permission |
+
+### 3. Endpoint types
+
+A Gateway Endpoint is configured through route tables and is commonly used for S3 and DynamoDB. An Interface Endpoint creates private network interfaces in selected subnets and uses AWS PrivateLink. Its Security Group must allow the application to connect to the endpoint ENIs.
+
+Use endpoint policies to add restrictions, but remember they do not replace IAM or service resource policies.
+
+### 4. DNS matters
+
+Private endpoint usage often depends on VPC DNS support, DNS hostnames and private DNS configuration. A route can exist while the application still resolves a public address if DNS is not configured as intended.
+
+### 5. Observe network traffic
+
+VPC Flow Logs can help diagnose accepted/rejected traffic at supported network interfaces, subnets or VPC scope. Reachability Analyzer can analyse whether a path is possible based on configuration. These tools complement, rather than replace, application logs and packet-level diagnostics.
+
+### 6. Lambda and private resources
+
+Attach a Lambda function to a VPC when it must reach a private database or internal API. If the function also needs an internet destination, design a NAT or other approved egress path. VPC attachment is not required simply to call every AWS public API.
+
+## H. VPC troubleshooting and common mistakes
+
+- **Private subnet has no internet access:** check route table and NAT Gateway; a private subnet intentionally has no IGW default route.
+- **S3 endpoint not used:** verify route table association, endpoint policy and DNS/Region.
+- **Bedrock endpoint unreachable:** verify service support, endpoint subnets, endpoint Security Group, private DNS and client Region.
+- **VPC peering route fails:** check both sides' routes, Security Groups, NACLs and overlapping CIDRs. Peering is non-transitive.
+- **Lambda cannot reach a database:** verify VPC/subnet selection, Lambda Security Group, database inbound rule, routes and DNS.
+
+### Mini scenario: avoid public database exposure
+
+A RAG API needs PostgreSQL and Bedrock. Keep PostgreSQL private and allow its port only from the API Security Group. For Bedrock, use the supported VPC endpoint if private connectivity is required. Users should never connect directly to either dependency.

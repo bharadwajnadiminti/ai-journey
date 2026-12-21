@@ -6,19 +6,21 @@ A production-focused AWS learning path for AI Engineer, Generative AI Engineer, 
 
 ## Published notes — Level 1: AWS Core Fundamentals
 
+Each of the nine published lessons now includes an embedded, locally stored SVG teaching diagram. The notes also include additional production design guidance and troubleshooting sections.
+
 The first nine topics are documented and linked below. The order follows the lessons already covered in this learning journey.
 
 | # | Topic | Notes |
 |---:|---|---|
-| 01 | IAM: users, roles, policies and permissions | [01-iam-fundamentals.md](01-iam-fundamentals.md) |
-| 02 | Identity-based vs resource-based policies | [02-iam-policy-types.md](02-iam-policy-types.md) |
+| 01 | IAM: users, roles, policies and permissions | [01-iam-fundamentals.md](01-iam-fundamentals.md) | [Diagram](assets/01-iam-fundamentals.svg) |
+| 02 | Identity-based vs resource-based policies | [02-iam-policy-types.md](02-iam-policy-types.md) | [Diagram](assets/02-iam-policy-types.svg) |
 | 03 | Regions, Availability Zones and edge locations | [03-global-infrastructure.md](03-global-infrastructure.md) |
-| 04 | Amazon S3 | [04-amazon-s3.md](04-amazon-s3.md) |
-| 05 | Amazon EC2 | [05-amazon-ec2.md](05-amazon-ec2.md) |
-| 06 | Amazon VPC | [06-amazon-vpc.md](06-amazon-vpc.md) |
-| 07 | Security Groups | [07-security-groups.md](07-security-groups.md) |
-| 08 | AWS Secrets Manager | [08-secrets-manager.md](08-secrets-manager.md) |
-| 09 | AWS KMS | [09-aws-kms.md](09-aws-kms.md) |
+| 04 | Amazon S3 | [04-amazon-s3.md](04-amazon-s3.md) | [Diagram](assets/04-amazon-s3.svg) |
+| 05 | Amazon EC2 | [05-amazon-ec2.md](05-amazon-ec2.md) | [Diagram](assets/05-amazon-ec2.svg) |
+| 06 | Amazon VPC | [06-amazon-vpc.md](06-amazon-vpc.md) | [Diagram](assets/06-amazon-vpc.svg) |
+| 07 | Security Groups | [07-security-groups.md](07-security-groups.md) | [Diagram](assets/07-security-groups.svg) |
+| 08 | AWS Secrets Manager | [08-secrets-manager.md](08-secrets-manager.md) | [Diagram](assets/08-secrets-manager.svg) |
+| 09 | AWS KMS | [09-aws-kms.md](09-aws-kms.md) | [Diagram](assets/09-aws-kms.svg) |
 
 ## Upcoming learning sequence
 

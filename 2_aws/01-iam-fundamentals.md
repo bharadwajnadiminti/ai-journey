@@ -1,5 +1,8 @@
 # 01 — AWS IAM: Users, Roles, Policies and Permissions
 
+![IAM: workload identity flow](assets/01-iam-fundamentals.svg)
+
+
 **Level:** 1 — AWS Core Fundamentals
 
 ## A. Topic overview
@@ -112,3 +115,46 @@ print(identity["Arn"])
 - [IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html)
 - [IAM best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)
 - [Boto3 credentials](https://boto3.amazonaws.com/v1/documentation/api/latest/guide/credentials.html)
+
+## G. Production IAM design patterns
+
+The safest approach is to assign permissions to the component that performs the operation, not to a generic “AI application” identity.
+
+| Workload | Recommended identity pattern | Typical access |
+|---|---|---|
+| FastAPI query service on ECS | ECS task role | Read query-time configuration, invoke Bedrock, query vector store |
+| S3 ingestion worker | Separate ECS/Lambda role | Read incoming objects, write derived records and vectors |
+| EC2 application | Instance profile role | Access only required AWS APIs |
+| Lambda function | Function execution role | Access the exact queues, tables, buckets or model APIs needed |
+| CI/CD runner | Federated role assumption | Deploy infrastructure and application versions |
+
+**ECS task role vs execution role:** application code obtains credentials from the task role. ECS uses the task execution role for platform activities such as pulling an image from ECR and sending container logs. Giving the application secret-reading permissions on the execution role is a common design mistake.
+
+### Useful policy conditions
+
+Conditions can make permissions more precise. Examples include restricting requests to a particular AWS Region, requiring secure transport, constraining a service principal's source account/resource, or limiting use through an approved VPC endpoint. Use a condition only when it matches the actual service request context; an incorrect condition can break legitimate calls.
+
+### A practical least-privilege workflow
+
+1. Start with the minimum actions the application needs.
+2. Scope resources to exact ARNs and prefixes wherever the service supports it.
+3. Deploy to a non-production environment and exercise expected workflows.
+4. Review denied calls and CloudTrail events.
+5. Use IAM Access Analyzer policy generation or policy validation to identify opportunities and errors.
+6. Remove unused permissions and review changes periodically.
+
+## H. Common mistakes and troubleshooting
+
+| Problem | What usually went wrong | How to investigate |
+|---|---|---|
+| Works on laptop, fails in ECS | The local profile has permissions absent from the task role | Call STS GetCallerIdentity in both environments |
+| Lambda cannot start or log | Its role trust or basic execution permissions are wrong | Check trust policy and CloudWatch log permissions |
+| Bedrock call denied | Model identifier, Region or invocation path requires different permissions | Check exact API, model/inference profile and caller ARN |
+| S3 object read denied | Object ARN, bucket policy or KMS permissions are incomplete | Separate S3 authorisation from KMS decryption |
+| Role assumption denied | Caller is not trusted or trust condition does not match | Inspect Principal, sts:AssumeRole and conditions |
+
+**Security reminder:** never attach AdministratorAccess to an application role to “make the error go away”. Find the missing action and resource, then grant only what is required.
+
+### Mini scenario: isolate ingestion permissions
+
+The document ingestion job needs s3:GetObject on incoming files and permission to write vectors. The query API needs Bedrock invocation and vector search, but not permission to delete or re-index all source documents. Separate roles ensure a compromise of the query API cannot automatically modify the knowledge corpus.

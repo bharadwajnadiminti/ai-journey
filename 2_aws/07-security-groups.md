@@ -1,5 +1,8 @@
 # 07 — AWS Security Groups: Inbound, Outbound and Network Access
 
+![Security Group tier controls](assets/07-security-groups.svg)
+
+
 **Level:** 1 — AWS Core Fundamentals
 
 ## A. Topic overview
@@ -93,3 +96,38 @@ OpenSearch should not accept direct public traffic. Its Security Group permits H
 
 - [Security Groups for your VPC](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html)
 - [Network ACLs](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html)
+
+## G. Practical Security Group rules for a three-tier application
+
+A useful default is to make every tier accept traffic only from its immediate upstream dependency.
+
+| Tier | Inbound | Outbound considerations |
+|---|---|---|
+| Public ALB | TCP 443 from approved client CIDRs | Application target port to APP-SG |
+| FastAPI tasks | Application port from ALB-SG | HTTPS to endpoints, database port to DB-SG |
+| Vector database | Database/search port from APP-SG | Only service-required egress |
+| Interface endpoint ENIs | TCP 443 from APP-SG | Managed by the service endpoint path |
+
+The exact ports depend on the service and configuration. Do not copy a generic port table into production without checking the listener and target group configuration.
+
+### Stateful response traffic
+
+If the ALB opens an allowed connection to the application target, the response packets for that connection are allowed by the stateful Security Group behaviour. You do not need to add a reverse inbound rule merely to permit the response. New outbound connections are different and must match egress rules.
+
+### Security Group references
+
+A database rule can reference APP-SG as the source. This expresses a relationship between tiers rather than a fragile list of individual private IP addresses. It is especially useful when EC2 instances or ECS tasks scale and are replaced.
+
+## H. Troubleshooting and mistakes
+
+1. **Connection timeout:** check route tables, NACLs, both Security Groups and the target listener.
+2. **Connection refused:** network path may work, but no application is listening on that port.
+3. **HTTP 403 / AccessDenied:** the request reached the service; investigate IAM or service authorisation, not only Security Groups.
+4. **ALB target unhealthy:** verify target port, health check path, app bind address and APP-SG inbound source.
+5. **VPC endpoint fails:** verify endpoint ENI Security Group accepts traffic from the client tier.
+
+Useful tools: VPC Flow Logs, Reachability Analyzer, load balancer target health, application logs and service-side access logs.
+
+### Mini scenario: distinguish network and IAM failures
+
+A FastAPI task can establish HTTPS connectivity to Bedrock Runtime but receives AccessDenied. The route and Security Group are likely functioning; now verify task role credentials, Bedrock action permissions, model/Region availability and endpoint policy. Do not widen network rules to fix an IAM error.

@@ -1,5 +1,8 @@
 # 05 — Amazon EC2: Virtual Machines and AI Workloads
 
+![EC2 application hosting](assets/05-amazon-ec2.svg)
+
+
 **Level:** 1 — AWS Core Fundamentals
 
 ## A. Topic overview
@@ -105,3 +108,53 @@ Do not expose a development server directly to the internet. Use a production se
 - [Amazon EC2 User Guide](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html)
 - [EC2 instance types](https://aws.amazon.com/ec2/instance-types/)
 - [EC2 IAM roles](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html)
+
+## G. Production EC2 design and operational choices
+
+### 1. Build repeatable instances
+
+Avoid manually configuring every server. Use a launch template and a controlled AMI or bootstrapping process. Keep application configuration outside the AMI where possible, and deploy versioned artefacts so a replacement instance can be created consistently.
+
+### 2. Scale horizontally
+
+A stateless FastAPI tier can run multiple EC2 instances in an Auto Scaling Group behind an Application Load Balancer. Health checks should test whether the service can actually receive traffic, not only whether the operating system is running.
+
+Store sessions, job state and user history in managed services rather than local instance memory so another instance can serve the next request.
+
+### 3. Protect the host
+
+- Use an instance profile role with least privilege.
+- Prefer Systems Manager Session Manager for administrative access when configured.
+- Restrict inbound access; avoid exposing SSH to the world.
+- Patch the OS and application dependencies.
+- Encrypt EBS volumes and snapshots.
+- Send logs and metrics to CloudWatch.
+- Use IMDSv2 where required by your security baseline.
+
+### 4. Choose compute for the actual bottleneck
+
+For a Bedrock-backed service, EC2 may spend most of its time waiting on network calls and orchestrating requests. General-purpose CPU may be enough. For self-hosted inference, GPU memory, model size, quantisation, sequence length and concurrency drive the instance choice.
+
+### 5. EC2 vs managed alternatives
+
+| Choice | Use when |
+|---|---|
+| EC2 | Need OS control, special drivers, persistent processes or custom host configuration |
+| ECS on Fargate | Need containers without managing EC2 hosts |
+| ECS on EC2 | Need container orchestration and control over underlying instance capacity |
+| Lambda | Event-driven processing fits function limits |
+| SageMaker | Need managed ML training and inference lifecycle |
+| Bedrock | A supported foundation model can be consumed as a managed API |
+
+## H. EC2 troubleshooting and common mistakes
+
+- **Unhealthy target:** inspect process status, target port, health check path, Security Groups and app startup logs.
+- **No outbound connectivity:** inspect route table, NAT Gateway, DNS and egress rules.
+- **AWS API denied:** verify instance profile association and STS caller identity.
+- **Unexpected costs:** check idle instances, unattached EBS volumes, snapshots, public IPv4, load balancers and data transfer.
+- **Instance replacement loses state:** move durable files to S3/EBS or managed databases; do not rely on ephemeral instance storage.
+- **GPU underutilised:** profile actual inference workload and consider Bedrock or managed serving before paying for a GPU instance.
+
+### Mini scenario: scale a RAG API
+
+Traffic increases from 20 to 200 concurrent requests. First determine whether the bottleneck is CPU, memory, connection pool, OpenSearch latency, Bedrock throttling or request queueing. Add instances only when application compute is the constraint. Otherwise scaling EC2 may increase cost without improving end-to-end latency.
