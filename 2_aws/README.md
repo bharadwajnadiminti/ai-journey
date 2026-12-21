@@ -1,39 +1,100 @@
 # AWS for AI Engineering
 
-Hands-on AWS, from zero to production AI systems. The goal is not a certificate. The goal is that when someone asks "how would you build and run this AI app on AWS?", I can explain where it runs, where the data lives, how it talks to AWS, how it survives failures, what it costs and how it's secured, and then actually build it.
+A production-focused AWS learning path for AI Engineer, Generative AI Engineer, LLM Engineer and AWS AI Engineer roles (3–5 years' experience).
 
-## How every topic is written
+**Teaching style:** concise explanations first, one topic at a time. Every interview question is followed immediately by its answer. Ask for deeper explanation or implementation when needed.
 
-Each topic folder has a `notes.md` with the same five parts:
+## Published notes — Level 1: AWS Core Fundamentals
 
-| Part | What's in it |
-|---|---|
-| Warm-up quiz | 3 questions on earlier lessons, answers hidden |
-| **Part 1: Topic explanation** | why it matters for AI engineering, the problem it solves, basics to industry level, architecture, terms, comparison tables, a real AI use case, how it connects to other services |
-| **Part 2: Practical implementation** | prerequisites, console steps, AWS CLI, Python (boto3), project layout, security, common errors, cost |
-| **Part 3: Interview preparation** | basic, intermediate, advanced, scenario and troubleshooting questions, each with answer, why, real-world example and follow-up |
-| **Part 4: Hands-on assignment** | checklist, plus `exercises.md` (4 exercises + 1 bonus) and any `.py` files |
-| **Part 5: Interview mode** | one interview question to answer in my own words, scored out of 10, before moving on |
+The first nine topics are documented and linked below. The order follows the lessons already covered in this learning journey.
 
-A topic is done only when the exercises are reviewed and the Part 5 question has been answered and discussed.
+| # | Topic | Notes |
+|---:|---|---|
+| 01 | IAM: users, roles, policies and permissions | [01-iam-fundamentals.md](01-iam-fundamentals.md) |
+| 02 | Identity-based vs resource-based policies | [02-iam-policy-types.md](02-iam-policy-types.md) |
+| 03 | Regions, Availability Zones and edge locations | [03-global-infrastructure.md](03-global-infrastructure.md) |
+| 04 | Amazon S3 | [04-amazon-s3.md](04-amazon-s3.md) |
+| 05 | Amazon EC2 | [05-amazon-ec2.md](05-amazon-ec2.md) |
+| 06 | Amazon VPC | [06-amazon-vpc.md](06-amazon-vpc.md) |
+| 07 | Security Groups | [07-security-groups.md](07-security-groups.md) |
+| 08 | AWS Secrets Manager | [08-secrets-manager.md](08-secrets-manager.md) |
+| 09 | AWS KMS | [09-aws-kms.md](09-aws-kms.md) |
 
-## Topics
+## Upcoming learning sequence
 
-| # | Level | Topic | What gets built |
-|---|---|---|---|
-| [1](1_cloud_basics_setup) | 1. Fundamentals | Cloud computing fundamentals and AWS global infrastructure | A secure account, CLI login, a Python script that reads Regions and AZs |
-| 2 | 2. Core infrastructure | AWS accounts, IAM, roles, policies and security | Hand-written policies, a role a program can assume, least privilege |
-| 3 | 2. Core infrastructure | Amazon S3 (and how it differs from EBS/EFS) | A document store for RAG, uploads/downloads and presigned URLs from Python |
-| 4 | 3. Networking and security | EC2, EBS and VPC: subnets, security groups, route tables | A small server in a VPC you designed, then torn down |
-| 5 | 4. Compute and serverless | AWS Lambda, CloudWatch and CloudTrail | Python functions that run on demand, with logs and alarms |
-| 6 | 4. Compute and serverless | API Gateway and Secrets Manager / Parameter Store | A public HTTPS API in front of Lambda, with no secrets in code |
-| 7 | 5. Databases and storage | DynamoDB, RDS/Aurora and OpenSearch: choosing a database | Chat history in DynamoDB, a comparison you can defend in an interview |
-| 8 | 5. Databases and storage | SQS, SNS and Step Functions | An async document-processing pipeline |
-| 9 | 6. Containers and deployment | Docker, ECR, ECS (Fargate) and an EKS overview | A containerised FastAPI app running on Fargate |
-| 10 | 7. Machine learning services | Amazon SageMaker AI: training, endpoints, fine-tuning and evaluation basics | A model behind a SageMaker endpoint (and when not to use one) |
-| 11 | 8. Generative AI | Amazon Bedrock: models, Titan embeddings, Guardrails, cost | LLM and embedding calls from Python, with guardrails |
-| 12 | 9. RAG and vector databases | RAG on AWS: vector stores, Bedrock Knowledge Bases | Capstone: serverless "ask your documents" API (S3 + Bedrock + Lambda + API Gateway) |
-| 13 | 10 to 12. Agents, production, MLOps | Bedrock Agents and tool calling, production architecture, CI/CD, monitoring, cost optimisation | An agent with tools, a CI/CD pipeline, dashboards and budgets |
-| 14 | 13 to 14. System design and mocks | AWS AI system design and full mock interviews | Whiteboard designs for common AI systems, scored mock interviews |
+These are the next subjects in the roadmap. A topic link will appear here once its notes are published.
 
-Python is paused while this track runs and resumes afterwards (see [`../1_python`](../1_python)).
+### Level 2 — AWS Generative AI Services
+10. Amazon Bedrock architecture and foundation models  
+11. Model access and Bedrock APIs: Converse and InvokeModel  
+12. Amazon Titan Embeddings  
+13. Bedrock Knowledge Bases  
+14. Bedrock Agents  
+15. Bedrock Guardrails  
+16. Model evaluation and fine-tuning  
+
+### Level 3 — Vector Databases and RAG on AWS
+17. Amazon OpenSearch and Vector Engine  
+18. Aurora PostgreSQL and pgvector  
+19. Embeddings, semantic search, hybrid search and reranking  
+20. Production RAG architecture  
+
+### Level 4 — AI Application Development
+21. AWS Lambda  
+22. Amazon API Gateway  
+23. Amazon DynamoDB  
+24. Amazon SQS, SNS and EventBridge  
+25. Step Functions and AWS AppConfig  
+
+### Level 5 — Containerisation and Deployment
+26. Docker and Amazon ECR  
+27. Amazon ECS and AWS Fargate  
+28. Amazon EKS  
+29. Application Load Balancer and Auto Scaling  
+
+### Level 6 — AWS Machine Learning Services
+30. Amazon SageMaker AI and SageMaker Studio  
+31. Training jobs, processing jobs, model deployment and inference  
+32. Model monitoring and SageMaker Pipelines  
+
+### Level 7 — Monitoring and Security
+33. CloudWatch, CloudTrail and X-Ray  
+34. IAM/KMS security practices and AWS WAF  
+35. LLM observability, logging and tracing  
+36. Cost optimisation, fault tolerance and resilience  
+
+### Level 8 — Production AI Architecture
+37. Enterprise RAG architecture  
+38. Scalable LLM applications and AI agent deployment  
+39. Multi-tenant AI applications and asynchronous processing  
+40. Authentication, authorisation and CI/CD  
+41. Infrastructure as Code, high availability and disaster recovery  
+42. Enterprise AI system design capstone  
+
+## Standard structure for every topic
+
+A. **Topic overview** — what it is, why it matters and what problem it solves.  
+B. **Important concepts** — essential terminology and components.  
+C. **AI Engineering use case** — a realistic example and architecture diagram.  
+D. **Integration** — Python/Boto3, FastAPI, LangChain/LangGraph and related AWS services.  
+E. **Interview questions and answers** — 3–5 relevant questions; every answer immediately follows its question.  
+F. **Quick revision** — key points, terminology, real-world takeaway and exact next topic.
+
+Diagrams use Mermaid so GitHub renders them natively and they remain editable. Examples are illustrative; confirm current regional availability, API versions, quotas and pricing before deploying.
+
+## Production safety checklist
+
+- Use IAM roles and temporary credentials; never commit access keys or tokens.
+- Apply least privilege and inspect identity, resource and KMS key policies.
+- Keep application and data tiers private where practical.
+- Encrypt sensitive data at rest and in transit.
+- Add audit logs, metrics, traces, alarms and budget alerts.
+- Clean up billable resources after experiments.
+- Test restore, failover and disaster recovery.
+
+## Official references
+
+- [AWS Documentation](https://docs.aws.amazon.com/)
+- [AWS Architecture Center](https://aws.amazon.com/architecture/)
+- [AWS Well-Architected Framework](https://aws.amazon.com/architecture/well-architected/)
+- [Amazon Bedrock documentation](https://docs.aws.amazon.com/bedrock/)
