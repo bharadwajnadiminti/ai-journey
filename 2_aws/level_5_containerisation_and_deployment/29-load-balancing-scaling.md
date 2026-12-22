@@ -1,6 +1,6 @@
 # Topic 29: Application Load Balancer and Auto Scaling
 
-**Level 5: Containerisation and Deployment** · Topic 29 of 42 · Previous: [Topic 28: Amazon EKS](28-eks.md) · Next: Topic 30: Amazon SageMaker AI and SageMaker Studio
+**Level 5: Containerisation and Deployment** · Topic 29 of 42 · Previous: [Topic 28: Amazon EKS](28-eks.md) · Next: [Topic 30: Amazon SageMaker AI and SageMaker Studio](../level_6_aws_machine_learning_services/30-sagemaker-overview.md)
 
 ---
 
@@ -751,7 +751,7 @@ The load balancer provides metrics that lead you to the right place:
 
 **What a real AI Engineer takes away:** always ask what gets full first. Measure exactly that, scale by it, and know the limit behind it. And calculate the number of open requests with "arrivals times duration" before you choose any numbers.
 
-**Next topic:** Topic 30: Amazon SageMaker AI and SageMaker Studio (Level 6: AWS Machine Learning Services)
+**Next topic:** [Topic 30: Amazon SageMaker AI and SageMaker Studio](../level_6_aws_machine_learning_services/30-sagemaker-overview.md) (Level 6: AWS Machine Learning Services)
 
 ---
 

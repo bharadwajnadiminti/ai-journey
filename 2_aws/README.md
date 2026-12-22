@@ -2,7 +2,7 @@
 
 AWS from fundamentals to production AI systems, written for AI Engineer / GenAI Engineer / LLM Engineer roles at the 3-5 years level. The focus is building, securing, scaling and running real AI applications (RAG, agents, model serving) on AWS, and explaining those designs in interviews.
 
-**Progress: 29 of 42 topics written.**
+**Progress: 32 of 42 topics written.**
 
 ## How every topic is organised
 
@@ -83,9 +83,9 @@ AWS from fundamentals to production AI systems, written for AI Engineer / GenAI 
 
 | # | Topic | Status |
 |---|---|---|
-| 30 | Amazon SageMaker AI and SageMaker Studio | Not written yet |
-| 31 | Training Jobs, Processing Jobs, Model Deployment and Inference | Not written yet |
-| 32 | Model Monitoring and SageMaker Pipelines | Not written yet |
+| 30 | [Amazon SageMaker AI and SageMaker Studio](level_6_aws_machine_learning_services/30-sagemaker-overview.md) | Written |
+| 31 | [Training Jobs, Processing Jobs, Model Deployment and Inference](level_6_aws_machine_learning_services/31-sagemaker-workloads.md) | Written |
+| 32 | [Model Monitoring and SageMaker Pipelines](level_6_aws_machine_learning_services/32-sagemaker-operations.md) | Written |
 
 ### Level 7: Monitoring and Security
 
