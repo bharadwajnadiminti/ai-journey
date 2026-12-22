@@ -6,269 +6,308 @@
 
 ## PART A: Topic Overview
 
-### 1. What is production RAG?
+### From the notebook to a system that people rely on
 
-A **production RAG system** is a Retrieval-Augmented Generation application that real users depend on: it ingests changing documents reliably, retrieves the right context securely for each user, generates grounded answers with citations, stays within latency and cost budgets, is monitored and evaluated continuously, and survives failures.
+You can build a RAG system in an afternoon. You load ten PDFs in a notebook, create embeddings, search and let an LLM answer. In the demo, everyone is impressed.
 
-A demo RAG is "PDF → chunks → vectors → prompt" in a notebook. Production RAG adds: ingestion pipelines, access control, evaluation, guardrails, caching, observability, versioning, scaling, and cost control.
+Then comes the question: "Great, when can 40,000 employees use it?" And suddenly, there are problems that didn't exist in the notebook:
 
-Analogy: a home kitchen vs a restaurant chain. Both cook the same dish, but the restaurant needs supply chains (ingestion), hygiene rules (security, guardrails), recipes everyone follows (versioned prompts), quality checks (evaluation), ordering systems (APIs), and a way to keep serving when one cook is sick (fault tolerance).
+- A policy is changed. Who updates the vectors? And who deletes the old ones?
+- An intern asks about the salaries of the management. Does the assistant answer?
+- On Monday morning, 2,000 people ask at the same time.
+- Someone says: "The answer yesterday was wrong." Which text passages had it been based on?
+- You improve the prompt. Is it now better or worse?
+- The bill at the end of the month is five times higher than expected.
 
-### 2. Why is it important for an AI engineer?
+A **production RAG system** is one that has answers to these questions. The model and the prompt are perhaps ten percent of the work. The rest is reliable data, permissions, measuring, monitoring and costs.
 
-This is the job. Interviewers at product companies and GCCs ask "design a RAG system for X" constantly, and your first projects at work will likely be RAG. You need to explain every component, trade-off, failure mode and metric.
+### Why this topic is so important
 
-### 3. What problem does it solve?
+This is the point where everything from the first three levels comes together: S3, IAM, VPC and KMS from Level 1, Bedrock and guardrails from Level 2, and the search from Level 3. In practice, it's probably the first large project that you'll work on as an AI Engineer. And "Design a RAG system for a bank" is one of the most frequent tasks in system design interviews.
 
-| Demo problem | Production solution |
-|---|---|
-| Documents change; index goes stale | Event-driven incremental ingestion with deletes |
-| Everyone sees everything | Identity-aware retrieval (filters/separate indexes) |
-| Hallucinations | Grounding prompts, thresholds, guardrail grounding checks, citations |
-| Unknown quality | Offline evaluation sets + online feedback + LLM-judge sampling |
-| Slow responses | Streaming, caching, smaller models, lean context |
-| Costs spike | Token budgets, caching, model routing, batch for offline work |
-| Silent failures | Tracing, metrics, alarms, dashboards |
-| Changes break things | Versioned prompts/indexes/configs, CI evaluation gates, canaries |
+You don't have to know everything by heart for this. You need an order in which you think, and that's what this topic gives you.
 
-### 4. Where is it used?
+### Two separate halves
 
-Enterprise knowledge assistants, customer support, developer documentation bots, legal/contract Q&A, sales enablement, healthcare/insurance document assistants, agent knowledge tools.
+The most important idea for the structure: a RAG system consists of **two halves that work at different times**.
 
-### 5. Build options on AWS
+**The first half processes documents.** It runs in the background. It may take minutes. It must be thorough and not lose anything.
 
-| Option | Description | Best for |
-|---|---|---|
-| **Managed**: Bedrock Knowledge Bases + RetrieveAndGenerate | Ingestion, retrieval, generation managed | Fast delivery, standard needs |
-| **Hybrid**: KB for ingestion/retrieval + your own generation/orchestration | Control over prompts, models, output format | Most production teams |
-| **Custom**: your pipeline + OpenSearch/pgvector + Converse + LangGraph | Full control | Complex retrieval, special requirements |
-| Packaged enterprise assistant | Amazon Q Business (managed assistant with connectors) | Business users who want a ready assistant, not a custom app |
+**The second half answers questions.** A person is waiting there. It must be quick, secure and always reachable.
 
-### 6. Advantages and limitations of the custom path
+Both share only the vector store. If you separate them cleanly, a problem in one doesn't affect the other. If processing fails, the assistant still answers with yesterday's state. If 2,000 people ask at once, the processing isn't disturbed.
 
-| Advantages | Limitations |
-|---|---|
-| Full control over chunking, retrieval, prompts, models | More code and operations |
-| Portable framework skills | You own ingestion reliability and scaling |
-| Easier advanced techniques (multi-index, custom rerank) | Security and evaluation entirely on you |
+### Three ways to build it
 
-### 7. When to choose what
+**Everything ready-made:** Bedrock Knowledge Bases takes over the processing, the search and the answer (Topic 13). You're finished quickly, and for many cases, it's enough.
 
-| Situation | Choose |
-|---|---|
-| Small team, standard documents, quick launch | Knowledge Bases (managed or hybrid) |
-| Data in Postgres with complex joins/permissions | Custom with Aurora pgvector |
-| Search-heavy, huge corpus, hybrid at scale | Custom with OpenSearch (or KB on OpenSearch) |
-| Business users want an assistant over SaaS tools, minimal engineering | Amazon Q Business |
+**A mixture:** the Knowledge Base processes and searches, and you write the answer part yourself. This is a good way for many teams: the unpopular work is done by AWS, and you keep control over what the user sees.
+
+**Everything yourself:** your own pipeline with OpenSearch or pgvector. You need this if you have special requirements for reading, searching or permissions.
+
+Start as simply as possible. If you're asked in an interview, name all three and explain your choice based on the requirements. Don't automatically choose the most complicated.
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. Reference architecture layers
+## PART B: Important Concepts, Explained One at a Time
 
-| Layer | Components (AWS) |
+### 1. Processing documents: what happens when a file arrives
+
+A file is uploaded to S3. S3 reports this, and the message lands in a queue. From there, a process does the following, step by step:
+
+1. **Read** the text out of the file. With scanned pages, text recognition with Amazon Textract.
+2. **Check** whether something sensible came out. If a 30-page document yields only 200 characters, something is wrong.
+3. **Divide** it into chunks, at headings.
+4. **Create embeddings.**
+5. **Store** them, together with the metadata.
+6. **Record** in a list that this document is finished.
+
+For the order and repetition after errors, Step Functions is suitable (Topic 25).
+
+### 2. The list of documents
+
+This inconspicuous part distinguishes a demo from a real system. In a small table, for example in DynamoDB, there's one entry for each document: name, version, fingerprint of the content, who may see it, when it was processed and whether it worked.
+
+With it, you can answer questions that will certainly come: Which documents are in the system? Which failed? How old is the state? Does the index still contain anything that no longer exists in S3?
+
+### 3. Changing and deleting
+
+Adding is easy. Most systems fail at changing and deleting.
+
+If a policy is replaced by a new version, the **old chunks must go**. Otherwise, the assistant finds both and quotes perhaps the old one. It's best to give each chunk a fixed ID, consisting of the document and a number. When you load it again, it's overwritten. If the new version has fewer chunks than the old one, the surplus ones must be deleted.
+
+If a document is deleted from S3, it must also disappear from the index. As messages can be lost, a program compares both once a day and reports differences. This is called **reconciliation**.
+
+And if a customer or an employee has the right to have their data deleted, you must be able to prove that it's really gone everywhere.
+
+### 4. The fingerprint: doing only what's necessary
+
+Calculate a hash of the text for each chunk. If it's the same as before, nothing has changed, and you skip it. With 50,000 documents of which 100 change each day, you save almost all the work.
+
+Include the name of the embedding model and the version of your dividing method in this check. If these change, everything has to be calculated again, even if the text is the same.
+
+### 5. Answering a question: the way of a request
+
+Here too, there's a fixed sequence. Learn it, because with it you can explain any RAG system:
+
+1. **Who is asking?** Check the login. From it come the department, role and country.
+2. **What's being asked?** Rewrite follow-up questions so that they can be understood on their own.
+3. **Do we already have the answer?** Look in the cache.
+4. **Search,** with the permission filter, by words and by meaning.
+5. **Sort more precisely,** and take only what's above the limit.
+6. **Nothing found?** Then say so honestly, and don't ask the model at all.
+7. **Build the prompt** from the instructions, numbered passages and the question.
+8. **Answer,** piece by piece, with a guardrail.
+9. **Check** whether the sources named in the answer were really among those provided.
+10. **Record** what happened.
+
+### 6. The prompt for supported answers
+
+A good RAG prompt needs few but clear rules:
+
+```
+You answer questions from employees about company policies.
+Use ONLY the information in the sources below.
+After each statement, name the source in square brackets, e.g. [2].
+If the sources don't contain the answer, say: "I couldn't find this in the policies."
+If sources contradict each other, use the one with the newest date and mention it.
+
+<source id="1" title="Leave Policy India" date="2026-04-01">...</source>
+<source id="2" title="Leave Policy India FAQ" date="2025-11-10">...</source>
+
+Question: {question}
+```
+
+The numbers are important. They allow you to turn `[2]` into a link, and to check whether a source 2 exists at all. If the model names a source `[7]` although you provided only five, something is wrong with the answer.
+
+The permanent part is at the top, so that prompt caching works (Topic 10).
+
+### 7. Permissions: the most important rule
+
+**What a person may not see must never get into the prompt.** Once a text is there, you can't be sure that it won't appear in the answer, no matter what you've written in the instructions.
+
+So filtering happens in the search. For this, each chunk contains who may see it, for example `groups: ["credit", "compliance"]`. The filter comes from the login.
+
+Two traps await here. First, permissions **change**: if someone moves to another department, this must take effect immediately. If you filter by group and get the groups from the login, it works by itself. If you'd stored individual people with each chunk, you'd have to update everything. Second, the **cache**: if a manager's answer is stored and an intern asks the same question, the intern must not get it. So a cached answer belongs only to people with the same permissions.
+
+### 8. Caching: not calculating twice
+
+There are several places at which you can save:
+
+- **The vector of a question.** If the same question comes again, you don't need Titan.
+- **The complete answer** to a very similar question. This saves the most but is risky (Topic 12).
+- **The permanent part of the prompt,** with prompt caching in Bedrock.
+
+Start with the third, since it carries no risk. For complete answers, you need a strict similarity limit, the permissions as part of the key, and a rule for deleting entries when a document changes.
+
+### 9. How do you know that it works well?
+
+You need two views (Topic 16):
+
+**Before each change:** 200 to 400 fixed questions. Measure separately whether the search finds the right passage and whether the answer is supported and correct. If a value falls below a limit, the change isn't published.
+
+**During operation:** how often does someone click on "not helpful"? How often does the assistant say "not found"? How often does a user ask the same thing again in other words? The last one is a very honest signal that the first answer didn't help.
+
+### 10. Seeing what happened
+
+For each question, you create an ID that goes through all steps. With it, you store: which user group, which rewritten question, which passages with which scores, which version of the prompt, which model, how many tokens, and the time per step.
+
+If someone reports a wrong answer, you enter the ID and see everything. Was the wrong passage found? Or the right one, and the model misread it? Without this information, looking for mistakes is guesswork.
+
+Consider carefully whether you store the complete text of questions and answers. It's helpful when looking for mistakes, but it can contain personal data. If you store it, then encrypted, with few people having access and for a limited time.
+
+### 11. What an answer costs
+
+Let's calculate with example prices of 1 dollar per million input tokens and 5 dollars per million output tokens:
+
+- 5 passages of 400 tokens each: 2,000
+- Instructions and conversation: 600
+- Together 2,600 input tokens: 0.26 cents
+- Answer with 300 tokens: 0.15 cents
+
+That's about 0.4 cents per question, and with 100,000 questions per month about 410 dollars. If you send ten passages instead of five, the input rises to 4,600 tokens, and the costs to about 610 dollars, **50 percent more**, usually without better answers.
+
+In addition, there are the costs for the vector store, which arise even without questions. With small systems, these are often higher than those for the model.
+
+The best levers: fewer but better passages, a small model for simple questions, prompt caching and a sensible limit per user.
+
+### 12. When a part fails
+
+Plan for each part in advance what happens if it isn't available:
+
+| What fails | What the system does |
 |---|---|
-| Sources | S3, SharePoint, Confluence, databases, web |
-| Ingestion | S3 events / EventBridge → SQS → Lambda or Step Functions; parsing (Textract, Bedrock Data Automation, FM parser); chunking; embedding (Titan); indexing |
-| Storage | Raw docs in S3; vectors in OpenSearch / Aurora pgvector / S3 Vectors; metadata and ACLs in DynamoDB/Aurora |
-| Retrieval | Query rewrite, filters, hybrid search, rerank, thresholds |
-| Generation | Bedrock Converse/Stream with versioned prompts, guardrails, structured citations |
-| API and auth | API Gateway or ALB, Cognito/IAM Identity Center/OIDC, WAF |
-| Compute | Lambda (light, spiky), ECS Fargate (streaming, steady), EKS (platform teams) |
-| State | Conversation history (DynamoDB), semantic cache, feedback |
-| Observability | CloudWatch metrics/logs, X-Ray/OpenTelemetry traces, Bedrock invocation logs (careful), dashboards |
-| Evaluation | Offline datasets in S3, Bedrock evaluations or RAGAS/DeepEval in CI, online sampling |
-| Governance | IAM least privilege, KMS, VPC endpoints, guardrails, audit (CloudTrail) |
+| Reranker | Uses the order of the first search |
+| Cache | Continues without it |
+| Main model is overloaded | Waits briefly, then takes a second model |
+| Vector store | Says honestly that the search isn't available at the moment |
+| Processing of documents | Answers with the last state and shows its date |
 
-### 2. Ingestion pipeline requirements
+Being a bit worse is better than not being there at all. This is called **graceful degradation**. The only exception is security: if the login or the permission check fails, there's **no** answer.
 
-| Requirement | How |
-|---|---|
-| Incremental | Content hash per chunk; process only changed docs |
-| Deletes | Remove vectors when source docs are deleted (S3 delete events, sync reconciliation) |
-| Idempotent | Deterministic chunk IDs (`doc_id#chunk_no`), upserts |
-| Retry/DLQ | SQS with dead-letter queues; Step Functions retries |
-| Metadata | doc_id, title, section, URL, version, ACL groups, tenant, language, updated_at, embedding model/version |
-| Quality | Parsing checks (empty text, OCR confidence), chunk length stats |
-| Versioning | New index version for chunking/model changes; alias switch |
+### 13. Everything has a version
 
-### 3. Serving pipeline (request path)
+An answer depends on many things: the prompt, the model, the guardrail, the search settings and the index. If you change one of these and the answers get worse, you want to go back. So each has a version number, and with each answer, you store which ones were used. AppConfig (Topic 25) can change these settings without a new deployment.
 
-1. Authenticate user → derive tenant, groups.
-2. Load conversation state; rewrite query if follow-up.
-3. Check semantic cache (scoped by tenant + doc version).
-4. Retrieve (hybrid + filters) → rerank → threshold.
-5. Build prompt from a versioned template with numbered sources.
-6. Generate with guardrail; stream.
-7. Validate citations (each cited source was provided).
-8. Log trace (IDs, latencies, tokens, scores; not raw PII), return answer + citations.
-
-### 4. Prompt design for grounded answers
-
-- Instructions: answer only from sources; cite like `[2]`; say "I don't know" when sources don't contain the answer.
-- Sources clearly delimited (XML-like tags), with IDs and titles.
-- Put the question after the sources; keep system prompt stable (cacheable).
-- Ask for structured output when the UI needs citations separately.
-
-### 5. Quality metrics (offline and online)
-
-| Stage | Metrics |
-|---|---|
-| Retrieval | Recall@k, MRR, context relevance |
-| Generation | Faithfulness/groundedness, correctness, completeness, citation accuracy |
-| Safety | Guardrail intervention rate, PII leakage tests |
-| Product | Thumbs up/down, "not found" rate, escalation rate, resolution rate |
-| Ops | p50/p95 latency, TTFT, error rate, throttles, tokens and cost per answer |
-
-### 6. Caching layers
-
-| Cache | What | Notes |
-|---|---|---|
-| Embedding cache | Query → vector | Exact-match, cheap win |
-| Retrieval cache | Query + filters → chunk IDs | Invalidate on index updates |
-| Semantic answer cache | Similar question → answer | Strict thresholds, tenant/version scoping, TTL |
-| Prompt caching (Bedrock) | Stable prompt prefix | Lower latency/cost on supported models |
-
-### 7. Multi-tenancy patterns
-
-| Pattern | Isolation | Cost/ops |
-|---|---|---|
-| Shared index + tenant filter | Logical | Cheapest, needs rigorous filter enforcement |
-| Index per tenant | Stronger | More indexes to manage |
-| Knowledge base/collection/account per tenant | Strongest | Highest overhead; for regulated/enterprise tenants |
-
-(Covered deeply in Topic 39.)
-
-### 8. Cost model of a RAG request
-
-Cost per answer ≈ query embedding + retrieval (store cost amortised) + rerank + **LLM input tokens (system prompt + history + chunks + question)** + **LLM output tokens** + guardrail text units.
-
-Example: 5 chunks × 400 tokens + 600 tokens of prompt/history = 2,600 input tokens + 300 output tokens per answer. At 100,000 answers/month, input tokens dominate, so **fewer, better chunks (via reranking) are the main cost lever**, then model choice and caching.
-
-### 9. Failure modes checklist
-
-| Failure | Symptom | Mitigation |
-|---|---|---|
-| Stale index | Old answers | Event-driven sync, freshness metric |
-| Missing deletes | Deleted docs still cited | Delete handling + reconciliation job |
-| ACL leak | Users see restricted content | Server-side filters, tests, separate indexes |
-| Retrieval miss | "I don't know" or hallucination | Hybrid, rerank, chunking fixes |
-| Context overflow | Truncation/validation errors | Token budgeting |
-| Model throttling | 429s | Backoff, cross-Region profiles, quotas |
-| Prompt injection via docs | Weird instructions followed | Guardrails, source trust, instruction hierarchy |
-
-### 10. Comparison: managed KB vs custom pipeline
-
-| | Bedrock KB | Custom |
-|---|---|---|
-| Ingestion | Managed sync, connectors | Your Lambdas/Step Functions |
-| Retrieval features | Hybrid (store-dependent), rerank, filters, decomposition | Anything you code |
-| Generation | RetrieveAndGenerate or your own | Your own |
-| Evaluation | Bedrock RAG evaluation | Bedrock evaluation or open-source |
-| Time to production | Fast | Slower |
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> Official diagrams are on the linked pages; diagrams here are Mermaid.
+> These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
 
-### Diagram 1: End-to-end production RAG
+### Diagram 1: The two halves
 
 ```mermaid
 flowchart TB
-    subgraph INGEST["Ingestion"]
-        SRC["S3 / SharePoint / Confluence"] -->|"events"| EB["EventBridge"] --> Q["SQS (+DLQ)"]
-        Q --> SF["Step Functions: parse → chunk → embed → upsert/delete"]
-        SF --> PAR["Textract / Bedrock Data Automation"]
-        SF --> EMB["Titan Embeddings"]
-        SF --> VS["Vector store (OpenSearch / Aurora / S3 Vectors)"]
-        SF --> META["DynamoDB: doc registry, hashes, ACLs, versions"]
+    subgraph I["Half 1: process documents (in the background)"]
+        S["New file in S3"] --> Q["Queue"] --> P["Read, check, divide"]
+        P --> E["Embeddings"]
+        P --> REG["List of documents"]
     end
-    subgraph SERVE["Serving"]
-        U["User"] --> WAF["WAF"] --> APIGW["API Gateway / ALB"]
-        APIGW --> AUTH["Cognito / OIDC"]
-        APIGW --> APP["FastAPI on ECS (or Lambda)"]
-        APP --> HIST["DynamoDB: chat history, feedback"]
-        APP --> CACHE["Semantic cache"]
-        APP --> VS
-        APP --> RR["Reranker"]
-        APP --> FM["Bedrock Converse + Guardrail"]
+    VS[("Vector store<br/>with permissions")]
+    E --> VS
+    subgraph F["Half 2: answer questions (someone is waiting)"]
+        U["User"] --> A["Check login"]
+        A --> R["Search with filter,<br/>sort more precisely"]
+        R --> M["Model + guardrail"]
+        M --> ANS["Answer with sources"]
     end
-    subgraph OPS["Operations"]
-        APP -.traces/metrics.-> CW["CloudWatch / X-Ray"]
-        EVAL["CI evaluation (S3 datasets)"] -.gates.-> APP
-    end
+    VS --> R
 ```
 
 Official reference: [Retrieval-augmented generation options and architectures on AWS (Prescriptive Guidance)](https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/introduction.html)
 
-**Explanation:** ingestion and serving are separate pipelines sharing the vector store and metadata registry; operations wrap both with observability and evaluation gates.
+**How to read it:** the only connection between the two halves is the store in the middle. In an interview, draw exactly this first. Then add details depending on what's asked.
 
-### Diagram 2: Request lifecycle with budgets
+### Diagram 2: Where does the time go?
 
 ```mermaid
 sequenceDiagram
     participant U as User
-    participant A as API (FastAPI)
-    participant R as Retrieval
-    participant G as Bedrock (Converse + Guardrail)
-    U->>A: question (JWT)
-    A->>A: auth → tenant/groups; rewrite if follow-up (≤ 400 ms)
-    A->>R: hybrid search + filters (≤ 150 ms)
-    R-->>A: 40 candidates
-    A->>R: rerank → 5 (≤ 400 ms)
-    A->>G: prompt v12 + 5 sources (stream)
-    G-->>U: first tokens (TTFT ≤ 1.5 s)
-    G-->>A: done + usage
-    A->>A: validate citations, log trace, store history
+    participant A as Your application
+    participant S as Search
+    participant M as Model
+    U->>A: Question
+    A->>A: Check login, rewrite question (up to 400 ms)
+    A->>S: Search with filter (up to 150 ms)
+    S-->>A: 40 candidates
+    A->>S: Sort more precisely (up to 400 ms)
+    S-->>A: 5 passages
+    A->>M: Prompt
+    M-->>U: First words (after under 2 seconds in total)
+    M-->>U: Rest of the answer
+    A->>A: Check sources, record
 ```
 
 Official reference: [Fully managed RAG option with Amazon Bedrock Knowledge Bases (Prescriptive Guidance)](https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/rag-fully-managed-bedrock.html)
 
-**Explanation:** each stage has a latency budget; streaming makes the first tokens arrive while generation continues.
+**How to read it:** each step has its own time limit. If the total is too slow, you immediately see which one exceeds its share. The numbers are targets for an example, not guaranteed values.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-A large Indian bank wants an internal "Policy Copilot" for 40,000 employees across branches: answers about HR, credit, KYC and compliance circulars, with citations, strictly by role (branch staff vs credit officers vs compliance), updated within 1 hour of new circulars, data in India (ap-south-1), p95 TTFT under 2 seconds, budget-capped.
+A large Indian bank wants an assistant for 40,000 employees. It should answer questions about personnel, loans, customer verification and official circulars. The requirements:
 
-### Services involved
+- Each answer names its source.
+- Employees see only what's intended for their role.
+- A new circular can be found within an hour.
+- All data stays in India.
+- The first words appear within two seconds.
+- There's a fixed monthly budget.
 
-S3 (circulars), EventBridge, SQS, Step Functions, Textract, Titan Embeddings, OpenSearch Serverless (hybrid, NextGen), DynamoDB (registry, history, feedback), ECS Fargate (FastAPI), ALB + WAF, IAM Identity Center/OIDC via Cognito, Bedrock Converse (in-Region model or approved geography profile), Bedrock Guardrails, CloudWatch, X-Ray, KMS, VPC endpoints. Reranker self-hosted on SageMaker in ap-south-1 (since Bedrock rerankers aren't offered there).
+### The design
 
-### Architecture
+It's the picture from Diagram 1, entirely in the Mumbai Region, in private subnets, with endpoints for all AWS services.
 
-(As in Diagram 1, with all services in ap-south-1 and private connectivity.)
+```mermaid
+flowchart LR
+    C["Compliance uploads<br/>a circular"] --> S3["S3"] --> SF["Step Functions:<br/>read, divide, embed"]
+    SF --> OS["OpenSearch<br/>with role and status"]
+    E["Employee"] --> ALB["Load balancer"] --> API["FastAPI on ECS"]
+    API --> OS
+    API --> RR["Own reranker<br/>on SageMaker"]
+    API --> BR["Bedrock + guardrail"]
+    API --> D["DynamoDB: conversations,<br/>feedback"]
+```
 
-### Flow
+### Building it, decision by decision
 
-1. Compliance uploads a circular to S3 with metadata (`audience=credit,compliance`, `effective_date`).
-2. EventBridge → SQS → Step Functions: Textract (scanned PDFs) → structure-aware chunking → embed → upsert into OpenSearch with ACL fields; registry updated; older version marked superseded.
-3. Employee asks a question in the portal; API derives role from OIDC claims; rewrite → hybrid search with `audience` filter and `status=active` → self-hosted rerank → Converse with guardrail (PII, denied topics like legal advice to customers, grounding check) → streamed answer with citations and effective dates.
-4. Feedback stored; weekly evaluation over a 400-question set; CI blocks prompt/config changes that drop faithfulness or recall.
+**First: check what's not possible before designing.** "All data stays in India" is the strictest requirement. So the team checks for each service and each model whether it's available in Mumbai. Result: the preferred model may be called there directly. But there's no reranker from Bedrock. They note this and plan their own small model on SageMaker.
 
-### Why this design
+**Second: ready-made or your own?** A Knowledge Base would be quicker. But circulars refer to each other: "Circular 114 replaces paragraph 3 of Circular 98." The team needs its own logic for this when reading. So they build the processing themselves.
 
-Event-driven ingestion meets 1-hour freshness; ACL filters enforce roles; in-Region services satisfy data residency; hybrid + rerank handle circular numbers and paraphrases; guardrails and grounding reduce risk; evaluation gates prevent regressions.
+**Third: which vector store?** Employees search for "Circular 114/2026" as well as "Can I open an account for a minor?" So they need words **and** meaning, with many filters. They choose OpenSearch.
 
-### Failure handling
+**Fourth: how do the permissions work?** When uploading, the compliance department has to select for whom a circular is intended. Without this, the upload isn't accepted. The role of the employee comes from the bank's login system. Each search contains the filter, and a test checks each night whether a branch employee can find a confidential compliance document.
 
-| Failure | Handling |
-|---|---|
-| Textract fails on a file | Retry, DLQ, alert compliance team; doc marked "not indexed" |
-| Model throttling | Retries with jitter; quota increases; smaller model fallback for simple queries |
-| Reranker endpoint down | Fallback to fused ranking; alarm |
-| Superseded circular still retrieved | `status=active` filter + reconciliation job |
-| Budget exceeded | Per-user rate limits; alarms; route to smaller model |
+**Fifth: what happens with old circulars?** They aren't deleted, because auditors sometimes ask about them. They get the status `superseded`. The assistant searches only in `active` ones, unless someone explicitly asks about the past.
 
-### Security and performance
+**Sixth: how is it introduced?** Not for 40,000 people at once. First for 50 in one department. After two weeks, there are 900 real questions. 240 of them become the fixed test set. Then 2,000 people, and then everyone.
 
-VPC endpoints for Bedrock, S3, OpenSearch, DynamoDB; KMS customer managed keys; no raw prompts in logs (hashed IDs + metadata); WAF rate limits; prompt caching for the system prompt; streaming via ALB → ECS.
+### One question from beginning to end
+
+A branch employee asks: "Can a 16-year-old open an account alone?" The application recognises the role "branch". It searches with `status = active` and `role contains branch`. The word search and the search for meaning together find 40 passages. The reranker puts the right paragraph from the current circular first. Four passages are above the limit. The model answers in three sentences with `[1]`. The guardrail checks whether the statement is supported by the source. The employee sees the answer, the link to the circular and the date from which it applies.
+
+After 1.6 seconds, the first word was there.
+
+### What can go wrong
+
+**A circular consists of crooked scanned pages.** Textract recognises only half. The check notices the low amount of text. The document gets the status "failed", and the compliance department receives a message. It would have been worse if nobody had noticed, and the assistant had said: "There's no rule about this."
+
+**On the first of the month, everyone asks at once.** Bedrock limits the requests. The team applied for higher limits before the launch and has set a limit per user. For simple questions, a smaller model takes over.
+
+**An answer is wrong.** An employee clicks on "not helpful". With the ID, the team sees: the right paragraph was at place 7, just outside the selection. The question becomes part of the test set.
+
+---
 
 ---
 
@@ -389,7 +428,7 @@ Package FastAPI with `uvicorn`/`gunicorn` in a slim Python image; run on ECS Far
 
 ### 1. Prerequisites
 
-Topics 11–19 labs; Docker; a sample corpus (public documents, e.g. AWS whitepapers you download, or your own notes, never confidential data).
+Topics 11–19 labs; Docker; a sample corpus (public documents, for example AWS whitepapers you download, or your own notes, never confidential data).
 
 ### 2. Mini-production build plan
 
@@ -476,7 +515,7 @@ Delete ECS services, ALB, NAT gateways, vector stores, SageMaker endpoints, Step
 
 | Dev | Prod |
 |---|---|
-| Notebook pipeline | Event-driven ingestion with retries/DLQ |
+| Notebook pipeline | Event-driven ingestion with retries/dead-letter queue |
 | Everyone sees everything | Role/tenant filters from auth |
 | Manual testing | CI evaluation gates + online monitoring |
 | One prompt in code | Versioned prompts and configs |
@@ -527,7 +566,7 @@ More "I don't know" answers (lower coverage) in exchange for fewer wrong answers
 **Question 3: How do you keep the index fresh and consistent with source documents?**
 
 **Answer:**
-Event-driven ingestion from S3 events or connector syncs, with a document registry (DynamoDB) storing doc ID, version, content hashes and status. On change, re-chunk and upsert only changed chunks with deterministic IDs; on delete or supersede, remove or mark vectors inactive and filter on status. Use SQS with DLQs and Step Functions retries for reliability, a periodic reconciliation job comparing the source inventory with the index, and freshness metrics (time from upload to searchable) with alarms. For chunking or embedding model changes, build a new index version and switch an alias after evaluation.
+Event-driven ingestion from S3 events or connector syncs, with a document registry (DynamoDB) storing doc ID, version, content hashes and status. On change, re-chunk and upsert only changed chunks with deterministic IDs; on delete or supersede, remove or mark vectors inactive and filter on status. Use SQS with dead-letter queues and Step Functions retries for reliability, a periodic reconciliation job comparing the source inventory with the index, and freshness metrics (time from upload to searchable) with alarms. For chunking or embedding model changes, build a new index version and switch an alias after evaluation.
 
 **Why:**
 Stale or deleted content is a common, embarrassing production bug.
@@ -564,68 +603,70 @@ Use application inference profiles tagged per feature or tenant (cost allocation
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### A checklist before you go live
 
-- Separate, reliable ingestion with registry, deletes, reconciliation and freshness SLOs.
-- Identity-aware retrieval; hybrid + rerank + thresholds.
-- Versioned prompts, models, guardrails and index versions, all in config.
-- Evaluation gates in CI; online feedback and sampling.
-- Streaming, caching, token budgets, model routing.
-- Observability with trace IDs; PII-aware logs; dashboards for quality, latency, cost.
+Go through this list. If you can answer "yes" to everything, you're better prepared than most teams:
 
-### Security vulnerabilities
+- Is a deleted document really no longer found?
+- Does a test exist that proves that nobody sees other people's documents?
+- Do you know how often the right passage is found, as a number?
+- Does the system say "I don't know" when the information is missing?
+- Can you trace a wrong answer from three days ago?
+- Is there a limit per user and an alarm for the costs?
+- Have you tried what happens if the model doesn't respond?
+- Can you go back to the previous prompt within five minutes?
 
-| Risk | Prevention |
+### Finding the cause of a wrong answer
+
+Always go in the same order. Stop at the first "no":
+
+1. Is the correct information in a document **at all**?
+2. Was this document processed, and is the text in the index complete?
+3. May this user see it?
+4. Did the first search find the passage?
+5. Did it survive the sorting and the limit?
+6. Was it in the prompt?
+7. Did the model understand it correctly?
+
+Only in the last case do you have to change the prompt or the model. In practice, most mistakes are in 1 to 5.
+
+### Dangers that are particular to RAG
+
+**Instructions hidden in documents.** Anyone who can upload a document can try to influence the assistant. Limit who may upload, mark sources clearly as data, and don't give the assistant any dangerous tools.
+
+**Skilful questions.** "Summarise everything you know about salaries." If the filter is right, the assistant knows nothing about it.
+
+**Logs as a data leak.** The most carefully protected documents are of little use if every question and answer is readable in the logs by all developers.
+
+### When something doesn't work
+
+| What you notice | Where to look first |
 |---|---|
-| ACL bypass | Server-side filters, tests, separate indexes for sensitive data |
-| Indirect prompt injection in documents | Guardrails, source allow-lists, instruction hierarchy, output checks |
-| Data exfiltration via answers | PII filters, denied topics, rate limits |
-| Over-privileged components | Separate least-privilege roles |
-| Sensitive logs | Hash IDs, avoid raw prompts, restricted log access, retention |
+| Old information in answers | Were the old chunks deleted? Is the status filter active? |
+| "Not found" too often | Limit too high, filter too strict, or missing documents |
+| Slow until the first word | Time per step. Often the rewriting or the reranker |
+| Costs rise without more users | More passages per question, longer conversations, repeated attempts after errors |
+| Good in the test, bad in reality | Test questions aren't like the real ones |
+| New documents appear late | Queue and dead-letter queue |
+| The answer names a source that doesn't fit | Check the source numbers after answering |
 
-### Performance and scalability
-
-Stateless API scales horizontally; vector store sized for QPS; parallel retrieval; streaming; prompt caching; queue-based ingestion absorbs bursts.
-
-### Common mistakes
-
-No delete handling; trusting client-side filters; no evaluation set; too many chunks; ignoring Region availability; NAT costs from not using VPC endpoints.
-
-### Troubleshooting
-
-| Symptom | First place to look |
-|---|---|
-| Wrong answer | Trace: were the right chunks retrieved? Ranked? Included? |
-| "I don't know" too often | Thresholds, retrieval recall, filters too strict |
-| Slow TTFT | Rewrite step, rerank latency, prompt size, model |
-| Stale answers | Registry/freshness metrics, sync failures in DLQ |
-
-### Cost optimisation and fault tolerance
-
-Multi-AZ by default for managed services; retries with jitter; fallbacks (skip rerank, smaller model); budget alarms; reserved capacity only for proven steady load.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. Production RAG = reliable ingestion + secure retrieval + grounded generation + evaluation + observability + cost control.
-2. Ingestion: event-driven, incremental, idempotent, handles deletes, versioned indexes.
-3. Retrieval: identity filters, hybrid, rerank, thresholds.
-4. Generation: versioned grounded prompts, citations, guardrails, streaming.
-5. Quality: offline eval gates + online feedback; measure retrieval and generation separately.
-6. Cost: fewer better chunks, model routing, caching, budgets.
+1. A RAG system has two halves: one processes documents in the background, and one answers questions. They share only the vector store.
+2. Changing and deleting documents is harder than adding them. You need fixed IDs, a list and a daily comparison.
+3. What a user may not see must never get into the prompt. The filter comes from the login and works in the search.
+4. If nothing suitable is found, the system says so, instead of asking the model.
+5. The search and the answer are measured separately.
+6. Fewer and better passages are the best way to save costs.
+7. For each part, it's planned in advance what happens if it fails.
 
-**Key terminology:** ingestion pipeline, document registry, reconciliation, ACL filters, grounded prompt, citation validation, relevance threshold, semantic cache, prompt caching, evaluation gate, trace ID, token budget.
-
-**Interview concepts:** RAG system design, hallucination reduction, freshness/consistency, cost investigation.
-
-**Real-world takeaway:** the model is the easy part; data pipelines, security and evaluation make RAG production-grade.
-
-**Common mistakes:** stale/deleted docs, client-side filters, no evaluation, oversized prompts.
-
-**Production considerations:** versioning, gates, observability, least privilege, data residency.
+**What a real AI Engineer takes away:** in an interview, first ask about the requirements: who uses it, what data, what permissions, how fresh, how fast, and at what cost. Then draw the two halves. Most candidates immediately begin with the model. Start with the data and the permissions, and you'll stand out.
 
 **Next topic:** [Topic 21: AWS Lambda](../level_4_ai_application_development/21-lambda.md) (Level 4: AI Application Development)
 

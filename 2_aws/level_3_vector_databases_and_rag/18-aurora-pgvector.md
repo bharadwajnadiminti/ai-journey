@@ -6,227 +6,282 @@
 
 ## PART A: Topic Overview
 
-### 1. What is Aurora PostgreSQL with pgvector?
+### What this is about
 
-**Amazon Aurora PostgreSQL-Compatible Edition** is AWS's managed, high-performance PostgreSQL database: storage replicated six ways across three Availability Zones, fast failover, read replicas and an **Aurora Serverless** option (called Aurora Serverless until AWS renamed it in April 2026) that scales capacity in ACUs (Aurora Capacity Units). **pgvector** is an open-source PostgreSQL extension that adds a `vector` data type, distance operators and ANN indexes (**HNSW** and **IVFFlat**). Together they turn a regular relational database into a vector database.
+You know SQL. You've written `SELECT`, `JOIN` and `WHERE` many times. Here's the good news: you can use exactly this knowledge to build a RAG system.
 
-Recent Aurora PostgreSQL versions (17.4+, 16.8+, 15.12+, 14.17+, 13.20+) support **pgvector 0.8.0**, which added iterative index scans for better filtered queries.
+**PostgreSQL** is one of the most widely used databases in the world. Many companies store their customers, orders and products in it. **pgvector** is an extension for it, a kind of add-on. After installing it, PostgreSQL has a new column type: `vector`. And you can sort by similarity:
 
-Analogy: instead of building a separate warehouse for your "similar items" catalogue, you add a new aisle to the supermarket you already run. Same staff, same security guards, same tills (SQL, backups, IAM), one more kind of shelf (vectors).
+```sql
+SELECT title, content
+FROM documents
+ORDER BY embedding <=> '[0.021, -0.043, 0.008]'
+LIMIT 5;
+```
 
-### 2. Why is it important for an AI engineer?
+The strange sign `<=>` means "how different are these two vectors in their direction?" So the query says: "Give me the five texts that are most similar to this question." That's a complete vector search in five lines of SQL.
 
-- Many companies already store users, documents, orders and permissions in PostgreSQL. Keeping vectors next to that data allows **SQL joins, transactions and permission checks** in one query.
-- It's a supported vector store for Bedrock Knowledge Bases.
-- Data analysts and backend engineers already know SQL, which lowers the learning curve. That's a real advantage for you coming from a data analyst background.
-- "Postgres + pgvector vs a dedicated vector DB" is a classic interview discussion.
+**Amazon Aurora PostgreSQL** is PostgreSQL that AWS runs for you. AWS keeps six copies of your data in three Availability Zones, makes backups and replaces a failed server by itself.
 
-### 3. What problem does it solve?
+### Why not simply use a special vector database?
 
-| Problem | pgvector on Aurora |
-|---|---|
-| Running and syncing a separate vector database | Vectors live in the same database as business data |
-| Filtering by complex business rules (joins, permissions) | Plain SQL `WHERE` and `JOIN` with vector ordering |
-| Keyword + vector (hybrid) search | PostgreSQL full-text search (`tsvector`) + pgvector, combined in SQL |
-| Consistency between metadata and vectors | ACID transactions |
-| HA and backups | Aurora multi-AZ storage, automated backups, point-in-time recovery |
+Imagine an online shop. A customer searches for "a cheap laptop for video editing". The search for meaning finds suitable products. But the shop should show only those that are **in stock** and cost **less than 60,000 rupees**. Price and stock change by the minute and are in PostgreSQL.
 
-### 4. Where is it used?
+With a separate vector database, you have two systems. You'd have to copy the price and stock there with each change. If the copy is late, the customer sees a product that was sold out an hour ago.
 
-RAG over product catalogues and documents stored in Postgres, semantic search inside SaaS apps, recommendation ("customers who viewed similar"), deduplication, agent memory stores, multi-tenant document assistants.
+With pgvector, everything is in one place. You write a normal `JOIN`:
 
-### 5. Why do organisations choose it?
+```sql
+SELECT p.name, p.price
+FROM products p
+JOIN inventory i ON i.product_id = p.id
+WHERE i.quantity > 0 AND p.price < 60000
+ORDER BY p.embedding <=> %(question_vector)s
+LIMIT 10;
+```
 
-Familiar tooling and skills, one fewer system to secure and operate, transactional consistency, cost efficiency at small-to-medium scale, and Aurora's availability features.
+The result is always up to date. This is the main reason for pgvector: **your vectors live next to your business data.**
 
-### 6. Advantages and limitations
+There are other advantages. Your team already knows PostgreSQL. Backups, permissions and monitoring already exist. There's one system less that can fail.
 
-| Advantages | Limitations |
-|---|---|
-| SQL joins, filters, transactions with vectors | At very large scale (hundreds of millions+ vectors, high QPS) needs careful tuning/partitioning |
-| Same security, backup, monitoring as your app DB | HNSW index builds are memory- and time-intensive |
-| Hybrid search possible in SQL | Full-text relevance less advanced than OpenSearch BM25 features |
-| Aurora Serverless scales capacity (including to 0 ACUs when configured, with resume latency) | Vector search load competes with OLTP traffic unless separated (read replicas) |
-| Bedrock KB integration | Filtered ANN queries need care (iterative scans, partial indexes, partitions) |
+### Where the limits are
 
-### 7. When to choose pgvector vs alternatives
+pgvector works very well with up to several million vectors. With tens of millions, you need experience to keep it fast. With hundreds of millions and very many queries, a specialised system is usually better.
 
-| Situation | Choose |
-|---|---|
-| Data already in Postgres; < tens of millions of vectors; need joins/permissions | **Aurora pgvector** |
-| Heavy hybrid search with advanced text relevance, very high QPS | OpenSearch (Topic 17) |
-| Massive, rarely queried vector archive at the lowest cost | S3 Vectors |
-| Simple managed RAG with no DB skills | Bedrock KB with any supported store |
-| Tiny prototype | Local Postgres in Docker or in-memory store |
+The word search in PostgreSQL is all right but not as good as in OpenSearch. And there's something else: the search for vectors needs a lot of memory and computing power. If it runs on the same server as your orders, both can get in each other's way. There are solutions for this (Part B, section 9).
+
+A simple rule: **if your data is already in PostgreSQL, start with pgvector.** Change only when you've measured that it isn't enough.
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. pgvector data types
+## PART B: Important Concepts, Explained One at a Time
 
-| Type | Meaning | Use |
-|---|---|---|
-| `vector(n)` | float32 vector, n dimensions | Default |
-| `halfvec(n)` | float16 vector | Half the storage/memory; small recall impact |
-| `bit(n)` | Binary vector | Binary quantisation, first-stage retrieval |
-| `sparsevec(n)` | Sparse vector | Sparse embeddings |
+### 1. Setting it up: three commands
 
-### 2. Distance operators
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
 
-| Operator | Distance | Index opclass | Use when |
-|---|---|---|---|
-| `<->` | Euclidean (L2) | `vector_l2_ops` | Model expects L2 |
-| `<=>` | Cosine distance (1 − cosine similarity) | `vector_cosine_ops` | Most text embeddings |
-| `<#>` | Negative inner product | `vector_ip_ops` | Normalised vectors (fastest; equals cosine ranking) |
-| `<~>` | Hamming (bit vectors) | `bit_hamming_ops` | Binary quantisation |
+CREATE TABLE chunks (
+    id         bigserial PRIMARY KEY,
+    tenant_id  text NOT NULL,
+    doc_id     text NOT NULL,
+    content    text NOT NULL,
+    embedding  vector(1024)
+);
 
-Important: the **query operator must match the index opclass**, or PostgreSQL won't use the index.
+CREATE INDEX ON chunks USING hnsw (embedding vector_cosine_ops);
+```
 
-### 3. Index types
+The first line switches on the extension. You do it once per database. The second creates a normal table with a column for vectors. `1024` must match your embedding model. The third makes the search fast.
 
-| Index | How | Pros | Cons | Key parameters |
-|---|---|---|---|---|
-| **HNSW** | Multi-layer graph | High recall, fast, accepts inserts without rebuild | Slower, memory-heavy builds | `m`, `ef_construction` (build); `hnsw.ef_search` (query) |
-| **IVFFlat** | k-means clusters | Faster/cheaper builds, less memory | Recall drops as data changes; needs rebuilds | `lists` (build); `ivfflat.probes` (query) |
-| No index | Sequential (parallel) scan | 100% recall; no build | Slow on large tables | Good for ~10k–50k vectors or small partitions |
+You could leave out the third line, and everything would still work. PostgreSQL would then compare the question with every row. With 10,000 rows, that's fast enough, and the result is even exact.
 
-AWS guidance: HNSW is the default for production RAG; IVFFlat for large mostly static corpora with scheduled rebuilds; no index for small tables or bounded partitions needing perfect recall.
+### 2. The signs for comparing
 
-### 4. Filtered vector search and iterative scans
+pgvector has several operators. You need three of them:
 
-Problem: `ORDER BY embedding <=> $q LIMIT 10` with `WHERE tenant_id = 42` may return fewer than 10 rows if the index finds the nearest vectors first and most belong to other tenants.
+- `<=>` compares the direction. This is **cosine distance**. For texts, it's almost always the right choice.
+- `<->` measures the straight distance between two points.
+- `<#>` is the negative dot product. With normalised vectors, it gives the same order as `<=>` and is slightly faster.
 
-pgvector 0.8.0 adds **iterative index scans**: `SET hnsw.iterative_scan = relaxed_order;` (or `strict_order`), so the scan continues until enough rows pass the filter (bounded by `hnsw.max_scan_tuples`). Other techniques: partial indexes per large tenant, table partitioning by tenant, or B-tree indexes on filter columns so the planner can pick exact search on small filtered sets.
+Pay attention to one thing: these are **distances**, not similarities. **Small is good.** That's why you sort in ascending order, which is the default for `ORDER BY`. If you want to show a similarity, calculate `1 - (embedding <=> question)`.
 
-### 5. Hybrid search in SQL
+### 3. The mistake that makes everything slow
 
-PostgreSQL full-text search: a `tsvector` column (generated from text) with a GIN index, queried with `to_tsquery`/`websearch_to_tsquery` and ranked by `ts_rank`. Combine with vector results using **Reciprocal Rank Fusion** in SQL (CTEs ranking both lists and summing `1/(k + rank)`).
+When creating the index, you wrote `vector_cosine_ops`. That means: "This index is for the comparison by direction," that is, for `<=>`.
 
-### 6. Aurora features that matter for vectors
+If you use `<->` in your query, the index doesn't fit. PostgreSQL then **doesn't use it** and reads the entire table. You don't get an error message. It's just slow.
 
-| Feature | Why it matters |
-|---|---|
-| Aurora Serverless (ACUs) | Scales with load; can be configured to scale down to 0 ACUs when idle (with resume delay) |
-| Read replicas (up to 15) | Offload vector queries from the writer |
-| Aurora Optimized Reads (supported instance classes) | Local NVMe cache helps when the working set exceeds memory |
-| RDS Data API | HTTP-based SQL without connection management (used by Bedrock KBs) |
-| RDS Proxy | Connection pooling for Lambda-heavy apps |
-| IAM database authentication | Tokens instead of static passwords |
-| Secrets Manager integration | Managed master password and rotation |
+How do you notice this? Write `EXPLAIN` in front of your query. If you see `Index Scan using ...hnsw`, everything is fine. If you see `Seq Scan`, the index isn't used. This little command is the most important tool in this topic.
 
-### 7. Memory sizing (rule of thumb)
+There's a second common reason: the index is used only for `ORDER BY ... LIMIT`. Without a `LIMIT`, PostgreSQL has to sort everything anyway.
 
-Raw vector size = 4 bytes × dimension (float32). 5 million chunks × 1,024 dims ≈ 20 GB of vectors; HNSW adds graph overhead. For low latency the HNSW index should fit in memory (shared buffers + OS cache). Use `halfvec` (≈ half), binary quantisation with rescoring, or partitioning to shrink the working set.
+### 4. Two kinds of indexes
 
-### 8. Bedrock Knowledge Base integration
+**HNSW** is the same procedure as in OpenSearch: similar vectors are connected with each other, and the search jumps from neighbour to neighbour. It's fast, accurate and copes well with new data. It takes long to build and needs a lot of memory. It's the default choice.
 
-Bedrock KBs can use Aurora PostgreSQL as the vector store. You prepare: Data API enabled; `CREATE EXTENSION vector;`; a schema (e.g. `bedrock_integration`) and a table with columns for id (uuid), embedding (vector(n)), chunks (text), metadata (json/jsonb) and optional custom metadata; an HNSW index on the embedding (and a text index for hybrid search); a database user whose credentials are in Secrets Manager. Then map the columns in the KB configuration.
+**IVFFlat** sorts the vectors into groups. When searching, only the most similar groups are looked at. It's built faster and needs less memory. But the groups are determined from the data that's there when building. If much is added later, the groups no longer fit, and the results get worse. Then it has to be built again. So create it only when the table is already filled.
 
-### 9. Cost model
+**No index** is also a good choice if you have few rows or if each query looks at only a small part, for example the 5,000 chunks of a single customer.
 
-| Option | Cost drivers |
-|---|---|
-| Provisioned Aurora | Instance hours (writer + readers), storage GB-month, I/O (Standard) or higher price with included I/O (I/O-Optimized), backups beyond free allowance |
-| Aurora Serverless | ACU-hours (per second), storage, I/O; scaling to 0 ACUs when idle (where configured/supported) cuts idle compute |
+You can adjust how thoroughly the search looks:
 
-### 10. Comparison: pgvector vs OpenSearch
+```sql
+SET hnsw.ef_search = 100;
+```
 
-| | Aurora pgvector | OpenSearch |
-|---|---|---|
-| Query language | SQL | JSON DSL |
-| Joins/transactions | Yes | No |
-| Keyword relevance | Basic (ts_rank) | Advanced BM25, analyzers |
-| Scale-out for vectors | Vertical + replicas + partitioning | Horizontal sharding |
-| Ops familiarity | High for DB teams | High for search teams |
-| Best fit | App data + vectors together | Search-heavy, very large scale |
+The default is 40. A higher value finds more and takes longer. Note that with the default of 40, an HNSW search can't return more than 40 results. If you need 100 candidates for a reranker, increase it.
+
+### 5. The filter problem, again
+
+You know this from Topic 17. You search with `WHERE tenant_id = 'acme' LIMIT 10`. The index finds the 40 most similar vectors among all customers. Perhaps only three of them belong to acme. So you get three results instead of ten.
+
+Since version 0.8.0, pgvector has a solution for this, called **iterative scan**:
+
+```sql
+SET hnsw.iterative_scan = relaxed_order;
+```
+
+This means: "If there aren't enough after filtering, continue searching." Aurora has this version in its newer releases (17.4, 16.8, 15.12, 14.17, 13.20 and higher).
+
+There are two more ways. For a large customer, you can create an **own index only for their rows** (a partial index). Or you divide the table by customer (**partitioning**), so that each query touches only a small part. For a small customer, a normal index on `tenant_id` is often enough: PostgreSQL first gets their 2,000 rows and compares them exactly.
+
+### 6. Combining words and meaning in SQL
+
+PostgreSQL has had a word search for a long time. You add a column that contains the text broken down into words, with its own index. You then write two queries, one for words and one for meaning, and combine the lists by rank (RRF from Topic 17):
+
+```sql
+WITH semantic AS (
+    SELECT id, row_number() OVER (ORDER BY embedding <=> %(vec)s) AS rank
+    FROM chunks ORDER BY embedding <=> %(vec)s LIMIT 40
+), keyword AS (
+    SELECT id, row_number() OVER (ORDER BY ts_rank(content_tsv, query) DESC) AS rank
+    FROM chunks, websearch_to_tsquery('english', %(text)s) query
+    WHERE content_tsv @@ query LIMIT 40
+)
+SELECT id, sum(1.0 / (60 + rank)) AS score
+FROM (SELECT * FROM semantic UNION ALL SELECT * FROM keyword) both_lists
+GROUP BY id ORDER BY score DESC LIMIT 10;
+```
+
+Read it from top to bottom: first the 40 best by meaning with their place, then up to 40 by words with their place. Then each place is turned into points, where a better place gives more points. Whoever appears in both lists collects points twice.
+
+### 7. Consistency: everything or nothing
+
+A document is updated. The old chunks must go, and the new ones must come in. If your program crashes in between, the document is half gone.
+
+PostgreSQL has **transactions** for this:
+
+```sql
+BEGIN;
+DELETE FROM chunks WHERE doc_id = 'leave-policy';
+INSERT INTO chunks (tenant_id, doc_id, content, embedding) VALUES (...);
+COMMIT;
+```
+
+Until `COMMIT`, everyone sees the old state, and after it the new one. There's nothing in between. Most special vector databases can't do this. It's one of the quiet but great advantages of PostgreSQL.
+
+### 8. How much memory do I need?
+
+The HNSW index should fit into the memory. Otherwise, PostgreSQL has to read from the disk with each jump, and a search of 10 milliseconds takes several hundred.
+
+A calculation: one million chunks with 1,024 dimensions are about 4 GB of numbers. With the network, it's more. For five million, you should therefore plan for well over 20 GB.
+
+If it gets too large, there's `halfvec`. It stores each number with half the precision and needs half the space. The results are nearly always just as good. For larger collections, this is a sensible first step.
+
+### 9. Aurora: writing and reading separately
+
+An Aurora database has one server that writes (**writer**), and up to 15 that only read (**readers**). All use the same storage.
+
+That's how you solve the problem from Part A. Your orders run on the writer. The vector search runs on a reader. If many people search, the orders don't get slower. In your code, these are simply two different addresses.
+
+### 10. Aurora Serverless: paying for what you use
+
+Instead of choosing a fixed server size, you can let the size grow and shrink with the load. This is measured in **ACUs**. One ACU has about 2 GB of memory. You set a lower and an upper limit. (Until April 2026, this was called "Aurora Serverless v2". You'll still see the old name in many texts.)
+
+You can also set the lower limit to 0. Then the database pauses if nobody uses it, and you pay only for storage. When the next request comes, it needs some seconds to wake up. That's perfect for learning and tests. In production, choose a higher lower limit, also so that the index stays in the memory.
+
+### 11. Connections: the problem with Lambda
+
+Each connection to PostgreSQL takes up memory on the server, and the number is limited. If 500 Lambda functions start at the same time and each opens its own connection, the database rejects new ones.
+
+**RDS Proxy** stands in between. It keeps a small number of connections open and shares them among many callers. Alternatively, there's the **Data API**, with which you send SQL over HTTPS without having a permanent connection. Bedrock Knowledge Bases uses exactly this.
+
+### 12. Protection within the database: row-level security
+
+You already know the rule: never forget the filter by customer. PostgreSQL offers an additional safety net. With **row-level security**, you store the rule in the database itself: "Each connection sees only the rows of its customer." Even if a programmer forgets the `WHERE`, no other rows appear.
+
+One detail matters: the owner of a table and administrators normally get around this rule. So your application must connect as a normal user with few rights.
+
+### 13. Using it with a Knowledge Base
+
+If you don't want to write the pipeline yourself, Bedrock Knowledge Bases can use your Aurora database as storage (Topic 13). You prepare a table with columns for the ID, vector, text and metadata, and store a database user in Secrets Manager. The Knowledge Base does the rest. The advantage: you can also query the same table with SQL.
+
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> Official diagrams are on the linked pages; diagrams here are Mermaid.
+> These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
 
-### Diagram 1: One database for app data and vectors
+### Diagram 1: One database for everything
 
 ```mermaid
 flowchart LR
-    APP["FastAPI app"] -->|"SQL (asyncpg / psycopg)"| W["Aurora writer<br/>orders, users, docs, chunks(embedding)"]
-    APP -->|"vector + filter queries"| R1["Aurora reader 1"]
-    APP --> R2["Aurora reader 2"]
-    W --> ST[("Aurora storage<br/>6 copies across 3 AZs")]
-    R1 --> ST
-    R2 --> ST
-    ING["Ingestion Lambda"] -->|"embed with Titan, INSERT"| W
+    APP["Your application"] -->|"orders, changes"| W["Writer"]
+    APP -->|"search"| R["Reader"]
+    ING["Lambda: creates embeddings"] --> W
+    W --> ST[("Common storage<br/>6 copies in 3 zones")]
+    R --> ST
 ```
 
 Official reference: [Using Aurora PostgreSQL as a Knowledge Base for Amazon Bedrock](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraPostgreSQL.VectorDB.html)
 
-**Explanation:** writes go to the writer; vector searches can be served by readers sharing the same storage volume, so search load doesn't slow transactions.
+**How to read it:** the application has two ways. What changes something goes up to the writer. What only searches goes to the reader. Both see the same data, with a delay of usually only milliseconds.
 
-### Diagram 2: Choosing an index
+### Diagram 2: Which index do I need?
 
 ```mermaid
 flowchart TD
-    S{"How many vectors per query scope?"} -->|"< ~50k or small partitions"| N["No index: parallel sequential scan<br/>(100% recall)"]
-    S -->|"Large and changing"| H["HNSW<br/>(m, ef_construction, hnsw.ef_search)"]
-    S -->|"Large, mostly static, batch rebuilds"| I["IVFFlat<br/>(lists, ivfflat.probes)"]
-    H --> F{"Selective filters?"}
-    F -->|"yes"| IT["Iterative scans (pgvector 0.8.0),<br/>partial indexes or partitions"]
+    S{"How many rows does<br/>one query look at?"} -->|"up to about 50,000"| N["No vector index<br/>exact and simple"]
+    S -->|"more, and data changes"| H["HNSW"]
+    S -->|"more, but data hardly changes"| I["IVFFlat"]
+    H --> F{"With a filter such<br/>as tenant_id?"}
+    F -->|"yes"| IT["Switch on the iterative scan,<br/>or divide the table"]
+    F -->|"no"| OK["Done"]
 ```
 
 Official reference: [Running pgvector in production on Amazon Aurora PostgreSQL (AWS Database blog)](https://aws.amazon.com/blogs/database/running-pgvector-in-production-on-amazon-aurora-postgresql/)
 
-**Explanation:** the right index depends on dataset size, change rate and filters; small scopes don't need an ANN index at all.
+**How to read it:** the first question isn't how large the table is, but how many rows **one query** has to look at. With ten million rows from 2,000 customers, there are only 5,000 per customer, and no vector index is needed at all.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-An online electronics retailer keeps 2 million products, inventory and prices in Aurora PostgreSQL. They want semantic product search ("budget laptop for video editing") that only returns **in-stock** items **within the user's price range**, plus a RAG assistant answering questions from product manuals, all consistent with live inventory.
+An online shop for electronics has two million products in Aurora PostgreSQL. Customers should be able to search in normal language: "cheap laptop for video editing". The shop should show only products that are in stock and fit the price. In addition, an assistant should answer questions from the operating instructions.
 
-### Services involved
-
-Aurora PostgreSQL (Aurora Serverless) with pgvector 0.8.0, Titan Text Embeddings V2, Bedrock Converse, Lambda (embedding on product changes via a queue), RDS Proxy, Secrets Manager, ECS FastAPI service, CloudWatch / Performance Insights.
-
-### Architecture
+### The design
 
 ```mermaid
 flowchart TB
-    ADM["Catalogue updates"] --> W["Aurora writer: products(embedding halfvec(1024)), inventory, manual_chunks"]
-    W -->|"outbox table → SQS"| L["Lambda: re-embed changed products"]
-    L -->|"Titan Embeddings"| BR["Bedrock"]
-    L --> W
-    U["Shopper"] --> API["FastAPI on ECS"]
-    API -->|"RDS Proxy"| RD["Aurora reader"]
-    RD -->|"SQL: vector ORDER BY + JOIN inventory + price filter"| RES["Top products"]
-    API -->|"manual chunks → Converse"| BR
+    ADM["New or changed product"] --> W["Aurora writer"]
+    W -->|"what has changed?"| Q["Queue"] --> L["Lambda"]
+    L -->|"text"| T["Titan"]
+    T -->|"vector"| L
+    L -->|"saves the vector"| W
+    U["Customer searches"] --> API["FastAPI"]
+    API -->|"one SQL query:<br/>similar + in stock + price"| R["Aurora reader"]
 ```
 
-### Flow
+### Building it, decision by decision
 
-1. Product created/updated → transaction writes product row and an outbox event → Lambda embeds name + description + specs → updates the `embedding` column.
-2. Search: API embeds the query, runs one SQL statement joining `products` with `inventory` (in stock) and price range, ordered by cosine distance, with iterative scans enabled.
-3. Assistant: retrieves manual chunks for the chosen product (filter by `product_id`), calls Converse.
+**First: a separate vector database or pgvector?** Two million vectors are no problem for pgvector. Price and stock are in the same database and change constantly. The decision is clear.
 
-### Why this design
+**Second: what do you turn into a vector?** The product name alone is too little: "ProBook X15 G4" says nothing about video editing. So the team combines the name, category, description and the most important technical data into one text. And because the descriptions often contain only numbers, a small LLM writes two sentences for each product: "Suitable for video editing and 3D because of the dedicated graphics card with 8 GB." This improves the search more than any setting of the index.
 
-Inventory and price filters are live and transactional: no sync lag with a separate vector DB; SQL joins express business rules simply; readers isolate search load; `halfvec` halves memory.
+**Third: how does the vector stay up to date?** When a description changes, the vector has to be calculated again. The application writes the change and, in the same transaction, an entry in a small table: "Product 4711 has changed." A Lambda function works through this list. In this way, no change can be lost. This pattern is called **outbox**. If only the price changes, nothing has to be calculated, because the price isn't in the vector.
 
-### Failure handling
+**Fourth: how does the query look?** It's the one from Part A: sort by similarity, `JOIN` with the stock, limit by price. The team switches on the iterative scan. Without it, a search for "laptop under 25,000" returned only two results, because the most similar ones were all more expensive.
 
-| Failure | Handling |
-|---|---|
-| Embedding Lambda fails | Outbox retries; DLQ; product still searchable by keyword |
-| Filtered search returns too few results | Iterative scans; widen candidates; fallback to keyword |
-| HNSW build slows writer | Build `CONCURRENTLY` off-peak; raise `maintenance_work_mem`; build on a clone and switch |
-| Serverless resume delay | Minimum ACUs > 0 in production |
+**Fifth: what about "cheap"?** The word "cheap" is a meaning that a vector captures only vaguely. A small model reads the question and turns it into a filter: `max_price: 40000`. The rest, "laptop for video editing", is searched by meaning. This division, **hard facts into the `WHERE`, soft wishes into the vector**, is the most important idea in this design.
 
-### Security and performance
+### What can go wrong
 
-IAM DB auth or Secrets Manager credentials via RDS Proxy; least-privilege DB roles (app read-only on readers); KMS encryption; Performance Insights to watch vector query load.
+**The index is built during the day, and the shop becomes slow.** Building needs a lot of computing power, and without the addition `CONCURRENTLY`, the table can't be changed during it. So it's built at night with `CREATE INDEX CONCURRENTLY`.
+
+**After a year, the search is slower.** The index no longer fits into the memory. The team changes to `halfvec` and has room again.
+
+**The Lambda function fails for a day.** New products don't have a vector yet. They don't appear in the search for meaning, but do in the word search. An alarm reports when the list of open changes gets too long.
+
+---
 
 ---
 
@@ -552,66 +607,53 @@ Cosine distances and `ts_rank` values are on different, query-dependent scales; 
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### What to do in real projects
 
-- pgvector 0.8.0+ on a supported Aurora version; HNSW with tuned `ef_search`; iterative scans for filtered queries.
-- Readers for search traffic; RDS Proxy; least-privilege DB roles; RLS for tenant safety.
-- Migrations for schema/index changes; `CREATE INDEX CONCURRENTLY`.
-- Memory-resident index sizing; `halfvec`/quantisation when needed; partition large multi-tenant tables.
-- Monitor recall (vs exact on samples), p95 latency, buffer cache hit ratio.
+- Always use placeholders for values in SQL, and never put user input directly into the text. Otherwise, you open the door to **SQL injection**.
+- Send searches to a reader.
+- Use a database user that may only do what the application needs.
+- Put the database in a private subnet without a public address.
+- Store the login in Secrets Manager, or use IAM authentication.
+- Build large indexes with `CONCURRENTLY` and at night.
+- Fill the table first, then create the index. This is much faster than the other way round.
 
-### Security vulnerabilities
+### Finding out why a query is slow
 
-| Risk | Prevention |
+1. Write `EXPLAIN ANALYZE` in front of it.
+2. Do you see `Seq Scan`? The index isn't being used. Check the operator, `LIMIT` and whether the index exists at all.
+3. Do you see the index, but it's still slow? It probably doesn't fit into the memory. Look at the size with `pg_relation_size`, and compare it with the memory of the server.
+4. Is it only slow at times? Look at what else is running on the server at that moment.
+
+### When something doesn't work
+
+| What you notice | What to check |
 |---|---|
-| SQL injection in search endpoints | Parameterised queries only |
-| Cross-tenant data access | Server-side tenant from auth + RLS policies |
-| Leaked DB passwords | Secrets Manager rotation, IAM auth |
-| Public database | Private subnets, SG rules, no public access |
+| `type "vector" does not exist` | `CREATE EXTENSION vector` is missing in this database |
+| `expected 1024 dimensions, not 512` | The column and the model don't match |
+| Fewer results than `LIMIT` | Filter with HNSW. Switch on the iterative scan, or increase `ef_search` |
+| Results are strange or random | Sorted in the wrong direction, or different models |
+| `too many connections` | Use RDS Proxy or fewer simultaneous Lambda functions |
+| Timeout when connecting | Security group on port 5432, or a wrong subnet |
+| The first request takes many seconds | Aurora Serverless is waking up from 0 |
+| Building the index takes hours | Increase `maintenance_work_mem`, use a larger server for a short time |
 
-### Performance and scalability
-
-Index in memory; tune `m`/`ef_construction`/`ef_search`; batch inserts; vacuum regularly (HNSW churn); scale readers; partition by tenant/time.
-
-### Common mistakes
-
-Operator/opclass mismatch; forgetting `register_vector`; giant HNSW builds on the writer at peak; no connection pooling with Lambda; ignoring filtered-search recall.
-
-### Troubleshooting
-
-| Symptom | Check |
-|---|---|
-| Slow queries | `EXPLAIN`: index used? ef_search too high? index not in memory? |
-| Recall low | ef_search, iterative scans, index type, embedding consistency |
-| Writer CPU high | Index builds, ingestion bursts, search traffic not on readers |
-| Connection errors | Pool size, RDS Proxy, max_connections |
-
-### Fault tolerance
-
-Aurora storage spans 3 AZs; add a reader in another AZ for fast failover; automated backups and PITR; Global Database for cross-Region DR (Topic 41).
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. pgvector adds `vector`/`halfvec`/`bit` types, distance operators and HNSW/IVFFlat indexes.
-2. Aurora versions 17.4+/16.8+/15.12+/14.17+/13.20+ support pgvector 0.8.0 (iterative scans).
-3. Operator must match index opclass (`<=>` ↔ `vector_cosine_ops`).
-4. HNSW default; IVFFlat for static data; no index for small scopes.
-5. Hybrid search: `tsvector` + vectors fused with RRF in SQL.
-6. Readers, RDS Proxy, Secrets Manager/IAM auth, RLS for production.
+1. pgvector adds a column type for vectors to PostgreSQL. You search with `ORDER BY ... <=> ... LIMIT`.
+2. The great advantage is that vectors, prices, stock and permissions are in one database, and you can combine them with `JOIN` and `WHERE`.
+3. The operator in the query must match the index. `EXPLAIN` shows you whether the index is used.
+4. HNSW is the default. With few rows per query, you need no vector index at all.
+5. With filters, too few results may come back. The iterative scan solves this.
+6. The index should fit into the memory. `halfvec` halves the size.
+7. Hard facts belong in the `WHERE`, and the meaning in the vector.
 
-**Key terminology:** pgvector, vector(n), halfvec, HNSW, IVFFlat, ef_search, probes, opclass, iterative scan, tsvector, RRF, Aurora Serverless, ACU, RDS Data API, RDS Proxy.
-
-**Interview concepts:** pgvector vs dedicated vector DB, HNSW vs IVFFlat, filtered search recall, hybrid search in SQL.
-
-**Real-world takeaway:** if your data is already in Postgres, pgvector lets you add semantic search with joins and transactions and no new system.
-
-**Common mistakes:** opclass mismatch, missing extension, filter recall issues, no pooling.
-
-**Production considerations:** readers, memory sizing, iterative scans, least privilege, monitoring.
+**What a real AI Engineer takes away:** first look at where the data already is. If it's in PostgreSQL, you can build a very good search with a single additional column. You don't need a new system for that.
 
 **Next topic:** [Topic 19: Embeddings, Semantic Search, Hybrid Search and Reranking](19-retrieval-techniques.md)
 

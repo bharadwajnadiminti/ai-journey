@@ -6,108 +6,84 @@
 
 ## PART A: Topic Overview
 
-### 1. What is the OpenSearch vector engine?
+### What OpenSearch is, explained from scratch
 
-**Amazon OpenSearch Service** is AWS's managed version of OpenSearch, an open-source search and analytics engine (a fork of Elasticsearch). Its **k-NN / vector search** features let you store embeddings in a `knn_vector` field and find the nearest vectors quickly, while still offering classic **keyword (BM25) search**, filters and aggregations. That combination makes it one of the most common vector databases for RAG on AWS.
+In Topic 12, you turned texts into vectors. Now you have a million of them, and with each question, you need the ten most similar ones, within a fraction of a second. You could compare the question with every single vector. With a million, this takes too long, and with 40 million, it's hopeless. You need a database that's built for it.
 
-It comes in two deployment options:
+**OpenSearch** is a search engine. Companies have used it for years to search through products, logs and documents. You enter words, and it finds the texts in which they appear, sorted by how well they fit. It's open source and was created from Elasticsearch. **Amazon OpenSearch Service** is the version that AWS runs for you.
 
-| Option | What it is |
-|---|---|
-| **OpenSearch Service managed domains (clusters)** | You choose instance types, node counts, storage; full control of plugins and tuning |
-| **OpenSearch Serverless** (vector search collection type) | No clusters to size; capacity in OpenSearch Compute Units (OCUs) scales automatically. Since late 2026 there are two architectures: **Classic** (minimum capacity always billed) and **NextGen** (console default; compute and storage decoupled, compute scales to zero when idle) |
+A few years ago, it learned something new: it can also store vectors and search for similar ones. So it can do two things in one system:
 
-Analogy: a huge library with two catalogues in one system. The old card catalogue finds books by exact words in the title (keyword search). The new "similar books" map finds books by meaning (vector search). OpenSearch lets a librarian use both catalogues at once and merge the results (hybrid search).
+- **Search for words:** "Find texts with `E-4012`."
+- **Search for meaning:** "Find texts that say something similar to this question."
 
-### 2. Why is it important for an AI engineer?
+And it can combine both in one request. That's the main reason why it's so popular for RAG.
 
-- It's the default vector store for Bedrock Knowledge Bases (quick create).
-- It's the go-to choice when you need **hybrid search** (keyword + vector) with filters at scale.
-- Many enterprises already run OpenSearch/Elasticsearch for logs and search, so adding vectors is natural.
-- Interviewers ask about HNSW, k-NN parameters, hybrid scoring and Serverless vs managed trade-offs.
+### Why you need both kinds of search
 
-### 3. What problem does it solve?
+Take a question from technical support: "What does error E-4012 mean when uploading?"
 
-| Problem | OpenSearch answer |
-|---|---|
-| Find semantically similar chunks among millions in milliseconds | Approximate k-NN (HNSW/IVF via Faiss or Lucene engines) |
-| Pure vector search misses exact codes/names | BM25 keyword search + **hybrid query** with score normalisation |
-| Restrict results by tenant, date, department | Filters on metadata fields during k-NN search |
-| Scale and HA without running servers | Serverless collections or multi-AZ managed domains |
-| Memory cost of billions of vectors | Quantisation (fp16, byte, binary) and disk-based vector search on managed domains |
+The search for meaning understands "problem when uploading" and finds many texts about upload problems. But E-4012 means nothing to it. It may put the page about E-4015 at the top, because it's worded similarly.
 
-### 4. Where is it used?
+The word search finds exactly the page with `E-4012`. But if someone asks, "Why can't I send my file?", it finds nothing, because the document says "upload" and not "send".
 
-RAG retrieval, semantic product search, hybrid enterprise search, recommendations, duplicate detection, log/semantic analytics, and as the memory store for agents.
+Together, they cover both cases. This is called **hybrid search**. Real users ask both kinds of questions, often in the same sentence.
 
-### 5. Why do organisations choose it?
+### Two ways to use it
 
-Mature full-text search plus vectors in one engine, horizontal scaling, rich filtering, managed security (IAM, VPC, encryption, fine-grained access control), and native integration with Bedrock Knowledge Bases.
+**Managed clusters (domains).** You choose the number and size of the servers. You have full control, and you're responsible for choosing them sensibly. You pay for as long as they run.
 
-### 6. Advantages and limitations
+**OpenSearch Serverless.** You only create a **collection** and don't think about servers. AWS adjusts the capacity automatically.
 
-| Advantages | Limitations |
-|---|---|
-| Hybrid search, filters, aggregations in one query | More concepts to learn (mappings, engines, shards, pipelines) |
-| Scales to billions of vectors | Managed domains need sizing and ops; HNSW memory heavy |
-| Serverless option (NextGen scales to zero) | Serverless has feature differences vs managed (e.g. no in-cluster ML inference on NextGen vector collections: embed in your app) |
-| Integrated with Bedrock KBs | Classic Serverless has an always-on minimum cost |
-| Open source, portable skills | Eventual consistency: newly indexed docs appear after refresh |
+With Serverless, there's something you must know, or it will cost you money. There are two generations. **Classic**, the older one, always charges a minimum capacity, even if nobody searches. **NextGen**, the newer one and now the default on the console, can switch off its computing power after about ten minutes without use. You then pay only for storage. The first search after such a break takes some seconds longer.
 
-### 7. When to choose OpenSearch vs alternatives
+Many tutorials on the internet still show Classic. If you follow one and forget to delete the collection, you'll see it on your bill.
 
-| Need | Choose |
-|---|---|
-| Hybrid keyword + vector search with heavy filtering, high QPS | **OpenSearch** |
-| Already on PostgreSQL, moderate scale, want SQL joins and transactions | Aurora PostgreSQL + pgvector (Topic 18) |
-| Very large, low-cost vector storage with relaxed latency | Amazon S3 Vectors |
-| Graph relationships + vectors | Neptune Analytics |
-| Tiny dataset/prototype | In-memory (FAISS, LangChain InMemoryVectorStore) |
+### When something else is better
+
+OpenSearch is powerful, but it's another system that you have to understand, secure and pay for. If you already have a PostgreSQL database and a few million vectors, pgvector is usually simpler (Topic 18). If you have huge amounts of vectors but few questions, S3 Vectors is cheaper (Topic 4). For a first test with 1,000 texts, the memory of your program is enough.
+
+Take OpenSearch when you need word search and meaning together, with many filters, large amounts and many users.
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. Core terminology
+## PART B: Important Concepts, Explained One at a Time
 
-| Term | Meaning |
-|---|---|
-| **Domain** | A managed OpenSearch cluster |
-| **Collection** | Serverless grouping of indexes (types: search, time series, vector search) |
-| **Index** | Like a table: documents with a mapping (schema) |
-| **Mapping** | Field types: `text`, `keyword`, `integer`, `date`, `knn_vector` |
-| **Shard / replica** | Partitions of an index and their copies (managed domains) |
-| **`knn_vector`** | Field type for embeddings with `dimension` and a `method` |
-| **Engine** | Library implementing ANN: `faiss` (recommended in most cases) or `lucene` (older `nmslib` deprecated) |
-| **Space type** | Distance: `l2`, `cosinesimil`, `innerproduct` |
-| **OCU** | OpenSearch Compute Unit (Serverless capacity) |
-| **Search pipeline** | Processors applied at query time (e.g. score normalisation for hybrid) |
+### 1. An index is like a table
 
-### 2. ANN algorithms
+If you come from the world of SQL, this comparison helps: an **index** in OpenSearch corresponds to a table. A **document** corresponds to a row. It's a JSON object with several fields.
 
-| Algorithm | How it works | Pros | Cons |
-|---|---|---|---|
-| **HNSW** (Hierarchical Navigable Small World) | Multi-layer graph; search hops from coarse to fine layers | High recall, low latency, no training | Memory heavy; slower builds |
-| **IVF** (Inverted File) | Clusters vectors; searches nearest clusters | Less memory, good for huge sets | Needs training; tuning `nlist`/`nprobes` |
-| Exact (script score / brute force) | Compares with every vector | Perfect recall | Slow at scale; OK after strict filters |
+In a RAG system, one document is usually **one chunk**, not a whole PDF:
 
-HNSW parameters:
+```json
+{
+  "text": "Error E-4012 appears when the file is larger than 100 MB ...",
+  "embedding": [0.021, -0.043, 0.008],
+  "tenant_id": "acme",
+  "doc_id": "upload-guide-v3",
+  "updated": "2026-11-02"
+}
+```
 
-| Parameter | Effect | Trade-off |
-|---|---|---|
-| `m` | Links per node | Higher = better recall, more memory |
-| `ef_construction` | Candidates during build | Higher = better graph, slower indexing |
-| `ef_search` | Candidates during query | Higher = better recall, slower queries |
+(The vector is shortened here. In reality, it has 1,024 numbers.)
 
-### 3. Index mapping example
+### 2. The mapping: what kind of field is it?
+
+In a table, you say which type each column has. In OpenSearch, this is called a **mapping**. Three types are important for you:
+
+- `text`: is broken down into words, so that you can search for single words in it.
+- `keyword`: stays as it is. This is for things that you compare exactly, such as a customer ID.
+- `knn_vector`: a vector.
 
 ```json
 {
   "settings": {"index.knn": true},
   "mappings": {"properties": {
     "text":      {"type": "text"},
-    "doc_id":    {"type": "keyword"},
     "tenant_id": {"type": "keyword"},
+    "doc_id":    {"type": "keyword"},
     "updated":   {"type": "date"},
     "embedding": {"type": "knn_vector", "dimension": 1024,
                   "method": {"name": "hnsw", "space_type": "cosinesimil", "engine": "faiss",
@@ -116,157 +92,214 @@ HNSW parameters:
 }
 ```
 
-The `dimension` must equal the embedding model's output (Titan V2 default 1,024).
+The number `1024` must match your embedding model exactly. If your model returns 512 numbers, OpenSearch rejects the document.
 
-### 4. Query types
+A frequent mistake is to store `tenant_id` as `text`. It's then broken into parts, and the filter finds "acme-india" also when you search for "acme". For IDs, always use `keyword`.
 
-| Query | Purpose |
-|---|---|
-| `knn` | Vector similarity: `{"knn": {"embedding": {"vector": [...], "k": 10, "filter": {...}}}}` |
-| `match` / `multi_match` | BM25 keyword search |
-| `bool` + `filter` | Exact constraints (tenant, date) |
-| `hybrid` | Runs several sub-queries (e.g. match + knn); a **search pipeline** normalises and combines scores |
+The other settings under `method` are explained in the next section.
 
-### 5. Hybrid search and score normalisation
+### 3. How it finds similar vectors so quickly: HNSW
 
-BM25 scores (unbounded) and vector scores (0–1-ish) are on different scales. A **normalization processor** in a search pipeline rescales each sub-query's scores (e.g. `min_max`) and combines them (e.g. weighted `arithmetic_mean`, weights like 0.3 keyword / 0.7 vector). Alternatively, **Reciprocal Rank Fusion (RRF)** combines by rank instead of score (supported in recent OpenSearch versions).
+You often hear this abbreviation in interviews. It stands for Hierarchical Navigable Small World. The idea is easier than the name.
 
-### 6. Filtering strategies
+Imagine a social network. You want to reach a person whom you don't know. You ask the friend who's closest to them. This friend asks one of their friends who's even closer. After a few steps, you've arrived, although you've spoken to only a tiny fraction of all people.
 
-| Strategy | Behaviour | Risk |
-|---|---|---|
-| Efficient filtering in k-NN (filter inside the `knn` clause) | Engine applies filter during/around ANN search | Recommended for most cases |
-| Post-filtering (bool filter after knn) | k results found first, then filtered | May return fewer than k results |
-| Exact search after strict filter | Brute force on the small filtered set | Fine when filter is very selective |
+HNSW connects each vector with its most similar neighbours. The search begins at some point, looks at its neighbours, jumps to the one most similar to the question, and repeats this until no neighbour is better.
 
-### 7. Memory and quantisation (managed domains)
+In order not to take thousands of small steps, there are several **levels**. At the top, there are only a few vectors with long connections. There, you quickly get to the right area. Below, there are more and more, and the search becomes more precise. In the lowest level, all vectors are present.
 
-Approximate memory for HNSW float32 ≈ `1.1 × (4 × dimension + 8 × m) × number_of_vectors` bytes.
+The result: instead of ten million comparisons, a few hundred or thousand are enough.
 
-Example: 10 million vectors × 1,024 dims, m = 16 → about 1.1 × (4,096 + 128) × 10M ≈ 46 GB of native memory for graphs (plus replicas).
+The price is that the search doesn't look everywhere. It might miss the very best match. That's why it's called **approximate** search. In practice, it finds, for example, 97 of the 100 best ones. For RAG, that's enough.
 
-| Technique | Saving | Cost |
-|---|---|---|
-| fp16 / byte quantisation | 2× / 4× less memory | Small recall loss |
-| Binary quantisation | Up to 32× | Larger recall loss; rescoring helps |
-| Disk-based vector search (`on_disk` mode with compression) | Much lower memory; vectors on disk, rescoring | Higher latency |
-| Smaller embedding dimension | Proportional | Re-embed; possible quality loss |
+### 4. Three adjusting screws
 
-### 8. Security
+**`m`**: how many neighbours each vector is connected to. More connections make the search more reliable but need more memory.
 
-| Layer | Managed domain | Serverless |
-|---|---|---|
-| Network | VPC access or public with policies | Network policies (public or VPC endpoint) |
-| Encryption at rest | KMS | Encryption policies (AWS-owned or customer managed KMS key) |
-| AuthN/AuthZ | IAM (SigV4), fine-grained access control (users, roles, document/field-level security) | **Data access policies** mapping IAM principals to collections/indexes |
-| Signing service name | `es` | `aoss` |
+**`ef_construction`**: how carefully the connections are chosen when building. A higher value makes the index better and the building slower.
 
-### 9. Cost model
+**`ef_search`**: how many candidates are looked at during a search. A higher value finds more and takes longer.
 
-| Option | Cost drivers |
-|---|---|
-| Managed domain | Instance hours (data + master nodes), EBS storage, UltraWarm/cold storage, data transfer |
-| Serverless Classic | Indexing + search OCU-hours with minimum capacity, storage |
-| Serverless NextGen | Indexing and search OCU-hours billed independently (scale to zero after ~10 idle minutes), storage, GPU acceleration line item for vector index builds |
+The first two are set when creating the index. You can change the third later. Begin with the default values. Only when you've **measured** that good results are missing, increase `ef_search`.
 
-### 10. Managed domain vs Serverless
+There's another procedure called **IVF**. It sorts vectors into groups and searches only the most promising ones. It needs less memory but must first be trained with data. HNSW is the usual choice.
 
-| | Managed domain | Serverless |
-|---|---|---|
-| Capacity planning | You size instances/shards | Automatic |
-| Control and plugins | Full (ML Commons, custom settings) | Limited, curated |
-| Idle cost | Instances always billed | Classic: minimum OCUs; NextGen: compute to zero |
-| Best for | Large, steady, highly tuned workloads | Spiky/unpredictable or quick-start workloads, Bedrock KBs |
+### 5. A search for meaning
+
+This is what a request looks like. You send the vector of the question and say how many results you want:
+
+```json
+{
+  "size": 10,
+  "query": {
+    "knn": {
+      "embedding": {
+        "vector": [0.021, -0.043, 0.008],
+        "k": 10,
+        "filter": {"term": {"tenant_id": "acme"}}
+      }
+    }
+  }
+}
+```
+
+Look at where the `filter` is: **inside** the `knn` part. This is important, and the next section explains why.
+
+### 6. Filtering: before or after?
+
+You want the ten best results from the customer "acme". There are two ways, and one of them is a trap.
+
+**Afterwards:** first, you look for the ten most similar vectors among **all** customers. Then you throw away those that don't belong to acme. Perhaps only one remains, or none at all. The user sees an empty result, although acme has good documents.
+
+**During the search:** OpenSearch considers the filter while searching, and returns ten results that all belong to acme.
+
+If you write the filter inside the `knn` part, the second happens. If you write it outside, you get the first. The mistake is mean, because it doesn't show up in small tests with one customer. It only appears in production with 800.
+
+### 7. The word search: BM25
+
+The classic search is sorted by a formula called **BM25**. You don't need to know the formula, but you should know the three ideas behind it:
+
+- A text in which the word appears several times fits better. But ten times isn't ten times as good as once.
+- **Rare** words count more. "E-4012" says a lot. "The" says nothing.
+- In a short text, a match counts more than in a long one.
+
+It works without a model, costs little, and you can explain why a result was found. Don't underestimate it.
+
+### 8. Hybrid search: combining two lists
+
+Both searches return a list with scores. How do you make one list out of them?
+
+You can't simply add the scores. BM25 gives values such as 14.2 or 27.8. The vector search gives something between 0 and 1. The word search would always win.
+
+There are two solutions:
+
+**Normalising.** The scores in both lists are converted to the range from 0 to 1. Then you add them with weights, for example 30 percent words and 70 percent meaning. In OpenSearch, a **search pipeline** does this.
+
+**Counting by rank.** You ignore the scores and look only at the place. Whoever is near the top in both lists wins. This is called **Reciprocal Rank Fusion (RRF)**. It needs hardly any adjusting and is a good starting point.
+
+Topic 19 goes into this in more detail.
+
+### 9. The memory: why vectors become expensive
+
+For a fast search, the HNSW network should be in the main memory. Let's calculate how large it is. Rule of thumb for each vector: 1.1 × (4 × dimensions + 8 × m) bytes.
+
+With 1,024 dimensions and m = 16, that's about 4.6 KB. With 10 million vectors, it's about 46 GB. And for safety, you want a second copy, so 92 GB. Servers with this much memory cost several hundred dollars a month or more.
+
+You can reduce it by storing the numbers less precisely (**quantisation**): with half precision, half is enough, and with one byte per number, a quarter. The results become slightly worse. You can also use fewer dimensions or keep a part on disk.
+
+With Serverless, you don't have to calculate this yourself. But you pay for it, too.
+
+### 10. Who may access it?
+
+With **Serverless**, three things must be right, and beginners almost always forget one:
+
+- **Network policy:** from where may the collection be reached, from the internet or only through a private endpoint?
+- **Data access policy:** which IAM role may read or write which index? This is a separate rule **in OpenSearch**.
+- **IAM policy:** the role additionally needs `aoss:APIAccessAll`.
+
+So even an administrator gets a `403` if they aren't named in the data access policy.
+
+Another trap: requests must be signed, and the signature contains the name of the service. For managed clusters, it's `es`, and for Serverless `aoss`. With the wrong one, you also get `403`.
+
+### 11. New data isn't visible immediately
+
+If you store a document, it doesn't appear in the search right away. OpenSearch collects changes and makes them visible at intervals. With managed clusters, this is often about one second, and with Serverless, it can take longer, up to a minute.
+
+For RAG, this doesn't matter. But if your test stores a document and searches for it immediately, it will fail, although everything is right.
+
+### 12. Aliases: changing the index without interruption
+
+You want to use a new embedding model or divide differently. For this, all vectors have to be calculated again. This takes hours. Should your application be offline during that time?
+
+No. With managed clusters, your application doesn't search in `docs-v1` directly but in an **alias**, a second name such as `docs-current`. In the background, you build `docs-v2`, test it, and then let the alias point to it. The change takes a moment. If something is wrong, you point it back. On Serverless, check whether your collection supports aliases. If not, you do the same with a setting in your application (Topic 25).
+
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> Official diagrams are on the linked pages; diagrams here are Mermaid.
+> These are Mermaid diagrams, which GitHub draws for you. The official page for each one is linked underneath it.
 
-### Diagram 1: HNSW search intuition
+### Diagram 1: The search jumps from level to level
 
 ```mermaid
 flowchart TB
-    subgraph L2["Layer 2 (few nodes, long links)"]
-        A2(("entry")) --> B2(("n7"))
+    subgraph L2["Top level: few vectors, long jumps"]
+        A(("start")) --> B(("7"))
     end
-    subgraph L1["Layer 1 (more nodes)"]
-        B1(("n7")) --> C1(("n12")) --> D1(("n30"))
+    subgraph L1["Middle level: more vectors"]
+        B1(("7")) --> C1(("12")) --> D1(("30"))
     end
-    subgraph L0["Layer 0 (all vectors, short links)"]
-        D0(("n30")) --> E0(("n31")) --> F0(("n33 ✓ nearest"))
+    subgraph L0["Lowest level: all vectors, small steps"]
+        D0(("30")) --> E0(("31")) --> F0(("33: most similar"))
     end
-    B2 -.descend.-> B1
-    D1 -.descend.-> D0
+    B -.->|"go down"| B1
+    D1 -.->|"go down"| D0
 ```
 
 Official reference: [Approximate k-NN search (OpenSearch documentation)](https://docs.opensearch.org/docs/latest/vector-search/vector-search-techniques/approximate-knn/)
 
-**Explanation:** search starts at the sparse top layer, jumps close to the target quickly, then refines in denser layers, which is why HNSW is fast without comparing against every vector.
+**How to read it:** the numbers are the names of vectors. With only five jumps, the search arrived at number 33, without comparing all the others.
 
-### Diagram 2: Hybrid search pipeline
+### Diagram 2: Two searches, one list
 
 ```mermaid
 flowchart LR
-    Q["Query: 'error E-4012 when uploading'"] --> K["BM25 match on text<br/>(finds exact 'E-4012')"]
-    Q --> EMB["Embed query (Titan)"] --> V["k-NN on embedding<br/>(finds 'upload fails' docs)"]
-    K --> N["Search pipeline:<br/>normalise (min_max) + combine (0.3 / 0.7)"]
+    Q["Error E-4012<br/>when uploading"] --> K["Word search<br/>finds E-4012 exactly"]
+    Q --> E["Titan"] --> V["Search for meaning<br/>finds upload problems"]
+    K --> N["Bring the scores<br/>to one scale"]
     V --> N
-    N --> R["Top-k hybrid results → reranker → LLM"]
+    N --> R["One common list"]
 ```
 
 Official reference: [The next generation of Amazon OpenSearch Serverless (AWS Big Data blog)](https://aws.amazon.com/blogs/big-data/the-next-generation-of-amazon-opensearch-serverless-built-from-the-ground-up-for-agents/)
 
-**Explanation:** each sub-query finds different strengths; normalisation puts scores on the same scale before combining.
+**How to read it:** only the lower way needs an embedding. The page that explains E-4012 when uploading is near the top in both lists, and so it comes first in the common one.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-A SaaS company offers an in-app "Ask the docs" assistant for 800 customer tenants. Each tenant uploads its own runbooks and tickets (40 million chunks total). Users search error codes and natural-language questions. Strict tenant isolation, sub-300 ms retrieval, spiky traffic during business hours.
+A software company offers its 800 business customers an assistant: "Ask our documentation." Each customer uploads their own instructions and support cases. In total, that's 40 million chunks. Users look for both error codes and normal questions. No customer may ever see anything belonging to another. A search should take less than 300 milliseconds. During the day, there's a lot of traffic, and at night almost none.
 
-### Services involved
-
-OpenSearch Serverless (NextGen vector search collection), Titan Text Embeddings V2, Bedrock Rerank (in a supported Region) or self-hosted reranker, Bedrock Converse, Lambda ingestion from SQS, S3, IAM data access policies, CloudWatch.
-
-### Architecture
+### The design
 
 ```mermaid
 flowchart TB
-    UP["Tenant uploads to S3 (prefix per tenant)"] --> SQS["SQS"] --> ING["Lambda: parse, chunk, embed"]
-    ING -->|"bulk index (tenant_id field)"| AOSS["OpenSearch Serverless<br/>vector collection"]
-    U["User (JWT: tenant_id)"] --> API["API (ECS/Lambda)"]
-    API -->|"hybrid query + filter tenant_id"| AOSS
-    API --> RR["Rerank top 30 → 5"]
-    API -->|"Converse with 5 chunks"| FM["Bedrock FM"]
-    AOSS -.metrics.-> CW["CloudWatch"]
+    UP["Customer uploads files"] --> SQS["Queue"] --> ING["Lambda: divide,<br/>create embeddings"]
+    ING -->|"writes with tenant_id"| OS["OpenSearch<br/>one index"]
+    U["User, signed in"] --> API["API"]
+    API -->|"hybrid search<br/>+ filter tenant_id"| OS
+    OS -->|"30 candidates"| RR["Sort more precisely"]
+    RR -->|"the best 5"| LLM["LLM answers"]
 ```
 
-### Flow
+### Building it, decision by decision
 
-1. Ingestion Lambda chunks documents, embeds with Titan, bulk-indexes `{text, embedding, tenant_id, doc_id, updated}`.
-2. Query: API takes `tenant_id` from the verified JWT, runs a hybrid query (BM25 + k-NN) with a `tenant_id` filter in both sub-queries.
-3. Reranks 30 candidates to 5, sends them to the LLM, returns answer with citations.
+**First: is OpenSearch the right choice?** The questions contain error codes, so the word search is indispensable. 40 million chunks are a lot. There are many filters and users. All this speaks for OpenSearch.
 
-### Why this design
+**Second: Serverless or your own cluster?** At night, there's hardly any traffic, and nobody in the team has experience with running clusters. So Serverless, in the NextGen version. The team accepts that the first search in the morning is slow, and solves it with a small program that sends a test search at 7:30.
 
-Hybrid handles error codes and paraphrases; filter-based tenancy keeps one index manageable for 800 tenants; NextGen scales down overnight; reranking improves precision.
+**Third: one index for everyone or one for each?** 800 separate indexes would be strictly separated but hard to manage, and most would be tiny. So there's one common index with the field `tenant_id` and a filter. Three large customers with special contracts get their own.
 
-### Failure handling
+**Fourth: how do they make sure that nobody forgets the filter?** This is the most dangerous point in the whole design. A single place in the code without the filter, and customer data appears at a competitor. So there's exactly **one** function for searching. It requires the customer ID, takes it from the login and fails if it's missing. Nobody accesses OpenSearch directly. An automatic test stores a secret word for customer A and searches for it as customer B. It must find nothing.
 
-| Failure | Handling |
-|---|---|
-| Bulk indexing throttled (429) | Backoff; SQS buffering; smaller batches |
-| First request after idle is slow (~10 s) | Warm-up query before business hours |
-| Missing tenant filter bug | Centralised query builder with tests; separate index per large tenant |
-| Index mapping wrong dimension | Versioned index templates; alias switch on re-index |
+**Fifth: how do the results get better?** The search returns 30 candidates. A reranker (Topic 19) sorts them more precisely, and only five go to the LLM. This makes the answers better and the prompt shorter.
 
-### Security and performance
+### What can go wrong
 
-Data access policy grants the API role read-only and the ingestion role write on the index only; network policy restricts to VPC endpoint; KMS encryption policy; aliases (`docs-current`) to swap re-built indexes without downtime.
+**A new customer uploads 200,000 documents at once.** OpenSearch answers with `429`, too many requests. The queue holds back the rest, and the function writes in larger packages and waits in between. The other customers don't notice.
+
+**The filter is outside the `knn` part.** Small customers suddenly get no results. The team finds the cause because the test with a small customer fails.
+
+**The company changes the embedding model.** It builds a second index, fills it over two days, compares both with 300 questions and only then switches.
+
+---
 
 ---
 
@@ -542,66 +575,50 @@ Operational overhead and resource usage grow with tenant count (many small index
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### What to do in real projects
 
-- Versioned indexes behind aliases; re-index and switch alias for mapping/model changes.
-- Hybrid search + reranking for RAG; tune weights with evaluation data.
-- Efficient filtering for tenancy/ACLs; identity-derived filters.
-- Capacity limits (max OCU) and alarms; warm-up for scale-to-zero.
-- Snapshots/backups (managed) and IaC for collections and policies.
+- Keep the original texts in S3. Then you can rebuild the index at any time.
+- Give indexes a version number in the name.
+- Use one role for writing and another for reading. The application that answers questions doesn't need to write.
+- Set an upper limit for the capacity (OCU) of Serverless, so that a mistake doesn't become expensive.
+- Write documents in packages (bulk), not one by one.
+- Note with each chunk which embedding model was used.
 
-### Security vulnerabilities
+### How good is your search?
 
-| Risk | Prevention |
+You can check whether the approximate search misses too much. Take 100 questions, search once normally and once precisely by comparing with all vectors. How many of the ten best results are the same? This number is called **recall**. If it's 95 percent or more, the index is fine. If the answers are still bad, the cause lies elsewhere, for example in the way the texts are divided.
+
+### When something doesn't work
+
+| What you notice | What to check |
 |---|---|
-| Public collection with broad data access | VPC endpoints, least-privilege data access policies |
-| Cross-tenant leakage | Mandatory filters, per-tenant indexes, tests |
-| Unencrypted sensitive data | Customer managed KMS keys |
-| Over-privileged app role writing to index | Separate read/write roles |
+| `403 Forbidden` on Serverless | Data access policy, IAM right `aoss:APIAccessAll`, service name `aoss` when signing |
+| Timeout | Network policy or a missing endpoint in the VPC |
+| "Dimension mismatch" when storing | The mapping and the embedding model have different numbers |
+| Fewer results than desired | The filter is applied afterwards instead of in the `knn` part |
+| A document can't be found right after storing | Wait. It isn't visible yet |
+| Codes aren't found | Only the search for meaning is used. Add the word search |
+| The filter finds too much or nothing | The field is `text` instead of `keyword` |
+| The first search in the morning is very slow | NextGen was switched off. Send a test search beforehand |
+| High costs without use | A Classic collection with minimum capacity |
 
-### Performance and scalability
-
-Tune HNSW parameters; quantisation for memory; keep `k` and `size` small; filter early; batch bulk indexing; monitor p95 latency and recall.
-
-### Common mistakes
-
-Wrong signing service; mapping dimension mismatch; post-filtering instead of efficient filtering; no aliases; leaving Classic collections idle; no retrieval evaluation.
-
-### Troubleshooting
-
-| Symptom | Check |
-|---|---|
-| Good docs missing | Hybrid weights, filters, ef_search, chunking |
-| High latency | k/size, filters, OCU limits, cold start |
-| Indexing slow | Bulk size, refresh interval, GPU acceleration (NextGen), capacity |
-| Costs high | Idle Classic collection, over-provisioned domain, unquantised vectors |
-
-### Fault tolerance
-
-Serverless and multi-AZ managed domains replicate data across AZs; use snapshots (managed) and keep source data in S3 to rebuild indexes.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. `knn_vector` field + HNSW (Faiss/Lucene) + space type; dimension = model dims.
-2. Hybrid = BM25 + k-NN with normalisation (min-max + weights) or RRF.
-3. Put filters inside the `knn` clause (efficient filtering).
-4. Serverless: Classic (minimum OCUs) vs NextGen (compute scales to zero, ~10 s warm-up); managed domains for full control.
-5. Security: IAM + data access policies (`aoss`), network policies, KMS.
-6. Aliases for zero-downtime re-indexing.
+1. OpenSearch can search for words and for meaning, and combine both.
+2. HNSW connects similar vectors with each other and jumps from neighbour to neighbour. It's very fast and finds almost always the best ones.
+3. The filter belongs inside the vector search. Otherwise, small customers get empty results.
+4. The scores of both searches must be brought to one scale before you combine them, or you count only the ranks.
+5. Serverless Classic always costs money. NextGen can switch off its computing power.
+6. With Serverless, a role needs a right in IAM **and** in the data access policy.
+7. You change the embedding model with a second index that you build next to the first.
 
-**Key terminology:** domain, collection, index, mapping, knn_vector, HNSW, m, ef_search, engine, space type, hybrid query, search pipeline, RRF, OCU, data access policy.
-
-**Interview concepts:** how k-NN works, hybrid scoring, Serverless vs managed, multi-tenancy.
-
-**Real-world takeaway:** OpenSearch shines when you need keyword + vector + filters together at scale.
-
-**Common mistakes:** signing/service errors, dimension mismatch, post-filtering, idle costs.
-
-**Production considerations:** aliases, evaluation, capacity limits, warm-up, least-privilege policies.
+**What a real AI Engineer takes away:** choose OpenSearch because of the combination of words, meaning and filters. And write the search only once in your code, with a filter that nobody can leave out.
 
 **Next topic:** [Topic 18: Amazon Aurora PostgreSQL with pgvector](18-aurora-pgvector.md)
 

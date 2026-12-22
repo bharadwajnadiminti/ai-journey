@@ -6,262 +6,287 @@
 
 ## PART A: Topic Overview
 
-### 1. What are retrieval techniques?
+### Why the search decides everything
 
-Retrieval is the "R" in RAG: given a question, find the few pieces of text that contain the answer. This topic connects the pieces from Topics 12, 17 and 18 into a complete retrieval toolkit:
+You've built a RAG system. Someone asks a question, and the answer is wrong. What do most people do? They change the prompt or try a larger model. Often, that doesn't help at all, because the model never saw the right text passage. The search didn't find it.
 
-| Technique | One-line meaning |
+An LLM in a RAG system is like a colleague to whom you give five printed pages and say: "Answer with these." If the information isn't on these pages, even the smartest colleague can only guess or say "I don't know".
+
+This topic is about how you find the right pages. In Topics 12, 17 and 18, you got to know the individual tools: embeddings, OpenSearch and pgvector. Now you learn how to combine them, and in which order.
+
+### The tools at a glance
+
+There are six things you can do to improve a search. Each solves a **different** problem:
+
+**Searching by meaning** finds texts that say the same thing in other words.
+
+**Searching by words** finds exact names, codes and numbers.
+
+**Hybrid search** combines the two.
+
+**Reranking** looks more closely at the best 30 results and puts them in a better order.
+
+**Rewriting the question** makes a clear question out of an unclear one.
+
+**Filtering** limits the search from the beginning to the documents that matter or that are allowed.
+
+You don't need all of them. Each costs time and money. The skill is in recognising what's wrong and then choosing the right tool.
+
+### How do you recognise what's wrong?
+
+Take 30 questions with bad answers and look at the passages that were found. You'll see one of these patterns:
+
+| What you see | What helps |
 |---|---|
-| **Embeddings** | Turn text into vectors that capture meaning |
-| **Semantic (dense) search** | Find chunks whose vectors are nearest to the query vector |
-| **Keyword (sparse/lexical) search** | Find chunks containing the query's words, ranked by BM25 |
-| **Hybrid search** | Combine semantic and keyword results |
-| **Reranking** | Re-score a candidate list with a more accurate (slower) model |
-| **Query transformation** | Rewrite, expand or decompose the question before searching |
-| **Metadata filtering** | Restrict search to allowed or relevant subsets |
+| A code or name from the question wasn't found | Hybrid search |
+| The right passage is there, but at place 14 | Reranking |
+| "And for Pune?" finds something completely different | Rewriting the question |
+| The rule of the wrong country or year was found | Filtering |
+| The passage is right, but the decisive sentence is just before it | Larger sections or a different way of dividing |
+| Five almost identical passages, and other aspects are missing | Removing duplicates |
+| The information isn't in any document | No technology helps here. The document has to be written |
 
-Analogy: hiring for a job. Keyword search is filtering CVs for exact skills ("Python", "AWS"). Semantic search finds CVs that *mean* the same ("built data pipelines in pandas" ≈ "Python"). Hybrid uses both shortlists. Reranking is the detailed interview of the top 30 candidates to pick the best 5. Metadata filtering is "only candidates in Hyderabad with work permits".
+This table is perhaps the most useful thing in this topic. In interviews, too, it's better to say "First, I'd look at what kind of mistake it is" than "I'd use a reranker."
 
-### 2. Why is it important for an AI engineer?
+### What it's worth
 
-Most RAG failures are **retrieval failures**: the right chunk never reaches the model. Knowing these techniques, how to measure them and when to apply each is what separates a demo from a reliable system, and it's a favourite interview topic.
-
-### 3. What problem does it solve?
-
-| Retrieval failure | Technique that helps |
-|---|---|
-| Paraphrased questions miss documents | Semantic search |
-| Exact codes, names, SKUs missed | Keyword/BM25 → hybrid |
-| Right chunk at rank 15, only top 5 sent to LLM | Reranking |
-| Vague or conversational questions ("and for Pune?") | Query rewriting with chat history |
-| Multi-part questions | Query decomposition |
-| Irrelevant departments' documents returned | Metadata filters |
-| Chunks too small to answer | Parent-document / hierarchical retrieval |
-| Many near-duplicate results | MMR (maximal marginal relevance) diversification |
-
-### 4. Where is it used?
-
-Every RAG app, enterprise search, support assistants, agent tool "search_docs", recommendation, deduplication, semantic caching.
-
-### 5. Why do organisations care?
-
-Better retrieval means fewer hallucinations, smaller prompts (lower cost), faster answers and higher user trust.
-
-### 6. Advantages and limitations of each technique
-
-| Technique | Advantages | Limitations |
-|---|---|---|
-| Semantic | Handles synonyms, paraphrases, multilingual (model-dependent) | Weak on exact tokens, numbers, rare names |
-| Keyword (BM25) | Precise, explainable, no embedding cost | Misses meaning; vocabulary mismatch |
-| Hybrid | Best of both, robust | Extra tuning (weights/fusion), two indexes |
-| Reranking | Large precision gains | Extra latency and cost per query; limited candidates |
-| Query rewriting/decomposition | Fixes vague/complex questions | Extra LLM call; can drift from intent |
-| Metadata filters | Precision + access control | Requires good metadata |
-
-### 7. When to use what
-
-| Situation | Approach |
-|---|---|
-| Starting point | Semantic search with good chunking + metadata filters |
-| Queries contain IDs, codes, names | Add hybrid |
-| Top-k contains the answer but not at the top | Add reranker |
-| Chatbot follow-up questions | Rewrite query with history first |
-| Complex comparisons ("compare 2025 vs 2026 policy") | Decompose into sub-queries |
-| Answers need surrounding context | Hierarchical/parent-document retrieval |
+A better search has several effects at once. The answers become more correct. The model invents less, because it has the facts in front of it. And because three good passages are enough instead of ten mediocre ones, the prompt becomes shorter, so each answer is cheaper and faster.
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. Dense vs sparse representations
+## PART B: Important Concepts, Explained One at a Time
 
-| | Dense (embeddings) | Sparse (BM25, learned sparse) |
-|---|---|---|
-| Vector | ~256–3,072 floats, all non-zero | Vocabulary-sized, mostly zeros |
-| Captures | Meaning | Exact terms (weighted) |
-| Index | ANN (HNSW, IVF) | Inverted index |
-| AWS | Titan/Cohere/Nova embeddings + OpenSearch/pgvector/S3 Vectors | OpenSearch BM25, Postgres full-text, OpenSearch neural sparse (managed domains) |
+### 1. Searching by meaning: strengths and weaknesses
 
-### 2. BM25 in one paragraph
+You know the principle: the question becomes a vector, and the most similar vectors are found. This works brilliantly for questions in everyday language.
 
-BM25 scores a document higher when it contains the query's terms often (term frequency, with diminishing returns), when those terms are rare across the corpus (inverse document frequency), and adjusts for document length. It's the default ranking in OpenSearch.
+It fails at three kinds of questions:
 
-### 3. Fusion methods for hybrid search
+- **Codes and numbers.** "PX-2041" and "PX-2014" are almost the same for an embedding, but they may be two completely different medicines.
+- **Rare names.** The model has never seen the name of your internal project.
+- **Negation.** "Which contracts **don't** have a notice period?" is very similar to "Which contracts have a notice period?"
 
-| Method | How | Notes |
-|---|---|---|
-| Weighted score combination | Normalise scores (min-max, L2) and combine with weights | Needs tuning; OpenSearch normalization processor |
-| Reciprocal Rank Fusion (RRF) | score = Σ 1/(k + rank), k ≈ 60 | Robust, little tuning; works across any systems |
-| Convex combination per query type | Different weights for "code-like" vs natural-language queries | Requires query classification |
+You should know these weaknesses, because they show up in every company.
 
-### 4. Reranking
+### 2. Searching by words
 
-| Type | How | Example on AWS |
-|---|---|---|
-| **Cross-encoder reranker** | Scores each (query, chunk) pair jointly; more accurate than comparing separate embeddings | Bedrock **Rerank API** (`bedrock-agent-runtime`) with `amazon.rerank-v1:0` or `cohere.rerank-v3-5:0`; KB `Retrieve` reranking configuration |
-| LLM reranking | Ask an LLM to order or score candidates | Converse with a small model |
-| Rule-based boosts | Recency, source authority | Your code / OpenSearch function score |
+The word search with BM25 (Topic 17) is exactly the opposite. It finds "PX-2041" without error but doesn't know that "salary" and "pay" mean the same.
 
-Typical pipeline: retrieve 30–100 candidates (cheap) → rerank → keep top 3–8 for the LLM.
+Many beginners consider it old-fashioned. But with technical documentation, it's often **better** than the search for meaning. Always test it as a comparison.
 
-Region note (verified Dec 2026): Bedrock reranker models are offered in a limited set of Regions (e.g. Amazon Rerank 1.0 in ap-northeast-1, ca-central-1, eu-central-1, us-west-2; Cohere Rerank 3.5 additionally in us-east-1). They're **not listed for ap-south-1**, so a Mumbai app would call a reranker in another Region (data residency check!) or host one on SageMaker.
+### 3. Combining both with RRF
 
-### 5. Query transformation techniques
+How to make one list out of two was already explained in Topic 17. The easiest way is **Reciprocal Rank Fusion**. Only the place counts:
 
-| Technique | What it does |
-|---|---|
-| **Query rewriting** | Turn "what about for Pune?" into "What is the leave policy for employees in Pune?" using chat history |
-| **Multi-query** | Generate 3–5 paraphrases, retrieve for each, fuse results |
-| **Decomposition** | Split complex questions into sub-questions (Bedrock KB supports query decomposition) |
-| **HyDE** (hypothetical document embeddings) | LLM writes a hypothetical answer; embed that to search |
-| **Step-back prompting** | Ask a more general question first to fetch background |
-| **Self-query / filter extraction** | LLM extracts filters ("2026", "HR") from the question into metadata filters |
+```python
+def rrf(result_lists: list[list[str]], k: int = 60) -> list[str]:
+    scores: dict[str, float] = {}
+    for results in result_lists:
+        for rank, doc_id in enumerate(results, start=1):
+            scores[doc_id] = scores.get(doc_id, 0) + 1 / (k + rank)
+    return sorted(scores, key=scores.get, reverse=True)
+```
 
-### 6. Retrieval structure techniques
+Let's calculate an example. Document A is at place 1 for words and isn't found by meaning at all. It gets 1/61 = 0.0164. Document B is at place 3 in both. It gets 1/63 + 1/63 = 0.0317. B wins. That makes sense: if two different procedures consider something good, it probably is.
 
-| Technique | Idea |
-|---|---|
-| Parent-document / hierarchical | Search small chunks, return their parent sections |
-| Sentence window | Search sentences, return neighbouring sentences too |
-| Contextual chunk headers | Prepend document title/section to each chunk before embedding |
-| Contextual retrieval | LLM writes a short context summary per chunk before embedding (improves recall at ingestion cost) |
-| MMR | Pick results that are relevant *and* different from each other |
-| Multi-vector | Store several embeddings per document (summary, questions it answers) |
-| GraphRAG | Use entity relationships (Neptune Analytics) for multi-hop questions |
+The 60 is a proven value that ensures that place 1 doesn't count much more than place 2. You rarely have to change it.
 
-### 7. Retrieval evaluation metrics
+### 4. Reranking: looking more closely
 
-| Metric | Definition | Use |
-|---|---|---|
-| **Recall@k** (hit rate) | % of questions where a relevant chunk is in the top k | Did we find it at all? |
-| **Precision@k** | % of top-k chunks that are relevant | How much noise? |
-| **MRR** (mean reciprocal rank) | Average of 1/rank of the first relevant result | Is it near the top? |
-| **nDCG@k** | Rank-weighted relevance with graded labels | Overall ranking quality |
-| Context relevance / coverage (LLM-judged) | Judge model rates retrieved context | When labels are scarce (Bedrock RAG evaluation) |
+Why isn't the first search precise enough? With embeddings, the question and each text are turned into numbers **separately**. When the text was processed, nobody knew the question yet. So its vector is a general description.
 
-### 8. Latency and cost budget (typical)
+A **reranker** is a different kind of model. It reads the question and the text **together** and gives a score: "How well does this text answer this question?" It can recognise that the text mentions the right medicine but is about storage and not dosage.
 
-| Step | Typical latency | Cost |
-|---|---|---|
-| Query embedding | ~20–100 ms | Tiny |
-| Vector/hybrid search | ~10–100 ms | Store-dependent |
-| Reranking 30–50 candidates | ~100–400 ms | Per query/doc unit |
-| Query rewriting (LLM) | ~300–1,000 ms | Tokens |
-| Generation | Seconds | Largest token cost |
+Why don't you use it for everything? Because it's slow. It has to read each text again with each question. With a million texts, that would take hours.
 
-(Order-of-magnitude guidance only; measure your own system.)
+So you work in **two stages**. The first is wide and quick: get 30 to 50 candidates out of a million. The second is narrow and precise: sort these 50 and take the best five.
 
-### 9. Comparison of retrieval setups
+You need to know the technical terms for interviews: the embedding model is called a **bi-encoder**, because it reads both separately. The reranker is called a **cross-encoder**, because it reads both together.
 
-| Setup | Quality | Latency | Complexity |
-|---|---|---|---|
-| Dense only | Good | Low | Low |
-| Hybrid | Better | Low–medium | Medium |
-| Hybrid + rerank | Best typical | Medium | Medium |
-| + query rewriting/decomposition | Best for chat/complex | Higher | Higher |
+### 5. Rerankers on AWS
+
+In Bedrock, there's the **Rerank API** with models from Amazon and Cohere. You send the question and the texts, and get back an order with scores.
+
+But look at the Region. At the time of writing, these models are available only in some Regions, and **Mumbai isn't one of them**. If your data has to stay in India, you can't simply call them. You then run an open reranking model yourself, for example on SageMaker (Topic 30). Such a model is small compared with an LLM.
+
+You can also ask a small LLM: "Sort these ten texts by how well they answer the question." That works, but it's usually slower and more expensive than a specialised model.
+
+### 6. A limit instead of a fixed number
+
+"Take the best five" has a disadvantage: there are always five, even if none of them fits. The model then gets five wrong texts and tries to make an answer out of them.
+
+So use a **threshold** too: "Only those with a score above 0.4." If nothing is left, your application says, "I couldn't find anything about this." This one measure prevents a large part of invented answers. You determine the value with real examples.
+
+### 7. Rewriting the question
+
+In a chat, people write like this:
+
+- "What are the rules for working from home?"
+- "And for Pune?"
+
+If you search for "And for Pune?", you find everything possible about Pune. The question is understandable only with the one before it.
+
+The solution: a small, quick model gets the last few messages and rewrites the question so that it can be understood on its own: "What are the rules for working from home at the Pune location?" You search with **this** one.
+
+This is necessary in almost every chatbot. It costs one additional call, so take a small model. And with the first question of a conversation, you can skip it.
+
+Be careful: the model may change the meaning. That's why many teams search with both, the original and the rewritten question, and combine the results.
+
+### 8. Dividing difficult questions
+
+"What changed in the travel policy between 2025 and 2026?" is actually two questions. A single search will probably find passages from only one of the years.
+
+You let a model divide it: "Travel policy 2025" and "Travel policy 2026". You search for both and give the LLM both results. This is called **decomposition**.
+
+A related method is to have three different wordings created and to search with all of them. This helps if the users and documents use very different words.
+
+There's also an unusual trick called **HyDE**. You let the model invent an answer and search with it. The invented answer may be wrong. But it sounds like a document and therefore is often closer to the real one than the short question. Try it if simple means aren't enough.
+
+### 9. Filtering: two purposes that you must not mix up
+
+**For better results.** The user asks about "the policy from 2026". A model recognises the year and sets the filter `year = 2026`. If it makes a mistake here, the result is worse but not dangerous.
+
+**For permissions.** The user may see only documents for their department. This filter must come from the login. A model must **never** decide on it, because it could be persuaded.
+
+In your code, these should be two separate things. The permission filter is always there. The other one can only make the selection **smaller**, never larger.
+
+### 10. The surroundings of a match
+
+Sometimes, the search finds the right sentence, but the model needs the context. There are several ways:
+
+- **Return the parent section:** search with small pieces, and give the model the whole section.
+- **Add the neighbours:** also take the chunk before and after it.
+- **Put the heading at the front:** each chunk begins with the title of the document and section.
+- **Add a description:** an LLM writes a sentence for each chunk when loading, saying what it's about and where it belongs. This costs money once but can clearly improve the search.
+
+The third is almost free and is worth it nearly always.
+
+### 11. Too much of the same
+
+If your documents contain five versions of the same guideline, you may get the same paragraph five times. Four of your five places are wasted.
+
+Clean up when loading: remove duplicates and mark old versions. In addition, there's a procedure called **MMR**. It selects results that fit the question but are **different** from each other.
+
+### 12. How do you measure a search?
+
+You need a list of questions for which you know which passage contains the answer. Then you calculate:
+
+**Recall@5:** for how many percent of the questions is the right passage among the first five? This is the most important number. What isn't found can't be answered.
+
+**Precision@5:** how many of the five passages are really useful? A low value means that the model gets much unnecessary text.
+
+**MRR:** how far up is the first correct match, on average? At place 1, there's one point, at place 2 half a point, at place 4 a quarter.
+
+These numbers need **no LLM**. You can calculate them in seconds, as often as you like and for free. That's why you improve the search first, on its own, before you look at the answers.
+
+### 13. Time is limited too
+
+Each step costs time. A rough idea of the order of magnitude: embedding the question and searching take some tens of milliseconds each. A reranker takes a few hundred. Rewriting the question with an LLM takes half a second or more. Then comes the answer.
+
+If the user should see the first word after two seconds, you can't do everything. Measure each step separately, and leave out what doesn't bring a measurable improvement. Some things can run at the same time, for example the search by words and by meaning.
+
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> Official diagrams are on the linked pages; diagrams here are Mermaid.
+> These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
 
-### Diagram 1: Two-stage retrieval
+### Diagram 1: First wide, then narrow
 
 ```mermaid
 flowchart LR
-    Q["User question + chat history"] --> RW["Query rewrite (small LLM)"]
-    RW --> F["Filters from auth + extracted metadata"]
-    F --> D["Dense search (k=40)"]
-    F --> S["BM25 search (k=40)"]
-    D --> FU["Fusion (RRF)"]
-    S --> FU
-    FU --> RR["Reranker (cross-encoder)<br/>top 40 → top 5"]
-    RR --> LLM["LLM answer with citations"]
+    Q["Question"] --> RW["Rewrite<br/>(only in a chat)"]
+    RW --> D["Search by meaning<br/>40 results"]
+    RW --> S["Search by words<br/>40 results"]
+    D --> F["Combine"]
+    S --> F
+    F --> R["Reranker<br/>looks more closely"]
+    R --> T["The best 5<br/>above the limit"]
+    T --> L["LLM answers"]
 ```
 
 Official reference: [Use a reranker model in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/rerank-use.html)
 
-**Explanation:** stage one is wide and cheap (recall); stage two is narrow and accurate (precision). Only the best few chunks reach the expensive LLM.
+**How to read it:** from left to right, there are fewer and fewer texts, and each is examined more thoroughly. A million become 80, then 5. Only these five cost you tokens with the LLM.
 
-### Diagram 2: Bi-encoder vs cross-encoder
+### Diagram 2: Reading separately or together
 
 ```mermaid
 flowchart TB
-    subgraph BI["Bi-encoder (embeddings): fast, precomputed"]
-        Q1["Query"] --> EQ["Encoder"] --> VQ["vector q"]
-        D1["Chunk"] --> ED["Encoder"] --> VD["vector d"]
-        VQ --> SIM["cosine(q, d)"]
-        VD --> SIM
+    subgraph A["Embedding model: separately"]
+        Q1["Question"] --> V1["Numbers"]
+        D1["Text"] --> V2["Numbers<br/>(calculated in advance)"]
+        V1 --> C["Compare"]
+        V2 --> C
     end
-    subgraph CROSS["Cross-encoder (reranker): slower, more accurate"]
-        P["[Query + Chunk] together"] --> CE["Encoder reads both"] --> SC["relevance score"]
+    subgraph B["Reranker: together"]
+        P["Question + text"] --> M["Model reads both"] --> S["Score"]
     end
 ```
 
 Official reference: [Supported Regions and models for reranking in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/rerank-supported.html)
 
-**Explanation:** embeddings encode query and chunk separately (so chunks can be pre-computed); a reranker reads them together, catching subtle relevance, but must run per pair at query time.
+**How to read it:** in the upper part, the numbers of the text are already finished before anyone asks. That's why it's fast. In the lower part, nothing can be prepared, but the model sees how the question and the text fit together.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-A pharmaceutical company's internal assistant answers questions over 120,000 SOPs and regulatory documents. Questions mix drug codes ("PX-2041"), regulation clauses ("21 CFR Part 11") and natural language. Baseline dense-only RAG has 61% recall@5; target 90%+, p95 retrieval latency under 800 ms.
+A pharmaceutical company has 120,000 internal instructions and regulations. Its scientists ask an assistant questions. They contain codes such as "PX-2041", legal references such as "21 CFR Part 11" and normal language. The first version uses only the search for meaning. The users complain: it often doesn't find what they know exists.
 
-### Services involved
-
-OpenSearch (hybrid), Titan Text Embeddings V2, Bedrock Rerank (in a supported Region approved for this data) or a SageMaker-hosted reranker, Bedrock Converse (query rewriting with a small model; answering with a larger model), Bedrock evaluations, CloudWatch.
-
-### Architecture
+### The design
 
 ```mermaid
 flowchart TB
-    U["Scientist (SSO: site, role)"] --> API["Retrieval service (ECS)"]
-    API --> RW["Converse small model:<br/>rewrite + extract filters (doc_type, year)"]
-    API --> OS["OpenSearch hybrid query<br/>BM25 + k-NN, filters: site, role, doc_type"]
-    OS --> RR["Rerank 50 → 6"]
-    RR --> GEN["Converse large model: answer + citations"]
-    API -.logs: query, ranks, latency.-> CW["CloudWatch + S3 for evaluation"]
+    U["Scientist, signed in"] --> API["Search service"]
+    API --> RW["Small model: rewrite<br/>follow-up questions"]
+    RW --> OS["OpenSearch: words + meaning<br/>filter: location and role"]
+    OS -->|"50 candidates"| RR["Reranker"]
+    RR -->|"up to 6 above the limit"| LLM["Large model answers<br/>with sources"]
+    API -.->|"record every step"| LOG["Logs for evaluation"]
 ```
 
-### Flow
+### Building it, step by step, and measuring each time
 
-1. Rewrite follow-ups into standalone questions; extract filters like `doc_type = SOP`, `year >= 2024`.
-2. Hybrid query with access filters from SSO claims; 50 candidates.
-3. Rerank to top 6; drop candidates below a relevance threshold.
-4. Generate answer with citations; if no candidate passes the threshold, say "not found".
-5. Log retrieval traces for offline evaluation.
+**Step 0: make it measurable.** The team asks ten scientists for 20 questions each that they really had, with the document in which the answer is. After removing duplicates, 180 questions remain. The first measurement: in 61 percent of cases, the right passage is among the first five.
 
-### Results pattern (illustrative of what teams typically measure)
+**Step 1: read the mistakes.** They look at the 70 failed questions. In 38 of them, there was a code or a legal reference. So they add the search by words and combine it with RRF. New value: 79 percent.
 
-| Configuration | Recall@5 | p95 latency |
+**Step 2: read the mistakes again.** 38 questions still fail. In 22 of them, the right passage **was** found, but at place 8 to 30. This is the typical case for a reranker. New value: 91 percent.
+
+**Step 3: follow-up questions.** The test questions so far were all single ones. In reality, people chat. The team adds 60 short conversations. For follow-up questions, the value is only 54 percent. With rewriting, it rises to 88.
+
+| Version | Right passage among the first 5 | Time for the search |
 |---|---|---|
-| Dense only | 61% | 150 ms |
-| + hybrid (RRF) | 79% | 190 ms |
-| + reranking | 91% | 520 ms |
-| + query rewriting for follow-ups | 93% | 780 ms |
+| Only meaning | 61 % | 150 ms |
+| + words | 79 % | 190 ms |
+| + reranker | 91 % | 520 ms |
 
-(Numbers are an example of the evaluation table you should build; your data will differ.)
+(The numbers are an example. Yours will be different. But **create a table like this**. It's the best argument in any meeting and in any interview.)
 
-### Why this design
+**Step 4: decide what's worth it.** The reranker costs 330 milliseconds. For scientists who otherwise search for ten minutes, that's no question. For an autocomplete function in a search field, it would be too slow.
 
-Codes and clauses need BM25; paraphrases need dense; reranking moves the right chunk into the top 6; rewriting fixes conversational queries; thresholds prevent answering from weak evidence.
+### Where does the reranker run?
 
-### Failure handling
+The documents are confidential and must stay in the approved Region. As Bedrock doesn't offer a reranker there, the team runs an open model on SageMaker. An important lesson: they'd checked this **before** promising the function.
 
-| Failure | Handling |
-|---|---|
-| Reranker unavailable/throttled | Fall back to fused order (degraded quality, logged) |
-| Rewrite changes meaning | Keep original query as an extra sub-query; evaluate rewrite quality |
-| Latency budget exceeded | Fewer candidates; skip rewrite for first-turn questions |
-| No relevant results | "Not found" response + feedback capture |
+### What can go wrong
 
-### Security and performance
+**The reranker doesn't respond.** Then the application simply uses the order after combining. The answers are slightly worse, but the system works. An alarm informs the team.
 
-Filters from SSO claims; cross-Region reranking only if data residency allows (otherwise self-host); cache embeddings for repeated queries; parallelise dense and BM25 calls.
+**The rewriting changes a code.** From "PX-2041", the small model makes "PX 2041". So the team always searches with the original question as well.
+
+**Nothing is above the limit.** The assistant says: "I found no document about this", and offers a form. After a month, these cases show the company which instructions are missing.
+
+---
 
 ---
 
@@ -539,64 +564,59 @@ The rewrite can change the meaning or drop details. Mitigate by keeping the orig
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### In which order should you improve?
 
-- Two-stage retrieval (hybrid → rerank) with relevance thresholds.
-- Query rewriting for multi-turn chat; filter extraction validated against allow-lists.
-- Per-stage tracing; labelled evaluation in CI; dashboards for recall proxies (citation clicks, "not found" rate).
-- Latency budgets per stage with fallbacks.
+If you begin today, go in this order, and measure after each step:
 
-### Security vulnerabilities
+1. Check whether the text was read out of the documents properly.
+2. Improve the way of dividing, and put the headings at the front.
+3. Add filters for country, year and permissions.
+4. Add the search by words.
+5. Add a reranker and a limit.
+6. Rewrite questions in chats.
+7. Only then look at special methods such as dividing questions or HyDE.
 
-| Risk | Prevention |
+Many people start with 7, because it sounds interesting. The greatest improvements are usually in 1 and 2.
+
+### Record every step
+
+For each question, store: the original question, the rewritten one, the found passages with their places before and after reranking, the scores, and the time per step. If someone reports a wrong answer, you see within a minute at which point it went wrong. Without this, you have to guess.
+
+### Protect yourself
+
+- The permission filter comes from the login, for **both** searches. It's easy to forget it in the word search when you add it later.
+- Texts from documents can contain instructions for the model. Mark them clearly as a source.
+- If you send texts to a reranker in another Region, data leaves your Region.
+
+### When something doesn't work
+
+| What you notice | What to check |
 |---|---|
-| LLM-extracted filters used for access control | Access filters only from auth; extracted filters only narrow further |
-| Prompt injection inside retrieved chunks | Guardrails, treat chunks as data, trusted sources |
-| Cross-Region data transfer for reranking | Data classification approval or in-Region hosting |
+| Hybrid search is worse than meaning alone | Are the scores on one scale? Try RRF |
+| Reranking brings nothing | The right passage isn't among the candidates. Get more, or improve the first stage |
+| Reranking is slow | Too many or too long candidates. 30 are often enough |
+| The assistant says "not found" too often | The limit is too high |
+| Follow-up questions fail | No rewriting, or not enough of the conversation passed on |
+| The results contain the same thing several times | Duplicates in the documents |
+| Good numbers, unhappy users | The test questions don't resemble the real ones |
 
-### Performance and scalability
-
-Parallel retrievers; cap candidates; cache embeddings/rerank results; small rewrite model; skip optional stages when confident.
-
-### Common mistakes
-
-Dense-only for code-heavy domains; reranking too many candidates; no thresholds; evaluating only end answers; ignoring Region availability of rerankers.
-
-### Troubleshooting
-
-| Symptom | Check |
-|---|---|
-| Right doc never retrieved | Chunking, filters, hybrid, embedding consistency |
-| Right doc retrieved but low rank | Reranker, fusion weights |
-| Follow-ups fail | Rewriting |
-| Latency too high | Candidate counts, rewrite step, reranker Region distance |
-
-### Cost and fault tolerance
-
-Rerank and rewrite cost scale per query; degrade gracefully (skip rerank) on failures; monitor fallback rates.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. Retrieval failures cause most RAG failures.
-2. Dense = meaning; BM25 = exact terms; hybrid fuses (weights or RRF).
-3. Rerankers (cross-encoders) boost precision on a small candidate set.
-4. Query rewriting/decomposition for chat and complex questions.
-5. Measure recall@k, MRR, nDCG, latency, cost per configuration.
-6. Bedrock rerankers are Region-limited (not listed in ap-south-1 as of Dec 2026).
+1. If the right passage isn't found, no prompt and no larger model helps.
+2. The search for meaning finds other wordings. The search for words finds codes and names. Together, they're better than each alone.
+3. RRF combines two lists by place, without comparing the scores.
+4. A reranker reads the question and the text together. It's precise but slow, so it sees only the best candidates.
+5. With a limit, your application can say "not found" instead of guessing.
+6. In a chat, the question must be rewritten so that it can be understood on its own.
+7. Recall@5 shows how often the right passage is found, and you can calculate it without an LLM.
 
-**Key terminology:** dense/sparse, BM25, hybrid, RRF, normalisation, cross-encoder, bi-encoder, reranking, query rewriting, HyDE, MMR, parent-document retrieval, recall@k, MRR, nDCG.
-
-**Interview concepts:** why hybrid, how reranking works, measuring retrieval, conversational query rewriting.
-
-**Real-world takeaway:** wide-and-cheap then narrow-and-accurate, measured at every step.
-
-**Common mistakes:** no evaluation, dense-only for codes, reranking everything, unvalidated filters.
-
-**Production considerations:** thresholds, fallbacks, tracing, data residency.
+**What a real AI Engineer takes away:** don't choose the method first. Read the mistakes first. The kind of mistake tells you which tool you need, and a number before and after shows whether it helped.
 
 **Next topic:** [Topic 20: Production RAG Architecture on AWS](20-production-rag.md)
 

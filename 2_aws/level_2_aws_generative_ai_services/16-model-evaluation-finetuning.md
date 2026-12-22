@@ -155,7 +155,7 @@ Divide your examples into three groups:
 
 **Test:** this is used only once, at the very end. The model has never seen it, and you haven't used it for decisions.
 
-If test examples get into the training, your result will look fantastic and be worthless. It's as if a student knew the exam questions in advance. This happens more often than you'd think, for example because the same e-mail is in the data twice.
+If test examples get into the training, your result will look fantastic and be worthless. The model has simply seen the answers before, so the score says nothing about how it handles new questions. This happens more often than you'd think, for example because the same e-mail is in the data twice.
 
 ### 11. Learning too much: overfitting
 
