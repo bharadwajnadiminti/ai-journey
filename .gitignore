@@ -241,3 +241,6 @@ scratch/
 1_python/**/eval_report.json
 1_python/**/documents.json
 1_python/**/model_comparison.json
+1_python/**/temp_prompt.txt
+1_python/**/*cache*.json
+1_python/**/results/
