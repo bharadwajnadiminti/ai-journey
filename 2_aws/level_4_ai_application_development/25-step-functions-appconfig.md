@@ -1,6 +1,6 @@
 # Topic 25: AWS Step Functions and AWS AppConfig
 
-**Level 4: AI Application Development** · Topic 25 of 42 · Previous: [Topic 24: Amazon SQS, SNS and EventBridge](24-messaging-events.md) · Next: Topic 26: Docker and Amazon ECR
+**Level 4: AI Application Development** · Topic 25 of 42 · Previous: [Topic 24: Amazon SQS, SNS and EventBridge](24-messaging-events.md) · Next: [Topic 26: Docker and Amazon ECR](../level_5_containerisation_and_deployment/26-docker-ecr.md)
 
 ---
 
@@ -768,7 +768,7 @@ In a Standard workflow, you pay for each transition, including each retry. A wor
 
 **You have now finished Level 4.** You can build a complete serverless AI backend: API Gateway receives the request, Lambda runs the code, DynamoDB remembers, SQS and EventBridge connect the parts, Step Functions manages long processes, and AppConfig lets you change its behaviour safely.
 
-**Next topic:** Topic 26: Docker and Amazon ECR (Level 5: Containerisation and Deployment)
+**Next topic:** [Topic 26: Docker and Amazon ECR](../level_5_containerisation_and_deployment/26-docker-ecr.md) (Level 5: Containerisation and Deployment)
 
 ---
 

@@ -2,21 +2,21 @@
 
 AWS from fundamentals to production AI systems, written for AI Engineer / GenAI Engineer / LLM Engineer roles at the 3-5 years level. The focus is building, securing, scaling and running real AI applications (RAG, agents, model serving) on AWS, and explaining those designs in interviews.
 
-**Progress: 25 of 42 topics written.**
+**Progress: 29 of 42 topics written.**
 
 ## How every topic is organised
 
 | Part | Contents |
 |---|---|
 | A. Topic overview | What it is, why it matters for AI engineering, the problem it solves, where it's used, advantages, limitations, when to choose it |
-| B. Important concepts | Terminology, how it works internally, components, request flow, configuration, limits, security, performance, cost, comparisons |
+| B. Important concepts | Each idea explained one at a time in plain English: how it works, why it matters, settings, limits, security, cost |
 | C. Visual learning | Diagrams with explanations and links to the official AWS pages that show AWS's own diagrams |
 | D. AI engineering use case | A realistic business problem, the services involved, request flow, design reasoning, failure handling |
 | E. Integration | Python, boto3, FastAPI, LangChain, LangGraph, Bedrock, Docker and AWS compute |
 | F. Practical implementation | Console steps, CLI commands, boto3 code, IAM permissions, networking, errors, debugging, cost, cleanup |
 | G. Interview preparation | Questions with answers, reasoning, real-world examples and follow-up questions with answers |
 | H. Production notes | Design recommendations, vulnerabilities, scaling, common mistakes, troubleshooting tables |
-| I. Quick revision | Key points, terms, interview concepts, takeaway, mistakes, production notes, next topic |
+| I. Quick revision | The ideas you should be able to explain in your own words, the main takeaway, next topic |
 
 **About diagrams:** diagrams are written in Mermaid, which GitHub renders directly, so they never break. Every topic also links to the official AWS documentation pages that contain AWS's own architecture diagrams. All external links were checked against the official AWS documentation.
 
@@ -74,10 +74,10 @@ AWS from fundamentals to production AI systems, written for AI Engineer / GenAI 
 
 | # | Topic | Status |
 |---|---|---|
-| 26 | Docker and Amazon ECR | Not written yet |
-| 27 | Amazon ECS and AWS Fargate | Not written yet |
-| 28 | Amazon EKS | Not written yet |
-| 29 | Application Load Balancer and Auto Scaling | Not written yet |
+| 26 | [Docker and Amazon ECR](level_5_containerisation_and_deployment/26-docker-ecr.md) | Written |
+| 27 | [Amazon ECS and AWS Fargate](level_5_containerisation_and_deployment/27-ecs-fargate.md) | Written |
+| 28 | [Amazon EKS](level_5_containerisation_and_deployment/28-eks.md) | Written |
+| 29 | [Application Load Balancer and Auto Scaling](level_5_containerisation_and_deployment/29-load-balancing-scaling.md) | Written |
 
 ### Level 6: AWS Machine Learning Services
 
