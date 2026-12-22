@@ -1,6 +1,6 @@
 # Topic 20: Production RAG Architecture on AWS
 
-**Level 3: Vector Databases and RAG on AWS** · Topic 20 of 42 · Previous: [Topic 19: Retrieval Techniques](19-retrieval-techniques.md) · Next: Topic 21: AWS Lambda
+**Level 3: Vector Databases and RAG on AWS** · Topic 20 of 42 · Previous: [Topic 19: Retrieval Techniques](19-retrieval-techniques.md) · Next: [Topic 21: AWS Lambda](../level_4_ai_application_development/21-lambda.md)
 
 ---
 
@@ -627,7 +627,7 @@ Multi-AZ by default for managed services; retries with jitter; fallbacks (skip r
 
 **Production considerations:** versioning, gates, observability, least privilege, data residency.
 
-**Next topic:** Topic 21: AWS Lambda (Level 4: AI Application Development)
+**Next topic:** [Topic 21: AWS Lambda](../level_4_ai_application_development/21-lambda.md) (Level 4: AI Application Development)
 
 ---
 

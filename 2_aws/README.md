@@ -2,7 +2,7 @@
 
 AWS from fundamentals to production AI systems, written for AI Engineer / GenAI Engineer / LLM Engineer roles at the 3-5 years level. The focus is building, securing, scaling and running real AI applications (RAG, agents, model serving) on AWS, and explaining those designs in interviews.
 
-**Progress: 20 of 42 topics written.**
+**Progress: 25 of 42 topics written.**
 
 ## How every topic is organised
 
@@ -64,11 +64,11 @@ AWS from fundamentals to production AI systems, written for AI Engineer / GenAI 
 
 | # | Topic | Status |
 |---|---|---|
-| 21 | AWS Lambda | Not written yet |
-| 22 | Amazon API Gateway | Not written yet |
-| 23 | Amazon DynamoDB | Not written yet |
-| 24 | Amazon SQS, SNS and EventBridge | Not written yet |
-| 25 | AWS Step Functions and AWS AppConfig | Not written yet |
+| 21 | [AWS Lambda](level_4_ai_application_development/21-lambda.md) | Written |
+| 22 | [Amazon API Gateway](level_4_ai_application_development/22-api-gateway.md) | Written |
+| 23 | [Amazon DynamoDB](level_4_ai_application_development/23-dynamodb.md) | Written |
+| 24 | [Amazon SQS, SNS and EventBridge](level_4_ai_application_development/24-messaging-events.md) | Written |
+| 25 | [AWS Step Functions and AWS AppConfig](level_4_ai_application_development/25-step-functions-appconfig.md) | Written |
 
 ### Level 5: Containerisation and Deployment
 
