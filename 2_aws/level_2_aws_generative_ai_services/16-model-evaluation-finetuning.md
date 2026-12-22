@@ -1,6 +1,6 @@
 # Topic 16: Model Evaluation and Fine-Tuning
 
-**Level 2: AWS Generative AI Services** · Topic 16 of 42 · Previous: [Topic 15: Bedrock Guardrails](15-bedrock-guardrails.md) · Next: Topic 17: OpenSearch Vector Engine
+**Level 2: AWS Generative AI Services** · Topic 16 of 42 · Previous: [Topic 15: Bedrock Guardrails](15-bedrock-guardrails.md) · Next: [Topic 17: OpenSearch Vector Engine](../level_3_vector_databases_and_rag/17-opensearch-vector-engine.md)
 
 ---
 
@@ -587,7 +587,7 @@ Evaluate samples before full runs; reuse cached model outputs when only the judg
 
 **Production considerations:** CI evaluation gates, monitoring, fallbacks, cost controls.
 
-**Next topic:** Topic 17: Amazon OpenSearch Vector Engine (Level 3: Vector Databases and RAG)
+**Next topic:** [Topic 17: Amazon OpenSearch Vector Engine](../level_3_vector_databases_and_rag/17-opensearch-vector-engine.md) (Level 3: Vector Databases and RAG)
 
 ---
 

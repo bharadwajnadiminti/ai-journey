@@ -43,7 +43,7 @@ Fast time to production, AWS security controls, managed sync, built-in citations
 | Days instead of weeks to a working RAG system | Less control over every retrieval step than custom code |
 | Managed parsing, chunking, embedding, sync | Chunking/embedding changes may require re-creating the data source and re-syncing |
 | Citations out of the box | Some features depend on vector store type (e.g. hybrid search) |
-| Metadata filtering, reranking, query decomposition | Costs: vector store (OpenSearch Serverless has a minimum capacity cost), embeddings, generation |
+| Metadata filtering, reranking, query decomposition | Costs: vector store (OpenSearch Serverless Classic collections bill a minimum capacity even when idle), embeddings, generation |
 | Works with Agents and Guardrails | Connector limits and quotas (file size, number of files, sync frequency) |
 
 ### 7. When to use Knowledge Bases vs custom RAG
@@ -149,11 +149,11 @@ Retrieval configuration options include `numberOfResults`, `overrideSearchType` 
 |---|---|
 | Embeddings during ingestion | Per token |
 | Advanced parsing | Model or BDA usage |
-| Vector store | OpenSearch Serverless OCUs (minimum capacity applies), S3 Vectors storage/query, Aurora instance/ACU |
+| Vector store | OpenSearch Serverless OCUs + storage (Classic: minimum OCUs always billed; NextGen: compute can scale to zero when idle), S3 Vectors storage/query, Aurora instance/ACU |
 | RetrieveAndGenerate | The generation model's tokens (+ reranking model if used) |
 | Guardrails | Per text unit evaluated |
 
-OpenSearch Serverless quick-create is convenient but has a minimum hourly cost even when idle: **delete labs promptly**, or choose S3 Vectors for low-cost experiments.
+OpenSearch Serverless now has two architectures: **Classic** collections bill a minimum number of OCUs every hour even when idle, while **NextGen** collections (the console default since late 2026) scale compute to zero after about 10 idle minutes, leaving only storage billed. Check which generation your knowledge base's collection uses, **delete labs promptly**, or choose S3 Vectors for low-cost experiments.
 
 ### 10. Comparison: Knowledge Bases vs custom RAG
 
@@ -378,7 +378,7 @@ KB querying is just API calls: Lambda or a small Fargate service is enough.
 
 ## PART F: Practical Implementation
 
-> **⚠️ BILLABLE:** OpenSearch Serverless has a minimum capacity charge per hour even when idle, which can add up to thousands of rupees a month. For learning, prefer **S3 Vectors** as the vector store, and **delete the knowledge base and vector store the same day** if you use OpenSearch Serverless. Embedding and generation calls are cheap for a few documents.
+> **⚠️ BILLABLE:** an OpenSearch Serverless **Classic** collection has a minimum capacity charge per hour even when idle, which can add up to thousands of rupees a month. **NextGen** collections scale compute to zero when idle but still bill storage, and the first request after idling takes about 10 seconds. For learning, prefer **S3 Vectors** as the vector store, and **delete the knowledge base and vector store the same day** if you use OpenSearch Serverless. Embedding and generation calls are cheap for a few documents.
 
 ### 1. Prerequisites
 
@@ -459,7 +459,7 @@ Use the console test panel to see retrieved chunks and scores. Use `Retrieve` to
 
 ### 10. Cost
 
-Choose S3 Vectors for low-traffic or large, cheap storage; OpenSearch Serverless for low-latency, hybrid search at higher fixed cost; limit `numberOfResults`; rerank instead of sending many chunks; advanced parsing only for complex documents.
+Choose S3 Vectors for low-traffic or large, cheap storage; OpenSearch Serverless for low-latency, hybrid search at higher cost; limit `numberOfResults`; rerank instead of sending many chunks; advanced parsing only for complex documents.
 
 ### 11. Cleanup (do this!)
 
@@ -542,7 +542,7 @@ Chunking is configured when the data source is created, so changing it generally
 **Question 4: Which vector store would you choose for a Knowledge Base, and why?**
 
 **Answer:**
-It depends on scale, latency, features and existing skills. OpenSearch Serverless is the default, supports hybrid search and low latency, but has a minimum capacity cost. S3 Vectors is very cheap and serverless for large corpora where sub-second but not ultra-low latency is fine. Aurora PostgreSQL with pgvector suits teams already on Postgres who want SQL and hybrid search. Neptune Analytics enables GraphRAG for relationship-heavy questions. Pinecone, Redis or MongoDB Atlas fit organisations standardised on those. I'd pick based on cost at expected volume, needed features (hybrid, filters), latency SLOs and operational familiarity.
+It depends on scale, latency, features and existing skills. OpenSearch Serverless is the default, supports hybrid search and low latency; Classic collections have a minimum capacity cost, while NextGen collections can scale compute to zero when idle. S3 Vectors is very cheap and serverless for large corpora where sub-second but not ultra-low latency is fine. Aurora PostgreSQL with pgvector suits teams already on Postgres who want SQL and hybrid search. Neptune Analytics enables GraphRAG for relationship-heavy questions. Pinecone, Redis or MongoDB Atlas fit organisations standardised on those. I'd pick based on cost at expected volume, needed features (hybrid, filters), latency SLOs and operational familiarity.
 
 **Why:**
 Architecture choices with cost trade-offs are core AI engineer interview material.
@@ -554,7 +554,7 @@ A startup prototyped on OpenSearch Serverless, then moved an archive of 20 milli
 What hidden cost catches teams with OpenSearch Serverless labs?
 
 **Follow-up answer:**
-The minimum OCU capacity is billed hourly even with no traffic, so forgotten lab collections cost money every hour. Always delete collections after experiments and set budgets.
+With Classic collections, the minimum OCU capacity is billed hourly even with no traffic, so forgotten lab collections cost money every hour. NextGen collections scale compute to zero after about 10 idle minutes, but storage is still billed and the first request after idling is slower. Either way, delete collections after experiments and set budgets.
 
 ---
 
@@ -632,4 +632,5 @@ KB and vector stores are managed and regional; data sources (S3) are durable; ke
 - [How content chunking works for knowledge bases](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html)
 - [Retrieval-augmented generation options: fully managed Bedrock (AWS Prescriptive Guidance)](https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/rag-fully-managed-bedrock.html)
 - [StorageConfiguration (vector store types)](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_StorageConfiguration.html)
+- [The next generation of Amazon OpenSearch Serverless (AWS Big Data blog)](https://aws.amazon.com/blogs/big-data/the-next-generation-of-amazon-opensearch-serverless-built-from-the-ground-up-for-agents/)
 - [Amazon Bedrock pricing](https://aws.amazon.com/bedrock/pricing/)

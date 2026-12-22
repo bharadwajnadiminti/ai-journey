@@ -2,7 +2,7 @@
 
 AWS from fundamentals to production AI systems, written for AI Engineer / GenAI Engineer / LLM Engineer roles at the 3-5 years level. The focus is building, securing, scaling and running real AI applications (RAG, agents, model serving) on AWS, and explaining those designs in interviews.
 
-**Progress: 16 of 42 topics written.**
+**Progress: 20 of 42 topics written.**
 
 ## How every topic is organised
 
@@ -55,10 +55,10 @@ AWS from fundamentals to production AI systems, written for AI Engineer / GenAI 
 
 | # | Topic | Status |
 |---|---|---|
-| 17 | Amazon OpenSearch and Vector Engine | Not written yet |
-| 18 | Aurora PostgreSQL and pgvector | Not written yet |
-| 19 | Embeddings, Semantic Search, Hybrid Search and Reranking | Not written yet |
-| 20 | Production RAG Architecture | Not written yet |
+| 17 | [Amazon OpenSearch and Vector Engine](level_3_vector_databases_and_rag/17-opensearch-vector-engine.md) | Written |
+| 18 | [Aurora PostgreSQL and pgvector](level_3_vector_databases_and_rag/18-aurora-pgvector.md) | Written |
+| 19 | [Embeddings, Semantic Search, Hybrid Search and Reranking](level_3_vector_databases_and_rag/19-retrieval-techniques.md) | Written |
+| 20 | [Production RAG Architecture](level_3_vector_databases_and_rag/20-production-rag.md) | Written |
 
 ### Level 4: AI Application Development
 
