@@ -1,6 +1,6 @@
 # Topic 38: Scalable LLM Applications and AI Agent Deployment
 
-**Level 8: Production AI Architecture** · Topic 38 of 42 · Previous: [Topic 37: Enterprise RAG Architecture](37-enterprise-rag-architecture.md) · Next: Topic 39: Multi-Tenant AI Applications and Asynchronous Processing
+**Level 8: Production AI Architecture** · Topic 38 of 42 · Previous: [Topic 37: Enterprise RAG Architecture](37-enterprise-rag-architecture.md) · Next: [Topic 39: Multi-Tenant AI Applications and Asynchronous Processing](39-multitenancy-async.md)
 
 ---
 
@@ -840,7 +840,7 @@ Usually, it's not the model but the number of rounds. Look at a trace and ask fo
 
 **What a real AI Engineer takes away:** scaling isn't a question of more servers but of arithmetic. Find the narrowest point first. Everything you improve elsewhere costs money and changes nothing.
 
-**Next topic:** Topic 39: Multi-Tenant AI Applications and Asynchronous Processing
+**Next topic:** [Topic 39: Multi-Tenant AI Applications and Asynchronous Processing](39-multitenancy-async.md)
 
 ---
 

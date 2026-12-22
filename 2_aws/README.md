@@ -2,7 +2,7 @@
 
 AWS from fundamentals to production AI systems, written for AI Engineer / GenAI Engineer / LLM Engineer roles at the 3-5 years level. The focus is building, securing, scaling and running real AI applications (RAG, agents, model serving) on AWS, and explaining those designs in interviews.
 
-**Progress: 38 of 42 topics written.**
+**Progress: 40 of 42 topics written.**
 
 ## How every topic is organised
 
@@ -102,8 +102,8 @@ AWS from fundamentals to production AI systems, written for AI Engineer / GenAI 
 |---|---|---|
 | 37 | [Enterprise RAG Architecture](level_8_production_ai_architecture/37-enterprise-rag-architecture.md) | Written |
 | 38 | [Scalable LLM Applications and AI Agent Deployment](level_8_production_ai_architecture/38-scalable-llm-agents.md) | Written |
-| 39 | Multi-Tenant AI Applications and Asynchronous Processing | Not written yet |
-| 40 | Authentication, Authorisation and CI/CD for AI Applications | Not written yet |
+| 39 | [Multi-Tenant AI Applications and Asynchronous Processing](level_8_production_ai_architecture/39-multitenancy-async.md) | Written |
+| 40 | [Authentication, Authorisation and CI/CD for AI Applications](level_8_production_ai_architecture/40-auth-cicd.md) | Written |
 | 41 | Infrastructure as Code, High Availability and Disaster Recovery | Not written yet |
 | 42 | Enterprise AI System Design Capstone | Not written yet |
 
