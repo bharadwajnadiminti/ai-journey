@@ -48,6 +48,8 @@ Take a Knowledge Base when you have normal documents, want to be finished quickl
 
 Build it yourself (Topics 17 to 20) when you need full control, for example to combine several indexes with your own rules or to use special ranking.
 
+There's also an even more convenient version, the **Bedrock Managed Knowledge Base**. There, AWS also takes over the vector store, the embedding model and the reranking, and it offers more ready-made connections, for example to SharePoint and Confluence. In return, you can decide less yourself. This topic describes the version with your own vector store, because it shows you how everything works. Topic 37 compares the two.
+
 There's a clever way in between. You use the Knowledge Base **only for searching**, and write the prompt and the call to the model yourself. That way, you save yourself the pipeline and still keep control over the answer. Many professional projects do it like this.
 
 ---

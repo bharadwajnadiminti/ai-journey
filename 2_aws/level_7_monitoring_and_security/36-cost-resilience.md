@@ -1,6 +1,6 @@
 # Topic 36: Cost Optimisation, Fault Tolerance and Resilience
 
-**Level 7: Monitoring and Security** · Topic 36 of 42 · Previous: [Topic 35: LLM Observability, Logging and Monitoring](35-llm-observability.md) · Next: Topic 37: Enterprise RAG Architecture
+**Level 7: Monitoring and Security** · Topic 36 of 42 · Previous: [Topic 35: LLM Observability, Logging and Monitoring](35-llm-observability.md) · Next: [Topic 37: Enterprise RAG Architecture](../level_8_production_ai_architecture/37-enterprise-rag-architecture.md)
 
 ---
 
@@ -909,7 +909,7 @@ Write down what happened, without looking for a guilty person. Four questions ar
 
 **What a real AI Engineer takes away:** the model will fail one day, and somebody will build a loop one day. Whether that becomes a side note or a disaster is decided beforehand, by a few lines of code and a plan that you've tried out.
 
-**Next topic:** Topic 37: Enterprise RAG Architecture (Level 8: Production AI Architecture)
+**Next topic:** [Topic 37: Enterprise RAG Architecture](../level_8_production_ai_architecture/37-enterprise-rag-architecture.md) (Level 8: Production AI Architecture)
 
 ---
 
