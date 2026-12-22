@@ -6,250 +6,265 @@
 
 ## PART A: Topic Overview
 
-### 1. What are embeddings, and what is Titan Embeddings?
+### What an embedding is, explained from scratch
 
-An **embedding** is a list of numbers (a vector) that represents the *meaning* of a piece of content. Texts with similar meaning get vectors that are close together, even when they share no words. "How do I reset my password?" and "I forgot my login credentials" end up near each other.
+An employee asks your HR chatbot: "How do I carry forward my days off?" In the policy document, it says: "Unused annual leave may be transferred to the following year." Both mean the same. But compare the words: they have almost none in common. A normal text search finds nothing.
 
-**Amazon Titan Text Embeddings V2** (`amazon.titan-embed-text-v2:0`) is Amazon's text embedding model on Bedrock. It takes up to 8,192 tokens (or 50,000 characters) and returns a vector of 1,024 (default), 512 or 256 dimensions. The Titan family also includes the older Titan Text Embeddings G1 and Titan Multimodal Embeddings G1 (text + images). Amazon's newer **Nova Multimodal Embeddings** model embeds text, documents, images, video and audio into one shared space.
+You need a way to compare **meaning** instead of letters. That's exactly what an **embedding** does.
 
-Analogy: a library where every book is placed on a giant map by *topic*, not by title. Cookery books sit near each other, physics books in another area. To find books about "making bread", you drop a pin for your question and pick the nearest books. Embeddings are the map coordinates.
+An embedding model reads a text and returns a long list of numbers, for example 1,024 of them. This list describes what the text is about. It has one important property: **texts with a similar meaning get similar numbers.** The two sentences above would lie close together. A sentence about the canteen menu would be far away.
 
-### 2. Why is it important for an AI engineer?
+```python
+embed("How do I carry forward my days off?")        # [0.021, -0.043, 0.008, ...]
+embed("Unused annual leave may be transferred ...")  # [0.019, -0.040, 0.011, ...]  similar
+embed("The server is restarted on Sunday.")          # [-0.052, 0.017, 0.064, ...]  different
+```
 
-Embeddings are the engine of **semantic search and RAG**: every Knowledge Base, vector database and "chat with your documents" app depends on them. Choosing the model, dimensions, chunking and normalisation directly affects retrieval quality, storage cost and latency.
+The numbers above are invented to show the idea. You never have to read them, and none of them has a simple meaning such as "this is about holidays". You only compare them with each other. A computer can do this very quickly.
 
-### 3. What problem does it solve?
+### What Titan is
 
-| Problem | How embeddings help |
-|---|---|
-| Keyword search misses synonyms and paraphrases | Similar meanings → nearby vectors |
-| LLMs can't read millions of documents per question | Retrieve only the top-k relevant chunks |
-| Grouping support tickets by topic manually | Cluster vectors |
-| Detecting duplicate questions | Cosine similarity above a threshold |
-| Routing a request to the right workflow | Compare to embedded route descriptions |
+**Amazon Titan Text Embeddings V2** is such a model. It comes from Amazon and is available in Bedrock. It isn't a chat model: you can't ask it anything. You put text in, and get numbers out. It's fast and very cheap compared with an LLM.
 
-### 4. Where is it used?
+There are others in Bedrock, for example from Cohere, and Amazon's newer **Nova Multimodal Embeddings**, which can also handle images, audio and video. Titan is a good model to learn with, because its interface is simple.
 
-RAG retrieval, semantic search on a website, FAQ matching, duplicate detection, recommendation ("similar articles"), classification with few labels, clustering, semantic caching of LLM answers, anomaly detection on text.
+### Why this is the heart of every RAG system
 
-### 5. Why do organisations choose Titan on Bedrock?
+An LLM can't read 400 PDF files for every question. It would be too slow and too expensive, and they wouldn't fit in. So you have to find the five passages that belong to the question **first**. The LLM then reads only these.
 
-Runs inside AWS with IAM/VPC/KMS controls, cheap per-token pricing, built-in support in Bedrock Knowledge Bases and OpenSearch integrations, flexible dimensions to trade accuracy for storage, and multilingual support.
+Finding them is the job of embeddings. And here's a sentence that you should remember for your whole career: **if the right passage isn't found, even the best LLM can't give the right answer.** Beginners spend days improving the prompt although the problem is in the search.
 
-### 6. Advantages and limitations
+### What else you can do with it
 
-| Advantages | Limitations |
-|---|---|
-| Inexpensive, fast, serverless | Optimised for English; multilingual and cross-language retrieval quality is lower |
-| 256/512/1,024 dimensions to trade quality vs storage | You can't change dimensions later without re-embedding everything |
-| Long input (8,192 tokens) | Long inputs blur meaning; chunking still needed |
-| Normalised output option for cosine/dot product | Domain jargon may need evaluation vs alternatives (Cohere, Nova) |
-| Batch inference for large corpora | Throttled by requests per minute: bulk loads need batching/backoff |
+Once you can compare meaning, many tasks become simple:
 
-### 7. When to use Titan vs alternatives
+- **Find duplicates.** Does this support ticket already exist in other words?
+- **Sort.** Which of our ten departments does this e-mail fit best?
+- **Group.** What are the most frequent topics in 5,000 customer comments?
+- **Save money.** Has someone already asked this question? Then use the saved answer.
 
-| Need | Choose |
-|---|---|
-| English text RAG on AWS, low cost | **Titan Text Embeddings V2** |
-| Strong multilingual retrieval | Cohere Embed (multilingual) on Bedrock, evaluate vs Titan |
-| Text + images + video + audio in one space | **Nova Multimodal Embeddings** (or Titan Multimodal G1 for text+image) |
-| Self-hosted open-source model | SageMaker AI endpoint or container with a sentence-transformers model |
-| Keyword-exact matching (IDs, error codes) | BM25/keyword search, ideally hybrid with vectors (Topic 19) |
+For all of these, you don't need an LLM, only a comparison of numbers.
+
+### Where embeddings are weak
+
+They understand meaning but not exact characters. For the search "error E-4012", an embedding may return passages about other errors, because they mean something similar. For item numbers, names and codes, the classic keyword search is better. Good systems therefore use both together. This is called hybrid search (Topic 19).
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. Key terminology
+## PART B: Important Concepts, Explained One at a Time
 
-| Term | Meaning |
-|---|---|
-| **Vector / embedding** | Fixed-length list of floats representing meaning |
-| **Dimension** | Length of the vector (Titan V2: 1,024, 512 or 256) |
-| **Normalisation** | Scaling a vector to length 1; then dot product = cosine similarity |
-| **Cosine similarity** | Angle-based similarity from -1 to 1; higher = more similar |
-| **Euclidean (L2) distance** | Straight-line distance; lower = more similar |
-| **Chunk** | A piece of a document (e.g. 300–800 tokens) embedded separately |
-| **Top-k** | Number of nearest chunks retrieved |
-| **ANN (approximate nearest neighbour)** | Fast approximate search (HNSW, IVF) used by vector DBs |
-| **Binary embedding** | Vector of bits instead of floats; much smaller, slightly less accurate (Titan V2 supports float and binary output) |
-| **Embedding drift** | Mixing vectors from different models/versions; they're not comparable |
+### 1. A vector and its dimensions
 
-### 2. Titan Text Embeddings V2 request and response
+The list of numbers is called a **vector**. The number of entries is called **dimensions**. With Titan V2, you can choose between 1,024, 512 and 256.
 
-Request body (InvokeModel):
+What does this mean? You can imagine that with more numbers, the meaning can be described more precisely. Think of a photo with many pixels and one with few: both show the same thing, but the larger one has more detail.
 
-| Field | Meaning |
-|---|---|
-| `inputText` | Text to embed (required, non-empty) |
-| `dimensions` | 1024 (default), 512, or 256 |
-| `normalize` | `true` to return unit-length vectors (recommended for cosine/dot) |
-| `embeddingTypes` | `["float"]`, `["binary"]`, or both |
+More dimensions also need more space and make the search somewhat slower. One vector with 1,024 numbers needs about 4 KB. With one million text passages, that's about 4 GB. With 256 dimensions, it's only 1 GB.
 
-Response:
+Which should you take? Begin with 1,024. Only when you have many millions of passages is it worth testing whether 512 or 256 are good enough. You can't switch easily: for this, you have to calculate all vectors again.
 
-| Field | Meaning |
-|---|---|
-| `embedding` | Float vector |
-| `embeddingsByType` | Vectors by type when `embeddingTypes` is used |
-| `inputTextTokenCount` | Tokens billed |
+### 2. How similar are two vectors?
 
-There are no `temperature`/`topP` parameters for embedding models.
+The usual measure is **cosine similarity**. It gives a number: close to 1 means "almost the same meaning", and close to 0 means "nothing in common".
 
-### 3. Dimension trade-off
+You don't have to know the formula by heart, but it's short enough to show:
 
-| Dimensions | Storage per vector (float32) | Quality | Use when |
-|---|---|---|---|
-| 1,024 | ~4 KB | Best | Default; quality matters most |
-| 512 | ~2 KB | Slightly lower | Large corpora, cost-sensitive |
-| 256 | ~1 KB | Lower | Very large corpora, quick filtering |
-| Binary (1,024 bits) | 128 bytes | Lower, often re-ranked | Massive scale, first-stage retrieval |
+```python
+import numpy as np
 
-Storage example: 1 million chunks × 1,024 float32 dims ≈ 4 GB of raw vectors (plus index overhead).
+def cosine_similarity(a, b):
+    a, b = np.array(a), np.array(b)
+    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+```
 
-### 4. Similarity metrics
+There are also the **dot product** and the **Euclidean distance**. The latter measures how far apart two points are, so here a **small** value is good. This is a common cause of mistakes: with some databases, a high number means "similar", with others a low one. Always look it up.
 
-| Metric | Formula idea | Notes |
-|---|---|---|
-| Cosine | dot(a,b) / (‖a‖‖b‖) | Most common for text |
-| Dot product | Σ aᵢbᵢ | Equals cosine if normalised; fastest |
-| Euclidean | √Σ(aᵢ−bᵢ)² | Equivalent ranking to cosine for normalised vectors |
+**Don't look for a universal threshold.** "From 0.8, it's a match" may be right for one model and completely wrong for another. The values depend on the model and your texts. Look at real examples, and decide on this basis.
 
-Rule: use the **same metric in your vector index** that the model expects (normalised + cosine/dot for Titan V2 with `normalize: true`).
+### 3. Normalising: a small setting with a large effect
 
-### 5. Chunking strategies
+When calling Titan, you can write `"normalize": true`. All vectors then get the same length of 1. The meaning remains the same. The advantage is that the comparison becomes simpler and faster, and cosine and dot product return the same result.
 
-| Strategy | How | Pros | Cons |
-|---|---|---|---|
-| Fixed size + overlap | e.g. 500 tokens, 50 overlap | Simple, predictable | Can cut sentences/sections |
-| Sentence/paragraph | Split on structure | Natural units | Uneven sizes |
-| Semantic | Split where meaning changes (using embeddings) | Coherent chunks | More compute |
-| Hierarchical | Small child chunks for search, larger parent for context | Precise search + rich context | More complex |
-| Document-aware | Use headings, tables, page structure | Best for manuals/PDFs | Needs parsing |
+Always set it to `true`, both for the documents and the questions. In this way, a whole class of mistakes doesn't even arise.
 
-Bedrock Knowledge Bases offer default, fixed-size, hierarchical, semantic, no-chunking and custom (Lambda) options (Topic 13).
+### 4. The most important rule: the same model everywhere
 
-### 6. Query vs document embeddings
+Vectors from two different models can't be compared. It's as if two people used coordinates from two different city maps. The numbers look similar, but they mean something else.
 
-Embed queries and documents with the **same model and settings**. Some embedding models (e.g. Cohere) take an `input_type` (`search_document` vs `search_query`); Titan V2 uses the same call for both. Store the model ID and dimensions as metadata with every vector.
+The unpleasant thing is that you **don't get an error message**. If both models return 1,024 numbers, the database compares them without complaint. The results are simply random.
 
-### 7. Quotas and throughput
+So the documents and the question must be processed with exactly the same model, the same number of dimensions and the same settings. Store the name of the model with each vector. When someone asks in a year which model was used, you have the answer.
 
-Embedding models are throttled by **requests per minute (RPM)**, not tokens per minute. For bulk ingestion, use concurrency with backoff, or **batch inference** for very large corpora.
+It follows that **changing the model means calculating everything again.** You build a second index next to the old one, fill it, compare the results, and only then switch over.
 
-### 8. Cost
+### 5. Chunks: why you don't embed whole documents
 
-Embedding is priced per input token and is very cheap compared with generation, but large corpora and re-embedding (after changing chunking or model) add up. Store vectors; don't re-embed unchanged documents (use content hashes).
+Titan can accept up to 8,192 tokens, which is about 6,000 words. So why not simply give it the entire document?
 
-### 9. Comparison of embedding models on Bedrock
+Because one vector can describe only **one** meaning. If a document of 20 pages deals with holidays, sick leave, travel costs and working from home, the vector becomes an average of everything. It fits every question a little and none really well.
 
-| Model | Modalities | Dimensions | Notes |
-|---|---|---|---|
-| Titan Text Embeddings V2 | Text | 256/512/1,024 | English-optimised, multilingual support, binary output |
-| Titan Multimodal Embeddings G1 | Text + image | 256/384/1,024 | Image search with text queries |
-| Nova Multimodal Embeddings | Text, documents, images, video, audio | 256/384/1,024/3,072 | Unified space; video/audio via async API |
-| Cohere Embed (various) | Text (and images for newer versions) | Model-dependent | Strong multilingual |
+So you divide the document into smaller pieces, called **chunks**, and create an embedding for each. The question about holidays then finds exactly the paragraph about holidays.
 
-Always confirm current models, dimensions and Region availability on the model cards.
+How large should a chunk be? Think about it from the reader's point of view: if you read **only this piece**, can you understand it? A single sentence like "This also applies in the second year" isn't understandable. A whole chapter contains too much. 300 to 800 tokens are a good starting value, that is, one to three paragraphs.
+
+### 6. How to divide
+
+**By fixed size.** Every 500 tokens, you cut. That's simple, but it may cut in the middle of a sentence. So you let the pieces **overlap** by, for example, 10 percent. What's at the edge appears in both.
+
+**By structure.** You cut at headings and paragraphs. The author has already thought about what belongs together. For guidelines and manuals, this is usually the best way.
+
+**By meaning.** A program recognises where the topic changes. This costs more computing time.
+
+**Small for searching, large for reading.** You search with small, precise pieces, but give the LLM the entire section to which they belong. This often combines the advantages of both.
+
+Here's a tip that helps immediately: put the title of the document and the heading at the beginning of each chunk. "Travel policy India > Hotel costs: The maximum amount is ..." is much easier to find than just "The maximum amount is ...".
+
+Tables need special care. If you cut one in the middle, the lower half no longer has a header, and nobody knows what the numbers mean.
+
+### 7. The request and the answer
+
+With Titan V2, you use InvokeModel and send four fields at most:
+
+- `inputText`: the text. It must not be empty.
+- `dimensions`: 1024, 512 or 256.
+- `normalize`: `true`.
+- `embeddingTypes`: only if you want something special (see section 8).
+
+Back come the vector in `embedding`, and in `inputTextTokenCount` the number of tokens you pay for. There's no temperature, because nothing is invented here. The same text always gives practically the same vector.
+
+One call processes **one** text. For 10,000 chunks, you make 10,000 calls. So you need a loop that does several at the same time and waits when you're too fast.
+
+### 8. Binary vectors: when the numbers become huge
+
+With hundreds of millions of vectors, storage becomes a real problem. Titan can also return **binary** vectors. Each number is then only 0 or 1. Instead of 4 KB, a vector needs only 128 bytes.
+
+Some precision is lost. That's why it's usually done in two steps: with the binary vectors, you quickly find 200 candidates, and then sort these more precisely. For your first projects, you don't need this. It's good to know that it exists.
+
+### 9. How the search stays fast
+
+With 1,000 vectors, you can compare the question with each one. With ten million, that would take too long for each question.
+
+Vector databases therefore use a special index that looks only in promising areas. This is called **approximate search**, or ANN. "Approximate" means that it finds almost always, but not always, the very best matches. In return, it needs milliseconds instead of seconds. Topics 17 and 18 explain how it works.
+
+### 10. Loading large amounts
+
+When you process 500,000 chunks for the first time, you'll reach the limits of Bedrock. There are two ways to deal with this. Either you process them slowly with a queue and wait when necessary. Or you use **batch inference**: you put all texts into a file in S3, and get all vectors back in a file. That's cheaper and simpler, if you aren't in a hurry.
+
+And afterwards, don't calculate anything twice. Create a **hash** for each chunk, a kind of fingerprint of the text. At the next run, compare it. If it's the same, the text hasn't changed, and you skip it. If only 200 of 500,000 chunks have changed, you pay for 200.
+
+### 11. Languages, images and special fields
+
+Titan V2 is optimised for English and supports many other languages, but not all equally well. If your employees ask in Hindi and the documents are in English, test this with real questions. Models specialised in several languages, for example from Cohere, may be better here.
+
+The same applies to specialised language. In medicine or law, a general model may not see the difference between two terms that's obvious to an expert. The answer isn't to guess but to compare two models with 50 real questions.
+
+If you also want to search images, you need a **multimodal** model. It puts texts and images into the same space, so that the text "red shoe" finds the photo of a red shoe.
+
+### 12. Costs and confidentiality
+
+Creating embeddings is cheap. An entire collection of company documents often costs less than a few dollars. More expensive are the database in which they're stored, and the repeated recalculation if nobody uses hashes.
+
+And another point that many overlook: a vector looks like meaningless numbers, but it isn't anonymous. Researchers have shown that a part of the original text can be reconstructed from it. In addition, the text is usually stored next to it. So treat a vector database with the same care as the documents themselves.
+
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> Official diagrams are on the linked pages; diagrams here are Mermaid.
+> These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
 
-### Diagram 1: Embedding pipeline (indexing and querying)
+### Diagram 1: Preparing once, asking often
 
 ```mermaid
 flowchart LR
-    subgraph INDEX["Indexing (offline)"]
-        D["Documents in S3"] --> P["Parse + clean"] --> C["Chunk (e.g. 500 tokens, 10% overlap)"]
-        C --> E1["Titan Embeddings V2<br/>InvokeModel"] --> V["Vector store<br/>vector + text + metadata"]
+    subgraph I["Preparation: once per document"]
+        D["Document"] --> C["Divide into chunks"] --> E1["Titan: text to numbers"] --> V["Vector store"]
     end
-    subgraph QUERY["Querying (online)"]
-        Q["User question"] --> E2["Titan Embeddings V2<br/>(same model + dims)"] --> S["k-NN search (cosine)"]
-        V --> S
-        S --> K["Top-k chunks"] --> LLM["LLM via Converse<br/>answer with citations"]
+    subgraph Q["For each question"]
+        F["Question"] --> E2["Titan: the same model"] --> S["Find the most<br/>similar vectors"]
+        S --> L["LLM writes the answer<br/>from the 5 best chunks"]
     end
+    V --> S
 ```
 
 Official reference: [Amazon Titan Text Embeddings models](https://docs.aws.amazon.com/bedrock/latest/userguide/titan-embedding-models.html)
 
-**Explanation:** documents are chunked and embedded once; at query time only the question is embedded, then compared to stored vectors. Same model and dimensions on both sides.
+**How to read it:** Titan appears twice, and both times it must be the same model with the same settings. The upper part takes minutes or hours but happens only once. The lower one happens with each question and takes only a fraction of a second up to the search.
 
-### Diagram 2: Meaning space (conceptual)
+### Diagram 2: Similar meaning lies close together
 
 ```mermaid
 flowchart TB
-    subgraph A["Region of 'account access'"]
+    subgraph A["about access"]
         a1["reset my password"]
-        a2["forgot login credentials"]
+        a2["forgot my login"]
         a3["can't sign in"]
     end
-    subgraph B["Region of 'billing'"]
+    subgraph B["about payments"]
         b1["refund my payment"]
         b2["charged twice"]
     end
-    Q["Query: 'locked out of my account'"] -.closest.-> a3
-    Q -.close.-> a2
-    Q -.far.-> b1
+    Q["Question: I'm locked out of my account"] -->|"very close"| a3
+    Q -->|"close"| a2
+    Q -.->|"far away"| b1
 ```
 
 Official reference: [Nova Multimodal Embeddings model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-amazon-nova-multimodal-embeddings.html)
 
-**Explanation:** this is a 2-D cartoon of a 1,024-D space: phrases about the same intent cluster together, so the query lands near them.
+**How to read it:** "locked out" doesn't appear in any of the other sentences. Still, the question lands in the right group. In reality, there aren't two dimensions as on paper but 1,024. The idea is the same.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-An HR team gets 2,000 employee questions a month that are already answered in 400 policy PDFs. They want semantic search plus deduplication of incoming questions ("has this been asked before?") and a semantic cache to avoid paying for repeat LLM answers.
+An HR department receives 2,000 questions a month. Almost all of them are already answered in 400 policy documents. It wants a search that understands the question, no matter how it's worded. And because many people ask the same thing, it doesn't want to pay for the same answer hundreds of times.
 
-### Services involved
-
-S3 (PDFs), Lambda (chunk + embed on upload), Bedrock Titan Text Embeddings V2, a vector store (OpenSearch Serverless or S3 Vectors or Aurora pgvector: Topics 17–18), DynamoDB (cache metadata), Bedrock Converse for answers.
-
-### Architecture
+### The design
 
 ```mermaid
 flowchart TB
-    U["Upload PDF to S3"] -->|"S3 event"| L["Lambda: parse, chunk, hash"]
-    L -->|"InvokeModel (normalize, 1024 dims)"| T["Titan Embeddings V2"]
-    L --> VS["Vector store: chunks"]
-    Q["Employee question"] --> API["API (Lambda/FastAPI)"]
-    API --> T
-    API -->|"k-NN on cache index"| CACHE["Vector store: answered questions"]
-    CACHE -->|"similarity ≥ 0.92 → cached answer"| API
-    API -->|"else k-NN on chunks"| VS
-    API -->|"Converse with top 5 chunks"| LLM["Bedrock LLM"]
-    LLM --> API
-    API -->|"store Q vector + answer"| CACHE
+    U["New PDF in S3"] --> L["Lambda: read, divide,<br/>compare fingerprint"]
+    L -->|"only new or changed"| T["Titan"]
+    T --> VS["Vector store: chunks"]
+    Q["Question"] --> T2["Titan"]
+    T2 --> C{"Has something very similar<br/>already been answered?"}
+    C -->|"yes"| R["Return the saved answer"]
+    C -->|"no"| S["Search for chunks"]
+    VS --> S
+    S --> LLM["LLM answers"]
+    LLM --> R2["Return the answer<br/>and save it"]
 ```
 
-### Flow
+### Building it, decision by decision
 
-1. New PDF lands in S3 → Lambda extracts text, chunks by headings, computes a SHA-256 hash per chunk, embeds only new/changed chunks, writes vector + text + metadata (`doc_id`, `section`, `model_id`, `dims`).
-2. A question arrives → embed it → search the cache index. If a very similar question was answered recently (cosine ≥ threshold), return that answer.
-3. Otherwise retrieve top-k policy chunks, call the LLM, return the answer with citations, and store the question vector + answer in the cache.
+**First: how are the PDFs divided?** The team opens ten of them and really looks at them. They're clearly structured, with headings and short sections. So they're cut at the headings. If a section is longer than 800 tokens, it's divided further. The title and heading are placed at the beginning of each chunk.
 
-### Why this design
+**Second: which settings?** 1,024 dimensions, normalised. 400 documents result in about 12,000 chunks. That's about 50 MB of vectors. Saving here would make no sense.
 
-Embeddings make search robust to wording; hashing avoids re-embedding; the semantic cache cuts LLM spend for repeated questions; metadata enables filtering (e.g. by country policy).
+**Third: what's stored in addition to the vector?** The text itself, the document, the section, the **country** and the name of the model. The country is important. Holiday rules in India and Germany are different, but the texts are very similar in meaning. Without a filter by country, the search would mix them up. The meaning alone isn't always enough.
 
-### Failure handling
+**Fourth: how do they avoid paying twice?** With a **semantic cache**. For each question, they first check whether a very similar one was already answered. If so, the saved answer is returned without calling the LLM.
 
-| Failure | Mitigation |
-|---|---|
-| Throttling during bulk ingest | Backoff; limit concurrency (SQS + Lambda reserved concurrency); batch inference for big loads |
-| Cache returns wrong answer for a near-but-different question | Conservative threshold; include policy version in cache key; TTL |
-| Policy updated | Invalidate cache entries tied to changed `doc_id`s |
-| Scanned PDFs without text | OCR (Textract) or Bedrock Data Automation before chunking |
+**Fifth: how similar is "very similar"?** This is the most difficult decision. "How many days of leave do I have?" and "How many days of sick leave do I have?" are very similar in the eyes of the model but have different answers. The team collects 100 pairs of questions, looks at the values and chooses a strict limit. It's better to call the LLM once too often than to give a wrong answer.
 
-### Security and performance
+### How do they know that it works?
 
-Lambda role allows only `bedrock:InvokeModel` on the Titan model ARN; S3 and vector store encrypted with KMS; filter by employee's country/department metadata so they only retrieve allowed policies; 1,024 dims for quality (corpus is small).
+Before going live, they collect 60 real questions and note which section contains the answer. Then they measure: how often is the right section among the first five results? At first, it's 71 percent. After adding the headings to the chunks, it's 86. After adding keyword search for the policy numbers, it's 93. Such numbers are only an example. But this **way of working**, changing one thing and measuring again, is exactly what distinguishes an AI Engineer from someone who tries things out.
+
+### What can go wrong
+
+**A policy is changed, but the cache still returns the old answer.** That's why each saved answer notes which documents it came from. If one changes, the answers belonging to it are deleted.
+
+**A PDF consists only of scanned images.** No text can be read, and the chunk is empty. First, you need text recognition, for example with Amazon Textract. Check when reading whether enough text came out, and report documents without text.
+
+---
 
 ---
 
@@ -340,7 +355,7 @@ A retrieval node embeds the question and queries the vector store; a grading nod
 
 ### Vector databases
 
-Configure the index dimension (e.g. 1,024) and metric (cosine/inner product) to match the model. Store `model_id` and `dims` in metadata so you can detect mixed vectors.
+Configure the index dimension (for example 1,024) and metric (cosine/inner product) to match the model. Store `model_id` and `dims` in metadata so you can detect mixed vectors.
 
 ### Docker / compute
 
@@ -407,7 +422,7 @@ Embeddings are derived from your data and can leak information (approximate text
 
 | Error | Cause | Fix |
 |---|---|---|
-| `ValidationException: Malformed input request` | Wrong field names (e.g. `text` instead of `inputText`) | Use the documented body |
+| `ValidationException: Malformed input request` | Wrong field names (for example `text` instead of `inputText`) | Use the documented body |
 | `ValidationException` on empty input | Empty string | Skip empty chunks |
 | `ValidationException` on too-long input | > 8,192 tokens / 50,000 chars | Chunk first |
 | Dimension mismatch in vector DB | Index 1,536, model 1,024 | Recreate index with correct dimension |
@@ -492,7 +507,7 @@ A team found half their index used an old model's vectors after a partial migrat
 What's a reranker?
 
 **Follow-up answer:**
-A cross-encoder model (e.g. Cohere Rerank or Amazon Rerank on Bedrock) that scores each query–chunk pair jointly. You retrieve, say, 50 candidates by vectors and rerank to the best 5, improving precision at modest cost. Covered in Topic 19.
+A cross-encoder model (for example Cohere Rerank or Amazon Rerank on Bedrock) that scores each query–chunk pair jointly. You retrieve, say, 50 candidates by vectors and rerank to the best 5, improving precision at modest cost. Covered in Topic 19.
 
 ---
 
@@ -517,67 +532,59 @@ Label pairs of questions as "same answer" or "different answer", compute similar
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### What to do in real projects
 
-- One embedding model + dimension per index, recorded in metadata and config.
-- Incremental ingestion with content hashes; batch inference for backfills.
-- Structure-aware chunking evaluated on real questions.
-- Retrieval evaluation set maintained like unit tests.
-- Access-control metadata on every chunk; filter at query time.
+**Build a small test before you optimise anything.** 50 questions with the right source are enough at the beginning. Without them, every change is a feeling.
 
-### Security vulnerabilities
+**Store the origin with each chunk:** document, section, date, permissions and model. You'll need all of this later for filtering, showing sources and cleaning up.
 
-| Risk | Prevention |
+**Make it possible to run the process again.** Use fixed IDs, for example from the document, version and number of the chunk. If the process stops in the middle, you start it again, and nothing is duplicated.
+
+**Delete too.** When a document is removed, its chunks must also disappear from the index. This is often forgotten, and then the chatbot quotes rules that no longer exist.
+
+### Permissions belong in the search
+
+If not everyone may read all documents, this must be considered **while searching**. Store with each chunk who may see it, and filter by it. The value for the filter comes from the login. Don't let the LLM decide: once a text is in the prompt, it can also appear in the answer.
+
+### If the search finds the wrong things
+
+Go through it in this order:
+
+1. **Print the chunks** that were found and read them. Surprisingly many people never do this.
+2. **Is the right text in the index at all?** Was the document read, and is the text complete?
+3. **Is the chunk understandable on its own?** If not, change the way you divide.
+4. **Are model, dimensions and normalisation the same** on both sides?
+5. **Is it about a code, a name or a number?** Then you need keyword search in addition.
+6. **Is the filter right?** A filter that's too strict removes the right result.
+
+### Other situations
+
+| What you notice | The most likely reason |
 |---|---|
-| Vector store exposes sensitive text/metadata | Encryption, IAM/fine-grained access, private networking |
-| Cross-tenant retrieval | Tenant ID filter enforced server-side, or separate indexes |
-| Poisoned documents in corpus | Ingestion review, source allow-lists, provenance metadata |
-| Embedding inversion | Treat vectors as sensitive as the text |
+| `ValidationException` when embedding | Empty text or more than 8,192 tokens |
+| The database rejects the vector | The number of dimensions is different from the one in the index |
+| All results have nearly the same score | The same header or footer is in every chunk. Remove it |
+| Good in English, weak in Hindi | Test a model for several languages |
+| `ThrottlingException` while loading | Too many calls at once. Slow down or use batch |
+| Results became random after an update | Someone changed the model without calculating the documents again |
 
-### Performance and scalability
-
-Parallel embedding with bounded concurrency; batch inference for millions of chunks; smaller dims or binary vectors at massive scale; ANN indexes tuned (Topic 17).
-
-### Common mistakes
-
-Different models for docs and queries; forgetting `normalize`; wrong index dimension; chunking tables badly; re-embedding everything nightly; no metadata.
-
-### Troubleshooting
-
-| Symptom | Check |
-|---|---|
-| Similarity scores all ~0.9 | Very short/generic chunks; boilerplate text dominating |
-| Exact codes not found | Add keyword/hybrid search |
-| Results good in English, poor in Hindi | Multilingual model evaluation |
-| Ingestion slow / throttled | RPM quota, concurrency, batch inference |
-
-### Cost and fault tolerance
-
-Embedding cost is low; storage and re-embedding are the real costs. Make ingestion idempotent (same chunk ID + hash) so retries are safe.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. Embedding = vector of meaning; similar meaning → close vectors.
-2. Titan Text Embeddings V2: `amazon.titan-embed-text-v2:0`, 8,192 tokens, 1,024/512/256 dims, `normalize`, float/binary.
-3. Called via InvokeModel; throttled by RPM.
-4. Same model + dims + normalisation for documents and queries; index metric must match.
-5. Chunking quality strongly affects retrieval.
-6. Changing model/dims = re-embed everything.
-7. Nova Multimodal Embeddings for text + images + video + audio in one space.
+1. An embedding turns text into numbers so that a similar meaning gives similar numbers.
+2. In RAG, it finds the right passages. If the search is wrong, the LLM can't save it.
+3. Documents and questions need the same model, the same dimensions and the same settings. If not, you get no error, only bad results.
+4. You divide documents, because one vector can describe only one topic well. Each piece must be understandable on its own.
+5. Embeddings are weak with codes and names. Keyword search helps there.
+6. With a fingerprint of the text, you calculate only what has changed.
+7. A change of model means calculating everything again, in a second index next to the old one.
 
-**Key terminology:** embedding, dimension, normalisation, cosine similarity, chunking, overlap, top-k, ANN, binary embeddings, semantic cache.
-
-**Interview concepts:** embeddings in RAG, dimension trade-offs, debugging bad retrieval, semantic cache risks, zero-downtime model migration.
-
-**Real-world takeaway:** retrieval quality is mostly decided by chunking and embedding consistency, so evaluate it like code.
-
-**Common mistakes:** mixed models, wrong dimensions, no metadata, re-embedding unchanged data.
-
-**Production considerations:** incremental ingestion, ACL metadata, evaluation sets, batch inference for backfills.
+**What a real AI Engineer takes away:** if a RAG system gives bad answers, first read the passages that were found. In most cases, you'll see the problem there, and it's in the dividing or in the search, not in the prompt.
 
 **Next topic:** [Topic 13: Amazon Bedrock Knowledge Bases](13-bedrock-knowledge-bases.md)
 

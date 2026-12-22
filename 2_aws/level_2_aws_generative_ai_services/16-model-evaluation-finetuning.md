@@ -6,253 +6,274 @@
 
 ## PART A: Topic Overview
 
-### 1. What are model evaluation and fine-tuning?
+### Two questions that every AI project has to answer
 
-- **Model evaluation** means measuring how well a model (or a RAG system) performs on *your* task, with numbers you can compare: accuracy, correctness, faithfulness, helpfulness, safety, latency and cost.
-- **Fine-tuning (model customisation)** means changing a model's weights with your data so it performs better on a specific task, style or domain.
+You change one sentence in the prompt. You try three questions, the answers look better, and you publish it. Two days later, a colleague reports that another kind of question no longer works at all. You hadn't tried it.
 
-On Bedrock:
+This happens in almost every first LLM project. The reason is that nobody can judge the quality of an LLM application by looking at it. This leads to the first question: **how do I know whether it's good?** The answer is called **evaluation**. You measure the quality with a fixed set of questions, and you do it again with each change.
 
-| Capability | What it offers |
-|---|---|
-| **Bedrock Evaluations** | Automatic (programmatic metrics), LLM-as-a-judge, human evaluation for models; RAG evaluation for Knowledge Bases and external RAG sources |
-| **Model customisation** | Supervised fine-tuning, reinforcement fine-tuning, distillation, continued pre-training (availability varies by model) |
-| **Custom model inference** | Provisioned Throughput, or on-demand custom model deployment for supported models |
-| **Custom Model Import** | Bring weights of supported open-model architectures that you trained elsewhere |
+The second question comes later: **what do I do if it isn't good enough?** Usually, a better prompt or a better search helps. Sometimes, however, you have to change the model itself by training it with your own examples. This is called **fine-tuning** or, more generally, **customisation**.
 
-Analogy: hiring and training staff. Evaluation is the interview and regular performance reviews (same test for every candidate). Fine-tuning is sending an employee on a specialised course. You don't send someone on a course before checking whether better instructions (prompting) or a reference manual (RAG) would solve the problem.
+The order isn't chance. Without evaluation, you can't even know whether fine-tuning helped. So measuring comes first.
 
-### 2. Why is this important for an AI engineer?
+### Why this matters so much for your career
 
-"How do you know your LLM app is good?" is the most common senior-level question. Evaluation drives model selection, prompt changes, RAG tuning and safe releases. Fine-tuning is the next lever when prompting and RAG are not enough, and you must know when it's worth the cost.
+Calling an LLM is something that everyone can learn in a day. What distinguishes an experienced AI Engineer is a sentence like this: "With the new prompt, the share of correct answers rises from 81 to 88 percent, the costs remain the same, but for questions about returns it gets slightly worse. I suggest the following ..."
 
-### 3. What problem does it solve?
+"How do you know that your application is good?" is one of the most frequent questions in interviews for higher positions. Many candidates answer: "We tested it, and the users were satisfied." That isn't enough.
 
-| Problem | Solution |
-|---|---|
-| Choosing between models by gut feel | Evaluation on your dataset with consistent metrics |
-| Prompt changes silently break things | Regression evaluation in CI |
-| RAG answers unreliable | RAG evaluation: retrieval relevance, faithfulness, correctness |
-| Model can't follow a niche format/style even with good prompts | Supervised fine-tuning |
-| Large model too slow/expensive | Distillation to a smaller student model |
-| Model lacks domain vocabulary | Continued pre-training (supported models) |
-| Quality judged by complex criteria, not exact answers | Reinforcement fine-tuning with reward functions |
+### Evaluation, explained simply
 
-### 4. Where is it used?
+You know tests from normal software: `assert add(2, 3) == 5`. With an LLM, this doesn't work, because the same right answer can be worded in a hundred ways. You need other methods: comparing with a sample answer, a second model as a judge, or people. Bedrock offers tools for all three.
 
-Model selection before launch, prompt/RAG regression tests, release gates for agents, compliance evidence (safety metrics), custom classifiers/extractors, cost reduction via distillation, brand-voice generation.
+### Fine-tuning, explained simply
 
-### 5. Why do organisations care?
+A model consists of billions of numbers that were determined during training. In fine-tuning, you show it several hundred or thousand examples of your task: "For this input, I want this output." The numbers are adjusted slightly. After that, it does this task better without your having to explain it each time.
 
-Evaluation reduces risk and justifies decisions with evidence. Customisation can cut costs (smaller models) and raise quality for high-volume, narrow tasks.
+A common misunderstanding: "We train the model with our documents, then it knows everything about our company." This hardly works. Fine-tuning teaches a model **how** it should do something, not reliably **what** it should know. If a rule changes, you'd have to train again, and the model still can't tell you its source. For knowledge, use RAG.
 
-### 6. Advantages and limitations
+### In which order should you try things?
 
-| | Evaluation | Fine-tuning |
-|---|---|---|
-| Advantages | Objective comparisons; catches regressions; built-in metrics and judge models | Better task performance, shorter prompts, smaller/cheaper models |
-| Limitations | Needs a good dataset; LLM judges have bias; human eval is slow/expensive | Needs quality labelled data; training cost; custom model hosting cost; must re-tune when base model changes; doesn't add fresh facts reliably |
+Each step costs more than the previous one. Go on only when you've measured that the current one isn't enough:
 
-### 7. Decision ladder: what to try first
+1. **A better prompt**, with clear instructions and a few examples. It costs nothing.
+2. **RAG**, if knowledge is missing (Topic 13).
+3. **Tools**, if current data or actions are missing (Topic 14).
+4. **Fine-tuning**, if style, format or a special task isn't good enough despite good prompts, or if a small model should become as good as a large one.
 
-| Step | Technique | Cost/effort |
-|---|---|---|
-| 1 | Better prompts (instructions, examples, structured output) | Lowest |
-| 2 | RAG (Knowledge Bases) for knowledge/facts | Low–medium |
-| 3 | Tool use/agents for live data and actions | Medium |
-| 4 | Fine-tuning / distillation for behaviour, format, style, cost | Medium–high |
-| 5 | Continued pre-training / training your own model | Highest |
-
-**Rule:** facts that change → RAG. Behaviour, format or style that prompting can't fix, or cost reduction at high volume → fine-tune/distil. Evaluate at every step.
+Most projects never reach step 4. That isn't a failure but a sign of good engineering.
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. Evaluation types in Bedrock
+## PART B: Important Concepts, Explained One at a Time
 
-| Type | How it scores | Use for |
-|---|---|---|
-| Automatic (programmatic) | Metrics like accuracy, robustness, toxicity on built-in or your datasets | Quick model comparisons on standard tasks |
-| LLM-as-a-judge | A judge model scores responses on metrics (correctness, completeness, faithfulness, helpfulness, harmfulness, etc.) with explanations; custom metrics possible | Open-ended generation quality at scale |
-| Human evaluation | Your team or experts rate/compare responses | High-stakes, subjective quality |
-| RAG evaluation | Retrieval metrics (context relevance, coverage) and retrieve-and-generate metrics (correctness, faithfulness, citation quality, etc.) | Knowledge Bases or external RAG pipelines |
+### 1. The evaluation set: your most valuable file
 
-Datasets are JSONL in S3 (prompts, optional reference responses/ground truth). Results land in S3 and the console report.
+Everything begins with a list of examples. Each entry contains a question and what a good answer must contain:
 
-### 2. Core evaluation metrics (know these for interviews)
+```json
+{"prompt": "Can I return a product after 40 days?", "referenceResponse": "No. Returns are possible within 30 days of delivery.", "category": "returns"}
+```
 
-| Metric | Question it answers |
-|---|---|
-| Correctness | Is the answer right vs the reference? |
-| Completeness | Does it cover everything asked? |
-| Faithfulness / groundedness | Is every claim supported by the context? |
-| Answer relevance | Does it address the question? |
-| Context relevance / precision | Are retrieved chunks relevant? |
-| Context recall / coverage | Did retrieval find all needed info? |
-| Harmfulness / toxicity | Is output unsafe? |
-| Robustness | Does output stay stable under small input changes? |
-| Latency, cost per request | Is it viable in production? |
+Where do they come from? The best source is **real questions** from users, with names and numbers removed. If there are no users yet, let experts write some. Take care that the list contains:
 
-### 3. Building an evaluation dataset
+- simple and difficult questions
+- all important topics
+- questions that your system **can't** answer, where "I don't know" is right
+- unclear questions and attempts to trick it
 
-| Principle | Practice |
-|---|---|
-| Representative | Real user questions (anonymised), all intents, easy and hard |
-| Labelled | Reference answers and/or expected sources |
-| Includes edge cases | Unanswerable questions, ambiguous ones, adversarial prompts |
-| Versioned | Stored in Git/S3 with versions; grows with production failures |
-| Sized sensibly | 100–500 cases is a good start for most apps |
+50 are enough to begin with. 200 to 500 are good for serious decisions. Each error that a user reports is added. In this way, the list becomes better over time, and no error can return unnoticed.
 
-### 4. Customisation methods
+### 2. What do you measure?
 
-| Method | Data | Changes | Typical use |
-|---|---|---|---|
-| **Supervised fine-tuning (SFT)** | Labelled prompt → response pairs (JSONL) | Weights | Format, style, classification, extraction |
-| **Reinforcement fine-tuning (RFT)** | Prompts + reward functions (e.g. Lambda) or invocation logs | Weights via feedback | Complex quality criteria, reasoning tasks |
-| **Distillation** | Prompts (teacher generates responses), optionally labelled pairs | Student weights | Make a small model match a large model on your task |
-| **Continued pre-training** | Large unlabelled domain text | Weights | Domain vocabulary/knowledge (supported models) |
-| **Custom Model Import** | Your trained weights (supported architectures) | — | Serve your own fine-tuned open model on Bedrock |
+"Good" consists of several things that you should look at separately:
 
-Supported base models and methods vary and change. Check the "supported models" table before planning.
+**Is the answer correct?** Does it match the sample answer?
 
-### 5. Fine-tuning workflow on Bedrock
+**Is it complete?** Or is half missing?
 
-1. Prepare training (and validation) JSONL in S3 in the format required by the base model.
-2. Create an IAM service role for Bedrock to read the data and write outputs (optionally KMS key + VPC config).
-3. Create a customisation job: base model, method, hyperparameters (epochs, learning rate, batch size), data locations, output location.
-4. Monitor training/validation loss metrics.
-5. Evaluate the custom model against the base model on the same evaluation dataset.
-6. Deploy for inference: **on-demand custom model deployment** (supported models) or **Provisioned Throughput**.
-7. Monitor in production; re-tune when data or base model changes.
+**Is it supported by the source?** In RAG, this is called **faithfulness**. An answer can be correct by chance, although it isn't in the document. That's dangerous, because next time, chance won't help.
 
-### 6. Hyperparameters (simplified)
+**Does it fit the question?**
 
-| Hyperparameter | Effect | Too high | Too low |
-|---|---|---|---|
-| Epochs | Passes over the data | Overfitting (memorises) | Underfitting |
-| Learning rate | Step size of updates | Unstable/forgetting | Slow learning |
-| Batch size | Examples per update | Memory/less noise | Noisy updates |
+**Is it harmless?** No insults, no personal data.
 
-Watch validation loss: if it rises while training loss falls, you're overfitting.
+**What does it cost, and how long does it take?** The best answer is of little use if it takes 40 seconds.
 
-### 7. Custom model inference options
+For the search in RAG, there are two separate questions: were the passages found **relevant**, and were **all** the necessary ones found? With these, you can see whether a mistake lies in the search or in the model.
 
-| Option | Billing | Notes |
-|---|---|---|
-| On-demand custom model deployment | Per token (supported models) | No hourly commitment; good for variable traffic |
-| Provisioned Throughput | Per model unit per hour (with/without term) | Required for some custom models; guaranteed throughput; delete when idle |
+### 3. Three ways to judge
 
-### 8. Costs
+**By calculation.** If there's exactly one right answer, simply compare. Is the category right? Is the JSON valid? Is the number the same? This is quick, free and always gives the same result. Use it wherever it's possible.
 
-| Item | Cost driver |
-|---|---|
-| Evaluation | Tokens for the evaluated model + judge model; human workforce time |
-| Training | Tokens processed × epochs (plus storage) |
-| Custom model storage | Monthly per model |
-| Inference | Per token (on-demand deployment) or per hour (Provisioned Throughput) |
+**With a model as a judge.** For free texts, a strong model gets the question, sample answer and actual answer, and gives points with a reason. This is called **LLM-as-a-judge**. It can judge thousands of answers in minutes.
 
-### 9. Comparison: prompt engineering vs RAG vs fine-tuning
+**By people.** Experts read the answers. It's the most reliable but also the slowest and most expensive way. Use it for important decisions, and to check whether the judge model judges correctly.
 
-| | Prompting | RAG | Fine-tuning |
-|---|---|---|---|
-| Adds new/fresh knowledge | Limited (context) | **Yes** | Poorly; goes stale |
-| Changes behaviour/format | Somewhat | No | **Yes** |
-| Cost to start | Very low | Low–medium | Medium–high |
-| Update speed | Instant | Sync documents | Re-train |
-| Explainability | Medium | High (citations) | Low |
-| Inference cost | Long prompts cost tokens | Context tokens | Shorter prompts; maybe smaller model |
+### 4. Can you trust a model as a judge?
+
+Not blindly. It has habits: it often prefers longer answers, sometimes the first of two, and occasionally texts that sound like its own.
+
+So check it. Let experts judge 50 answers, and compare. If the model agrees in 90 percent of cases, you can use it. If it's only 65 percent, change its instructions. Don't ask vaguely, "Is this good, from 1 to 10?", but precisely: "Does the answer contain a statement that isn't in the source? Yes or no." The clearer the question, the more reliable the judge.
+
+### 5. Evaluation in Bedrock
+
+**Bedrock Evaluations** can take over a large part of the work. You put your list in S3, choose a model, a kind of evaluation and the metrics, and start a job. The result is a report. There are variants for comparing models, with calculated values, with a judge or with people. There's also one for RAG systems, both for Knowledge Bases and for your own.
+
+You don't have to use it. A Python script of 60 lines that calls your application, compares the answers and saves a table is often the better start. What matters is that you **do** it, not with which tool.
+
+### 6. Before and after publishing
+
+**Before** publishing, you run your list. If the value falls below a limit, the change isn't published. This can run automatically with each pull request (Topic 40).
+
+**After** it, you observe the reality. Real users ask things that nobody had thought of. Look at a random sample each week, count the thumbs down and look at how often people give up. The bad cases go into your list. And the circle begins again.
+
+### 7. When fine-tuning is worth it
+
+There are three good reasons:
+
+**The style or format isn't right**, although your prompt is good. For example, the model should write findings exactly as your doctors do.
+
+**The task is narrow and very frequent.** For two million e-mails per month, a small trained model can replace a large, expensive one.
+
+**Your prompt has become extremely long**, because you explain everything with 40 examples. A trained model no longer needs them. Each request becomes shorter and cheaper.
+
+And there are three bad reasons: "So it knows our documents", "Because others do it too", and "Because the first prompt didn't work well."
+
+### 8. The kinds of customisation
+
+**Supervised fine-tuning** is the usual way. You have pairs of input and desired output. You usually need several hundred to a few thousand good ones.
+
+**Distillation** uses a large model as a teacher and a small one as a student. You give only the questions, the large one writes the answers, and the small one learns from them. This is useful if the large one does the task well but is too expensive.
+
+**Reinforcement fine-tuning** doesn't use sample answers but a scoring: the model tries things out, and your function says how good it was. It's suitable if you can recognise a good answer easily but find it hard to write one, for example code that must pass a test.
+
+**Continued pre-training** gives the model a very large amount of texts from your field, without questions and answers. You rarely need this.
+
+Not every model supports every kind, and this changes. Check the current table before you plan.
+
+There's another way: if you've trained an open model elsewhere, you can bring it into Bedrock with **Custom Model Import** and call it like the others.
+
+### 9. Good training data is everything
+
+The model learns what you show it, including the mistakes. 500 carefully checked examples are better than 10,000 careless ones. Pay attention to these points:
+
+- The examples should look like real inputs.
+- Rare cases must appear too, not only the simple ones.
+- Two people should give the same answer for the same example. If they don't agree, the model can't learn it.
+- Remove personal data. A trained model can later repeat a sentence from the training word for word.
+
+### 10. Three parts, strictly separated
+
+Divide your examples into three groups:
+
+**Training:** the model learns from this.
+
+**Validation:** with this, you check during training whether it's getting better.
+
+**Test:** this is used only once, at the very end. The model has never seen it, and you haven't used it for decisions.
+
+If test examples get into the training, your result will look fantastic and be worthless. It's as if a student knew the exam questions in advance. This happens more often than you'd think, for example because the same e-mail is in the data twice.
+
+### 11. Learning too much: overfitting
+
+If you train for too long, the model learns the examples by heart instead of understanding the principle. It's then perfect on the training data and poor on new inputs. This is called **overfitting**.
+
+You recognise it by two curves. The error on the training data continues to fall. But the error on the validation data begins to **rise** again. At this point, you should've stopped. The remedies are fewer passes (**epochs**), or more and more varied examples.
+
+### 12. Running the trained model
+
+Your model is ready. But where does it run? In Bedrock, there are two ways:
+
+**On demand**, if the base model supports it: you pay per token, as usual. This is ideal if the usage varies.
+
+**Provisioned Throughput:** you rent fixed capacity per hour. You pay even if nobody asks a question. That can be thousands of dollars per month. Delete it immediately after tests.
+
+Clarify this **before** the training. Some projects fail not because of quality but because running the model costs more than the large model it was supposed to replace.
+
+### 13. A model gets old
+
+Your base model will eventually be replaced by a newer one. Then you train again. And sometimes the new base model, without any training, is already better than your old trained one. So keep the data, the evaluation set and the scripts. They're more valuable than the trained model itself.
+
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> Official diagrams are on the linked pages; diagrams here are Mermaid.
+> These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
 
-### Diagram 1: Evaluation-driven development loop
+### Diagram 1: The circle of improvement
 
 ```mermaid
 flowchart LR
-    D["Evaluation dataset<br/>(JSONL in S3, versioned)"] --> E["Run evaluation<br/>(programmatic / LLM judge / human / RAG)"]
-    C["Candidate: model, prompt,<br/>KB config, fine-tuned model"] --> E
-    E --> R["Report: correctness, faithfulness,<br/>safety, latency, cost"]
-    R --> G{"Beats baseline<br/>and meets thresholds?"}
-    G -->|"yes"| P["Release (canary)"]
+    D["Evaluation set<br/>questions + good answers"] --> E["Measure"]
+    C["Change<br/>prompt, model, search"] --> E
+    E --> G{"Better than<br/>before?"}
     G -->|"no"| C
-    P --> M["Production monitoring<br/>+ new failure cases"] --> D
+    G -->|"yes"| P["Publish"]
+    P --> M["Observe<br/>real users"]
+    M -->|"new mistakes become<br/>new test questions"| D
 ```
 
 Official reference: [Evaluate the performance of Amazon Bedrock resources](https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html)
 
-**Explanation:** every change is a candidate scored on the same dataset; production failures feed back into the dataset.
+**How to read it:** there's no way from "Change" to "Publish" that goes past "Measure". And the arrow at the bottom right is what makes the system better every month.
 
-### Diagram 2: Customisation decision tree
+### Diagram 2: What's wrong, and what helps?
 
 ```mermaid
 flowchart TD
-    S{"What's wrong?"} -->|"Missing or changing facts"| RAG["Use RAG (Knowledge Bases)"]
-    S -->|"Needs live data / actions"| TOOLS["Tool use / agents"]
-    S -->|"Wrong format/style despite good prompts"| SFT["Supervised fine-tuning"]
-    S -->|"Large model good but too slow/expensive"| DIS["Distillation to smaller model"]
-    S -->|"Quality criteria hard to label, easy to score"| RFT["Reinforcement fine-tuning"]
-    S -->|"Model doesn't understand domain language"| CPT["Continued pre-training"]
+    S{"What exactly is wrong?"} -->|"it doesn't know a fact"| R["RAG"]
+    S -->|"it needs current data"| T["Tool"]
+    S -->|"it misunderstands the task"| P["Better prompt, examples"]
+    S -->|"style or format, despite<br/>good prompts"| F["Fine-tuning"]
+    S -->|"good, but too expensive"| DI["Smaller model,<br/>perhaps distillation"]
 ```
 
 Official reference: [Customize your model to improve its performance](https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html)
 
-**Explanation:** match the technique to the failure; RAG and tools fix knowledge and freshness, customisation fixes behaviour and cost.
+**How to read it:** the answer depends on the **kind** of mistake. That's why you read 30 wrong answers first and sort them by cause before you decide on a solution.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-A logistics company classifies 2 million customer emails a month into 25 intents and extracts tracking numbers. A large model achieves 94% accuracy but costs too much and is slow. Goal: same quality at a fraction of the cost, proven with evaluation.
+A logistics company receives two million e-mails per month. Each must be assigned to one of 25 categories, and the tracking number must be taken out. A large model does this with 94 percent accuracy but costs too much. The company wants about the same quality for less than half the price.
 
-### Services involved
-
-S3 (datasets), Bedrock Evaluations (programmatic + LLM-as-judge), Bedrock distillation or supervised fine-tuning of a small model, on-demand custom model deployment, Bedrock batch inference, CloudWatch.
-
-### Architecture
+### The design
 
 ```mermaid
 flowchart TB
-    LOGS["Historic emails + agent-labelled intents<br/>(PII removed)"] --> PREP["Glue/Lambda: build JSONL<br/>train / validation / test"]
-    PREP --> S3["S3 (SSE-KMS)"]
-    S3 --> JOB["Bedrock customisation job<br/>(distillation: large teacher → small student)"]
-    JOB --> CM["Custom model"]
-    CM --> DEP["On-demand custom model deployment"]
-    S3 --> EV["Bedrock evaluation on test set:<br/>base small vs teacher vs custom"]
-    DEP --> EV
-    EV --> DEC{"≥ 93% accuracy, ≤ 40% of cost?"}
-    DEC -->|"yes"| PROD["Nightly batch classification with custom model"]
+    H["Old e-mails with<br/>the right category"] --> P["Remove personal data,<br/>divide into three parts"]
+    P --> TR["Training + validation"]
+    P --> TE["Test: 1,000 e-mails"]
+    TR --> J["Train a small model"]
+    J --> CM["Trained model"]
+    TE --> V["Compare all candidates"]
+    CM --> V
+    V --> D{"Good enough and<br/>cheaper?"}
+    D -->|"yes"| PR["Nightly batch job"]
+    D -->|"no"| X["Keep the old one,<br/>look for the cause"]
 ```
 
-### Flow
+### Building it, decision by decision
 
-1. Build a labelled dataset of 20,000 emails (train/validation) and a held-out test set of 1,000.
-2. Baseline: evaluate the large model and a small base model on the test set (accuracy, JSON validity, latency, cost).
-3. Run distillation (teacher = large model) or supervised fine-tuning on the small model.
-4. Evaluate the custom model on the same test set.
-5. If it meets the bar, deploy on-demand and use it in nightly batch jobs; keep monitoring accuracy on sampled human-reviewed emails.
+**First: measure what's there.** Before anyone talks about training, the team sets up a test with 1,000 e-mails whose right category two people have confirmed. Then it tests what's possible without any training. (All numbers here are invented for the example.)
 
-### Why this design
+| Candidate | Accuracy | Relative cost |
+|---|---|---|
+| Large model | 94 % | 100 |
+| Small model, simple prompt | 78 % | 6 |
+| Small model, better prompt with examples | 88 % | 9 |
 
-Held-out test set gives honest comparison; distillation uses the teacher's strength to label/augment; small custom model cuts cost and latency for a narrow, high-volume task.
+The better prompt alone brought ten percentage points, in an afternoon.
 
-### Failure handling
+**Second: look at the remaining mistakes.** Many concern the categories "delivery delayed" and "delivery lost". Even the two people often disagreed here! The team talks to the customer service department and defines the boundary more clearly: "lost" means more than ten days. Now it's 90 percent. It wasn't a problem of the model at all but one of the task.
 
-| Failure | Handling |
-|---|---|
-| Overfitting | Validation loss monitoring; fewer epochs; more diverse data |
-| New intent appears | Fallback to large model when confidence low; add data; re-tune |
-| Base model deprecated | Re-run customisation on a newer base model; evaluation gate |
-| Data contains PII | Redact before training; encrypt; restrict access |
+**Third: is training worth it now?** Four percentage points are missing. With two million e-mails, this means 80,000 more wrongly sorted e-mails per month, and each one costs an employee about a minute. So yes, it's worth it.
 
-### Security and performance
+**Fourth: train.** The company has 20,000 e-mails with the right category from the past. Personal data is removed, duplicates are deleted, and care is taken that no test e-mail appears in it. Supervised fine-tuning is right here, as the correct answers already exist. The result is 94 percent, as good as the large model.
 
-Training data encrypted with customer managed KMS key; customisation job in VPC with S3 endpoint; custom model access restricted by IAM; evaluation reports stored with access control.
+**Fifth: calculate the operation.** The chosen base model can be used on demand after training. So there are no fixed costs. As the work is done at night, it runs as a batch job. In total, it costs about a tenth.
+
+### And if they'd started with training right away?
+
+They'd have trained with contradictory examples for "delayed" and "lost", been disappointed at the result, and not known why. Measuring first and reading the mistakes saved the project.
+
+### What can go wrong
+
+**The company introduces a new category.** The trained model doesn't know it and assigns these e-mails somewhere else. So every month, 200 random e-mails are checked by people. If the accuracy falls, training is repeated.
+
+**An e-mail is unclear.** The model should be allowed to say "unsure". These go to the large model or a person. In this way, you combine the low price of the small one with the quality of the large one.
+
+---
 
 ---
 
@@ -527,65 +548,59 @@ Monitor prediction distributions and confidence over time, sample production out
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### What to do in real projects
 
-- Evaluation datasets versioned and growing; evaluation gates in CI/CD for prompts, models, KB configs and agents.
-- Quality, safety, latency and cost tracked together.
-- Fine-tune only with evidence; keep base-model fallback; plan re-tuning when base models are deprecated.
-- On-demand custom deployments for variable load; Provisioned Throughput only for proven steady volume.
+- Create the evaluation set in the first week, not shortly before the launch.
+- Store it together with the code, with versions.
+- Look at the values per category too, not just the average. An average of 90 percent can hide the fact that one important topic is at 40.
+- Change only one thing at a time.
+- Read the wrong answers yourself. No number replaces this.
+- Always keep a way back to the previous model.
 
-### Security vulnerabilities
+### How to fool yourself
 
-| Risk | Prevention |
+**Too few examples.** With 20 questions, one single answer already changes the result by five percentage points. A difference of 85 to 90 can then be pure chance.
+
+**Only easy questions.** Those who build the system unconsciously write questions that it can answer.
+
+**Improving on the test set.** If you change the prompt 30 times until the test is perfect, it's perfect for these questions only. Keep a second set that you use rarely.
+
+**Running it only once.** LLMs vary. For important decisions, run it several times.
+
+### Protecting the data
+
+Real questions from users contain personal data. Remove it before you store them. Encrypt training data and models. Only a few people should have access. And consider: a model trained with confidential data is itself confidential.
+
+### When something doesn't work
+
+| What you notice | What to check |
 |---|---|
-| PII memorised by custom model | Redact training data; minimise data |
-| Training data exfiltration | KMS, VPC config, least-privilege service roles |
-| Poisoned training data | Data provenance, review, validation sets |
-| Leaking evaluation datasets with real user data | Anonymise; restrict S3 access |
+| Values differ with each run | Temperature on 0, more examples, clearer questions for the judge |
+| The judge and people disagree | Make the instructions more precise, ask yes/no questions |
+| Test is good, users are unhappy | Your questions don't resemble the real ones. Add real ones |
+| The trained model is worse than before | Contradictory or too few examples, wrong format, too many epochs |
+| Perfect in training, poor in the test | Overfitting |
+| Almost 100 percent in the test | Suspicious. Did test examples get into the training? |
+| Customisation job fails immediately | Format of the JSONL file, rights of the service role, Region |
+| An unexpectedly high bill | Provisioned Throughput is still running |
 
-### Performance and scalability
-
-Batch evaluation jobs; smaller judge models where calibrated; custom small models for high-volume narrow tasks; batch inference for offline workloads.
-
-### Common mistakes
-
-Evaluating on a handful of hand-picked prompts; tuning on the test set; skipping baseline comparison; fine-tuning for facts; leaving Provisioned Throughput running.
-
-### Troubleshooting
-
-| Symptom | Check |
-|---|---|
-| Evaluation scores fluctuate run to run | Temperature, judge consistency, dataset size |
-| Custom model worse than base | Data quality/quantity, hyperparameters, format mismatch |
-| Validation loss rising | Overfitting: fewer epochs, more data |
-| Surprise bill | Provisioned Throughput, judge tokens, repeated large evaluations |
-
-### Cost and fault tolerance
-
-Evaluate samples before full runs; reuse cached model outputs when only the judge changes; keep the base model as fallback if the custom deployment fails.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. Evaluation first: dataset + metrics + baseline + thresholds, offline and online.
-2. Bedrock Evaluations: automatic, LLM-as-judge, human, RAG evaluation.
-3. Ladder: prompt → RAG → tools → fine-tune/distil → continued pre-training.
-4. RAG for facts; fine-tuning for behaviour/format/cost.
-5. Methods: SFT, RFT, distillation, continued pre-training; Custom Model Import.
-6. Serve custom models via on-demand deployment (supported models) or Provisioned Throughput (hourly, delete when idle).
+1. Without a fixed set of test questions, you can't know whether a change was an improvement.
+2. You can judge by calculation, with a model as a judge or with people. Check the judge model against people.
+3. In RAG, measure the search and the answer separately.
+4. Try in this order: prompt, RAG, tools, and only then fine-tuning.
+5. Fine-tuning changes behaviour and format. For knowledge, RAG is better.
+6. Test data must never get into the training.
+7. Before training, calculate what it will cost to run the model.
 
-**Key terminology:** evaluation dataset, ground truth, LLM-as-a-judge, faithfulness, context recall, supervised fine-tuning, reinforcement fine-tuning, distillation, continued pre-training, epochs, overfitting, Provisioned Throughput, custom model deployment.
-
-**Interview concepts:** evaluating LLM apps, fine-tune vs RAG, Bedrock customisation options, test-vs-production gaps.
-
-**Real-world takeaway:** no change ships without numbers on a representative dataset.
-
-**Common mistakes:** tiny eval sets, judge bias ignored, fine-tuning facts, idle Provisioned Throughput.
-
-**Production considerations:** CI evaluation gates, monitoring, fallbacks, cost controls.
+**What a real AI Engineer takes away:** read thirty wrong answers and sort them by cause. This hour tells you more about the next step than any discussion about which model is better.
 
 **Next topic:** [Topic 17: Amazon OpenSearch Vector Engine](../level_3_vector_databases_and_rag/17-opensearch-vector-engine.md) (Level 3: Vector Databases and RAG)
 
