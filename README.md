@@ -81,6 +81,11 @@ DSA runs alongside everything: 3–4 problems a week, never zero.
 - [ ] L6: Decorators, generators, context managers, type hints
 - [ ] L7: venv/uv, logging, pytest, requests/httpx, Pydantic
 - [ ] L8: async/await, Pandas/NumPy refresh, mini project
+- [ ] L9: Iterators, class and static methods, MRO
+- [ ] L10: collections, itertools, functools, regex, dates
+- [ ] L11: Threads, processes, GIL, memory, speed
+- [ ] L12: Project structure, clean code, design patterns, debugging
+- [ ] L13: Python interview preparation
 
 ### Git & engineering
 - [ ] Git basics: init, add, commit, log, .gitignore
