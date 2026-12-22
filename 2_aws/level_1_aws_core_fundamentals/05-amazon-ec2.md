@@ -6,307 +6,305 @@
 
 ## PART A: Topic Overview
 
-### 1. What is Amazon EC2?
+### What EC2 is, explained from scratch
 
-**Amazon Elastic Compute Cloud (EC2)** gives you **virtual machines** ("instances") in the cloud. You choose the CPU/GPU, memory, operating system, disk and network, start it in about a minute, and pay per second while it runs.
+Your laptop has a processor, memory, a disk and an operating system. **Amazon EC2** (Elastic Compute Cloud) gives you the same thing in an AWS data centre. You choose how strong it should be, click a button, and about a minute later you have a computer that you can use over the network.
 
-Analogy: renting a fully furnished flat versus building a house.
+Such a rented computer is called an **instance**. It's a **virtual machine**: one large physical server is divided so that several customers can use parts of it, without seeing each other. To you, it looks like your own computer. You can install Python, start programs and restart it.
 
-| Renting a flat | EC2 |
+You pay for as long as it runs, counted in seconds. When you don't need it any more, you delete it, and the costs for the computer end.
+
+### Do you need this if there's Bedrock and Lambda?
+
+It's a fair question. If you call an LLM through Bedrock and run your code in Lambda or containers, you may never start an EC2 instance yourself. Many AI applications work completely without it.
+
+But there are situations in which an AI Engineer needs a real server:
+
+**You want to run an open model yourself.** Your company fine-tuned a Qwen or Llama model, or its data may not be sent to any model service. Then you need a machine with a graphics card (GPU) on which you start the model with software such as vLLM.
+
+**You need to process very large amounts at a low price.** Ten million documents need embeddings. A GPU that runs for one night can be cheaper than ten million API calls.
+
+**You're training a model** and need full control over drivers and libraries.
+
+**A program must run for a very long time** or keep a lot of data in memory.
+
+There's one more reason, even if none of these apply. Containers, SageMaker and Kubernetes often use EC2 instances in the background. If you know what an instance type or a disk is, these services are much easier to understand.
+
+### What it replaces
+
+Earlier, a team that needed a GPU server had to order one. That took weeks and a large budget. If the project ended after three months, the server stayed in the cellar. If the project was a success, one server wasn't enough.
+
+With EC2, you rent a GPU for an afternoon, compare two models and delete it again. The experiment costs a few hundred or a few thousand rupees instead of several lakhs.
+
+### The price of freedom
+
+On EC2, **you're the administrator**. AWS takes care of the building, the power and the hardware. Everything from the operating system upwards is your job: installing security updates, starting the program again after a crash, adding machines when more users come.
+
+With Lambda, you do none of that. So the honest advice is: use EC2 when you need the control, and not because it feels familiar.
+
+| Your task | Usually the better choice |
 |---|---|
-| Choose size: 1BHK, 3BHK | Instance type: `t3.micro`, `g6.xlarge` |
-| Choose furnishing package | AMI (the OS and preinstalled software) |
-| Storage room attached to the flat | EBS volume |
-| The society's gate and your door lock | Security groups (Topic 7) |
-| Pay rent monthly, leave when you want | Pay per second, terminate when done |
-| Long-term lease discount | Savings Plans / Reserved Instances |
-| A cheap flat the owner can reclaim with 2 minutes' notice | Spot Instances |
-
-### 2. Why is EC2 important for an AI engineer?
-
-Even though you'll use serverless and managed services a lot, EC2 is what everything else runs on, and it's the go-to when you need control:
-
-- **Self-hosting open-source LLMs** (Llama, Mistral, Qwen) on GPU instances with vLLM or TGI.
-- **GPU training or fine-tuning** when SageMaker or Bedrock customisation doesn't fit.
-- Running **long-lived services** that don't fit Lambda (websocket servers, heavy dependencies).
-- **Batch embedding jobs** on Spot GPUs for low cost.
-- Understanding EC2 explains ECS, EKS, SageMaker endpoints and Auto Scaling, which use EC2 underneath.
-
-### 3. What problem does it solve?
-
-| Problem | EC2's answer |
-|---|---|
-| Buying servers takes weeks and lakhs | Launch in minutes, pay per second |
-| Need a specific GPU, OS or driver version | Hundreds of instance types; full OS control |
-| Traffic varies through the day | Auto Scaling groups add/remove instances |
-| Costs too high for steady workloads | Savings Plans and Reserved Instances |
-| Cheap compute for interruptible jobs | Spot Instances (large discounts) |
-
-### 4. Where is EC2 used in real AI applications?
-
-- A `g6.xlarge` (NVIDIA L4) running vLLM to serve a 7-8B model behind an internal API.
-- `p5` (H100) clusters for large-scale training.
-- `inf2` (AWS Inferentia2) instances for cost-efficient inference, `trn1`/`trn2` (Trainium) for training.
-- CPU instances running FastAPI + LangGraph services in an Auto Scaling group behind an ALB.
-- Spot instances running nightly batch embedding of millions of documents.
-- A bastion-free admin host accessed through **Systems Manager Session Manager**.
-
-### 5. Why do organisations choose EC2?
-
-Maximum flexibility (any OS, any software), the widest choice of hardware including GPUs and AWS AI chips, predictable performance, and cost options (On-Demand, Savings Plans, Spot).
-
-### 6. Advantages and limitations
-
-| Advantages | Limitations |
-|---|---|
-| Full control of OS, runtime, drivers | You patch, secure and scale it (IaaS responsibility) |
-| Widest hardware choice including GPUs | Idle instances still cost money |
-| Per-second billing | GPU capacity can be scarce; quotas must be requested |
-| Can run anything, any duration | Slower to scale than Lambda (minutes vs milliseconds) |
-| Spot for big savings | Spot can be interrupted with 2 minutes' notice |
-
-### 7. When to choose EC2 over alternatives
-
-| Situation | Better choice |
-|---|---|
-| Short, event-driven Python functions | Lambda (Topic 21) |
-| Containerised web API without managing servers | ECS on Fargate (Topic 27) |
-| Calling hosted foundation models | Bedrock (Topic 10) |
-| Managed model training/hosting with MLOps features | SageMaker AI (Topic 30) |
-| Custom GPU serving with full control (vLLM, special drivers), or long-running stateful processes | **EC2** (or ECS/EKS on EC2) |
+| A short Python function that reacts to an event | Lambda (Topic 21) |
+| A FastAPI application in a container | ECS with Fargate (Topic 27) |
+| Calling an LLM that Bedrock offers | Bedrock (Topic 10) |
+| Training or serving a model without managing servers | SageMaker AI (Topic 30) |
+| Your own model on a GPU with full control over the software | **EC2** |
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. Core components
+## PART B: Important Concepts, Explained One at a Time
 
-| Component | What it is |
-|---|---|
-| **Instance** | A virtual machine |
-| **Instance type** | Hardware profile: vCPUs, memory, GPU, network, storage |
-| **AMI** (Amazon Machine Image) | Template: OS + software. Amazon Linux 2023, Ubuntu, Windows, **AWS Deep Learning AMIs** (CUDA, PyTorch preinstalled) |
-| **EBS volume** | Network-attached block storage disk (root disk and data disks) |
-| **Instance store** | Local NVMe disks physically on the host: very fast, **lost on stop/terminate** |
-| **Security group** | Stateful virtual firewall (Topic 7) |
-| **Key pair** | SSH public/private key (prefer Session Manager) |
-| **Instance profile** | Container for an **IAM role** so code on the instance gets temporary credentials |
-| **User data** | Script that runs at first boot (install packages, start your app) |
-| **IMDS** | Instance Metadata Service at `169.254.169.254`; use **IMDSv2** (session tokens) only |
-| **ENI** | Elastic network interface; private IP, optional public IP |
-| **Elastic IP** | Static public IPv4 address (public IPv4 addresses are charged hourly) |
-| **Launch template** | Saved launch configuration used by Auto Scaling groups |
-| **Auto Scaling group (ASG)** | Keeps N healthy instances across AZs, scales on metrics |
+### 1. What you decide when you start an instance
 
-### 2. Instance type naming
+When you click **Launch instance**, a long form appears. It looks complicated, but it asks only six questions:
 
-`g6.xlarge` = family `g` (graphics/GPU) + generation `6` + size `xlarge`. Extra letters indicate options, e.g. `m7g` (`g` = Graviton ARM CPU), `c7i` (Intel), `m7a` (AMD), `d` (local NVMe), `n` (enhanced networking).
+1. **Which software should be on it at the start?** This is the AMI.
+2. **How strong should it be?** This is the instance type.
+3. **How large should its disk be?** This is the EBS volume.
+4. **Where in the network should it be?** This is the subnet.
+5. **Who may connect to it?** This is the security group.
+6. **What may it do in AWS?** This is the IAM role.
 
-| Family | Optimised for | AI use |
-|---|---|---|
-| `t` (t3, t4g) | Burstable general purpose, cheap | Dev boxes, light APIs |
-| `m` | General purpose | FastAPI/LangGraph services |
-| `c` | Compute | CPU-heavy preprocessing, tokenisation |
-| `r`, `x` | Memory | Large in-memory indexes, caches |
-| `g` (g5 A10G, g6 L4, g6e L40S) | GPU inference, smaller training | Serving 7B-70B models (with quantisation/tensor parallelism) |
-| `p` (p4d A100, p5 H100, p5e/p5en H200) | Large-scale training and inference | Pretraining, big fine-tunes |
-| `inf2` | AWS Inferentia2 | Cost-efficient inference with the Neuron SDK |
-| `trn1`, `trn2` | AWS Trainium | Cost-efficient training with the Neuron SDK |
+The next sections go through them one by one.
 
-### 3. Instance lifecycle
+### 2. The AMI: the starting point
 
-```mermaid
-stateDiagram-v2
-    [*] --> pending: RunInstances
-    pending --> running
-    running --> stopping: StopInstances (EBS-backed)
-    stopping --> stopped
-    stopped --> pending: StartInstances
-    running --> shutting_down: TerminateInstances
-    stopped --> shutting_down: TerminateInstances
-    shutting_down --> terminated
-    terminated --> [*]
-```
+An **AMI** (Amazon Machine Image) is a template of a complete disk with an operating system and programs. You choose one, and your new instance starts as a copy of it.
 
-| State | Compute billed? | EBS billed? | Instance store data |
-|---|---|---|---|
-| running | Yes | Yes | Kept |
-| stopped | **No** | **Yes** | **Lost** |
-| terminated | No | Root volume deleted by default; extra volumes may remain and keep billing | Lost |
+There are simple ones with only Linux or Windows. For AI, the **AWS Deep Learning AMIs** are interesting. The GPU driver, CUDA and often PyTorch are already installed on them. Anyone who has installed GPU drivers by hand knows how many hours this saves, because the versions of driver, CUDA and PyTorch must fit together exactly.
 
-### 4. Purchasing options
+You can also create your own AMI. You set up one instance as you need it, save it as an AMI, and then start ten identical ones.
 
-| Option | Discount vs On-Demand | Commitment | Best for |
-|---|---|---|---|
-| **On-Demand** | 0% | None | Experiments, unpredictable short workloads |
-| **Savings Plans** (Compute / EC2 Instance) | Up to ~66-72% | 1 or 3 years of $/hour spend | Steady baseline usage (Compute SP also covers Fargate and Lambda) |
-| **Reserved Instances** | Up to ~72% | 1 or 3 years, specific type | Legacy alternative to Savings Plans |
-| **Spot** | Up to ~90% | None, but can be **interrupted with a 2-minute warning** | Batch embeddings, training with checkpoints, stateless workers |
-| **Capacity Reservations / Capacity Blocks for ML** | None (Capacity Blocks priced separately) | Reserve capacity in an AZ / reserve GPU clusters for a time window | Guaranteed GPU capacity for a training run |
-| **Dedicated Hosts/Instances** | Premium | Varies | Licensing or compliance isolation |
+### 3. The instance type: how strong the computer is
 
-### 5. Storage for EC2
+A name such as `g6.xlarge` looks cryptic, but follows a pattern:
 
-| | EBS | Instance store | EFS | S3 |
-|---|---|---|---|---|
-| Persistence | Independent of instance | Lost on stop/terminate | Persistent, shared | Persistent |
-| Scope | One AZ | That host | Region | Region |
-| Typical use | Root disk, databases, model cache | Scratch, temp shards | Shared model weights | Datasets, artifacts |
+- `g` is the **family**. It tells you what the machine is good at.
+- `6` is the **generation**. A higher number means newer, and often better value for money.
+- `xlarge` is the **size**. Each step up roughly doubles memory and processor power.
 
-EBS volume types: **gp3** (general SSD, default; baseline 3,000 IOPS and 125 MB/s, configurable independently of size), **io2 Block Express** (high IOPS, low latency), **st1** (throughput HDD), **sc1** (cold HDD). **Snapshots** back up EBS to S3 (incremental) and can be copied across Regions.
+These are the families you should recognise:
 
-### 6. Networking basics on EC2
+**`t`** is small and cheap. It suits learning and small test servers. It can work fast for a short time but not permanently.
 
-- Every instance lives in a **subnet** (one AZ) of a **VPC** (Topic 6).
-- Private IP always; public IP only if in a public subnet and enabled.
-- **Placement groups:** *cluster* (low-latency, same rack area; distributed training), *spread* (separate hardware; critical small fleets), *partition* (large distributed systems).
-- **EFA** (Elastic Fabric Adapter) for high-throughput low-latency GPU-to-GPU networking in distributed training.
+**`m`** is balanced and suits normal applications, such as an API. **`c`** has a strong processor, for example for splitting many PDFs. **`r`** has a lot of memory, for example for a large search index.
 
-### 7. Access without SSH keys: Session Manager
+**`g`** has a graphics card and is the usual choice when you want to **run** a model. A `g6` has an NVIDIA L4 card with 24 GB of memory.
 
-Attach a role with `AmazonSSMManagedInstanceCore`, run the SSM Agent (preinstalled on Amazon Linux and many AMIs), and connect from the console or `aws ssm start-session`. Benefits: no open port 22, no keys to manage, IAM-controlled, sessions logged.
+**`p`** has the largest graphics cards, such as the H100, often eight of them in one machine. It's for **training** large models and is extremely expensive.
 
-### 8. Auto Scaling
+**`inf` and `trn`** contain AI chips that AWS developed itself: Inferentia for running models, Trainium for training them. They can be cheaper, but your model must be prepared for them.
 
-An **Auto Scaling group** uses a launch template to keep a desired number of instances across multiple AZs, replaces unhealthy ones, and scales with policies:
+### 4. How to find out which GPU you need
 
-- **Target tracking:** keep average CPU at 50%, or ALB requests per target at N.
-- **Step scaling / simple scaling:** add/remove based on alarm thresholds.
-- **Scheduled scaling:** more capacity at 9 AM IST.
-- **Predictive scaling:** forecasts from history.
+It isn't the speed that decides first, but the **memory of the graphics card**. The whole model must fit in it. If it doesn't, it won't start.
 
-For GPU inference, scale on custom metrics such as queue depth, GPU utilisation or in-flight requests (published to CloudWatch).
+You can estimate it. A model with 8 billion parameters normally uses 2 bytes for each. That's about 16 GB for the model itself. In addition, each running conversation needs space for its text. This memory is called the **KV cache**, and it grows with the number of users and the length of the texts.
 
-### 9. Security considerations
+So on a card with 24 GB, an 8B model fits, with several gigabytes left for conversations. A 70B model needs about 140 GB. That doesn't fit on this card, so you need several cards or a compressed version.
 
-- Least-privilege instance role; never store keys on the instance.
-- **IMDSv2 required** (blocks a class of SSRF credential-theft attacks).
-- Security groups: only necessary ports, from specific sources.
-- Private subnets for app/GPU servers; expose through a load balancer.
-- Patch with Systems Manager Patch Manager; scan with Amazon Inspector.
-- Encrypt EBS volumes by default (account setting) with KMS.
+Compression is called **quantisation**. Each number is stored with fewer bits, for example with 4 instead of 16. The model needs only about a quarter of the space and loses a little quality. That's why quantised versions of open models are so popular.
 
-### 10. Performance considerations
+### 5. The disk: EBS
 
-- Choose GPU memory to fit model weights + KV cache (rough FP16 rule: ~2 GB per billion parameters for weights alone).
-- Use instance families with enough network bandwidth for model downloads and distributed training.
-- Load model weights from a fast source (local NVMe cache, EBS gp3 with provisioned throughput, or S3 with parallel download) to cut startup time.
-- Graviton (ARM) instances often give better price-performance for CPU services.
+The disk of an instance is called an **EBS volume**. It isn't inside the machine but connected through the network. You don't notice this, but it has a practical result: the disk can exist without the instance. You can switch the machine off, start it tomorrow, and your files are still there.
 
-### 11. Cost implications
+A volume is always in one Availability Zone, and only an instance in the same zone can use it. To move it, you create a **snapshot**, a backup that's stored in S3, and make a new disk from it in another zone.
 
-Instances bill per second (Linux, 60-second minimum) while running. Also billed: EBS volumes (even when stopped), snapshots, public IPv4 addresses, data transfer out, Elastic IPs. GPUs are expensive: a forgotten GPU instance is the most common big surprise bill.
+The usual type is **gp3**. An advantage is that you can order more speed without buying more space. This is useful for AI, because a 30 GB model that's loaded from a slow disk takes several minutes to start.
 
-### 12. EC2 vs other compute
+### 6. The fast disk that forgets everything
 
-| | EC2 | Lambda | ECS Fargate | SageMaker endpoint | Bedrock |
-|---|---|---|---|---|---|
-| You manage | OS + app | Code | Container | Model container/config | Prompt + app |
-| GPUs | Yes | No | No (Fargate) | Yes | Managed by AWS |
-| Scale speed | Minutes | Milliseconds | ~1 minute | Minutes | Instant (quotas) |
-| Max duration | Unlimited | 15 min | Unlimited | Unlimited | Per request |
-| Pay when idle | Yes | No | Yes (running tasks) | Yes (real-time) | No (on-demand tokens) |
+Some instances have an additional disk directly inside the server, called **instance store**. It's extremely fast. But when you **stop** the instance, everything on it is gone for good.
+
+It's perfect for things that you can get again, such as a downloaded model or temporary training data. It's a disaster for results. People have trained for twelve hours, saved the model there, stopped the machine to save money and lost everything. Save results in S3.
+
+### 7. Running, stopped, terminated
+
+An instance can be in three states that you must be able to tell apart, because they decide what you pay:
+
+**Running:** you pay for the computer and the disk.
+
+**Stopped:** the computer is off. You no longer pay for it, but you still pay for the disk. You can start it again later. The normal disk keeps its data.
+
+**Terminated:** the instance has been deleted for ever. The main disk is normally deleted too. Additional disks may remain, and they continue to cost money until you delete them.
+
+For learning, this means: if you stop, you save most of the money. Only if you terminate and check the disks is everything over.
+
+### 8. Four ways to pay
+
+The same machine can have very different prices, depending on what you agree to.
+
+**On-Demand** is the normal price. You start and stop when you like. It's right for tests.
+
+**Savings Plans** are a contract for one or three years. You promise to use a certain amount per hour, and get a clearly lower price. This is worth it for something that runs all day, every day.
+
+**Spot** uses machines that AWS currently has left over. They can be up to 90 percent cheaper. The condition: AWS can take them back with a warning of only two minutes. This is ideal for work that you can interrupt, such as creating embeddings for a million documents. If you note which documents are finished, a new machine continues where the old one stopped. It's not suitable for a chatbot that your customers are using at the moment.
+
+**Capacity Blocks** let you reserve GPUs for a certain time in the future, for example for five days of training in March. Large GPUs are often sold out, so without a reservation, you may not get any on that day.
+
+### 9. Giving the server permissions
+
+Your program on the server should read files from S3. You already know from Topic 1 that you don't put an access key there. You give the instance an IAM role. For EC2, it's wrapped in an **instance profile**.
+
+Where does the program get the credentials? Every instance can ask a special address, `169.254.169.254`. It's available only from inside the instance and answers with information about it, including the temporary credentials of the role. This service is called **IMDS**, and boto3 uses it by itself.
+
+There's a security problem you should know. Suppose your application can open web pages: a user enters an address, and your AI agent reads it. An attacker enters `http://169.254.169.254/...`, and your own program politely returns the credentials. This kind of attack is called **SSRF**.
+
+The new version, **IMDSv2**, makes this much harder, because it first requires a special request to get a token, and such a simple trick can't do that. Always require IMDSv2. For an AI Engineer with agents that open web pages, this isn't a theoretical detail.
+
+### 10. Connecting to the server
+
+The old way is **SSH**: you create a key file, open port 22 and connect. The key can be lost, and an open port 22 is attacked by automated programs all day long.
+
+The better way is **Session Manager**. You give the instance a role with the policy `AmazonSSMManagedInstanceCore`, and then you open a terminal in the browser or with the AWS CLI. There's no key and no open port. IAM decides who may connect, and the sessions can be recorded.
+
+### 11. Preparing the server automatically
+
+You could install everything by hand after each start. With ten servers, nobody wants to do that. So you can give an instance a script that runs on the first start. It's called **user data**. It can install packages, load the model from S3 and start your program.
+
+One warning: never write passwords in this script. Anyone who has access to the instance can read it.
+
+If you save all settings, from the AMI to the script, you get a **launch template**. From it, you can create the same server again and again.
+
+### 12. More servers when there's more work
+
+One server isn't enough, and you don't want to start new ones by hand at night. An **Auto Scaling group** does it for you. You say: "At least two, at most ten, spread over two zones." It then does two things:
+
+- If a server breaks, it starts a new one.
+- If there's more work, it starts additional ones, and it removes them again later.
+
+How does it know that there's more work? You tell it which number to watch. For a normal API, this is often the processor load. **For an LLM server, that's the wrong number.** The GPU does the work, and the processor is bored. The group would never start new machines, although users wait for a long time. Use the number of waiting requests instead.
+
+### 13. Why GPU servers start slowly
+
+A Lambda function is ready in about a second. A GPU server needs several minutes: the machine starts, the driver is loaded, 16 GB of model are copied from S3, and then the model is loaded into the GPU.
+
+This has a consequence for your design. If 500 users arrive at 9 o'clock, and you only start new servers then, the first users wait for minutes. So keep a minimum number of servers running, start additional ones before the rush, and reduce the start time by putting the model into the AMI.
+
+### 14. What EC2 costs you
+
+You pay for the running time, the disks (also for stopped instances), backups, public IPv4 addresses and data that goes out to the internet.
+
+The most expensive beginner's mistake in all of AWS is a **forgotten GPU server**. You test on Friday afternoon, close the laptop and remember on Monday. The machine has run for more than 60 hours. Set a budget alarm, and terminate the instance on the same day.
+
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> Official AWS diagrams are on the linked pages. Diagrams here are Mermaid.
+> These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
 
-### Diagram 1: What makes up an EC2 instance
+### Diagram 1: The parts of an instance
 
 ```mermaid
 flowchart TB
-    AMI["AMI<br/>(OS + software template)"] --> I["EC2 instance<br/>type g6.xlarge<br/>subnet in ap-south-1a"]
-    LT["Launch template / user data"] --> I
-    I --- EBS["EBS gp3 root volume<br/>(persists independently)"]
-    I --- IS["Instance store NVMe<br/>(temporary)"]
-    I --- ENI["ENI: private IP<br/>(+ optional public IP)"]
-    SG["Security group"] --- ENI
-    IP["Instance profile -> IAM role"] --- I
-    I -->|"IMDSv2"| MD["Metadata + temporary credentials"]
+    AMI["AMI<br/>operating system and programs"] --> I["EC2 instance<br/>type g6.xlarge<br/>in zone ap-south-1a"]
+    UD["User data<br/>script for the first start"] --> I
+    I --- EBS["EBS disk<br/>stays when you stop"]
+    I --- IS["Instance store<br/>fast, lost when you stop"]
+    SG["Security group<br/>who may connect"] --- I
+    R["IAM role<br/>what it may do in AWS"] --- I
 ```
 
 Official reference: [What is Amazon EC2?](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html)
 
-**Explanation:** the AMI defines what boots; the instance type defines hardware; EBS gives durable disks; instance store gives fast scratch; the ENI connects it to the VPC with a security group; the instance profile gives temporary role credentials through IMDSv2.
+**How to read it:** the two boxes at the top are used when the instance starts. The four boxes below belong to it while it runs. These are the same six questions as in the launch form.
 
-### Diagram 2: Instance lifecycle
+### Diagram 2: The states of an instance
 
-The state diagram in Part B section 3. Official page with AWS's diagram: [Amazon EC2 instance state changes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html)
+```mermaid
+stateDiagram-v2
+    [*] --> pending: launch
+    pending --> running
+    running --> stopping: stop
+    stopping --> stopped
+    stopped --> pending: start again
+    running --> shutting_down: terminate
+    stopped --> shutting_down: terminate
+    shutting_down --> terminated
+    terminated --> [*]
+```
 
-### Diagram 3: Auto Scaling group across AZs
+Official page: [Amazon EC2 instance state changes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html)
+
+**How to read it:** there's a way back from "stopped" to "running". There's no way back from "terminated".
+
+### Diagram 3: A group of servers that adjusts itself
 
 ```mermaid
 flowchart TB
-    ALB["Application Load Balancer"] --> I1["Instance (AZ a)"]
-    ALB --> I2["Instance (AZ b)"]
-    ALB --> I3["Instance (AZ c)"]
-    ASG["Auto Scaling group<br/>min 2, desired 3, max 10<br/>target: 60% CPU"] -.manages.-> I1
-    ASG -.manages.-> I2
-    ASG -.manages.-> I3
-    CW["CloudWatch metrics/alarms"] --> ASG
+    ALB["Load balancer<br/>distributes requests"] --> I1["Server in zone a"]
+    ALB --> I2["Server in zone b"]
+    ALB --> I3["Server in zone c"]
+    CW["CloudWatch<br/>how many requests are waiting?"] --> ASG["Auto Scaling group<br/>at least 2, at most 10"]
+    ASG -.->|"starts and removes"| I1
+    ASG -.-> I2
+    ASG -.-> I3
 ```
 
 Official reference: [What is Amazon EC2 Auto Scaling?](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html)
+
+**How to read it:** the solid lines are the path of the users' requests. The dotted lines show who manages the servers. The load balancer doesn't start servers, and the Auto Scaling group doesn't distribute requests. They work together.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-A healthcare analytics company can't send patient notes to third-party model APIs. They want to self-host an open-source 8B instruction model for summarisation, inside their own VPC, with predictable cost and resilience.
+A company in the healthcare sector wants to summarise doctors' notes with an LLM. By contract, the notes may be processed only on servers that the company controls. It wants to run an open model with 8 billion parameters in its own network. The system must continue to work when a server fails.
 
-### Services involved
-
-EC2 GPU instances (`g6.xlarge`, NVIDIA L4 24 GB) with a Deep Learning AMI, Auto Scaling group across 2 AZs, internal Application Load Balancer, S3 (model weights), EBS gp3, CloudWatch, Systems Manager, IAM, KMS.
-
-### Architecture
+### The design
 
 ```mermaid
 flowchart LR
-    APP["Internal FastAPI service<br/>(ECS)"] --> ALB["Internal ALB<br/>(private subnets)"]
-    ALB --> G1["g6.xlarge vLLM<br/>AZ a"]
-    ALB --> G2["g6.xlarge vLLM<br/>AZ b"]
-    G1 -->|"download weights at boot<br/>via S3 gateway endpoint"| S3["S3: model-weights (SSE-KMS)"]
-    G2 --> S3
-    G1 --> CW["CloudWatch: GPU util, latency,<br/>queue depth (custom metrics)"]
+    APP["FastAPI application"] --> ALB["Internal load balancer"]
+    ALB --> G1["g6.xlarge with vLLM<br/>zone a"]
+    ALB --> G2["g6.xlarge with vLLM<br/>zone b"]
+    S3["S3: model files"] -->|"loaded at the start"| G1
+    S3 --> G2
+    G1 -->|"waiting requests"| CW["CloudWatch"]
     G2 --> CW
-    CW --> ASG["Auto Scaling policy"]
-    SSM["Session Manager<br/>(no SSH)"] -.admin.-> G1
+    CW --> ASG["Auto Scaling"]
 ```
 
-### Flow
+### Building it, decision by decision
 
-1. The ASG launches instances from a launch template: Deep Learning AMI, instance profile, IMDSv2 required, user data that downloads weights from S3 and starts vLLM's OpenAI-compatible server on port 8000.
-2. The ALB health-checks `/health` and routes only to ready instances.
-3. The app service sends summarisation requests to the ALB; vLLM batches them on the GPU.
-4. Instances publish custom metrics (requests waiting, GPU utilisation); target tracking adds instances when waiting requests rise.
-5. Engineers connect via Session Manager for debugging.
+**Which machine?** The model needs about 16 GB. The L4 card in a `g6.xlarge` has 24 GB. This leaves space for several notes at a time. The team doesn't rely on the calculation. It rents one machine for a day, sends real, anonymised notes with 1, 5, 10 and 20 requests at the same time, and measures how long the answers take.
 
-### Why this design
+**Which software?** They choose the Deep Learning AMI so that the driver and CUDA fit together, and **vLLM** to run the model. vLLM has an important ability: it doesn't work through the requests one after the other, but handles many at the same time and puts new ones in as soon as others are finished. This is called **continuous batching**. The same GPU can serve many times more users this way. vLLM also offers the same interface as the OpenAI API, so the application hardly needs to be changed.
 
-- Data never leaves the VPC; no internet needed (S3 gateway endpoint for weights).
-- Two AZs for availability; ASG replaces failed instances.
-- vLLM's continuous batching maximises GPU throughput.
-- Savings Plans can cover the baseline; Spot could serve non-urgent batch traffic in a separate ASG.
+**How does the model get onto the server?** The files are in S3. A script loads them when the server starts. The server gets a role that may read exactly this folder and nothing else.
 
-### Failure handling
+**How many servers?** At least two, in two zones. Not because the traffic requires it, but because one can fail at any time.
 
-| Failure | Behaviour |
-|---|---|
-| GPU instance crashes | ALB marks unhealthy; ASG replaces it; other AZ serves meanwhile |
-| Slow cold start (weights download) | Health check grace period; keep minimum capacity warm; cache weights on EBS snapshot-based AMI |
-| GPU capacity unavailable in an AZ | ASG tries other AZs; use multiple instance types (e.g. g6 and g5) in the ASG |
-| Traffic spike | Scale-out takes minutes; app should queue/retry and return 429 instead of timing out |
+**Who can reach them?** The servers have no public address. Their security group accepts connections on port 8000 only from the load balancer. Engineers connect through Session Manager.
 
-### Security and performance
+### Following one request
 
-- Private subnets, security group allowing port 8000 only from the ALB's security group.
-- EBS encrypted with KMS; role allows only `s3:GetObject` on the weights prefix.
-- Inspector scanning, Patch Manager baselines.
-- Quantisation (AWQ/GPTQ, FP8 on supported GPUs) to fit larger models or more concurrent requests.
+A doctor presses "Summarise". The FastAPI application sends the text to the load balancer. This chooses a server that has reported itself as healthy. vLLM adds the request to those it's already processing and returns the text piece by piece. The note never left the company's network in AWS.
+
+### What can go wrong
+
+**A server crashes.** The load balancer notices this because `/health` no longer answers, and sends all requests to the second one. The Auto Scaling group starts a replacement. This takes some minutes, during which the second one works alone.
+
+**The new server receives requests too early.** The machine is running, but the model isn't loaded yet. So `/health` may answer "OK" only when the model is ready.
+
+**There are no GPUs available.** AWS answers with `InsufficientInstanceCapacity`. The team therefore allows several types, for example `g6` and `g5`, in several zones.
+
+**It's too expensive.** Two servers run at night although nobody works. The team moves the summaries that aren't urgent to a second group with Spot machines, and reduces the main group in the evening.
+
+### The question you should ask first
+
+Would Bedrock have been enough? With Bedrock, your data also isn't used to train the models, and it can be reached without using the public internet. It requires no servers, and you pay only for what you use. In this case, the contract required the company's own servers. If there's no such reason, calculate honestly: a GPU costs money for 24 hours, even if only ten people ask something. Running your own model usually pays off only with constant, high usage or a special model.
+
+---
 
 ---
 
@@ -484,7 +482,7 @@ Terminate the instance; check **Volumes** for leftover unattached EBS volumes; r
 | Development | Production |
 |---|---|
 | Single instance in default VPC | ASG across AZs in private subnets behind ALB |
-| Manual setup | Launch templates, golden AMIs, IaC |
+| Manual setup | Launch templates, golden AMIs, infrastructure as code |
 | On-Demand | Savings Plans + Spot mix |
 | Console access | Session Manager with logging, no SSH |
 
@@ -570,67 +568,57 @@ They should be queued or rejected gracefully: apply backpressure (429 with retry
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### What to do in real projects
 
-- Immutable infrastructure: golden AMIs + launch templates, replace instead of patching by hand.
-- ASGs across ≥2 AZs, multiple instance types for capacity resilience.
-- Private subnets, ALB in front, Session Manager for access.
-- Tags for owner, cost centre, environment; automated stop schedules for dev.
-- Encrypted EBS by default; regular snapshots via AWS Backup or Data Lifecycle Manager.
+**Treat servers as replaceable.** Don't log in to a server to repair something by hand. Nobody will know what you did, and the next new server won't have the change. Change the AMI or the template, and replace the server.
 
-### Security vulnerabilities and prevention
+**Place servers in private subnets** (Topic 6) with a load balancer in front.
 
-| Vulnerability | Prevention |
+**Encrypt all disks.** There's one setting for this for the whole account in each Region.
+
+**Label everything** with the owner, project and environment. When you find a GPU server in the bill, you want to know whom to ask.
+
+**Switch off test machines automatically** in the evening.
+
+### How servers are attacked
+
+Three doors are most often open. An open port 22: use Session Manager. An old operating system with known weaknesses: replace the AMI regularly, and let Amazon Inspector search for them. And credentials that are stolen through IMDS: require IMDSv2 and give the role few permissions.
+
+For AI Engineers, there's a fourth: a Jupyter notebook or a model server that listens on a public address without a password. Automated programs find such ports quickly. Then someone else uses your GPU or reads your data.
+
+### Making it faster and cheaper
+
+Measure before you choose a larger machine. If the GPU is hardly busy, look for the problem in the CPU, in splitting the text or in the settings of vLLM. For normal applications without a GPU, look at the types with **Graviton** processors, recognisable by the `g` after the number, as in `m7g`. They're often cheaper for the same performance, but your Docker image must be built for ARM.
+
+### When something doesn't work
+
+| What you notice | What to check |
 |---|---|
-| SSRF stealing role credentials | IMDSv2 required |
-| Open SSH to the world | No port 22; Session Manager |
-| Unpatched OS | Patch Manager, Inspector, golden AMI pipeline |
-| Over-privileged instance role | Least privilege; separate roles per app |
-| Secrets in user data | Use Secrets Manager (user data is readable from metadata) |
+| The application can't be reached | The security group, and whether the program listens on `0.0.0.0` and not on `127.0.0.1` |
+| `InsufficientInstanceCapacity` | AWS has no free machine of this type. Try another zone or type |
+| `VcpuLimitExceeded` | Your account's limit. For GPUs it's often 0 at first. Request an increase early |
+| `CUDA out of memory` | The model or the conversations need more than the card has. Use a smaller or quantised model, or allow shorter texts |
+| Session Manager can't connect | The role is missing `AmazonSSMManagedInstanceCore`, or the server has no path to the service |
+| The script didn't run at the start | Read `/var/log/cloud-init-output.log` on the server |
+| Costs although everything is stopped | Disks, backups, public IP addresses, and machines in other Regions |
 
-### Performance and scalability
-
-Right-size via Compute Optimizer; scale on meaningful metrics; for GPU inference, measure tokens/sec and latency percentiles under load; use placement groups and EFA for distributed training.
-
-### Common mistakes
-
-Forgetting to terminate GPU instances; leaving unattached EBS volumes; storing data on instance store and stopping the instance; hard-coding AMI IDs; scaling on CPU for GPU-bound workloads.
-
-### Troubleshooting table
-
-| Symptom | Check |
-|---|---|
-| Instance fails status check | System log, serial console, recent user data |
-| App unreachable | SG inbound, NACLs, route tables, app bind address, target group health |
-| High latency on GPU | GPU memory saturation, batch sizes, KV cache, CPU bottleneck in tokenisation |
-| Unexpected bill | Running instances in other Regions, EBS, IPv4 addresses, snapshots |
-
-### Cost optimisation and fault tolerance
-
-Savings Plans + Spot + right-sizing; multi-AZ ASGs; health checks replacing failed instances automatically.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. EC2 = virtual machines; you manage the OS (IaaS).
-2. Instance type = hardware; AMI = software template; EBS = durable disk; instance store = temporary.
-3. Stopped instances don't pay compute but EBS still bills.
-4. On-Demand, Savings Plans, Spot (2-minute interruption), Capacity Reservations/Blocks.
-5. Roles via instance profiles + IMDSv2; access via Session Manager.
-6. GPU families: g (inference), p (training), inf (Inferentia), trn (Trainium).
+1. EC2 gives you a virtual computer. AWS takes care of the hardware, and you take care of everything from the operating system upwards.
+2. For running a model, the memory of the graphics card comes first. About 2 GB per billion parameters, plus space for the conversations.
+3. A stopped instance still costs money for its disk. Data on the instance store is lost when you stop.
+4. Spot machines are very cheap and can disappear after two minutes' warning, so use them for work that can be interrupted.
+5. The server gets its permissions from a role, and IMDSv2 protects these credentials.
+6. An LLM server should grow according to the number of waiting requests, not according to the processor load.
+7. GPU servers need minutes to start. Plan for this.
 
-**Key terminology:** instance type, AMI, EBS, gp3, instance store, snapshot, security group, key pair, instance profile, IMDSv2, user data, launch template, Auto Scaling group, Spot, Savings Plans, placement group, EFA, Session Manager.
-
-**Interview concepts:** EC2 vs Bedrock for LLMs; purchasing options; IMDSv2/SSRF; GPU scaling and cold starts.
-
-**Real-world takeaway:** self-host models on EC2 only when control, model choice or steady high volume justify owning GPU operations.
-
-**Common mistakes:** forgotten GPU instances, unattached volumes, scaling on the wrong metric, secrets in user data.
-
-**Production considerations:** golden AMIs, multi-AZ ASGs, private subnets, Spot for batch, Savings Plans for baseline.
+**What a real AI Engineer takes away:** running your own model means running servers, day and night. Do it when data rules, a special model or constant high usage really require it. Otherwise, Bedrock saves you this work.
 
 **Next topic:** [Topic 6: Amazon VPC](06-amazon-vpc.md)
 

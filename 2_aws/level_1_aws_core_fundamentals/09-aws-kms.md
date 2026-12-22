@@ -6,120 +6,81 @@
 
 ## PART A: Topic Overview
 
-### 1. What is AWS KMS?
+### What encryption is, and why a key is the problem
 
-**AWS Key Management Service (KMS)** creates and controls **cryptographic keys** and uses them to encrypt, decrypt, sign and verify data. The key material for KMS keys never leaves KMS's hardware security modules (HSMs) unencrypted. Other AWS services (S3, EBS, RDS, DynamoDB, Secrets Manager, SageMaker, Bedrock, OpenSearch, CloudWatch Logs...) call KMS to encrypt your data at rest.
+**Encryption** turns readable text into something unreadable. "Salary: 12 lakh" becomes a meaningless sequence of characters. Only someone with the right **key** can turn it back. A key is simply a long, random number.
 
-Analogy: a bank's master-key office.
+If someone steals the encrypted file but not the key, they've stolen nothing useful. So the security of your data now depends completely on the key. And this leads to the actual question: **where do you keep the key?** If it's next to the data, encryption doesn't help. If you lose it, your data is gone for ever.
 
-| Bank | KMS |
-|---|---|
-| The master key that never leaves the vault | KMS key (key material stays in HSMs) |
-| The vault clerk uses the master key to lock small lockboxes for you | KMS encrypts **data keys** |
-| You lock your documents in a lockbox with its small key | Your data is encrypted with a data key (envelope encryption) |
-| The list of people allowed to ask the clerk | Key policy + IAM |
-| The visitor register | CloudTrail logs every key use |
-| Replacing the master key every year | Automatic key rotation |
+**AWS Key Management Service**, or **KMS**, answers this question. It stores keys in special, protected hardware. The special thing about it is that you never get the key itself. You can only ask KMS to use it for you: "Please decrypt this." KMS checks whether you're allowed to, does it and writes it down.
 
-### 2. Why is KMS important for an AI engineer?
+### Where you've already met it
 
-- **Enterprise AI requires customer managed keys** for documents, embeddings, model artifacts, logs and conversation history. "Encrypted with a CMK we control" is a standard security review requirement.
-- Bedrock lets you use your own KMS keys for **custom (fine-tuned) models, Knowledge Bases, agents, guardrails, model evaluation jobs and batch inference outputs**. SageMaker uses KMS for training volumes, artifacts and endpoints.
-- If a KMS key policy doesn't allow your role, everything that depends on it fails, and the error often looks like an S3 or Bedrock permission error. KMS is behind many confusing `AccessDenied` messages.
-- **Crypto-shredding:** disabling or deleting a tenant's key makes all of that tenant's data unreadable, a clean way to handle tenant offboarding.
+You've used KMS without noticing. S3 can encrypt your documents with it (Topic 4). Secrets Manager protects your passwords with it (Topic 8). Disks, databases, DynamoDB tables, SQS queues and logs can do the same. In most cases, it's a setting when you create something, and the service does the rest.
 
-### 3. What problem does it solve?
+So why a whole topic? For two reasons.
 
-| Problem | KMS answer |
-|---|---|
-| Managing encryption keys safely is hard | AWS-managed HSMs, keys never exported in plaintext |
-| Need to prove who decrypted what | Every use logged in CloudTrail |
-| Need to revoke access to data instantly | Disable the key or change the key policy |
-| Encrypting large data with a central key is slow | Envelope encryption with data keys |
-| Compliance requires rotation | Automatic rotation |
-| Multi-Region apps need the same key | Multi-Region keys |
+**First, it causes some of the most confusing errors in AWS.** Your role may read the file in S3. You check the policy three times, and it's right. And still you get `AccessDenied`. The file is encrypted, and your role may not use the key. If you know this, you find the cause in a minute. If you don't, it can take a day.
 
-### 4. Where is it used in AI applications?
+**Second, business customers ask about it.** Your company wants to sell an AI assistant to a bank. The security questionnaire asks: "Is the data encrypted with a key that's under your control? Who can use it? Can access be withdrawn immediately? What happens to our data at the end of the contract?" You can answer all these questions with KMS.
 
-- S3 RAG corpus encrypted with SSE-KMS (with S3 Bucket Keys).
-- Aurora pgvector and OpenSearch domains encrypted with a CMK.
-- DynamoDB chat history tables encrypted with a CMK.
-- Bedrock Knowledge Base, agent and custom model encryption.
-- SageMaker training job volumes and model artifacts.
-- Secrets Manager secrets encrypted with a CMK.
-- Application-level envelope encryption of sensitive fields (e.g. PII in prompts) before storing them.
+### Which data in an AI system is affected
 
-### 5. Why do organisations choose KMS?
+More than most people think. The original documents are obvious. But the **chunks** in the vector database contain the same text. The **chat history** contains what employees asked, often with names and numbers. **Logs** can contain complete prompts. **Test questions** often come from real conversations. A **model that you trained** with internal data may have learned something from it.
 
-Native integration with 100+ AWS services, centralised control with key policies, auditability, FIPS 140-validated HSMs, and pay-per-use pricing without running HSMs yourself.
+Whoever encrypts only the PDF files, but not the rest, has locked the front door and left the windows open.
 
-### 6. Advantages and limitations
+### What it's good for, and what not
 
-| Advantages | Limitations |
-|---|---|
-| Integrated with almost every AWS service | Direct `Encrypt` limited to 4 KB of plaintext (use data keys for more) |
-| Key material never leaves HSMs unencrypted | Request quotas per account/Region (thousands per second; can throttle at scale) |
-| Fine-grained key policies, grants, conditions | Key deletion is irreversible after the waiting period: data becomes unrecoverable |
-| CloudTrail audit of every use | Regional (multi-Region keys exist but need planning) |
-| Automatic rotation | Monthly fee per customer managed key + per-request fees |
+Encryption at rest protects if someone gets hold of the stored data without permission. And your own key gives you control: a list of who may use it, a record of each use, and a switch that makes everything unreadable at once.
 
-### 7. When to choose what
+It does **not** protect you if your application itself is attacked. Your application is allowed to decrypt, because it has to work. An attacker who controls it can therefore also read. That's why small permissions (Topic 1) remain just as important.
 
-| Need | Choose |
-|---|---|
-| Encryption at rest with no management | AWS owned/managed keys (default) |
-| Control, audit, revocation, cross-account | **Customer managed key (CMK)** |
-| Single-tenant dedicated HSM, full control of HSM | **AWS CloudHSM** (or KMS custom key store backed by CloudHSM) |
-| Keys must be held outside AWS | KMS **external key store** (XKS) |
-| Storing passwords/API keys | Secrets Manager (which uses KMS) |
-| TLS certificates | ACM |
+You don't need KMS to store passwords. That's what Secrets Manager is for, and it uses KMS in the background.
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. Key types by ownership
+## PART B: Important Concepts, Explained One at a Time
 
-| Type | Who manages | Visible in your account? | Key policy control | Cost | Example |
-|---|---|---|---|---|---|
-| **AWS owned key** | AWS, shared across accounts | No | No | Free | S3 SSE-S3, DynamoDB default |
-| **AWS managed key** | AWS, in your account (`aws/s3`, `aws/secretsmanager`) | Yes | No (AWS-defined policy) | No monthly fee; usage fees apply | Default for many services |
-| **Customer managed key (CMK)** | You | Yes | **Full** | Monthly fee + usage | Production data, cross-account |
+### 1. Three kinds of keys, depending on who's in charge
 
-### 2. Key specs
+**Keys that belong to AWS.** AWS uses them in the background, for example for the standard encryption in S3. You don't see them, you can't change anything, and they cost nothing. Your data is encrypted, and for many projects that's enough.
 
-| Spec | Use |
-|---|---|
-| **Symmetric** (`SYMMETRIC_DEFAULT`, AES-256-GCM) | Default; encrypt/decrypt; used by AWS services |
-| **Asymmetric RSA / ECC** | Sign/verify, or encrypt outside AWS with a public key |
-| **HMAC** | Generate/verify message authentication codes (e.g. tamper-proof tokens) |
-| **ML-DSA** (post-quantum signing) | Newer signing option where available |
+**Keys that AWS manages in your account.** They have names such as `aws/s3` or `aws/secretsmanager`. You can see them and find their use in the records, but you can't change who may use them. Because of this, you also can't give another account access.
 
-### 3. Envelope encryption
+**Keys that you manage yourself.** They're called **customer managed keys**. You create them, decide who may use them, and can switch them off. They cost a small amount per month and per use.
 
-KMS keys don't encrypt big data directly. Instead:
+When do you need your own? When a customer or a rule requires it, when another account should have access, when you want to separate customers from each other, or when you must be able to stop access immediately. For a learning project, the standard is completely sufficient.
 
-```mermaid
-sequenceDiagram
-    participant App as App / AWS service
-    participant KMS as KMS (key never leaves)
-    App->>KMS: GenerateDataKey(KeyId=CMK)
-    KMS-->>App: plaintext data key + encrypted data key
-    App->>App: Encrypt data locally with plaintext data key (AES-GCM)
-    App->>App: Discard plaintext data key, store ciphertext + encrypted data key together
-    Note over App: Later, to decrypt...
-    App->>KMS: Decrypt(encrypted data key)
-    KMS-->>App: plaintext data key (if policy allows)
-    App->>App: Decrypt data locally
-```
+### 2. Envelope encryption: why there are two keys
 
-Benefits: fast local encryption of any size, only the small data key travels to KMS, and access to data still depends on KMS permissions.
+KMS itself can encrypt only very small things: at most 4 KB. A PDF has several megabytes. And it would be slow to send each large file to KMS and back.
 
-### 4. Key policies (mandatory resource-based policy)
+The solution uses a second key. It's one of the most popular interview questions about KMS, so let's go through it slowly with an example. You want to store a contract of 5 MB in encrypted form:
 
-Every KMS key has exactly one key policy. **If the key policy doesn't allow it, nobody, not even an administrator, can use the key** (unless the policy enables IAM policies).
+1. Your program asks KMS: "Please give me a new key for one file." This is called a **data key**.
+2. KMS returns it in **two forms**: once readable, and once encrypted with your main key.
+3. Your program encrypts the contract with the readable data key. This happens on your own server, so it's fast.
+4. Your program **forgets the readable data key**. It removes it from memory.
+5. It stores the encrypted contract, and next to it the **encrypted data key**.
 
-The default key policy enables IAM:
+Later, someone wants to read the contract:
+
+1. The program takes the encrypted data key and sends it to KMS: "Please decrypt this."
+2. KMS checks the permission and returns the readable data key.
+3. The program uses it to decrypt the contract.
+
+The data key lies next to the file, but nobody can use it without KMS. The large file never travels to KMS, only the tiny key. And whoever may not use the main key can't read any file. This method is called **envelope encryption**.
+
+When you use S3, Aurora or DynamoDB with KMS, the service does all this by itself. You need to write it only if your own application should encrypt single fields.
+
+### 3. The key policy: the only place that counts
+
+Each key has a **key policy** that says who may do what with it. You already know such policies from buckets. But for keys, there's a stricter rule: **if the key policy doesn't allow it, nobody may do it.** An administrator with full rights in IAM can't do it either.
+
+In practice, the key policy almost always contains this statement:
 
 ```json
 {
@@ -131,174 +92,192 @@ The default key policy enables IAM:
 }
 ```
 
-`root` here means "the account", so IAM identity policies in that account can grant access. Typical production key policy statements:
+It looks as if the root user could do everything. But `root` here means the **whole account**. The sentence says: "Trust the IAM policies of this account." After that, you can give permissions with IAM as usual.
 
-| Statement | Purpose |
-|---|---|
-| Key administrators | Manage key (enable/disable, schedule deletion, update policy) but **not** use it for data |
-| Key users | `kms:Encrypt`, `kms:Decrypt`, `kms:GenerateDataKey*`, `kms:ReEncrypt*`, `kms:DescribeKey` |
-| Grants for AWS services | `kms:CreateGrant` with `kms:GrantIsForAWSResource: true` so services like EBS/RDS can use the key on your behalf |
-| Cross-account | Allow another account's role (that role also needs an identity policy) |
+If you delete this statement and make a mistake with the rest, it can happen that nobody can manage the key any more. Then only AWS Support can help. AWS even warns you about it when saving.
 
-Separation of duties: admins who manage keys shouldn't be able to decrypt data, and vice versa.
+### 4. Two different groups: those who manage and those who use
 
-### 5. Grants
+A good key policy separates two tasks:
 
-A **grant** is a programmatic, temporary delegation of key permissions to a principal (often used by AWS services: EBS attaching an encrypted volume, Lambda environment variable encryption). Grants can be retired/revoked. You'll see them when services use your CMK.
+**Those who manage the key** may switch it on and off, change its policy and plan its deletion. They may **not** decrypt.
 
-### 6. Important condition keys
+**Those who use the key** may encrypt and decrypt. They may not change anything about the key.
 
-| Condition | Use |
-|---|---|
-| `kms:ViaService` | Allow use only when called through a specific service (e.g. `s3.ap-south-1.amazonaws.com`) |
-| `kms:EncryptionContext:<key>` | Require matching encryption context (e.g. `tenant_id`) |
-| `kms:CallerAccount` | Restrict to callers from a specific account |
-| `kms:GrantIsForAWSResource` | Only allow grants created by AWS services |
+So the administrator can't read the salaries, and the application can't delete the key. Banks require this separation. For your own applications, the important permissions are `kms:Decrypt` for reading and `kms:GenerateDataKey` for writing. A program that only reads documents doesn't need the second one.
 
-### 7. Encryption context
+### 5. Allowing it only through a certain service
 
-Non-secret key-value pairs bound to the ciphertext (additional authenticated data). The same context must be supplied to decrypt, and it's logged in CloudTrail. Use it for **tenant isolation**: encrypt with `{"tenant_id": "acme"}` and allow decrypt only when the context matches the caller's tenant.
+Your role should be able to read encrypted files in S3. For this, it needs `kms:Decrypt`. But then it could also decrypt other things directly with this key.
 
-### 8. Rotation
+With a condition, you can limit this: "You may use the key, but only if the request comes through S3." The condition is called `kms:ViaService`, with a value such as `s3.ap-south-1.amazonaws.com`. This is a small addition with a large effect, and you'll see it in many professional policies.
 
-- **Automatic rotation** for symmetric CMKs: off by default for CMKs; when enabled, default every 365 days, configurable from 90 to 2,560 days. Old key material is kept so existing ciphertext still decrypts; no re-encryption needed.
-- **On-demand rotation** is also available.
-- AWS managed keys rotate automatically every year.
-- Imported key material and asymmetric keys: manual rotation (create new key, switch alias).
+### 6. Encryption context: a label that must be right
 
-### 9. Aliases
+When encrypting, you can add a piece of information, for example `{"tenant_id": "acme"}`. It isn't secret, and it isn't hidden. But it's connected firmly to the encrypted data. When decrypting, you must provide **exactly the same** information. Otherwise, KMS refuses.
 
-Friendly names (`alias/rag-docs-prod`) pointing to a key. Apps reference the alias; you can repoint it to a new key during manual rotation.
+What is it good for? Suppose your application has a bug. It serves the customer "globex", but by mistake it loads an entry of "acme". It tries to decrypt it with `tenant_id: globex`, as this is the customer from the login. This fails. The bug leads to an error message and not to a data leak.
 
-### 10. Key states and deletion
+The context also appears in the CloudTrail records. So you can prove to a customer when their data was decrypted. For the same reason, **don't write anything confidential in it**.
 
-| State | Meaning |
-|---|---|
-| Enabled | Usable |
-| Disabled | Can't be used; can be re-enabled (instant revocation) |
-| Pending deletion | Waiting period **7-30 days** (default 30); can cancel |
-| Deleted | Gone forever; data encrypted under it is unrecoverable |
+### 7. Rotation: a new key without encrypting everything again
 
-Set a CloudWatch alarm on attempts to use a key pending deletion: it reveals that something still depends on it.
+As with passwords, you should also change keys from time to time. The idea sounds frightening: do you then have to decrypt and encrypt again millions of files?
 
-### 11. Multi-Region keys
+No. When you turn on **automatic rotation**, KMS creates new key material, by default once a year. New data is encrypted with the new material. The old one is kept, and KMS knows which one belongs to which data. The name and address of the key remain the same. Your application doesn't notice anything.
 
-Related keys in different Regions sharing the same key ID and material, so data encrypted in Mumbai can be decrypted in Hyderabad (DR, global tables, client-side encryption across Regions). Each replica has its own key policy.
+With your own keys, this is off at first. You have to turn it on, and it's only one click.
 
-### 12. Quotas, performance and cost
+### 8. Aliases: a readable name
 
-| Item | Notes |
-|---|---|
-| Request quotas | Shared per account per Region per operation type (thousands of requests/sec for symmetric operations); exceeding causes `ThrottlingException` |
-| Encrypt plaintext limit | 4 KB |
-| Pricing | Monthly fee per CMK (each rotated key version may add a fee for the first versions), plus per-10,000 requests; AWS managed keys have no monthly fee |
-| Cost reducers | **S3 Bucket Keys** (reduce S3-to-KMS requests by up to 99%), data key caching (AWS Encryption SDK), fewer keys |
+A key has an ID such as `1234abcd-12ab-34cd-56ef-1234567890ab`. Nobody can remember that. So you give it a name, an **alias**: `alias/rag-docs-prod`. Use it in your code. If you ever switch to a completely different key, you only change what the alias points to.
 
-### 13. KMS vs CloudHSM vs Secrets Manager
+In IAM policies, however, you usually need the real address of the key and not the alias.
 
-| | KMS | CloudHSM | Secrets Manager |
-|---|---|---|---|
-| What | Managed keys + crypto operations | Dedicated single-tenant HSM cluster you control | Stores secrets |
-| Management | Fully managed | You manage users/keys/clustering | Fully managed |
-| Integration | Native in AWS services | Via custom key store or your apps | Uses KMS |
-| Use | Default for encryption | Strict compliance, custom crypto | Passwords, API keys |
+### 9. Switching off and deleting: the most dangerous button in AWS
+
+You can **switch off** a key. From this moment, nothing that was encrypted with it can be decrypted. You can switch it on again, and everything works as before. It's the fastest way to stop access in an emergency.
+
+You can also **delete** it. Then all data encrypted with it is lost for ever. AWS can't recover it, nobody can. Because the consequences are so serious, there's a waiting time of 7 to 30 days in which you can cancel it. AWS recommends switching a key off first, and waiting to see if something stops working.
+
+Sometimes, this is exactly what you want. If each customer has their own key and a customer leaves, you delete the key. All their documents, vectors and chats become unreadable, even in old backups that you can't easily search. This is called **crypto-shredding**, and it's an elegant answer to the question "How do you delete all our data?"
+
+### 10. Keys belong to a Region
+
+A key in Mumbai doesn't exist in Hyderabad. If you copy encrypted data to a second Region (Topic 3), it needs a key there as well. When S3 copies files between Regions, it can encrypt them there with another key.
+
+If your own application encrypts data in one Region and must decrypt it in another, there are **multi-Region keys**. They're related keys with the same content in several Regions. Use them only if you really need this.
+
+### 11. Limits and costs, and how to reduce them
+
+You pay a small amount per month for each of your own keys and a tiny amount per 10,000 uses. There's also a limit on how many requests per second are possible.
+
+Both become noticeable when you process many files. If you read a million documents for your RAG system, and each one leads to a request to KMS, you may see `ThrottlingException`. The most important remedy is **S3 Bucket Keys**: S3 gets one key for a short time and uses it for many files. According to AWS, this can reduce the requests by up to 99 percent. It's a single setting on the bucket.
+
+### 12. Other keys than for encryption
+
+You'll also see **asymmetric** keys. These consist of two parts, one public and one private. They're used mostly for **signing**: you prove that a message comes from you and wasn't changed. This is useful for login tokens, for example.
+
+And there's **CloudHSM**, a hardware device only for you, for companies with special regulations. As an AI Engineer, you need only know that it exists.
+
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> Official diagrams are on the linked pages; diagrams here are Mermaid.
+> These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
 
 ### Diagram 1: Envelope encryption
 
-The sequence diagram in Part B section 3. Official explanation and AWS diagram: [Envelope encryption (AWS KMS concepts)](https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html#enveloping)
+```mermaid
+sequenceDiagram
+    participant App as Your program (or S3)
+    participant KMS as KMS (the main key stays here)
+    Note over App,KMS: Writing
+    App->>KMS: Give me a data key
+    KMS-->>App: Data key, readable and encrypted
+    App->>App: Encrypt the file with the readable one
+    App->>App: Forget the readable one, store file and encrypted key
+    Note over App,KMS: Reading
+    App->>KMS: Decrypt this data key
+    KMS->>KMS: Is this allowed?
+    KMS-->>App: Readable data key
+    App->>App: Decrypt the file
+```
 
-**Explanation:** the KMS key (root of trust) stays in KMS. It encrypts a data key; the data key encrypts your data. Stored data = ciphertext + encrypted data key. Decrypting requires KMS permission to decrypt the data key.
+Official explanation and AWS diagram: [Envelope encryption (AWS KMS concepts)](https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html#enveloping)
 
-### Diagram 2: How S3 uses KMS (SSE-KMS)
+**How to read it:** the file itself never appears on an arrow to KMS. Only the small data key travels. And in each reading, KMS is asked for permission.
+
+### Diagram 2: Why reading a file from S3 needs two permissions
 
 ```mermaid
 flowchart LR
-    APP["App PutObject"] --> S3["S3"]
-    S3 -->|"GenerateDataKey (or Bucket Key)"| KMS["KMS CMK<br/>alias/rag-docs-prod"]
-    KMS --> S3
-    S3 --> STORE["Stored: encrypted object + encrypted data key"]
-    READER["Reader GetObject"] --> S3
-    S3 -->|"Decrypt data key<br/>(reader needs kms:Decrypt)"| KMS
+    R["Your role"] -->|"1. s3:GetObject"| S3["S3"]
+    S3 -->|"2. kms:Decrypt<br/>in the name of your role"| KMS["KMS key"]
+    KMS -->|"allowed"| OK["You get the file"]
+    KMS -->|"not allowed"| NO["AccessDenied,<br/>although S3 is right"]
 ```
 
 Official reference: [Using SSE-KMS with S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html) and [S3 Bucket Keys](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html)
 
-**Explanation:** readers need both `s3:GetObject` and `kms:Decrypt` on the key; that's why missing KMS permissions show up as S3 access denied.
+**How to read it:** S3 asks KMS **in your name**. So it isn't enough that S3 may use the key. You must be allowed to.
 
-### Diagram 3: Key policy and IAM together
+### Diagram 3: Who decides on the use of a key?
 
 ```mermaid
 flowchart TB
-    KP["Key policy (mandatory)<br/>enables IAM for account 123..."] --> D{"Allowed?"}
-    IP["IAM identity policy<br/>role may kms:Decrypt key X"] --> D
-    D -->|"key policy allows directly,<br/>or key policy enables IAM AND IAM allows"| OK["Decrypt succeeds"]
-    D -->|"otherwise"| NO["AccessDenied"]
+    Q{"What does the key policy say?"}
+    Q -->|"this role may use the key"| OK["Allowed<br/>(in the same account)"]
+    Q -->|"trust the IAM policies<br/>of this account"| I{"Does the role's<br/>IAM policy allow it?"}
+    Q -->|"nothing about it"| NO["AccessDenied"]
+    I -->|"yes"| OK
+    I -->|"no"| NO
 ```
 
 Official reference: [Key policies in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html)
+
+**How to read it:** always start with the key policy. If it says nothing about you and doesn't trust IAM, your IAM policy isn't considered at all.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-A multi-tenant HR-assistant SaaS stores each customer's documents, embeddings and chat history. Enterprise customers demand: encryption with keys they can audit, the ability to revoke the provider's access to their data, and guaranteed data destruction when they leave.
+A company sells an AI assistant for HR questions to other companies. Each customer uploads documents with contracts, salaries and rules. Large customers have three demands:
 
-### Services involved
+1. "Our data must be encrypted with a key that's used only for us."
+2. "We want to be able to see when it was accessed."
+3. "If we cancel, you must prove that everything has been destroyed."
 
-KMS (one CMK per enterprise tenant, shared CMK for small tenants with encryption context), S3 (SSE-KMS with Bucket Keys), DynamoDB (chat history, CMK), OpenSearch Serverless (collection encryption with CMK), Bedrock Knowledge Base (CMK), CloudTrail.
-
-### Architecture
+### The design
 
 ```mermaid
 flowchart TB
-    subgraph T["Tenant: Acme (enterprise)"]
-        K["KMS CMK: alias/tenant-acme<br/>key policy: app roles may use;<br/>Acme's auditors see CloudTrail"]
-    end
-    ING["Ingestion Lambda"] -->|"PutObject SSE-KMS (Acme key)"| S3["S3: acme/ prefix"]
-    S3 --> K
-    API["RAG API (ECS)"] -->|"PutItem"| DDB["DynamoDB chat history<br/>(table CMK)"]
-    API -->|"query"| OSS["OpenSearch Serverless<br/>collection per enterprise tenant, encrypted with Acme key"]
-    OSS --> K
-    API -->|"envelope-encrypt PII fields<br/>with encryption context tenant_id=acme"| K
-    CT["CloudTrail: every Decrypt with tenant context"]
+    API["Application<br/>knows the customer from the login"] --> S3["Documents in S3"]
+    API --> V["Vector store"]
+    API --> D["Chat history"]
+    S3 --> KA["Key for customer Acme"]
+    V --> KA
+    D --> KA
+    KA --> CT["CloudTrail<br/>records each use"]
 ```
 
-### Flow
+### Building it, decision by decision
 
-1. Uploads for Acme are written to `acme/` with SSE-KMS using Acme's CMK; Bucket Keys reduce KMS calls.
-2. Acme's vector collection is encrypted with the same CMK.
-3. The API encrypts sensitive chat fields client-side with `GenerateDataKey` and `EncryptionContext={"tenant_id": "acme"}`; the key policy requires matching context.
-4. Every decrypt is logged with the tenant context for audits.
-5. **Offboarding:** disable Acme's key (immediately unreadable), then schedule deletion after the contractual period: crypto-shredding.
+**First: does every customer need their own key?** The company has 20 large and 3,000 small customers. A key for each large customer costs little and fulfils the demands. For the small ones, 3,000 keys would be a lot to manage. They share one, but each entry is encrypted with the encryption context `tenant_id`. So there are two levels, and this is also stated openly in the contract.
 
-### Why designed this way
+**Second: what has to be encrypted with it?** The team goes through the path of a document and makes a list: the PDF, the chunks, the vector store, the chat history and the logs. The logs are nearly forgotten. They contain questions such as "Why is my salary lower than ...?" The team decides to record no complete prompts at all, as you don't have to protect what you don't store.
 
-- Per-tenant keys give clean revocation and destruction, and per-tenant audit trails.
-- Encryption context adds a second check against cross-tenant mistakes in shared-key setups.
-- Bucket Keys and data key reuse keep KMS costs and throttling under control.
+A technical point matters for the vector store: some services encrypt an entire collection or database with **one** key. Whoever wants a separate key for each customer therefore needs a separate collection for each large customer. This decision is made at the beginning, because it's very hard to change later.
 
-### Failure handling
+**Third: who may do what?** The application may encrypt and decrypt. A small group in the security team manages the keys but can't decrypt. Nobody else has rights. A company-wide rule additionally forbids everyone except this group from deleting keys.
 
-| Failure | Symptom | Mitigation |
-|---|---|---|
-| Role missing `kms:Decrypt` | S3/OpenSearch reads fail with access denied | Fix key policy/IAM; alarms on KMS AccessDenied |
-| KMS throttling during bulk ingestion | `ThrottlingException` | Bucket Keys, data key caching, retries with backoff, quota increase |
-| Key disabled by mistake | Tenant outage | Change control on key admin actions; alarms on `DisableKey` |
-| Key deletion scheduled accidentally | Future data loss | 30-day waiting period, alarm on `ScheduleKeyDeletion`, cancel |
+**Fourth: how is it proven?** CloudTrail records each use of the key. For the customer, a report is created from it each month.
 
-### Security and performance
+### A customer cancels
 
-- Separate key administrators from key users.
-- Alarm on `DisableKey`, `ScheduleKeyDeletion`, `PutKeyPolicy`.
-- KMS adds a few ms per uncached call; envelope encryption avoids it for bulk data.
+1. The customer gets an export of their data.
+2. The key is **switched off**. From this moment, the application can't read anything belonging to this customer any more.
+3. The team waits 30 days. If the customer changes their mind, everything can be restored with one click.
+4. The deletion is planned, with a further waiting time.
+5. After that, all copies are unreadable, including those in backups. The customer gets the record as proof.
+
+Without separate keys, someone would have to search through every backup by hand and could never be quite sure of having found everything.
+
+### What can go wrong
+
+**A new function can't read anything.** It has S3 rights, but nobody thought of the key. This happens with each new part of the system, and it's the first thing to check.
+
+**When 500,000 documents are loaded, KMS slows down.** The S3 Bucket Key was switched off. After it was switched on, the problem was gone. It applies only to newly written files.
+
+**Someone switches off the wrong key.** A customer can't work any more. An alarm reports within minutes that a key was switched off. It's switched on again, and no data is lost. With an immediate deletion, this would've been a catastrophe.
+
+---
 
 ---
 
@@ -342,7 +321,7 @@ def decrypt_blob(item: dict, tenant: str) -> bytes:
 
 For production, prefer the **AWS Encryption SDK for Python** (`aws-encryption-sdk`), which implements envelope encryption, message formats, key caching and multi-key setups correctly.
 
-### Using a CMK with S3 from Python
+### Using a customer managed key with S3 from Python
 
 ```python
 s3 = boto3.client("s3", region_name="ap-south-1")
@@ -351,11 +330,11 @@ s3.put_object(Bucket="acme-rag-docs-123", Key="acme/raw/doc.pdf", Body=b"...",
               BucketKeyEnabled=True)
 ```
 
-Usually you set **default bucket encryption** instead so every upload uses the CMK automatically.
+Usually you set **default bucket encryption** instead so every upload uses the customer managed key automatically.
 
 ### FastAPI / LangChain / LangGraph
 
-Mostly transparent: S3 loaders, vector stores and Bedrock retrievers work unchanged as long as the runtime role has `kms:Decrypt` on the relevant keys. Explicit KMS calls appear when you encrypt sensitive fields yourself (e.g. storing PII-laden conversation turns from a LangGraph checkpointer).
+Mostly transparent: S3 loaders, vector stores and Bedrock retrievers work unchanged as long as the runtime role has `kms:Decrypt` on the relevant keys. Explicit KMS calls appear when you encrypt sensitive fields yourself (for example storing PII-laden conversation turns from a LangGraph checkpointer).
 
 ### Bedrock
 
@@ -363,7 +342,7 @@ When creating Knowledge Bases, agents, custom models or batch jobs, you can pass
 
 ### Docker / compute
 
-EBS volumes for GPU instances, ECS Fargate ephemeral storage, and ECR repositories can be encrypted with CMKs.
+EBS volumes for GPU instances, ECS Fargate ephemeral storage, and ECR repositories can be encrypted with customer managed keys.
 
 ---
 
@@ -400,12 +379,12 @@ aws kms list-grants --key-id $KEY --profile learn --region ap-south-1
 
 | Command | Meaning |
 |---|---|
-| `create-key` | New symmetric CMK with default key policy |
+| `create-key` | New symmetric customer managed key with default key policy |
 | `create-alias` | Friendly name |
 | `enable-key-rotation` | Automatic yearly rotation (period configurable) |
 | `encrypt --plaintext fileb://` | Encrypt up to 4 KB (binary file input) |
 | `get-key-policy` | View the mandatory key policy |
-| `list-grants` | See delegated permissions (e.g. from services) |
+| `list-grants` | See delegated permissions (for example from services) |
 
 ### 4. Python
 
@@ -430,7 +409,7 @@ Private subnets: interface endpoint `com.amazonaws.ap-south-1.kms` (or NAT). AWS
 
 ### 8. Security best practices
 
-1. CMKs for sensitive production data; one key per data domain or tenant tier.
+1. customer managed keys for sensitive production data; one key per data domain or tenant tier.
 2. Separate key administrators from key users.
 3. Use `kms:ViaService` and encryption context conditions.
 4. Enable rotation.
@@ -457,7 +436,7 @@ Private subnets: interface endpoint `com.amazonaws.ap-south-1.kms` (or NAT). AWS
 
 ### 11. Cost considerations
 
-Monthly fee per CMK, per-request fees, more keys = more cost. Use Bucket Keys for S3, cache data keys, and don't create keys per object or per user when per-tenant suffices.
+Monthly fee per customer managed key, per-request fees, more keys = more cost. Use Bucket Keys for S3, cache data keys, and don't create keys per object or per user when per-tenant suffices.
 
 ### 12. Cleanup
 
@@ -472,7 +451,7 @@ Make sure nothing still uses the key before scheduling deletion.
 
 | Development | Production |
 |---|---|
-| Default AWS managed keys | CMKs with documented key policies |
+| Default AWS managed keys | customer managed keys with documented key policies |
 | One person administers and uses | Separation of duties |
 | Rotation off | Rotation on, alarms on key state changes |
 
@@ -499,10 +478,10 @@ Instead of calling KMS for a data key per object, S3 creates a bucket-level key 
 
 ---
 
-**Question 2: AWS managed key vs customer managed key: when do you need a CMK?**
+**Question 2: AWS managed key vs customer managed key: when do you need a customer managed key?**
 
 **Answer:**
-AWS managed keys (like `aws/s3`) are created and controlled by AWS in your account; you can't edit their key policy, use them cross-account, or control rotation and deletion. Customer managed keys give full control: custom key policies and grants, cross-account access, enabling/disabling to revoke access, custom rotation, deletion for crypto-shredding, tags, and clear audit separation. I'd use a CMK for regulated or sensitive data, multi-account architectures, per-tenant isolation, or whenever a security review requires customer control over keys.
+AWS managed keys (like `aws/s3`) are created and controlled by AWS in your account; you can't edit their key policy, use them cross-account, or control rotation and deletion. Customer managed keys give full control: custom key policies and grants, cross-account access, enabling/disabling to revoke access, custom rotation, deletion for crypto-shredding, tags, and clear audit separation. I'd use a customer managed key for regulated or sensitive data, multi-account architectures, per-tenant isolation, or whenever a security review requires customer control over keys.
 
 **Why:**
 Common requirement in enterprise AI deals.
@@ -514,14 +493,14 @@ A bank requiring its RAG corpus and vector store to be encrypted with keys whose
 How would you share an encrypted S3 object with another account?
 
 **Follow-up answer:**
-It must be encrypted with a CMK (AWS managed keys can't be shared). The key policy allows the other account's role to `kms:Decrypt`, that role's identity policy allows it too, and the bucket policy allows `s3:GetObject`. Both accounts must allow both S3 and KMS actions.
+It must be encrypted with a customer managed key (AWS managed keys can't be shared). The key policy allows the other account's role to `kms:Decrypt`, that role's identity policy allows it too, and the bucket policy allows `s3:GetObject`. Both accounts must allow both S3 and KMS actions.
 
 ---
 
 **Question 3: How would you use KMS for tenant isolation in a multi-tenant AI app?**
 
 **Answer:**
-Depending on tenant size: for enterprise tenants, a dedicated CMK per tenant used for their S3 prefix or bucket, vector collection and other stores, enabling per-tenant audit, revocation and crypto-shredding. For many small tenants, a shared CMK with encryption context `tenant_id` on every client-side encryption, and key policy conditions requiring the context to match the caller's tenant tag (ABAC). Encryption context appears in CloudTrail, giving per-tenant audit. Combined with tenant-scoped IAM and metadata filters in retrieval, this provides defence in depth.
+Depending on tenant size: for enterprise tenants, a dedicated customer managed key per tenant used for their S3 prefix or bucket, vector collection and other stores, enabling per-tenant audit, revocation and crypto-shredding. For many small tenants, a shared customer managed key with encryption context `tenant_id` on every client-side encryption, and key policy conditions requiring the context to match the caller's tenant tag (ABAC). Encryption context appears in CloudTrail, giving per-tenant audit. Combined with tenant-scoped IAM and metadata filters in retrieval, this provides defence in depth.
 
 **Why:**
 Shows practical multi-tenancy security design.
@@ -540,13 +519,13 @@ Cost (monthly fee per key), operational overhead (policies, rotation, monitoring
 **Question 4: After enabling SSE-KMS on a bucket, a Bedrock Knowledge Base sync fails. Why?**
 
 **Answer:**
-The Knowledge Base service role can read S3 but isn't allowed to use the new key. Fix: add `kms:Decrypt` on the key ARN to the KB role's identity policy, and ensure the key policy allows that role (directly, or by enabling IAM in the account), possibly constrained with `kms:ViaService` for S3. If the key or bucket is in another account, both the key policy and the role's policy must allow it. Also check whether the KB's own vector store or data uses a CMK requiring permissions.
+The Knowledge Base service role can read S3 but isn't allowed to use the new key. Fix: add `kms:Decrypt` on the key ARN to the KB role's identity policy, and ensure the key policy allows that role (directly, or by enabling IAM in the account), possibly constrained with `kms:ViaService` for S3. If the key or bucket is in another account, both the key policy and the role's policy must allow it. Also check whether the KB's own vector store or data uses a customer managed key requiring permissions.
 
 **Why:**
 A realistic production gotcha connecting S3, KMS and Bedrock.
 
 **Real-world example:**
-A security team turned on CMK encryption for the document lake and all downstream ingestion broke until roles were added to the key policy.
+A security team turned on customer managed key encryption for the document lake and all downstream ingestion broke until roles were added to the key policy.
 
 **Possible follow-up question:**
 How do you find which principals use a key before changing it?
@@ -558,66 +537,60 @@ Query CloudTrail (or CloudTrail Lake/Athena) for KMS events on that key ARN over
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### What to do in real projects
 
-- Key strategy documented: which data uses which key, who administers, who uses.
-- CMKs per data domain/environment; per-tenant keys for enterprise tiers.
-- Rotation enabled; alarms on key state and policy changes.
-- Bucket Keys for S3; Encryption SDK with caching for client-side encryption.
-- Multi-Region keys only where needed for DR/global data.
+- Decide at the beginning which data uses which key, and write it down.
+- Use one key per area and environment, for example `alias/rag-docs-prod`. Don't use one key for everything, but don't create one for every file either.
+- Turn on automatic rotation.
+- Turn on the S3 Bucket Key for every bucket that uses KMS.
+- Separate those who manage a key from those who use it.
+- Set an alarm for three actions: switching off a key, planning a deletion, and changing a key policy. All three happen rarely, so you want to know each time.
 
-### Vulnerabilities and prevention
+### "I may read the file, and still I can't"
 
-| Risk | Prevention |
+This is **the** KMS error. Follow this order:
+
+1. Look at the encryption settings of the file in S3. Does it say `SSE-KMS`? Which key?
+2. Does the role have `kms:Decrypt` for this key? For writing, does it also have `kms:GenerateDataKey`?
+3. Does the key policy trust the IAM of the account, or does it name the role?
+4. Is the key in another account? Then both sides must allow it, and it must be your own key, not `aws/s3`.
+5. Is the key switched on?
+
+Know one more trap: if you change the encryption of a bucket, it applies only to **new** files. The old ones keep their old key. So it can happen that a role can read the files from today but not those from last week.
+
+### Other situations
+
+| What you notice | The most likely reason |
 |---|---|
-| Key admins can read data | Separate admin and user statements |
-| Accidental key deletion | Waiting period, alarms, SCP denying `ScheduleKeyDeletion` except for a security role |
-| Overly broad key use | `kms:ViaService`, encryption context conditions |
-| Cross-tenant decryption bug | Encryption context with ABAC conditions |
+| `InvalidCiphertextException` | The encryption context is different from the one used for encrypting |
+| `ThrottlingException` from KMS | Too many requests. Bucket Key, caching, slower processing |
+| `DisabledException` or `KMSInvalidStateException` | The key is switched off or waiting to be deleted |
+| `ValidationException` when encrypting | More than 4 KB sent directly to KMS. Use a data key |
+| An SQS queue no longer receives messages from S3 | The queue is encrypted, and S3 may not use the key |
 
-### Performance and scalability
+### Encrypting fields yourself
 
-Watch KMS request quotas during bulk ingestion; use Bucket Keys, data key caching, and backoff.
+Sometimes, you want to encrypt a single field, for example an identity number, before you store it in DynamoDB. Don't build the procedure yourself. Encryption that's almost right is wrong. Use the **AWS Encryption SDK**. It does envelope encryption, checks whether something was changed and can reuse data keys for a short time.
 
-### Common mistakes
+And think about searching first. An encrypted field can't be searched. An encrypted text can't be compared by meaning either, so the vector search needs the readable text at the moment the embedding is created.
 
-Forgetting KMS permissions for new roles; using AWS managed keys where cross-account access is needed; disabling keys without impact analysis; encrypting large payloads with `Encrypt`.
-
-### Troubleshooting
-
-| Symptom | Check |
-|---|---|
-| Access denied on S3/DynamoDB/Bedrock after encryption change | Key policy + IAM `kms:Decrypt` |
-| `InvalidCiphertextException` | Encryption context mismatch |
-| Throttling | KMS request volume, Bucket Keys, caching |
-| Data unreadable after key change | Old key disabled/deleted; check which key encrypted the data |
-
-### Cost and fault tolerance
-
-KMS is regional and highly available; use multi-Region keys for cross-Region decryption in DR; reduce cost with Bucket Keys and fewer keys.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. KMS manages keys in HSMs; key material never leaves unencrypted.
-2. AWS owned, AWS managed, customer managed keys: only CMKs give full control.
-3. Envelope encryption: data key encrypts data; KMS key encrypts data key.
-4. Every key has a mandatory key policy; it must allow (or enable IAM for) callers.
-5. Encryption context binds metadata to ciphertext and enables tenant-aware policies.
-6. Rotation keeps old material for decryption; deletion is permanent after 7-30 days.
+1. KMS stores keys and uses them for you. You never get the main key itself.
+2. In envelope encryption, a data key encrypts the file, and the main key encrypts the data key. That's fast, and still nobody can read without KMS.
+3. The key policy is the first thing that counts. Usually, it says that the IAM policies of the account are trusted.
+4. To read an encrypted file from S3, you need permission for the file and for the key.
+5. An encryption context such as the customer's ID prevents a bug from decrypting another customer's data.
+6. A key that's switched off can be switched on again. A deleted key takes all its data with it.
+7. With one key per customer, you can delete all of a customer's data, including the backups, by deleting the key.
 
-**Key terminology:** KMS key, CMK, AWS managed key, data key, envelope encryption, key policy, grant, alias, encryption context, `kms:ViaService`, rotation, multi-Region key, Bucket Key, CloudHSM, crypto-shredding.
-
-**Interview concepts:** envelope encryption, CMK vs AWS managed, tenant isolation, KMS-related access denied troubleshooting.
-
-**Real-world takeaway:** in enterprise AI, KMS key policies are the final gate on who can read documents, embeddings and chat history, and disabling a key is the fastest way to revoke access to all of it.
-
-**Common mistakes:** missing `kms:Decrypt`, wrong encryption context, accidental deletion, unnecessary per-object keys.
-
-**Production considerations:** key strategy, separation of duties, rotation, alarms, Bucket Keys, quotas.
+**What a real AI Engineer takes away:** if you get `AccessDenied` and all policies look right, look at the encryption. And when you design a system for several customers, decide about the keys on the first day, because the vector store and the storage structure depend on it.
 
 **Next topic:** [Topic 10: Amazon Bedrock Architecture and Foundation Models](../level_2_aws_generative_ai_services/10-bedrock-architecture.md)
 

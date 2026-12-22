@@ -6,283 +6,283 @@
 
 ## PART A: Topic Overview
 
-### 1. What is AWS Secrets Manager?
+### What Secrets Manager is, explained from scratch
 
-**AWS Secrets Manager** stores, encrypts, controls access to, and **rotates** secrets: database passwords, API keys (OpenAI, Anthropic, Cohere, Pinecone, Slack), OAuth tokens and certificates. Your code fetches the secret at runtime with an IAM-authorised API call instead of keeping it in code, environment files or Git.
+Your chatbot needs a database password to read embeddings. Perhaps it also needs a key for a second LLM provider, and a token to create tickets in Jira. These values have one thing in common: anyone who knows them can use them. They're called **secrets**.
 
-Analogy: a bank locker.
+Where do you put them? On your laptop, the usual answer is a file named `.env`. That's all right for a first test. In a real project, it leads to trouble. The file is accidentally pushed to GitHub. It's copied into the Docker image, and everyone who can download the image can read it. A colleague sends it in a chat. After a year, nobody knows how many copies exist.
 
-| Bank locker | Secrets Manager |
+**AWS Secrets Manager** is a central, encrypted place for such values. Your code doesn't contain the password any more. It contains only the **name** of the secret, and asks for the value when it needs it:
+
+```python
+sm = boto3.client("secretsmanager")
+secret = sm.get_secret_value(SecretId="prod/rag-api/pgvector")["SecretString"]
+```
+
+The name isn't secret. You can put it on GitHub. Without permission, nobody can do anything with it.
+
+### Isn't this just moving the problem?
+
+This is a good question that many beginners ask. If my program needs a password to get the password, haven't I gained nothing?
+
+The answer is the IAM role from Topic 1. Your program doesn't need a password to ask Secrets Manager. AWS already knows who it is, because it's running with its role. The role says: "This program may read exactly this one secret." So the chain ends with an identity that AWS gives, not with another password that you have to hide somewhere.
+
+### Why it's especially important for AI applications
+
+An ordinary web application often has one secret, the database password. An AI application collects many: keys for LLM providers, for vector databases such as Pinecone, for monitoring tools, and one for every external system that an agent uses.
+
+LLM keys are a particularly popular target. Whoever has yours can use expensive models at your cost, and stolen keys are resold. Database passwords open the way to all your company's documents.
+
+There's also a danger that ordinary applications don't have. **AI applications record a lot of text.** Prompts, tool calls and intermediate results are saved so that you can find mistakes. If a secret gets into a prompt or into the state of an agent, it's suddenly in the logs, in the monitoring tool and possibly in the chat history. Part H explains how to prevent this.
+
+### What it does for you
+
+**It encrypts and guards.** Only roles with permission can read a secret, and each secret can have its own permission.
+
+**It keeps a record.** CloudTrail notes who read which secret and when. The value itself isn't recorded.
+
+**It can change passwords automatically.** This is called rotation, and is the most important difference from a simple encrypted file.
+
+**It keeps old versions,** so a wrong change can be undone.
+
+### When you don't need it
+
+Not everything in a configuration is secret. The model ID, the temperature and the number of search results can be read by anyone. These belong in **Parameter Store** or **AppConfig** (Topic 25). Parameter Store can also save values in encrypted form, and in its simple version it costs nothing, but it can't change passwords by itself.
+
+And the best secret is the one that doesn't exist. For Bedrock, S3 or DynamoDB, you need no key, because the IAM role is enough. If someone wants to store an AWS access key in Secrets Manager, ask first why the program doesn't have a role.
+
+| What you want to store | Where it belongs |
 |---|---|
-| Valuables in a locker, not under your mattress | Secrets stored centrally, not in code/.env |
-| Only people on the authorised list can open it | IAM policies + resource policy decide who can read |
-| The bank's vault security | KMS encryption at rest |
-| Visit log at the counter | CloudTrail logs every `GetSecretValue` |
-| Changing the lock combination regularly | Automatic rotation |
-
-### 2. Why is it important for an AI engineer?
-
-AI apps are full of secrets:
-
-- Third-party LLM API keys (if you use providers outside Bedrock).
-- Vector database credentials (Aurora pgvector password, Pinecone/Weaviate API keys, OpenSearch master user).
-- Tool credentials for agents (Jira, Salesforce, GitHub, Slack tokens).
-- Webhook signing secrets, JWT signing keys.
-
-Leaked LLM keys are abused within minutes (attackers resell access), and leaked DB passwords expose your knowledge base. Secrets Manager is the standard AWS answer, and interviewers expect you to say "fetch from Secrets Manager using the task role" rather than "put it in an environment variable".
-
-### 3. What problem does it solve?
-
-| Problem | Secrets Manager answer |
-|---|---|
-| Keys hard-coded in code or committed `.env` files | Central store, fetched at runtime |
-| Same password used for years | Automatic rotation (managed for RDS/Aurora/Redshift/DocumentDB; Lambda-based for others) |
-| Nobody knows who read a secret | CloudTrail audit of every access |
-| Secrets readable by anyone with server access | IAM-controlled access per role, KMS encryption |
-| Multi-Region apps need the same secret | Replication to other Regions |
-| Secrets shared across accounts | Resource-based policies |
-
-### 4. Where is it used in AI applications?
-
-- ECS task definition injects the Aurora pgvector credentials as environment variables from Secrets Manager at task start.
-- A Lambda fetches an external LLM provider key (cached) to call a fallback model.
-- RDS/Aurora with **managed master user password** stored and rotated in Secrets Manager automatically.
-- Bedrock Knowledge Bases connecting to third-party vector stores (Pinecone, Redis Enterprise, MongoDB Atlas) reference credentials stored in Secrets Manager.
-- Bedrock Agents/AgentCore tools retrieving OAuth tokens for external APIs.
-- CI/CD pipelines reading deployment secrets.
-
-### 5. Why do organisations choose it?
-
-Rotation built in, fine-grained IAM and resource policies, KMS integration, auditing, cross-Region replication and native integration with RDS, ECS, EKS, Lambda, CloudFormation and Bedrock.
-
-### 6. Advantages and limitations
-
-| Advantages | Limitations |
-|---|---|
-| Automatic rotation | Costs per secret per month + per API call |
-| KMS encryption, CloudTrail audit | Up to 64 KB per secret value |
-| IAM + resource-based policies | API rate limits: cache in high-traffic apps |
-| Native integrations (RDS, ECS, Lambda extension, EKS CSI driver) | Rotation for non-AWS secrets needs your own Lambda |
-| Replication across Regions | Doesn't stop your app from logging the secret after fetching it |
-
-### 7. Secrets Manager vs alternatives
-
-| Need | Choose |
-|---|---|
-| Secrets needing rotation, cross-account sharing, audit | **Secrets Manager** |
-| Plain configuration values (model IDs, feature flags, URLs), or low-cost secrets without rotation | **Systems Manager Parameter Store** (SecureString for encrypted values) |
-| Dynamic feature flags and safe config rollout | **AWS AppConfig** (Topic 25) |
-| Encryption keys themselves | **KMS** (Topic 9) |
-| TLS certificates for load balancers | **AWS Certificate Manager** |
-
-| | Secrets Manager | Parameter Store |
-|---|---|---|
-| Purpose | Secrets with lifecycle | Configuration (+ simple secrets) |
-| Rotation | Built in | No (DIY) |
-| Max size | 64 KB | 4 KB (standard), 8 KB (advanced) |
-| Cost | Per secret per month + per 10,000 API calls | Standard tier free; advanced tier per parameter per month; higher throughput tier per call |
-| Cross-account | Resource policies | Advanced tier sharing via AWS RAM |
-| Replication | Built in multi-Region | No |
+| Database password | Secrets Manager |
+| Key for an external LLM provider or a tool | Secrets Manager |
+| Model ID, number of search results, address of a service | Parameter Store or AppConfig |
+| Switch such as "use the new prompt" | AppConfig |
+| AWS access key | nowhere: use a role |
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. Terminology
+## PART B: Important Concepts, Explained One at a Time
 
-| Term | Meaning |
-|---|---|
-| **Secret** | Named container, e.g. `prod/rag-api/openai`. Has an ARN with a random 6-character suffix. |
-| **Secret value** | `SecretString` (text, often JSON) or `SecretBinary` |
-| **Version** | Each update creates a new version with a version ID |
-| **Staging labels** | `AWSCURRENT` (in use), `AWSPENDING` (being rotated in), `AWSPREVIOUS` (last good) |
-| **Rotation** | Process that creates a new credential, updates the target system, and moves labels |
-| **Rotation function** | A Lambda that implements rotation steps (managed rotation for supported AWS databases needs no Lambda of your own) |
-| **Resource policy** | Resource-based policy on a secret (cross-account access) |
-| **Replica secret** | Read-only copy in another Region |
-| **Recovery window** | Deleted secrets can be restored for 7-30 days (default 30) |
+### 1. A secret has a name and a value
 
-### 2. How retrieval works
+The **name** should say what it is and where it belongs. A good pattern is `environment/application/purpose`, for example `prod/rag-api/pgvector`. Later, you can give a role access to everything that begins with `prod/rag-api/`.
 
-```mermaid
-sequenceDiagram
-    participant App as FastAPI on ECS (task role)
-    participant SM as Secrets Manager
-    participant KMS as KMS
-    participant CT as CloudTrail
-    App->>SM: GetSecretValue(prod/rag-api/pgvector) signed with task role creds
-    SM->>SM: IAM + resource policy check
-    SM->>KMS: Decrypt (using the secret's KMS key)
-    KMS-->>SM: plaintext data key
-    SM-->>App: SecretString over TLS
-    SM->>CT: Log GetSecretValue event (not the value)
-    App->>App: Cache value in memory for N minutes
+The **value** is a text. For a database, you usually store several things together in JSON:
+
+```json
+{
+  "username": "rag_app",
+  "password": "an-example-only",
+  "host": "my-cluster.cluster-abc.ap-south-1.rds.amazonaws.com",
+  "port": 5432
+}
 ```
 
-### 3. Rotation lifecycle
+This has the advantage that your program gets everything it needs with one call. A value can be up to 64 KB, which is plenty.
 
-Rotation Lambda steps (for custom rotation):
+One detail causes errors: AWS adds a hyphen and six random characters to the address (ARN) of the secret. If you write the address by hand in an IAM policy, end it with `-*` or `/*`, otherwise it won't match.
 
-| Step | What happens |
-|---|---|
-| `createSecret` | Generate new credential, store as version with `AWSPENDING` |
-| `setSecret` | Apply the new credential to the target (database user, API provider) |
-| `testSecret` | Verify the new credential works |
-| `finishSecret` | Move `AWSCURRENT` to the new version; old one becomes `AWSPREVIOUS` |
+### 2. What happens when your code asks for a secret
 
-Strategies: **single user** (change the password of one user, brief risk window) or **alternating users** (two DB users swapped each rotation for zero downtime). Schedules can be as frequent as every 4 hours.
+In the short time of the call, several things happen:
 
-For API keys from external providers that have no API to create keys, rotation is often a manual process with Secrets Manager just storing versions; plan for it.
+1. Your program sends a signed request with its role.
+2. Secrets Manager checks whether this role may read this secret.
+3. The secret is stored in encrypted form. Secrets Manager asks KMS to decrypt it, and KMS checks whether the role may use the key.
+4. The value is sent back over an encrypted connection.
+5. CloudTrail records the access.
 
-### 4. Encryption
+You see from step 3 that there may be **two** permissions: `secretsmanager:GetSecretValue`, and also `kms:Decrypt` if you use your own key. If you use the standard key of AWS, you don't need to worry about the second one.
 
-Every secret is encrypted with a KMS key: the AWS managed key `aws/secretsmanager` by default, or a **customer managed key** (required for cross-account access and for stricter control). Callers need `secretsmanager:GetSecretValue` **and** `kms:Decrypt` on a customer managed key.
+### 3. Don't ask each time: caching
 
-### 5. Access control
+A call takes some tens of milliseconds and costs a little. If you ask again for each user request, you make every answer slower and pay for the same answer a thousand times.
 
-- **Identity policies** for roles that read secrets, scoped to specific secret ARNs (use a wildcard for the random suffix: `arn:aws:secretsmanager:ap-south-1:123456789012:secret:prod/rag-api/*`).
-- **Resource policies** on secrets for cross-account access, or to deny access not from a VPC endpoint.
-- **ABAC** with tags (`project=rag`) for scalable access patterns.
-- **VPC interface endpoint** for private access.
+So your program remembers the value in memory for some time, for example ten minutes. This is called **caching**. AWS offers a ready-made Python library for it, `aws-secretsmanager-caching`, and an extension for Lambda.
 
-### 6. Integrations
+But a cache has a weakness. If the password has been changed in the meantime, your program still has the old one. That's why good code has a second rule: **if the login fails, get the secret again and try once more.** With this, your application survives a password change without anyone having to restart it.
 
-| Integration | How |
-|---|---|
-| **ECS** | `secrets` in the container definition injects values as env vars at task start (task **execution** role needs read access) |
-| **EKS** | Secrets Store CSI Driver with the AWS provider mounts secrets as files |
-| **Lambda** | AWS Parameters and Secrets Lambda Extension: local HTTP cache endpoint, fewer API calls |
-| **RDS/Aurora** | `ManageMasterUserPassword`: RDS creates, stores and rotates the master password |
-| **CloudFormation/CDK** | Dynamic references `{{resolve:secretsmanager:...}}`, generated secrets |
-| **Bedrock** | Third-party vector store credentials for Knowledge Bases; tool credentials for agents |
+### 4. Changing passwords automatically: rotation
 
-### 7. Caching
+Why should you change a password that nobody has stolen? Because you often don't know whether it was stolen. If it's changed every 30 days, an old copy is worthless after 30 days at the latest.
 
-Calling `GetSecretValue` on every request is slow (network call) and costly. Cache secrets in memory with a TTL (e.g. 5-15 minutes) using the **AWS Secrets Manager caching library** for Python (`aws-secretsmanager-caching`), the Lambda extension, or your own simple cache. After rotation, refresh on authentication failure.
+By hand, nobody likes to do this. You need to change it in the database and in the application at the same moment, otherwise the application fails. Secrets Manager does it in four steps:
 
-### 8. Limits
+1. It creates a new password and saves it as "coming soon".
+2. It sets the new password in the database.
+3. It logs in with it as a test.
+4. Only if this works does it make the new password the current one.
 
-| Item | Value |
-|---|---|
-| Secret value size | 64 KB |
-| Versions | Older versions without labels are cleaned up over time (keep using labels) |
-| `GetSecretValue` rate | Thousands of requests per second per account per Region (quota; cache anyway) |
-| Recovery window | 7-30 days |
+If something goes wrong in step 2 or 3, the old one stays current. For the databases from Amazon, a large part of this is already prepared. For others, you write a Lambda function that does these four steps.
 
-### 9. Security considerations
+### 5. The labels on the versions
 
-- Never log secrets; scrub them from exceptions and traces (LangChain/LangSmith callbacks, OpenTelemetry attributes).
-- Don't pass secrets as plain environment variables in task definitions; use `secrets` references so values aren't visible in the console/API.
-- Scope access per secret; separate secrets per environment.
-- Require VPC endpoint access for production secrets where appropriate.
-- Monitor with CloudTrail; alert on unusual access.
+In these steps, there are several versions of the same secret for a while. Secrets Manager marks them with labels:
 
-### 10. Performance and cost
+- `AWSCURRENT` is the one that's valid now. Your code gets it automatically.
+- `AWSPENDING` is the new one that's still being tested.
+- `AWSPREVIOUS` is the one before.
 
-- Latency: tens of ms per uncached call. Cache.
-- Cost: a monthly fee per secret plus a fee per 10,000 API calls; replicas count as secrets. Parameter Store standard is free for simple config.
+You rarely need to use them yourself. But if a wrong value was saved, you can use `AWSPREVIOUS` to return to the last one.
 
-### 11. Comparison: where should this value live?
+### 6. Changing without interruption: two users
 
-| Value | Where |
-|---|---|
-| Aurora password | Secrets Manager (managed rotation) |
-| External LLM API key | Secrets Manager |
-| Bedrock model ID, temperature, prompt version | Parameter Store or AppConfig |
-| Feature flag "use reranker" | AppConfig |
-| KMS key | KMS (never stored as a secret) |
-| AWS access keys | **Nowhere**: use roles |
+There's a critical moment in rotation. The database already accepts only the new password, but some of your containers still have the old one in memory. New connections fail for a short time.
+
+One solution is the "try again" rule from section 3. An even smoother one uses **two database users**, for example `rag_app` and `rag_app_clone`. They have the same rights. At each rotation, only the password of the one that's **not in use** is changed, and then the secret points to it. The other one still works with its old password. Programs with the old value in memory can continue until they ask again.
+
+This method is called **alternating users**. It's a popular interview answer to "How do you change a password without downtime?"
+
+### 7. Keys that nobody can change automatically
+
+For the key of an external LLM provider, there's often no way for AWS to create a new one. Then you do it by hand, but in the right order:
+
+1. Create a second key at the provider.
+2. Save it in Secrets Manager.
+3. Wait until all programs have the new one. This takes as long as your cache.
+4. Check at the provider that the old key is no longer used.
+5. Only now delete the old one.
+
+If you delete the old one first, your application is down until the last program has the new one. Write this order down so that a colleague can follow it on a stressful day.
+
+### 8. How the secret gets into your program
+
+There are two ways, and they need permissions in different places.
+
+**Your program asks for it itself** with boto3. Then the role of your program needs the permission. The program can ask again at any time and thus notices changes.
+
+**The platform puts it in at the start.** In ECS, you write in the container settings: "Take this secret and give it to the program as the environment variable `DB_PASSWORD`." Your code remains simple. But the value is read **only at the start**. If the password changes, the container still has the old one until it's restarted. And here, it isn't the role of your program that needs the permission, but the **task execution role**, because ECS itself reads the secret before your program runs.
+
+Many people give the permission to the wrong role and then don't understand why the container doesn't start. Remember: whoever reads the secret needs the permission.
+
+In Lambda, you use the first way, best with the extension. In Kubernetes, there's an add-on that provides secrets as files.
+
+### 9. Databases that manage their password themselves
+
+When you create an Aurora or RDS database, you can choose that AWS manages the main password itself. It's then created in Secrets Manager, and AWS changes it regularly. No human ever sees it.
+
+For new databases, this is the best choice. But don't use this main user in your application. It may do everything. Create a separate user for your program that may only do what it needs.
+
+### 10. Access from another account and from a private network
+
+A secret can have its own policy, just like a bucket. With it, a role from another account can read it. For this, the secret must be encrypted with your own KMS key, because the standard key of AWS can't be shared with other accounts.
+
+If your program runs in a private subnet without internet access, it needs an endpoint for Secrets Manager (Topic 6). Otherwise, it hangs at the very first step, when starting.
+
+### 11. Deleting, with a safety net
+
+When you delete a secret, it isn't gone immediately. By default, it can still be restored for 30 days, and you can shorten that to 7. This is helpful, because you often only notice afterwards that another program was still using it.
+
+As a result, you can't immediately create a new one with the same name. In exercises, this is annoying. There, you can force immediate deletion, but never do that in production.
+
+### 12. What it costs
+
+You pay a small amount per secret and month, and a very small amount per 10,000 calls. For ten secrets, this hardly matters. It becomes noticeable in two cases: if you store each configuration value as its own secret, or if you fetch the secret again for each user request.
+
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> Official diagrams are on the linked pages; diagrams here are Mermaid.
+> These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
 
-### Diagram 1: Retrieving a secret at runtime
+### Diagram 1: Your program asks for a secret
 
-The sequence diagram in Part B section 2. Official overview: [What is AWS Secrets Manager?](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html)
+```mermaid
+sequenceDiagram
+    participant App as Your FastAPI application
+    participant SM as Secrets Manager
+    participant KMS as KMS
+    App->>SM: I need prod/rag-api/pgvector (signed with my role)
+    SM->>SM: May this role read this secret?
+    SM->>KMS: Please decrypt
+    KMS-->>SM: Decrypted
+    SM-->>App: The value, over an encrypted connection
+    App->>App: Remember it for 10 minutes
+```
 
-**Explanation:** the app authenticates with its role, Secrets Manager checks IAM and the secret's resource policy, decrypts with KMS, returns the value over TLS and logs the access (not the value) in CloudTrail.
+Official overview: [What is AWS Secrets Manager?](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html)
 
-### Diagram 2: Rotation with staging labels
+**How to read it:** the first line contains no password. The application identifies itself with its role. The last line is the cache: for the next ten minutes, none of the steps above are repeated.
+
+### Diagram 2: A password is changed
 
 ```mermaid
 flowchart LR
-    V1["Version 1<br/>AWSCURRENT"] -->|"createSecret"| V2["Version 2<br/>AWSPENDING"]
-    V2 -->|"setSecret + testSecret<br/>(update DB, verify)"| V2OK["Version 2 verified"]
-    V2OK -->|"finishSecret"| FINAL["Version 2: AWSCURRENT<br/>Version 1: AWSPREVIOUS"]
+    V1["Password 1<br/>is used"] --> S1["Create password 2<br/>AWSPENDING"]
+    S1 --> S2["Set it in<br/>the database"]
+    S2 --> S3{"Does the login<br/>work?"}
+    S3 -->|"yes"| OK["Password 2 is AWSCURRENT<br/>password 1 is AWSPREVIOUS"]
+    S3 -->|"no"| BACK["Password 1 stays<br/>AWSCURRENT, alarm"]
 ```
 
 Official explanation: [How rotation works](https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html)
 
-### Diagram 3: ECS injecting secrets
+**How to read it:** the test comes **before** the change. A password that doesn't work never becomes the current one.
+
+### Diagram 3: Two ways into a container
 
 ```mermaid
-flowchart LR
-    TD["Task definition<br/>secrets: DB_PASSWORD -> arn:...:secret:prod/pgvector"] --> AG["ECS agent<br/>(task EXECUTION role reads secret)"]
-    AG --> C["Container env var DB_PASSWORD"]
-    C --> APP["FastAPI connects to Aurora"]
+flowchart TB
+    S["Secret"] -->|"way 1: ECS reads it at the start<br/>task execution role"| E["Environment variable"]
+    E --> A["Your program"]
+    S -->|"way 2: the program asks itself<br/>task role"| A
 ```
 
 Official reference: [Pass Secrets Manager secrets to ECS containers](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data.html)
+
+**How to read it:** the name of the role on each arrow is the important part. For way 1, you give the permission to the execution role, for way 2 to the task role.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-A SaaS company's RAG platform uses Aurora pgvector, Bedrock for most generation, and an external LLM provider as a fallback for one premium feature. Previously the provider key was in a `.env` file baked into the Docker image, and the DB password hadn't changed in two years. Fix it with no downtime.
+A software company runs a RAG platform. In an inspection, two things are noticed. The key for an external LLM provider is in a `.env` file **in the Docker image**. And the database password hasn't changed for two years. At least five former employees knew it. The company wants to solve both without its customers noticing.
 
-### Services involved
-
-Secrets Manager (two secrets, customer managed KMS key), Aurora PostgreSQL (managed master password + app user rotation), ECS Fargate (FastAPI), Lambda (rotation), VPC endpoint for Secrets Manager, CloudTrail, CloudWatch alarms.
-
-### Architecture
+### The design
 
 ```mermaid
 flowchart LR
-    ECS["ECS Fargate: FastAPI + LangGraph<br/>task role"] -->|"GetSecretValue (cached 10 min)<br/>via VPC endpoint"| SM["Secrets Manager"]
-    SM --> S1["prod/rag/pgvector-app<br/>alternating-users rotation, every 30 days"]
-    SM --> S2["prod/rag/external-llm-key<br/>manual rotation runbook"]
-    S1 --> ROT["Rotation Lambda<br/>(in VPC, reaches Aurora)"]
-    ROT --> AUR["Aurora pgvector"]
+    ECS["FastAPI containers"] -->|"ask, remember for 10 minutes"| SM["Secrets Manager"]
+    SM --- S1["Database login<br/>changes every 30 days"]
+    SM --- S2["Key for the external LLM<br/>changed by hand"]
+    S1 --> ROT["Rotation function"]
+    ROT -->|"sets the new password"| AUR["Aurora with pgvector"]
     ECS --> AUR
-    ECS --> BR["Bedrock (no secret needed: IAM role)"]
-    ECS --> EXT["External LLM API (uses S2)"]
-    SM -.encrypted with.-> KMS["KMS customer managed key"]
+    ECS -->|"no key needed, IAM role"| BR["Bedrock"]
+    ECS --> EXT["External LLM provider"]
 ```
 
-### Flow
+### Building it, decision by decision
 
-1. On startup, the app fetches both secrets with its task role and caches them.
-2. It connects to Aurora with the app user credentials; Bedrock calls need no secret at all (IAM role).
-3. Every 30 days rotation runs: the Lambda creates the alternate DB user's new password, sets it, tests it, and promotes it.
-4. The app's connection pool fails authentication on new connections after its cached value goes stale → the app refreshes the secret and reconnects (or the TTL expiry refreshes it first). With alternating users, the old credentials stay valid until the next rotation, so there's no outage.
-5. For the external key: create a new key at the provider, `PutSecretValue`, wait for caches to refresh, revoke the old key at the provider.
+**First, the most urgent thing: the key in the image.** Is it enough to remove the file and build a new image? No. The old images are still stored, and the key is in every one of them. Even within an image, deleting it in a later step doesn't help, because the earlier layers can still be read. A key that was once in an image counts as **known**. The company creates a new one, stores it in Secrets Manager, and then deletes the old one at the provider.
 
-### Why designed this way
+**Second: how does the program get it?** The team lets the program ask for it itself, instead of having ECS put it in at the start. The reason is the rotation: the program should notice a change without a restart. It remembers the value for ten minutes.
 
-- Removes secrets from images and code.
-- Alternating-user rotation avoids downtime.
-- Customer managed KMS key lets security revoke access centrally and audit decrypts.
-- Bedrock via IAM eliminates a whole class of secrets: a strong argument for Bedrock in interviews.
+**Third: how does the database password change without an interruption?** With two alternating users. The team also adds the rule "if the login fails, fetch the secret again and try once". It first tries the first rotation in the test environment while a load test is running. Not one request fails.
 
-### Failure handling
+**Fourth: who may read what?** The role of the application may read exactly these two secrets. Production and test have separate secrets in separate accounts. No developer can read the production password, and it turns out that nobody needs to.
 
-| Failure | Result / mitigation |
-|---|---|
-| Secrets Manager unreachable at startup | App fails fast with clear error; endpoint in every AZ; retries with backoff |
-| Rotation Lambda can't reach Aurora | Rotation fails, `AWSCURRENT` unchanged (safe); alarm on rotation failure events |
-| App caches old password forever | Authentication errors after rotation; implement refresh-on-auth-failure |
-| Secret accidentally deleted | Restore within recovery window |
+### What about Bedrock?
 
-### Security and performance
+In the diagram, there's no secret on the arrow to Bedrock. The program uses its role. There's nothing to store, change or lose. In an interview, this is a strong argument when you're asked why a company should choose Bedrock instead of the direct API of a provider.
 
-- Task role allowed only those two secret ARNs + `kms:Decrypt` on the key.
-- Resource policy denies access not via the VPC endpoint.
-- Caching keeps added latency near zero for requests.
+### What can go wrong
+
+**The rotation function can't reach the database.** It needs a way through the network and a rule in the security group of the database. If it fails, the old password stays valid, and the application continues to run. But without an alarm, nobody notices that nothing has been changed for months. So set an alarm for failed rotations.
+
+**Secrets Manager can't be reached when starting.** Then the program should stop with a clear message, instead of starting and failing with each request.
+
+**Someone saves an invalid value by hand.** With `AWSPREVIOUS`, you can go back.
+
+---
 
 ---
 
@@ -471,7 +471,7 @@ From private subnets: interface endpoint `com.amazonaws.ap-south-1.secretsmanage
 4. Rotation enabled wherever possible; alarms on rotation failures.
 5. Cache, but refresh on auth failures.
 6. Never log, print or put secrets in LLM prompts, traces or graph state.
-7. Secret scanning in CI (e.g. git-secrets, GitHub secret scanning) as a backstop.
+7. Secret scanning in CI (for example git-secrets, GitHub secret scanning) as a backstop.
 
 ### 9. Common errors
 
@@ -506,7 +506,7 @@ aws secretsmanager delete-secret --secret-id dev/rag-lab/llm-key --force-delete-
 
 | Development | Production |
 |---|---|
-| Local `.env` file (git-ignored) or a dev secret | Secrets Manager with rotation, KMS CMK, VPC endpoint |
+| Local `.env` file (git-ignored) or a dev secret | Secrets Manager with rotation, KMS customer managed key, VPC endpoint |
 | Manual updates | Rotation Lambdas / managed rotation, alarms |
 | Broad read access | Per-secret least privilege, resource policies |
 
@@ -595,67 +595,60 @@ The task execution role is used by the ECS agent to set up the task: pull images
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### What to do in real projects
 
-- Naming convention and tags; separate accounts/environments.
-- Customer managed KMS keys for production secrets.
-- Rotation everywhere possible, with alarms and runbooks for manual rotations.
-- VPC endpoints and resource policies restricting access paths.
-- Caching in apps; refresh-on-failure logic.
+- Use the same naming pattern for all secrets, and separate environments, preferably in separate accounts.
+- Give each role permission for individual secrets, never for all of them.
+- Let AWS manage the main password of your databases.
+- Turn on rotation where it's possible, with an alarm if it fails.
+- For the others, write down the order for changing them by hand, and enter a date in the calendar.
+- Let a tool check each commit for secrets before it reaches GitHub.
 
-### Vulnerabilities and prevention
+### The special danger in AI applications: secrets in texts
 
-| Vulnerability | Prevention |
+Here are four ways in which secrets get out, although Secrets Manager is used properly:
+
+**In the prompt.** Someone writes the API key into the system prompt so that the agent can call a tool. From now on, a skilful user can get the model to reveal it. **A model must never see a secret.** The agent only says "call the tool `create_ticket`". The code of the tool fetches the token and uses it.
+
+**In the state of the agent.** LangGraph saves the state after each step so that it can continue later. If the token is in the state, it's in the database with it. Fetch it within the tool and don't return it.
+
+**In the monitoring.** Tools such as LangSmith record the inputs and outputs of each step. Check what's recorded, and remove sensitive fields before.
+
+**In error messages.** Some libraries write the complete connection address, including the password, in the error message. This then ends up in the log.
+
+### If a secret has become public
+
+Speed counts more than finding out who's to blame. First, make it useless: create a new one and delete the old one. Then look at what it was used for in the meantime. Only after that, clean up the place where it was found. Deleting it from Git isn't enough, because it stays in the history and in every copy.
+
+### When something doesn't work
+
+| What you notice | What to check |
 |---|---|
-| Secrets in Git/images/notebooks | Secrets Manager + scanning in CI |
-| Secrets in logs/traces/LLM prompts | Redaction, never pass secrets to models, review observability callbacks |
-| Overly broad `secretsmanager:*` | Per-ARN least privilege |
-| Stale credentials forever | Rotation |
-| Secrets in agent state checkpoints | Fetch at tool execution time, don't store in state |
+| `AccessDeniedException` when reading | The permission for this secret, and `kms:Decrypt` for your own key |
+| The ECS container doesn't even start | The **execution role** is missing the permission |
+| It hangs and ends in a timeout | No endpoint and no NAT gateway in the private subnet |
+| Login errors after a rotation | The program still has the old value in memory |
+| `ResourceNotFoundException` | Wrong name, wrong Region or wrong account |
+| The name can't be used again | The old one is still waiting for its final deletion |
+| The value looks strange | It's JSON. Use `json.loads` before you take the password out |
 
-### Performance and scalability
-
-Cache values; avoid per-request calls; the Lambda extension and caching library handle this.
-
-### Common mistakes
-
-Confusing task role with execution role; forgetting KMS permissions; very long cache TTL with no refresh; using Secrets Manager for non-secret config at high call volumes.
-
-### Troubleshooting
-
-| Symptom | Check |
-|---|---|
-| Access denied | IAM, resource policy, KMS key policy |
-| Timeouts | Network path: endpoint/NAT, SG on endpoint |
-| Auth errors after rotation | App cache, connection pool |
-| Rotation failing | Lambda logs, network to target, permissions |
-
-### Cost and fault tolerance
-
-Secrets Manager is regional and highly available; replicate secrets to DR Regions; cache to reduce cost.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. Secrets Manager stores, encrypts (KMS), audits and rotates secrets.
-2. Apps fetch secrets at runtime with their IAM role; cache them.
-3. Staging labels: `AWSCURRENT`, `AWSPENDING`, `AWSPREVIOUS`.
-4. Parameter Store for config; Secrets Manager for secrets with lifecycle.
-5. ECS injection uses the task execution role; runtime fetches use the task role.
-6. Bedrock via IAM roles needs no secret at all.
+1. A secret doesn't belong in code, in the image or on GitHub. The program knows only its name and gets the value while running.
+2. The program doesn't need another password for this, because it identifies itself with its IAM role.
+3. Remember the value for some minutes, and fetch it again if a login fails.
+4. Rotation creates a new password, sets it, tests it and only then makes it valid. With two alternating users, nobody notices.
+5. If ECS puts the secret in at the start, the execution role needs the permission. If your program asks itself, it's the task role.
+6. Settings that aren't secret belong in Parameter Store or AppConfig.
+7. A model must never see a secret, not in a prompt, not in the state and not in a tool's result.
 
-**Key terminology:** secret, version, staging label, rotation function, alternating users, resource policy, replica, recovery window, caching library, Lambda extension, Parameter Store SecureString.
-
-**Interview concepts:** managing API keys, rotation without downtime, Secrets Manager vs Parameter Store, ECS secret injection failures.
-
-**Real-world takeaway:** the best secret is no secret: use IAM roles for AWS services, and keep only third-party credentials in Secrets Manager.
-
-**Common mistakes:** env-var secrets in images, missing KMS permissions, logging secrets, never rotating.
-
-**Production considerations:** CMKs, rotation alarms, VPC endpoints, caching with refresh, per-secret least privilege.
+**What a real AI Engineer takes away:** first ask whether you can avoid the secret with an IAM role. If not, store it in Secrets Manager, let only one role read it, and use it in the code of the tool, far away from the model.
 
 **Next topic:** [Topic 9: AWS KMS](09-aws-kms.md)
 

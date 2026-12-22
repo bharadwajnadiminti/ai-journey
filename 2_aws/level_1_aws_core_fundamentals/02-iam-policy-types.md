@@ -6,100 +6,46 @@
 
 ## PART A: Topic Overview
 
-### 1. What is this topic about?
+### Two places where a permission can be written
 
-In Topic 1 you attached policies to **identities** (users, groups, roles). That's only half the picture. AWS has several **policy types**, and the two you'll use every week are:
+In Topic 1, you gave permissions to a role: "`rag-lambda-role` may read files in this bucket." The rule was attached to the one who acts. But there's a second place where you can write a rule: on the **thing** that's being used. A bucket can have its own rule that says: "I may be read by `rag-lambda-role`."
 
-- **Identity-based policies:** attached to *who* is acting. "This role may read bucket X."
-- **Resource-based policies:** attached to *the thing being accessed*. "This bucket may be read by role Y."
+Both rules describe the same access from two sides:
 
-Analogy: a concert.
+- An **identity-based policy** is attached to a user or role. It says what that identity may do.
+- A **resource-based policy** is attached to a resource, such as a bucket, a queue or an encryption key. It says who may use this resource.
 
-| Concert | AWS |
-|---|---|
-| Your ticket says "you may enter Gate 3" | Identity-based policy (travels with you) |
-| Gate 3's guest list says "these people may enter" | Resource-based policy (lives on the resource) |
-| Venue rule: "nobody enters after 10 PM" | SCP / RCP (organisation-wide guardrail) |
-| "This staff member can only issue tickets for Gates 1-3" | Permissions boundary (cap on what an identity can ever get) |
-| A wristband valid only for tonight's show | Session policy (narrows one session) |
+You may know something similar from file sharing in Google Drive. Your account has certain abilities, such as creating documents. And each document has its own sharing list that says who can open it. To find out whether someone can read a document, you look at that document's list.
 
-### 2. Why is it important for an AI engineer?
+### Why isn't one kind enough?
 
-AI systems constantly cross boundaries:
+For a small project in one account, identity-based policies are enough, and you may work for weeks without the other kind. You need resource-based policies in two situations, and both come up quickly in AI projects.
 
-- **Cross-account:** the data platform team's account owns the S3 data lake; your RAG app runs in another account.
-- **Service-to-service:** Bedrock Knowledge Bases reading your S3 bucket; a Bedrock Agent invoking your Lambda; S3 triggering an ingestion Lambda; EventBridge sending to SQS.
-- **Encryption:** every KMS key has a **key policy** (a resource-based policy). If it doesn't allow your role, your encrypted documents are unreadable, even with `s3:GetObject`.
+**Situation one: another AWS account needs access.** In larger companies, the data team has its own account with all company documents in S3. Your AI application runs in a different account. You can give your role any permission you like, but that can't open a bucket that belongs to someone else. Otherwise, anyone in the world could give themselves access to your data. The owner of the bucket must agree, and they do this with a policy on the bucket.
 
-Most "I have the permission but still get AccessDenied" problems in AI pipelines come from a missing resource-based policy, a KMS key policy, or an SCP.
+**Situation two: an AWS service must start something of yours.** When a PDF is uploaded, you want S3 to start your Lambda function. S3 isn't one of your roles, so there's nothing to attach an identity policy to. Instead, you put a rule on the function: "S3 may start me, but only for this bucket."
 
-### 3. What problem does it solve?
+### Where you'll meet them in AI projects
 
-| Problem | Policy type that solves it |
-|---|---|
-| Give a role in *your* account access to things | Identity-based |
-| Let *another account* (or an AWS service) access your resource without creating a role for them | Resource-based |
-| Prevent anyone in the company using non-approved Regions | SCP (Service Control Policy) |
-| Ensure no one outside your organisation can access your S3/KMS/Secrets resources, whatever individual policies say | RCP (Resource Control Policy) |
-| Let developers create roles without being able to create admin roles | Permissions boundary |
-| Give one job a narrower subset of a role's permissions | Session policy |
+- A **bucket policy** that lets an AI application in another account read documents.
+- A policy on a **Lambda function** that allows S3, API Gateway or a Bedrock agent to call it.
+- A **key policy** on a KMS encryption key. If it doesn't allow your role, you can't read the encrypted documents, even if you may read the bucket. This is one of the most confusing errors for beginners.
+- A **queue policy** that lets EventBridge put messages in your SQS queue.
+- A policy on an **ECR repository** that lets the production account download images from the build account.
 
-### 4. Where is it used in real AI applications?
+### Rules above everything: guardrails
 
-- **S3 bucket policy** allowing a Bedrock Knowledge Base service role and denying any non-TLS access.
-- **Lambda resource-based policy** allowing `bedrock.amazonaws.com` (for an agent action group), `s3.amazonaws.com` (for upload triggers) or `apigateway.amazonaws.com` to invoke the function.
-- **KMS key policy** allowing the ingestion role to decrypt documents and the SageMaker role to encrypt model artifacts.
-- **SQS queue policy** allowing an SNS topic or EventBridge rule to send messages to an embeddings queue.
-- **Secrets Manager resource policy** letting a role in a shared-services account read an LLM provider API key.
-- **ECR repository policy** allowing the production account to pull images built in the CI account.
-- **OpenSearch Serverless data access policies** (a service-specific resource-side policy) naming which roles can read/write a vector collection.
+Large companies have another need. With 200 AWS accounts and 1,000 developers, someone will make a mistake one day. The security team wants rules that hold **even if** a developer writes a bad policy. Two examples: "Nobody uses Regions outside India", and "Nobody outside our company can read our buckets".
 
-### 5. Why would an organisation choose one over the other?
-
-| Choose identity-based when | Choose resource-based when |
-|---|---|
-| Access is within one account | Access is cross-account and you don't want callers to switch roles |
-| You manage permissions per workload | An AWS service needs to call your resource (S3 → Lambda) |
-| You want one place to see "what can this role do?" | You want one place to see "who can touch this sensitive resource?" |
-| | You want to deny broadly at the resource (e.g. deny everything not from my VPC endpoint) |
-
-In practice you use **both**: identity policies for normal access, resource policies to lock down sensitive resources and enable service/cross-account access.
-
-### 6. Advantages and limitations
-
-| | Identity-based | Resource-based |
-|---|---|---|
-| Advantages | Supported by every service; easy to reason about per workload | Cross-account without role switching; protects the resource no matter who has identity permissions; required for service principals |
-| Limitations | Can't grant other accounts access alone; can't protect a resource from other identities' allows | **Not every service supports them**; size limits (S3 bucket policy 20 KB); scattered across many resources; easy to accidentally make public with `"Principal": "*"` |
-
-### 7. When to choose which
-
-- Same account, your own workload → identity-based is enough (resource-based optional extra lock).
-- Another account needs access → identity policy **in their account** + resource policy **on your resource** (or a cross-account role).
-- An AWS service invokes your resource → resource-based policy with `aws:SourceArn`/`aws:SourceAccount`.
-- Organisation-wide rule → SCP (limits your principals) or RCP (limits access to your resources).
+Such rules exist, and they work differently from normal policies. They never give access. They only set a limit. Part B explains them, because they're the reason for many errors that you can't solve in your own account.
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. All the policy types
+## PART B: Important Concepts, Explained One at a Time
 
-| Policy type | Attached to | Grants permissions? | Has `Principal`? | Typical example |
-|---|---|---|---|---|
-| Identity-based (managed or inline) | User, group, role | **Yes** | No | Role may `bedrock:InvokeModel` |
-| Resource-based | Resource (S3 bucket, KMS key, Lambda, SQS, SNS, Secrets Manager secret, ECR repo, API Gateway...) | **Yes** | **Yes** | Bucket allows role from account B |
-| Role trust policy | Role (it's a resource-based policy on the role) | Grants `sts:AssumeRole*` | Yes | Lambda service may assume this role |
-| Permissions boundary | User or role | **No**, sets a maximum | No | Dev-created roles can never exceed "app permissions" |
-| SCP (Service Control Policy) | Organization root, OU or account | **No**, sets a maximum for *principals* in those accounts | No | Deny all actions outside `ap-south-1`/`ap-south-2` |
-| RCP (Resource Control Policy) | Organization root, OU or account | **No**, sets a maximum for *resources* in those accounts (supports S3, STS, KMS, SQS, Secrets Manager and more) | Yes | Deny access to our buckets from principals outside our org |
-| Session policy | Passed in `AssumeRole` / federation call | **No**, narrows that session | No | Eval job session may only read one prefix |
-| ACLs | Some resources (legacy S3 ACLs) | Yes (coarse) | Grantee | Disabled by default on new S3 buckets; avoid |
-| Endpoint policy | VPC endpoint | **No**, limits what passes through the endpoint | Yes | Endpoint only reaches approved buckets |
-
-**Key idea:** only identity-based, resource-based (including trust) and ACLs **grant**. Everything else only **restricts**.
-
-### 2. Identity-based policy
+### 1. An identity-based policy, read as a sentence
 
 ```json
 {
@@ -112,9 +58,9 @@ In practice you use **both**: identity policies for normal access, resource poli
 }
 ```
 
-No `Principal`: the principal is whoever the policy is attached to.
+"Allow reading all files in the folder `rag-corpus` of the bucket `datalake-prod`." Who is allowed? The policy doesn't say, because it doesn't need to. It's attached to a role, so it's about that role.
 
-### 3. Resource-based policy (S3 bucket policy)
+### 2. A resource-based policy names the person
 
 ```json
 {
@@ -126,231 +72,250 @@ No `Principal`: the principal is whoever the policy is attached to.
       "Principal": { "AWS": "arn:aws:iam::222222222222:role/rag-ingest-role" },
       "Action": "s3:GetObject",
       "Resource": "arn:aws:s3:::datalake-prod/rag-corpus/*"
-    },
-    {
-      "Sid": "DenyInsecureTransport",
-      "Effect": "Deny",
-      "Principal": "*",
-      "Action": "s3:*",
-      "Resource": ["arn:aws:s3:::datalake-prod", "arn:aws:s3:::datalake-prod/*"],
-      "Condition": { "Bool": { "aws:SecureTransport": "false" } }
     }
   ]
 }
 ```
 
-Notice:
+There's a new line here: `Principal`. This policy is attached to a bucket, so it must say **who** may read it. A principal can be a role, a whole account, or an AWS service.
 
-- `Principal` names **who**: an account (`"AWS": "arn:aws:iam::222222222222:root"` means the whole account, delegated to its admins), a specific role, a service (`"Service": "bedrock.amazonaws.com"`), or `"*"` (everyone; dangerous with Allow, normal with Deny + condition).
-- The `Deny` with `"Principal": "*"` and a condition is a standard hardening pattern.
+This gives you a quick way to recognise which kind you're looking at. If a policy has a `Principal`, it belongs to a resource. The trust policy from Topic 1 also has one, because it's a resource-based policy attached to a role: it says who may use that role.
 
-### 4. Same-account vs cross-account evaluation
+### 3. The dangerous star
 
-**Same account:** an Allow in **either** the identity-based policy **or** the resource-based policy is enough (if no Deny, and guardrails allow).
+`"Principal": "*"` means **everyone**, including people without any connection to your company. Together with `Allow`, it makes a bucket public. Many data leaks in the news happened this way.
 
-> Nuance: for a few resources (notably **KMS keys** and **role trust policies**), the resource policy must allow access for identity policies to matter at all. A KMS key policy that doesn't enable IAM policies in the account means even an admin's identity policy doesn't help.
+With `Deny`, the same star is useful:
 
-**Cross-account:** **both** sides must allow.
-
-```mermaid
-flowchart LR
-    subgraph B["Account B (222222222222): app account"]
-        R["rag-ingest-role<br/>Identity policy: ALLOW s3:GetObject<br/>on datalake-prod/rag-corpus/*"]
-    end
-    subgraph A["Account A (111111111111): data account"]
-        S3["Bucket datalake-prod<br/>Bucket policy: ALLOW role B to s3:GetObject"]
-    end
-    R -->|"GetObject: allowed only if BOTH policies allow"| S3
+```json
+{
+  "Sid": "DenyInsecureTransport",
+  "Effect": "Deny",
+  "Principal": "*",
+  "Action": "s3:*",
+  "Resource": ["arn:aws:s3:::datalake-prod", "arn:aws:s3:::datalake-prod/*"],
+  "Condition": { "Bool": { "aws:SecureTransport": "false" } }
+}
 ```
 
-If either side is missing, the result is `AccessDenied`.
+Read it slowly: "Deny everyone everything in this bucket, **if** the connection isn't encrypted." Because a Deny always wins, nobody can use the bucket over an unencrypted connection. Many companies put this on every bucket.
 
-### 5. Two ways to do cross-account access
+### 4. The most important rule: same account or different accounts?
 
-| | Resource-based policy | Cross-account role |
-|---|---|---|
-| How | Account A's resource policy names account B's role | Account A creates a role trusting account B; B's code calls `AssumeRole` |
-| Caller keeps its own identity | **Yes** (can still use its own account's resources in the same code) | No, it becomes the role in account A |
-| Works for | Services that support resource policies (S3, KMS, SQS, SNS, Lambda, Secrets Manager, ECR...) | Any service |
-| Who "owns" objects written | Caller (for S3 with ACLs disabled, the bucket owner owns all objects) | Account A role |
-| Typical AI use | Shared S3 data lake, shared ECR images | Central MLOps account deploying into prod accounts |
+**In the same account, one Allow is enough.** It can be on the role or on the bucket. You don't need both.
 
-### 6. Service principals and the confused deputy
+**Between two accounts, both sides must allow it.** The role's account must say "my role may read this", and the bucket's account must say "that role may read me".
 
-When an AWS service calls your resource, the principal is a **service principal**:
+The reason becomes clear when you think about who decides. The bucket's owner decides who gets in. And your own company decides which outside places its programs may connect to. Each owner controls their own side.
 
-| Service principal | Example |
-|---|---|
-| `s3.amazonaws.com` | S3 invoking Lambda on upload |
-| `bedrock.amazonaws.com` | Bedrock Agent invoking an action-group Lambda; Knowledge Base assuming its role |
-| `events.amazonaws.com` | EventBridge sending to SQS/Lambda |
-| `sns.amazonaws.com` | SNS delivering to SQS |
-| `apigateway.amazonaws.com` | API Gateway invoking Lambda |
-| `sagemaker.amazonaws.com` | SageMaker assuming its execution role |
+Many people set up only the bucket policy, test it, get `AccessDenied` and don't understand why. When two accounts are involved, always check both sides.
 
-Always add `aws:SourceArn` and/or `aws:SourceAccount` so only **your** bucket/agent/rule can use the permission.
+### 5. The exception that surprises everyone: KMS keys
 
-### 7. Permissions boundaries
+For encryption keys, the rule "one Allow is enough" doesn't quite work. A key trusts **only its own key policy**. If that policy doesn't mention you, and doesn't say that the account's IAM policies count, then nobody can use the key. Not even an administrator.
 
-A permissions boundary is a managed policy attached to a user/role as a **ceiling**. Effective permissions = identity policy **∩** boundary.
+Normally, when you create a key in the console, AWS adds a sentence to the key policy that means "the IAM policies of this account count". After that, normal role permissions work as you'd expect. If you write key policies by hand and leave this sentence out, you may lock yourself out.
 
-```mermaid
-flowchart LR
-    IP["Identity policy<br/>s3:*, bedrock:*, iam:*"] --> E["Effective permissions<br/>(intersection)<br/>s3:* and bedrock:*"]
-    PB["Permissions boundary<br/>s3:*, bedrock:*, logs:*"] --> E
+In practice, this means that reading an encrypted document needs **two** permissions: `s3:GetObject` for the file and `kms:Decrypt` for the key. If you have only the first, the error looks as if S3 refuses you, and you search in the wrong place.
+
+### 6. Two ways to get into another account
+
+Suppose your application in account B needs data in account A. You have two options.
+
+**Option one: a resource-based policy.** Account A writes your role into its bucket policy. Your code stays the same and keeps its own identity. In one run, it can read from account A's bucket and write to your own database. For shared data, this is usually the simplest way.
+
+**Option two: a role in the other account.** Account A creates a role that trusts account B. Your code assumes this role and gets temporary credentials. While it uses them, it **is** the role in account A and can no longer access things in account B. This works for all services, also for those without resource-based policies. A typical use is a build pipeline that deploys into the production account.
+
+### 7. When AWS services act for you
+
+Services have their own names as principals, such as `s3.amazonaws.com`, `lambda.amazonaws.com` or `bedrock.amazonaws.com`. If you allow `s3.amazonaws.com` to start your function, S3 can do it.
+
+But S3 is used by millions of customers. Your rule says only "S3 may start this function". It doesn't say **whose** S3 bucket. In theory, a stranger could configure their own bucket to start your function with their files.
+
+This is called the **confused deputy** problem: a service with real permission is used by the wrong person. You solve it with a condition that says exactly which resource and which account you mean:
+
+```json
+"Condition": {
+  "ArnLike": { "aws:SourceArn": "arn:aws:s3:::acme-rag-docs-123" },
+  "StringEquals": { "aws:SourceAccount": "123456789012" }
+}
 ```
 
-Classic use: allow developers `iam:CreateRole` **only if** the new role has the boundary attached (condition `iam:PermissionsBoundary`), so they can't create an admin role and escalate.
+Make it a habit: whenever the principal is a service, add these conditions.
 
-### 8. SCPs and RCPs (AWS Organizations)
+### 8. Permissions boundaries: a maximum for one role
 
-- **SCP:** "principals in these accounts can do at most X". Doesn't affect the management account. Doesn't affect service-linked roles.
-- **RCP:** "resources in these accounts can be accessed at most like X", regardless of who the caller is. Great for "no access from outside our organisation" (`aws:PrincipalOrgID`).
+Your developers need to create roles for their own Lambda functions. If you allow this, they could also create a role with administrator rights and use it. If you forbid it, they must ask an administrator every time.
 
-Neither grants anything. Both commonly use **Deny** statements.
+A **permissions boundary** solves this. It's a policy that sets the maximum for a role. What the role can really do is only what's in **both** documents. If the role's own policy allows S3, Bedrock and IAM, and the boundary allows S3, Bedrock and logs, the result is S3 and Bedrock.
 
-### 9. The full evaluation picture
+The company then says: "You may create roles, but only with this boundary attached." Developers can work freely, and nobody can give themselves more power.
 
-```mermaid
-flowchart TD
-    A["Request"] --> D{"Explicit Deny anywhere?<br/>(identity, resource, SCP, RCP, boundary, session)"}
-    D -->|Yes| X1["DENY"]
-    D -->|No| O{"SCP allows? RCP allows?"}
-    O -->|No| X2["DENY"]
-    O -->|Yes| R{"Resource-based policy allows?<br/>(same account)"}
-    R -->|Yes| OK1["ALLOW*"]
-    R -->|No| I{"Identity policy allows?"}
-    I -->|No| X3["DENY"]
-    I -->|Yes| PB{"Permissions boundary allows?"}
-    PB -->|No| X4["DENY"]
-    PB -->|Yes| SP{"Session policy allows<br/>(if any)?"}
-    SP -->|No| X5["DENY"]
-    SP -->|Yes| OK2["ALLOW"]
+### 9. SCPs and RCPs: rules for the whole company
+
+Companies with many accounts manage them together with **AWS Organizations**. It offers two kinds of company-wide rules:
+
+A **service control policy (SCP)** limits what the **people and programs** in these accounts can do. Example: "Nobody may use services outside the Mumbai and Hyderabad Regions."
+
+A **resource control policy (RCP)** limits who can access the **resources** in these accounts. Example: "Nobody outside our organisation can read our buckets." Even if a developer makes a bucket public by mistake, strangers still can't read it.
+
+The most common misunderstanding is that these rules give access. **They never do.** An SCP that allows S3 only means "S3 isn't forbidden here". Your role still needs its own permission.
+
+### 10. Session policies: less access for one task
+
+When your code assumes a role, it can pass along an extra policy that makes the permissions **smaller** for this one session. Suppose your worker role can read the folders of all customers. For each job, you start a session that can read only the folder of customer 17. If something goes wrong in that job, the other customers' data is still safe.
+
+### 11. Putting it all together
+
+When a request is checked, you can think of it as a list of questions:
+
+1. Is there a Deny anywhere? Then the answer is no.
+2. Do the company-wide rules permit it? If not, no.
+3. Does the role or the resource allow it? Between two accounts: do **both** allow it? If not, no.
+4. Does the role have a boundary or a session policy, and do they permit it? If not, no.
+5. Otherwise, yes.
+
+Only identity-based and resource-based policies can **give** access. All others can only take it away. If you remember this one sentence, you can solve most puzzles.
+
+### 12. Which services have resource-based policies?
+
+Not all of them do. The ones you'll use in AI projects are S3 buckets, KMS keys, Lambda functions, SQS queues, SNS topics, Secrets Manager secrets, ECR repositories, API Gateway REST APIs, EventBridge buses and DynamoDB tables. EC2 instances, for example, don't have them. When you're unsure, look at the AWS page "AWS services that work with IAM" in the references. It has a column for this.
+
+### 13. Reading a policy you didn't write
+
+At work, you'll read more policies than you write. Here's a method that works for all of them. Take this statement from an SQS queue:
+
+```json
+{
+  "Effect": "Allow",
+  "Principal": { "Service": "s3.amazonaws.com" },
+  "Action": "sqs:SendMessage",
+  "Resource": "arn:aws:sqs:ap-south-1:123456789012:rag-ingest-queue",
+  "Condition": {
+    "ArnLike": { "aws:SourceArn": "arn:aws:s3:::acme-rag-docs-123" },
+    "StringEquals": { "aws:SourceAccount": "123456789012" }
+  }
+}
 ```
 
-\* Simplified: same-account resource-policy allows have special cases with boundaries and session policies. For cross-account, *both* the resource policy and the caller's identity side must allow. Read the official flowchart for the exact rules.
+Ask five questions, always in this order:
 
-### 10. Which services support resource-based policies? (common ones)
+1. **Is it Allow or Deny?** Allow.
+2. **Who?** The S3 service. There's a principal, so this policy sits on a resource.
+3. **What may it do?** Only send messages. It can't read them or delete the queue.
+4. **On which thing?** On this one queue.
+5. **Under which condition?** Only when the message is about this one bucket, which belongs to this one account.
 
-| Supports resource-based policies | Doesn't (identity only) |
-|---|---|
-| S3 buckets, S3 Vectors buckets, KMS keys, Lambda functions, SQS queues, SNS topics, Secrets Manager secrets, ECR repositories, API Gateway REST APIs, EventBridge event buses, OpenSearch domains (domain access policy), Glue Data Catalog, CloudWatch Logs (some), Backup vaults | EC2 instances, most of DynamoDB historically (DynamoDB added resource-based policies for tables and streams in 2024), RDS instances (use IAM auth + network), Bedrock foundation model invocation (control via identity policies; some Bedrock resources like custom models and agents integrate with other mechanisms) |
+In one sentence: "S3 may put messages in my ingest queue, but only for events from my own document bucket." If you can say a policy in one sentence, you've understood it. If you can't, it's probably trying to do too much.
 
-When unsure, check the "AWS services that work with IAM" page: it has a "Resource-based policies" column.
+### 14. Which one should you write? A simple way to decide
 
-### 11. Security, performance and cost
+When you need to give access to something, go through these questions:
 
-- **Security:** resource policies are where accidental **public access** happens (`"Principal": "*"` with Allow). S3 Block Public Access and IAM Access Analyzer external-access findings catch this.
-- **Performance:** no measurable impact.
-- **Cost:** all policy types are free. Organizations is free.
+- **Is it one of your own roles, in your own account?** Write the permission on the role. When someone later asks "what can this function do?", they find everything in one place.
+- **Is the other side in a different account?** Write it on both sides.
+- **Must an AWS service start or write to something of yours?** Write it on the resource, with the source conditions.
+- **Should something be forbidden for everyone, for example unencrypted connections?** Write a Deny on the resource.
+- **Should something be forbidden in all accounts of the company?** That's an SCP or an RCP, and the platform team writes it.
 
-### 12. Comparison summary
-
-| Question | Identity-based | Resource-based |
-|---|---|---|
-| Where attached | User/group/role | Resource |
-| Names a Principal | No | Yes |
-| Cross-account alone | No | No (caller side must allow too), but no role switch needed |
-| Service-to-service triggers | No | Yes |
-| Supported everywhere | Yes | No |
-| Risk of public exposure | Low | **High if misconfigured** |
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> Official AWS diagrams are on the linked pages. This repo uses verified official links plus Mermaid diagrams that render directly on GitHub.
+> These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
 
-### Diagram 1: Identity-based vs resource-based
+### Diagram 1: The same permission from two sides
 
 ```mermaid
 flowchart LR
-    subgraph ID["Identity-based: attached to WHO"]
-        U["Role: rag-query-role"] --- P1["Policy: may s3:GetObject on bucket X"]
+    subgraph ID["Written on the role"]
+        U["rag-query-role"] --- P1["I may read bucket X"]
     end
-    subgraph RB["Resource-based: attached to WHAT"]
-        B["Bucket X"] --- P2["Bucket policy: rag-query-role may s3:GetObject"]
+    subgraph RB["Written on the bucket"]
+        B["Bucket X"] --- P2["rag-query-role may read me"]
     end
 ```
 
-Official page with AWS's diagram: [Identity-based policies and resource-based policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html)
+Official reference: [Identity-based policies and resource-based policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html)
 
-**Explanation:** the same permission can be expressed from either side. In one account, either is enough. Across accounts, you need both. Resource-based policies are the only way to name *external* principals and AWS services directly on the resource.
+**How to read it:** in one account, either note is enough. Between two accounts, you need both.
 
-### Diagram 2: Cross-account access
+### Diagram 2: Access between two accounts
 
-Official explanation: [Cross-account policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html). Mermaid version in Part B section 4.
+```mermaid
+flowchart LR
+    subgraph B["Account B: your AI application"]
+        R["rag-ingest-role<br/>policy: may read datalake-prod"]
+    end
+    subgraph A["Account A: the data team"]
+        S["Bucket datalake-prod<br/>policy: rag-ingest-role may read me"]
+        K["KMS key<br/>policy: rag-ingest-role may decrypt"]
+    end
+    R -->|"1. read the file"| S
+    R -->|"2. decrypt it"| K
+```
 
-### Diagram 3: Policy types at a glance
+Official reference: [Cross-account policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html)
 
-Official overview: [Policies and permissions in IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html). The table in Part B section 1 summarises every type on that page.
+**How to read it:** count the permissions. There are two on the left side (read and decrypt) and two on the right. If one of the four is missing, the file can't be read.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-A bank's **data platform account** owns the curated document lake in S3, encrypted with a customer managed KMS key. The **GenAI app account** runs a Bedrock Knowledge Base and a query Lambda. Security wants: no copying data between accounts, no public access ever, TLS only, and nobody outside the organisation able to read the data even if someone writes a bad policy.
+A bank has a data team that keeps all approved documents in its own AWS account, encrypted with its own key. Another team is building an assistant with Bedrock Knowledge Bases in a second account. The security team says: the documents must not be copied, the bucket must never become public, and nobody outside the bank may read anything, even if someone makes a mistake.
 
-### Services involved
-
-S3, KMS, IAM roles, Bedrock Knowledge Bases, Lambda, AWS Organizations (SCP + RCP).
-
-### Architecture
+### The design
 
 ```mermaid
 flowchart LR
-    subgraph APP["GenAI app account 222222222222"]
-        KB["Bedrock Knowledge Base<br/>service role: kb-role"]
-        QL["Query Lambda<br/>role: rag-query-role"]
+    subgraph APP["Application account"]
+        KB["Bedrock Knowledge Base<br/>uses kb-role"]
     end
-    subgraph DATA["Data platform account 111111111111"]
-        S3["S3: datalake-prod/rag-corpus/<br/>bucket policy allows kb-role"]
-        KMS["KMS key<br/>key policy allows kb-role kms:Decrypt"]
+    subgraph DATA["Data team's account"]
+        S3["S3: approved documents"]
+        KMS["KMS key"]
     end
-    ORG["Organizations<br/>SCP: approved Regions only<br/>RCP: deny principals outside org"]
-    KB -->|"s3:GetObject, s3:ListBucket"| S3
-    KB -->|"kms:Decrypt"| KMS
-    QL -->|"bedrock:Retrieve, InvokeModel"| KB
-    ORG -.guards.-> APP
-    ORG -.guards.-> DATA
+    KB -->|"list and read"| S3
+    KB -->|"decrypt"| KMS
+    ORG["Company-wide rules:<br/>only approved Regions,<br/>nobody from outside"] -.-> APP
+    ORG -.-> DATA
 ```
 
-### How they communicate and authenticate
+### Building it step by step
 
-1. `kb-role` (app account) has an **identity policy**: `s3:GetObject` on `datalake-prod/rag-corpus/*`, `s3:ListBucket` on the bucket, `kms:Decrypt` on the key ARN.
-2. The **bucket policy** (data account) allows `kb-role`'s ARN those same actions, and denies non-TLS requests.
-3. The **KMS key policy** (data account) allows `kb-role` `kms:Decrypt` (cross-account KMS also needs both sides).
-4. **RCP** on the data account denies S3/KMS access to any principal whose `aws:PrincipalOrgID` isn't the bank's organisation.
-5. **SCP** on both accounts denies actions outside approved Regions.
+**Step 1: the role in the application account.** The team creates `kb-role`. Its trust policy allows the Bedrock service to use it, with a condition that it's for their own account. Its permissions policy says: list this bucket, read files in the folder `rag-corpus`, and decrypt with this key.
 
-### Flow (ingestion sync)
+They test it, and it fails. That's expected, because so far only one side has agreed.
 
-1. Bedrock assumes `kb-role` (trust policy: `bedrock.amazonaws.com` with `aws:SourceAccount` = app account).
-2. It lists and reads objects from the data account's bucket: identity side allows, bucket policy allows, RCP allows (same org), TLS used.
-3. S3 needs KMS to decrypt: key policy and identity policy both allow `kms:Decrypt`.
-4. Bedrock chunks, embeds and stores vectors in the app account's vector store.
+**Step 2: the bucket policy in the data account.** The data team adds a rule: `kb-role` from the application account may list the bucket and read this folder. They also add the rule that refuses unencrypted connections.
 
-### Why designed this way
+They test again. Now listing the files works, but reading them fails with `AccessDenied`. This is the point where many teams lose a day, because the S3 permissions are correct.
 
-- Data stays in its owning account; the owner controls access centrally in the bucket and key policies.
-- The RCP is a safety net: even if a developer writes `"Principal": "*"`, outsiders still can't read.
-- Least privilege on both sides.
+**Step 3: the key policy.** The files are encrypted, and the key doesn't know `kb-role`. The data team adds a rule to the key policy that allows `kms:Decrypt`. Now it works.
 
-### What happens when a component fails
+**Step 4: the safety net.** The security team adds two company-wide rules. An RCP refuses everybody who isn't part of the bank's organisation. An SCP forbids all Regions except the approved ones.
 
-| Missing piece | Symptom |
+### Why is this better than copying the documents?
+
+Copying would be easier: one job each night, and no permissions between accounts. But then two copies exist. When a document is withdrawn, someone must remember to delete it in both places, or the assistant continues to quote an old rule. The data team would no longer know who can read its documents. With this design, there's one copy, and its owner controls it.
+
+### If something breaks later
+
+| What you notice | What's probably missing |
 |---|---|
-| Bucket policy doesn't name `kb-role` | KB sync fails with S3 access denied |
-| Key policy missing | S3 returns access denied (KMS) even though S3 permissions are right |
-| `s3:ListBucket` on bucket ARN missing | Sync finds zero documents or fails listing |
-| RCP/SCP Deny | Denied with "explicit deny in a resource/service control policy" |
+| The sync finds no documents | `s3:ListBucket` on the bucket itself |
+| Files are listed but can't be read | `kms:Decrypt`, on one of the two sides |
+| It worked for months and then stopped | The role was deleted and created again. The bucket policy still points to the old one, even though the name is the same |
+| The error mentions a service control policy | A company-wide rule. Talk to the security team |
 
-### Security and performance
-
-- Use **S3 Bucket Keys** with SSE-KMS to cut KMS request volume (Topic 4/9).
-- Turn on Access Analyzer for external access findings in the data account.
+---
 
 ---
 
@@ -532,7 +497,7 @@ aws s3 rb s3://yourname-policy-lab-123 --force --profile learn
 | Development | Production |
 |---|---|
 | Single account, identity policies only | Multi-account with bucket/key policies, SCPs, RCPs |
-| Manual console edits | Policies in IaC with Access Analyzer validation in CI |
+| Manual console edits | Policies in infrastructure as code with Access Analyzer validation in CI |
 
 ---
 
@@ -621,66 +586,52 @@ Read the error message (it often names the policy type), check CloudTrail in bot
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### What professional teams do
 
-- Resource policies on every sensitive resource with a **TLS-only deny** and an **org-only deny**.
-- Use `aws:PrincipalOrgID` and RCPs instead of hand-maintained account lists.
-- Keep bucket/key policies in IaC; validate with Access Analyzer `ValidatePolicy` and custom policy checks in CI.
-- Monitor Access Analyzer external access findings.
+They keep S3 **Block Public Access** turned on for the whole account, so a wrong bucket policy can't make data public. They refuse unencrypted connections on each bucket. When many accounts of one company need access, they don't write a long list of account numbers. They use the condition `aws:PrincipalOrgID`, which means "everyone in our organisation". New accounts are then included automatically.
 
-### Vulnerabilities and prevention
+They also use IAM Access Analyzer, which reports every resource that can be reached from outside the account. In a company with hundreds of buckets, nobody would find these by reading policies.
 
-| Risk | Prevention |
+### Four mistakes and how to recognise them
+
+**Only one side agreed.** The bucket policy is perfect, but the role in the other account has no permission. Check both sides.
+
+**The encryption key was forgotten.** S3 permissions are right on both sides, and reading still fails. Look at the key policy.
+
+**The role was created again.** When you save a policy with a role's name, AWS remembers the role's internal ID. If the role is deleted and a new one with the same name is created, the policy doesn't match any more. Open the policy, enter the role again and save.
+
+**Someone expects an SCP to give access.** It says `Allow s3:*`, and still nobody can read anything. It only sets the limit. The role's own policy is missing.
+
+### The error message tells you where to look
+
+Take the time to read the end of an `AccessDenied` message. It often names the kind of policy that stopped you:
+
+| Words in the message | Where the solution is |
 |---|---|
-| Public bucket via `"Principal": "*"` | Block Public Access, Access Analyzer, RCP |
-| Confused deputy via service principal | `aws:SourceArn`, `aws:SourceAccount` |
-| Cross-account data exfiltration | RCP with `aws:PrincipalOrgID`; VPC endpoint policies |
-| Privilege escalation via role creation | Permissions boundaries + condition on `iam:CreateRole` |
+| "no identity-based policy allows" | Your role is missing a permission |
+| "no resource-based policy allows" | The other side hasn't agreed |
+| "explicit deny in a resource-based policy" | The bucket forbids it, for example because of an unencrypted connection |
+| "explicit deny in a service control policy" | A company-wide rule. You can't change it yourself |
+| "no permissions boundary allows" | The role has a maximum that's too small |
 
-### Common mistakes
+If the message doesn't help, search for the failed request in CloudTrail (Topic 33). With two accounts, look in both.
 
-- Expecting a bucket policy alone to work cross-account.
-- Forgetting KMS key policies.
-- Recreating a role and not re-saving resource policies.
-- Writing an SCP with `Allow` and expecting it to grant access.
-
-### Troubleshooting table
-
-| Message fragment | Meaning |
-|---|---|
-| "no identity-based policy allows" | Fix the caller's role |
-| "no resource-based policy allows" | Fix the bucket/key/queue policy (cross-account) |
-| "explicit deny in a service control policy" | Organisation guardrail |
-| "explicit deny in a resource control policy" | Organisation resource guardrail |
-| "explicit deny in a permissions boundary" / "because no permissions boundary allows" | Boundary on the role |
-| "with an explicit deny in a resource-based policy" | e.g. TLS-only or VPC-only deny in bucket policy |
-
-### Cost and fault tolerance
-
-All free. Policies are globally replicated; plan for a few seconds of propagation after changes.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. Identity-based: on the identity, no Principal. Resource-based: on the resource, has Principal.
-2. Same account: either can allow. Cross-account: both must allow.
-3. SCPs, RCPs, permissions boundaries and session policies only restrict.
-4. Explicit Deny wins everywhere.
-5. Service principals need `aws:SourceArn`/`aws:SourceAccount`.
-6. KMS key policies are mandatory and gate everything.
+1. A permission can be written on the one who acts or on the thing that's used. A policy on a resource names the person in `Principal`.
+2. In one account, one Allow is enough. Between two accounts, both sides must allow.
+3. An AWS service that starts something of yours needs a resource-based policy, with a condition that names your own resource and account.
+4. For an encrypted file, you need permission for the file **and** for the key.
+5. SCPs, RCPs, boundaries and session policies never give access. They only limit it.
+6. `"Principal": "*"` with `Allow` means the whole world.
 
-**Key terminology:** resource-based policy, bucket policy, key policy, trust policy, service principal, SCP, RCP, permissions boundary, session policy, `aws:PrincipalOrgID`, confused deputy, cross-account role.
-
-**Interview concepts:** both-sides rule, guardrails don't grant, S3 → Lambda permissions, troubleshooting cross-account access.
-
-**Real-world takeaway:** in multi-account AI platforms, data owners protect buckets and keys with resource policies and organisation-wide RCPs; app teams get identity permissions in their own accounts.
-
-**Common mistakes:** one-sided cross-account setup, missing KMS permissions, public principals, SCP "Allow" misconceptions.
-
-**Production considerations:** IaC, Access Analyzer, TLS-only and org-only denies, boundaries for self-service role creation.
+**What a real AI Engineer takes away:** when your AI application can't read data from another team, there are four places to check: your role, their bucket policy, the key and the company-wide rules. Go through them in this order, and you'll find the problem.
 
 **Next topic:** [Topic 3: AWS Global Infrastructure: Regions, Availability Zones and Edge Locations](03-global-infrastructure.md)
 

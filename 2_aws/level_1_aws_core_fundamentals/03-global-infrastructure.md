@@ -6,330 +6,310 @@
 
 ## PART A: Topic Overview
 
-### 1. What is AWS global infrastructure?
+### What "the cloud" is made of
 
-It's the physical and network foundation AWS runs on: data centres grouped into **Availability Zones**, AZs grouped into **Regions**, and a worldwide network of **edge locations**, all connected by AWS's private fibre backbone.
+When you call `boto3.client("bedrock-runtime")` and get an answer from an LLM, a real computer in a real building did the work. That building has walls, a power supply and air conditioning. "The cloud" means that the computers belong to someone else and that you rent them.
 
-Analogy: a national bank.
+AWS has such buildings in many countries. **Global infrastructure** is the word for how these buildings are organised. You need to understand three levels:
 
-| Bank | AWS |
-|---|---|
-| A country's regional head office (Mumbai, Hyderabad) | Region |
-| Separate branch buildings in that city, each with its own generator | Availability Zones |
-| The building itself | Data centre |
-| ATMs everywhere, handing out cash quickly near customers | Edge locations (cache content near users) |
-| A mini-branch inside a big mall | Local Zone |
-| A bank counter inside a mobile network operator's office | Wavelength Zone |
-| Bank equipment installed inside a big customer's own office | Outposts |
+- A **Region** is a part of the world where AWS has a group of buildings, for example Mumbai.
+- An **Availability Zone** (AZ) is one independent group of buildings inside a Region. Mumbai has three.
+- An **edge location** is a small site close to users. It keeps copies of files so they load faster. There are hundreds of these around the world.
 
-### 2. Why is it important for an AI engineer?
+You'll never see an address or choose a building. You choose a Region, and sometimes an Availability Zone. AWS does the rest.
 
-Every architecture decision you make in an AI system starts here:
+### Why it matters to you as an AI Engineer
 
-- **Where does my LLM run?** Bedrock models aren't available in every Region, and some are reached through cross-Region inference.
-- **Where can my data live?** Indian banking or healthcare data may need to stay in India (`ap-south-1` Mumbai, `ap-south-2` Hyderabad).
-- **How do I survive failures?** Multi-AZ for everyday failures; multi-Region for disasters.
-- **Why is my chatbot slow for European users?** Distance to the Region, and what edge caching can and can't fix.
+It may sound like something for network specialists. But the choice of Region is one of the first decisions in every AI project, and it's difficult to change later. Here are four situations where it decides whether your project works.
 
-### 3. What problem does it solve?
+**The model isn't there.** You read about a new model on Bedrock, you write the code for Mumbai, and you get an error that the model can't be found. Models don't appear in all Regions at the same time. New ones often come to the US Regions first.
 
-| Problem | How global infrastructure solves it |
-|---|---|
-| One data centre fire takes everything down | Multiple isolated AZs per Region |
-| A whole-region disaster | Many independent Regions; you can replicate between them |
-| Users far away get slow responses | Regions on every continent + edge locations |
-| Laws require data to stay in a country | Choose a Region inside that country |
-| Ultra-low latency for specific cities | Local Zones, Wavelength |
-| Some workloads must stay on-premises | Outposts |
+**The data may not leave the country.** Your customer is an Indian bank. The documents, the questions and the answers must stay in India. That limits you to Mumbai and Hyderabad, and it also limits which models you can use and how you call them.
 
-### 4. Where is it used in real AI applications?
+**A building loses power.** Your chatbot runs on one server in one Availability Zone. The zone has a problem, and the chatbot is gone until it's repaired. If you'd used two zones, your users wouldn't have noticed.
 
-- Deploying a RAG API in Mumbai across **three AZs** behind a load balancer.
-- Choosing **us-east-1** or **us-west-2** for experimentation because new Bedrock models often appear there first.
-- Using **Bedrock cross-Region inference profiles** to get more throughput by letting Bedrock route requests across Regions within a geography.
-- Serving a chatbot frontend through **CloudFront edge locations** worldwide.
-- Replicating documents to a second Region with **S3 Cross-Region Replication** for disaster recovery.
+**Users far away complain.** Your API runs in Mumbai, and someone in Germany uses it. Each request travels thousands of kilometres in both directions. You need to know what can be made faster and what can't.
 
-### 5. Why do organisations care?
+### What problem this structure solves
 
-Availability (SLAs), compliance (data residency), latency (user experience), cost (prices differ by Region), and resilience (business continuity).
+Before the cloud, a company that wanted a reliable system needed two data centres of its own, far enough apart that one flood couldn't reach both, with fast cables between them. Only large companies could pay for this.
 
-### 6. Advantages and limitations
+AWS has built this once for everyone. Availability Zones are far enough apart that one local problem doesn't affect them all. They're also close enough that data can be copied between them almost immediately. You use this by choosing two or three zones in a form. You don't build anything.
 
-| Advantages | Limitations |
-|---|---|
-| Global reach in minutes | Not every service/model/instance type exists in every Region |
-| Built-in fault isolation (AZs, Regions) | Cross-AZ and cross-Region data transfer costs money |
-| Data residency options | Multi-Region architectures are complex and expensive |
-| Edge network for fast content delivery | Newer Regions (after March 2019) are opt-in and must be enabled |
-| Same APIs everywhere | Resources don't move automatically between Regions |
+### What you gain and what it costs
 
-### 7. When to choose what
+You can start a system in another country in minutes, and you can survive the loss of a whole building without a specialist team. This is an enormous advantage.
 
-| Requirement | Choice |
-|---|---|
-| Survive a data centre failure | Multi-AZ in one Region |
-| Survive a whole Region outage | Multi-Region DR |
-| Users worldwide, static content | CloudFront at edge locations |
-| Users worldwide, dynamic API with low latency | Multi-Region deployment + latency-based routing (only if justified) |
-| Single-digit ms latency in a specific metro | Local Zone |
-| Data must stay on company premises | Outposts |
+But distance has a price. Copying data between zones costs a little, and between Regions it costs more. Running everything twice, in two Regions, can almost double your bill, and it makes the system harder to operate. That's why good engineers don't automatically choose the most secure option. They ask how long the system may be unavailable, and then build exactly what's needed.
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. Regions
+## PART B: Important Concepts, Explained One at a Time
 
-A **Region** is a separate geographic area containing multiple AZs. Regions are isolated from each other by design.
+### 1. A Region
 
-| Region name | Code | Notes |
-|---|---|---|
-| Asia Pacific (Mumbai) | `ap-south-1` | Default for Indian workloads |
-| Asia Pacific (Hyderabad) | `ap-south-2` | **Opt-in Region**; common DR partner for Mumbai |
-| Asia Pacific (Singapore) | `ap-southeast-1` | |
-| US East (N. Virginia) | `us-east-1` | Oldest and largest; many new features land here first |
-| US West (Oregon) | `us-west-2` | Also popular for new AI features |
-| Europe (Frankfurt) | `eu-central-1` | |
-| Europe (Ireland) | `eu-west-1` | |
+A **Region** is an area with several data centres that work together. Each has a name and a code. You use the code in your programs:
 
-**Reading a code:** `ap-south-1` = area (`ap` Asia Pacific) + direction (`south`) + number (`1`).
+- Mumbai is `ap-south-1`.
+- Hyderabad is `ap-south-2`.
+- Singapore is `ap-southeast-1`.
+- North Virginia in the USA is `us-east-1`, the oldest and one of the largest Regions.
+- Oregon in the USA is `us-west-2`.
+- Frankfurt is `eu-central-1`.
 
-**Opt-in Regions:** Regions launched after **20 March 2019** (including Hyderabad) are disabled by default. You enable them in account settings. `describe-regions --all-regions` shows `OptInStatus`: `opt-in-not-required`, `opted-in` or `not-opted-in`.
+The code can be read: `ap` stands for Asia Pacific, `south` for the direction, and `1` because it was the first one there.
 
-**Partitions:** Regions are grouped into partitions with separate identities: `aws` (commercial), `aws-cn` (China), `aws-us-gov` (GovCloud). ARNs start with the partition: `arn:aws:...`.
+The most important fact is that **Regions are separate**. If you create an S3 bucket in Mumbai, its data stays in Mumbai. AWS doesn't copy it to another Region unless you ask for it. If the whole Singapore Region has a problem, Mumbai isn't affected.
 
-### 2. Availability Zones (AZs)
+This also explains a moment of shock that every beginner has. You create something, log in the next day, and it's gone. Usually it isn't gone. The website shows another Region. Look at the top right corner first.
 
-An **AZ** is one or more discrete data centres with **redundant power, networking and connectivity**, physically separated from other AZs in the Region (meaningful distance, but within about 100 km) and connected to them with high-bandwidth, low-latency private fibre.
+### 2. Regions that must be switched on
 
-- Most Regions have **3 or more AZs**. Mumbai has 3.
-- Latency between AZs is typically single-digit milliseconds, so synchronous replication between AZs is practical (that's how RDS Multi-AZ works).
+Older Regions, like Mumbai, are available immediately. Regions that were opened after March 2019 are switched off at first, and Hyderabad is one of them. You switch them on in your account settings. AWS calls them **opt-in Regions**.
 
-**AZ name vs AZ ID:**
+If your code runs in Mumbai but fails in Hyderabad with an authentication error, check this first. And if you don't need a Region, leave it off. Attackers who get into an account like to start servers in Regions that nobody looks at.
 
-| | AZ name | AZ ID |
-|---|---|---|
-| Example | `ap-south-1a` | `aps1-az1` |
-| Same physical place for every account? | **Not necessarily** in older Regions (mapped per account) | **Yes** |
-| Use for | Everyday work in one account | Coordinating across accounts (shared subnets, capacity planning) |
+### 3. An Availability Zone
 
-### 3. Data centres
+Inside a Region there are several **Availability Zones**, usually three or more. Each consists of one or more data centres with its own power, cooling and network. They're physically apart, but no more than about 100 kilometres, and connected by very fast private cables.
 
-The physical buildings. You never choose one or learn its address. You choose Region (and sometimes AZ); AWS places your resource.
+Both facts matter:
 
-### 4. Edge locations and regional edge caches
+- **Apart** means that a fire or a power failure in one zone doesn't affect the others.
+- **Close** means that a message between zones takes only a few milliseconds or less. A database can write each entry in two zones before it says "saved".
 
-- **Edge locations** (points of presence): hundreds of sites in many cities worldwide, used by **CloudFront** (CDN), **Route 53** (DNS), **AWS WAF** and **Shield** at the edge, and **Global Accelerator**.
-- **Regional edge caches** sit between edge locations and your origin, holding content that's less popular.
-- They cache content and terminate connections close to users. They **don't run your backend or your LLM**.
+The zones in Mumbai are called `ap-south-1a`, `ap-south-1b` and `ap-south-1c`. When you create a server or a subnet, you choose one of them. When you hear "make it multi-AZ", it means: run it in at least two of these zones at the same time.
 
-### 5. Local Zones, Wavelength, Outposts, Dedicated Local Zones
+### 4. Why "1a" isn't always the same place
 
-| Option | What it is | Use case |
-|---|---|---|
-| **Local Zones** | Region extension in a metro area, running a subset of services (EC2, EBS, some others) | Real-time gaming, media rendering, low-latency apps for users in that city |
-| **Wavelength Zones** | AWS compute inside telecom 5G networks | Mobile AR/VR, connected vehicles |
-| **Outposts** | AWS racks/servers in your own data centre | Data must stay on-premises; low latency to factory systems |
-| **Dedicated Local Zones** | Local Zone infrastructure dedicated to one customer/community | Sovereignty requirements (public sector) |
+In older Regions, AWS distributes the names differently for each account. Your `ap-south-1a` may be another building than your colleague's `ap-south-1a` in another account. AWS does this because most people choose "a" first, and that zone would be full.
 
-### 6. Regional, zonal and global services
+If two accounts need to be sure they mean the same place, they use the **AZ ID**, such as `aps1-az1`. It's the same for everyone. For your own account, you don't have to think about it.
 
-| Scope | Examples | Implication |
-|---|---|---|
-| **Global** | IAM, Route 53, CloudFront, Organizations, WAF for CloudFront | Same everywhere; console shows "Global" |
-| **Regional** | Lambda, S3 buckets, DynamoDB, Bedrock, SQS, API Gateway, ECS clusters, Secrets Manager, KMS keys | Exists in one Region; invisible from others |
-| **Zonal** | EC2 instances, EBS volumes, subnets | Lives in one AZ; EBS volume attaches only to instances in the same AZ |
-| **Special: S3** | Bucket names globally unique, data stored in one Region | Interview favourite |
+### 5. What works in one zone, in one Region or everywhere
 
-**Managed regional services are already multi-AZ:** S3 (except One Zone classes), DynamoDB, SQS, Lambda, API Gateway and Bedrock spread across AZs for you. EC2, RDS (unless Multi-AZ), OpenSearch (unless zone awareness) are your responsibility.
+Every AWS service belongs to one of three groups. It's worth knowing them, because they tell you what you have to take care of yourself.
 
-### 7. High availability, fault tolerance, disaster recovery
+**Some things live in one zone.** An EC2 server, its disk and a subnet are in exactly one zone. If this zone fails, they fail. A disk in zone a can't be connected to a server in zone b. For these things, **you** must arrange a second copy.
 
-| Concept | Meaning | Typical AWS design |
-|---|---|---|
-| **High availability** | Minimise downtime | App across 2-3 AZs behind an ALB, Multi-AZ database |
-| **Fault tolerance** | Keep working through failures with no noticeable interruption | Redundant components, automatic failover, enough spare capacity to lose an AZ |
-| **Disaster recovery** | Recover after a major event, even a Region loss | Second Region with replicated data, IaC to rebuild |
+**Most services live in one Region.** S3, Lambda, DynamoDB, SQS and Bedrock belong here. You only choose the Region, and AWS spreads the service over several zones by itself. This is a big reason why beginners should prefer them. You get protection against the loss of a building without doing anything.
 
-**RTO** = maximum acceptable downtime. **RPO** = maximum acceptable data loss, in time.
+**A few services are global.** IAM, the DNS service Route 53 and the content network CloudFront exist once for your whole account. A role that you create is valid in all Regions.
 
-### 8. Disaster recovery strategies
+S3 has a special feature that's often asked in interviews. The **name** of a bucket must normally be unique in the whole world, but the **data** is in one Region.
 
-| Strategy | What exists in the DR Region | RTO / RPO | Cost |
-|---|---|---|---|
-| Backup and restore | Backups only | Hours / hours | $ |
-| Pilot light | Data replicated; core infra defined but off | Tens of minutes / minutes | $$ |
-| Warm standby | Smaller, fully working copy already serving | Minutes / seconds-minutes | $$$ |
-| Multi-site active/active | Full production in both, both serving | Near zero / near zero | $$$$ |
+### 6. Edge locations
 
-Pilot light **can't serve traffic** until you turn things on; warm standby **can serve immediately** at reduced capacity.
+Your chatbot has a web page with images and JavaScript files. These are the same for all users. It would be a waste to send them from Mumbai to Berlin each time.
 
-### 9. Choosing a Region
+**CloudFront** solves this. It keeps copies in **edge locations**, small sites in many cities. The first user in Berlin waits for the files from Mumbai. After that, the copy is in Berlin or nearby, and the next user gets it quickly.
 
-| Factor | Question |
-|---|---|
-| Compliance / data residency | Where may data be stored *and processed*? (hard rule, check first) |
-| Service availability | Are all required services and features offered? |
-| Model availability | Is the exact Bedrock model available in-Region, or only via a cross-Region inference profile? Does that profile's routing fit residency rules? |
-| Latency | Distance to users |
-| Cost | Price differences between Regions |
-| DR | Is there a suitable partner Region (e.g. Mumbai ↔ Hyderabad)? |
-| Quotas and capacity | GPU instance and model throughput availability |
+It's important to understand what edge locations **don't** do. They don't run your LLM, and they don't make the model think faster. An answer that's created individually for each question can't be prepared in advance. CloudFront can help the page appear quickly, but the answer still comes from your Region.
 
-### 10. Bedrock and geography (preview of Level 2)
+### 7. Special locations for special needs
 
-- **In-Region inference:** the request is processed in the Region you call.
-- **Geographic cross-Region inference profiles** (e.g. US, EU, APAC): Bedrock may route your request to another Region within that geography to increase throughput.
-- **Global cross-Region inference:** routes to any supported commercial Region for the best availability and price.
-- Data at rest stays in your source Region by default, but prompts and outputs may be processed in another Region during cross-Region inference. For strict residency, choose in-Region or an approved geography.
+You'll rarely use these, but you should recognise the names:
 
-### 11. Cost implications
+A **Local Zone** brings some AWS services, mainly servers, into a city that has no Region of its own. It's for applications that need answers in a few milliseconds, such as games. **Wavelength** puts servers into the networks of mobile phone providers. **Outposts** is AWS hardware that's installed in a company's own building, for example because the data isn't allowed to leave a factory.
 
-| Traffic | Typical charge |
-|---|---|
-| Data into AWS from internet | Free |
-| Data out to internet | Charged per GB (tiered) |
-| Between AZs in the same Region | Charged per GB each direction (small but adds up for chatty apps) |
-| Between Regions | Charged per GB (higher) |
-| Within one AZ using private IPs | Generally free |
-| CloudFront to users | Charged per GB, often cheaper than direct egress, with a free monthly allowance |
+If you design a normal RAG application, you don't need any of them.
 
-### 12. Security and performance considerations
+### 8. Protection against small and large problems
 
-- Restrict usable Regions with SCPs (`aws:RequestedRegion`) to meet residency and reduce attack surface.
-- Opt-in Regions also need IAM data replicated; they're isolated until enabled.
-- Performance: put compute next to data (same Region, ideally same AZ for chatty components) and next to the model endpoint.
+Two terms sound similar and mean different things.
+
+**High availability** means that the system continues when something ordinary breaks: a server, a program, one zone. You reach it by running several copies in several zones. A load balancer sends users only to the healthy ones. This happens automatically and within seconds or minutes.
+
+**Disaster recovery** is the plan for a rare, large problem: a whole Region isn't reachable, or someone deleted the database. You reach it with backups and copies in **another** Region.
+
+The most common mistake in interviews is to say "we're in three zones, so we're protected against a disaster". Three zones are still one Region. And if someone deletes a table, it's deleted in all three zones at the same time.
+
+### 9. Two numbers that decide everything: RTO and RPO
+
+How much protection do you need? You answer this with two questions to the business side:
+
+**How long may the system be unavailable?** This is the **RTO**, the recovery time objective. If the answer is one hour, you must be able to have it running again within one hour.
+
+**How much data may be lost?** This is the **RPO**, the recovery point objective. It's measured in time. If you make a backup every night at midnight and the database breaks at 6 PM, you lose 18 hours of data. If the business accepts at most 15 minutes, one backup per night isn't enough.
+
+Take a chatbot for internal documentation. Four hours without it are annoying but not terrible. The documents are also stored elsewhere. RTO four hours, RPO 24 hours. Now take an assistant that helps with payments. Here, 15 minutes may already be too long. The two systems need quite different designs, although both are "RAG chatbots".
+
+### 10. Four ways to prepare a second Region
+
+They're ordered from cheap and slow to expensive and fast:
+
+**Backup and restore.** In the second Region, there are only copies of your data. After a disaster, you build the whole system there first. It takes hours, but costs very little.
+
+**Pilot light.** The data is copied continuously, and the most important parts are prepared but switched off. After a disaster, you switch them on. This takes some tens of minutes.
+
+**Warm standby.** A small but complete copy of the system is running all the time. After a disaster, you send the users there and make it larger. This takes minutes.
+
+**Active in both Regions.** Both systems serve users all the time. If one fails, the other takes over almost at once. It's the most expensive way, and the hardest, because both must always have the same data.
+
+For most AI applications, the first or second is enough. You decide with RTO and RPO, not with a feeling.
+
+### 11. How an AI Engineer chooses a Region
+
+Go through these questions in this order. The order is important, because an answer near the top can exclude a Region completely.
+
+1. **What does the law or the customer demand?** If the data must be stored and processed in India, only Indian Regions remain.
+2. **Are all services available there?** Check every service in your design.
+3. **Is the model available there, and how?** Section 12 explains why "how" matters.
+4. **Where are the users?** Closer is faster.
+5. **What does it cost?** Prices differ between Regions.
+6. **Are the limits high enough?** Bedrock has limits on the number of tokens per minute, and graphics cards aren't available in the same quantity everywhere.
+7. **Is there a second Region that fits?** For Mumbai, Hyderabad is an obvious candidate.
+
+### 12. A trap with Bedrock: where is the text processed?
+
+With Bedrock, you can call a model in three ways:
+
+- **Inside one Region.** The request is processed exactly there.
+- **Across Regions in one part of the world.** You call Mumbai, but Bedrock may send the request to another Region in the same geographic area if there's more capacity.
+- **Globally.** Bedrock may use any suitable Region worldwide.
+
+The second and third ways are called **cross-Region inference**. They give you more capacity, and some models are only offered this way.
+
+Now think about the bank again. Your code says `ap-south-1`. Your bucket is in Mumbai. Everything looks as if the data stayed in India. But if you use a global inference profile, the prompt, with the customer's text in it, may be processed on another continent. Your code wouldn't show it. So always check **which kind of model ID you're using**, and discuss it with the people responsible for data protection.
+
+### 13. What data transfer costs
+
+Data coming **into** AWS from the internet is free. Data going **out** is charged per gigabyte. Between two zones, there's a small charge in both directions, and between Regions there's a larger one.
+
+For text, this rarely matters. An answer from a chatbot is a few kilobytes. It matters when you move large things: model files with 20 GB, training images or complete backups. A typical expensive mistake is to have the data in one Region and the training server in another. Each training run then pays for the whole transfer again. Keep the data, the computing power and the model in the same Region.
+
+### 14. Forbidding Regions
+
+Companies often allow only a few Regions with a company-wide rule (an SCP, Topic 2). It uses the condition `aws:RequestedRegion`. There are two reasons: data can't end up in the wrong country by mistake, and attackers can't start servers in a forgotten corner. If you get "explicit deny in a service control policy" in one Region and not in another, you've found this rule.
+
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> AWS's own maps and diagrams are on the linked official pages. Diagrams here are Mermaid so they always render and stay accurate.
+> These are Mermaid diagrams, which GitHub draws for you. AWS's own maps are on the linked pages.
 
-### Diagram 1: Region → AZs → data centres, plus the edge
+### Diagram 1: What's inside a Region
 
 ```mermaid
 flowchart TB
-    subgraph REGION["Region: Asia Pacific (Mumbai) ap-south-1"]
-        subgraph AZ1["AZ ap-south-1a"]
-            DC1["Data centre"]
-            DC2["Data centre"]
+    EDGE["Edge locations in many cities<br/>copies of files, close to users"] -.->|"AWS network"| REGION
+    subgraph REGION["Region Mumbai: ap-south-1"]
+        subgraph AZ1["Zone ap-south-1a"]
+            DC1["Data centres"]
         end
-        subgraph AZ2["AZ ap-south-1b"]
-            DC3["Data centre"]
+        subgraph AZ2["Zone ap-south-1b"]
+            DC2["Data centres"]
         end
-        subgraph AZ3["AZ ap-south-1c"]
-            DC4["Data centre"]
+        subgraph AZ3["Zone ap-south-1c"]
+            DC3["Data centres"]
         end
-        AZ1 <-->|"low-latency private fibre"| AZ2
+        AZ1 <-->|"fast private cables"| AZ2
         AZ2 <--> AZ3
-        AZ1 <--> AZ3
     end
-    EDGE["Edge locations worldwide<br/>(CloudFront, Route 53)<br/>not inside any Region"] -.AWS backbone.- REGION
 ```
 
 Official interactive map: [AWS Regions and Availability Zones](https://aws.amazon.com/about-aws/global-infrastructure/regions_az/)
 
-**Explanation:** a Region is a set of isolated AZs; each AZ is one or more data centres with independent power, cooling and network; AZs link through private fibre. Edge locations sit outside Regions on the global backbone and serve cached content near users.
+**How to read it:** the large box is what you choose in your code. The three smaller boxes fail independently of each other. The edge locations are outside, because they don't belong to one Region.
 
-### Diagram 2: AZ names vs AZ IDs
-
-```mermaid
-flowchart LR
-    subgraph A["Account A"]
-        A1["ap-south-1a"] --> ID1["aps1-az1"]
-        A2["ap-south-1b"] --> ID2["aps1-az2"]
-    end
-    subgraph B["Account B"]
-        B1["ap-south-1a"] --> ID2
-        B2["ap-south-1b"] --> ID1
-    end
-```
-
-Official explanation and diagram: [AZ IDs](https://docs.aws.amazon.com/global-infrastructure/latest/regions/az-ids.html)
-
-**Explanation:** in Regions that map names per account, the same name can mean different physical AZs in different accounts. The AZ ID always means the same physical AZ. (Regions introduced after November 2012 use a uniform mapping.)
-
-### Diagram 3: Disaster recovery strategies
+### Diagram 2: The same name can mean different places
 
 ```mermaid
 flowchart LR
-    BR["Backup and restore<br/>RTO/RPO: hours<br/>$"] --> PL["Pilot light<br/>RTO: tens of min<br/>$$"] --> WS["Warm standby<br/>RTO: minutes<br/>$$$"] --> AA["Multi-site active/active<br/>RTO: near zero<br/>$$$$"]
+    subgraph A["Your account"]
+        A1["ap-south-1a"]
+        A2["ap-south-1b"]
+    end
+    subgraph B["Your colleague's account"]
+        B1["ap-south-1a"]
+        B2["ap-south-1b"]
+    end
+    A1 --> ID1["real place: aps1-az1"]
+    A2 --> ID2["real place: aps1-az2"]
+    B1 --> ID2
+    B2 --> ID1
 ```
 
-Official whitepaper with AWS's diagrams for each strategy: [Disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)
+Official explanation: [AZ IDs](https://docs.aws.amazon.com/global-infrastructure/latest/regions/az-ids.html)
+
+**How to read it:** both accounts have a zone called `ap-south-1a`, but the arrows lead to different places. This is only an example. Your own mapping may be different, and the lab in Part F shows you how to see it. AWS assigns names in this way only in older Regions, opened up to November 2012. In newer Regions, the names are the same for all.
+
+### Diagram 3: How much preparation do you need?
+
+```mermaid
+flowchart LR
+    BR["Backup and restore<br/>back in hours<br/>cheapest"] --> PL["Pilot light<br/>back in tens of minutes"] --> WS["Warm standby<br/>back in minutes"] --> AA["Active in both Regions<br/>almost no interruption<br/>most expensive"]
+```
+
+Official whitepaper with AWS's own diagrams: [Disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)
+
+**How to read it:** with each step to the right, you're back faster and pay more. Start on the left and move right only until your RTO is met.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-An Indian insurance company wants a claims-assistant chatbot (RAG over policy documents). Requirements: data stays in India, survive an AZ failure with no visible downtime, recover from a Mumbai Region outage within **1 hour** (RTO) losing at most **15 minutes** of data (RPO), and fast page loads for agents across India.
+An Indian insurance company wants a chatbot that helps its employees with claims. It answers from the company's policy documents. These are the requirements:
 
-### Services involved
+- All data must stay in India.
+- If one data centre fails, nobody should notice.
+- If the whole Mumbai Region fails, the chatbot must be back within **one hour**, and at most **15 minutes** of data may be lost.
+- The web page must load quickly in all parts of the country.
 
-CloudFront, Route 53, Application Load Balancer, ECS Fargate (FastAPI), S3, OpenSearch Service, DynamoDB (chat history), Bedrock, CloudWatch. Primary Region `ap-south-1`, DR Region `ap-south-2`.
-
-### Architecture
+### The design
 
 ```mermaid
 flowchart TB
-    U["Agents across India"] --> CF["CloudFront<br/>(edge: static frontend)"]
-    U --> R53["Route 53<br/>failover routing + health checks"]
-    R53 --> ALB1
-    R53 -.failover.-> ALB2
-    subgraph MUM["Primary: ap-south-1 Mumbai"]
-        ALB1["ALB (3 AZs)"] --> ECS1["ECS Fargate tasks<br/>spread over 3 AZs"]
-        ECS1 --> OS1["OpenSearch<br/>zone awareness, 3 AZs"]
-        ECS1 --> DDB1["DynamoDB global table"]
-        ECS1 --> S31["S3 documents"]
-        ECS1 --> BR1["Bedrock (in-Region model)"]
+    U["Employees across India"] --> CF["CloudFront<br/>web page"]
+    U --> R53["Route 53<br/>decides which Region"]
+    R53 --> M
+    R53 -.->|"only if Mumbai fails"| H
+    subgraph M["Mumbai: the main system"]
+        ALB1["Load balancer"] --> APP1["FastAPI containers<br/>in three zones"]
+        APP1 --> D1["Documents, vectors,<br/>chat history"]
+        APP1 --> B1["Bedrock"]
     end
-    subgraph HYD["DR: ap-south-2 Hyderabad (warm standby)"]
-        ALB2["ALB"] --> ECS2["ECS Fargate (small)"]
-        ECS2 --> OS2["OpenSearch (smaller)"]
-        ECS2 --> DDB2["DynamoDB global table replica"]
-        ECS2 --> S32["S3 replica"]
-        ECS2 --> BR2["Bedrock (approved model)"]
+    subgraph H["Hyderabad: a small copy, always running"]
+        ALB2["Load balancer"] --> APP2["Few containers"]
+        APP2 --> D2["Copied data"]
+        APP2 --> B2["Bedrock"]
     end
-    S31 -->|"S3 Cross-Region Replication"| S32
-    DDB1 <-->|"global table replication"| DDB2
+    D1 -->|"copied continuously"| D2
 ```
 
-### How it works
+### Building it, decision by decision
 
-1. Static frontend files come from CloudFront edge locations (fast everywhere in India).
-2. API requests resolve through Route 53 to the Mumbai ALB while health checks pass.
-3. The ALB spreads requests across Fargate tasks in three AZs.
-4. The FastAPI service retrieves context from OpenSearch (three AZs), stores conversation turns in DynamoDB, and calls Bedrock for the answer.
-5. S3 documents replicate to Hyderabad; DynamoDB global tables replicate chat history (typically within about a second).
-6. A small but working stack runs in Hyderabad (**warm standby**).
+**First decision: which Regions?** "All data must stay in India" leaves Mumbai and Hyderabad. Before anything else, the team checks whether the chosen model can be called **inside** both Regions. It finds that its favourite model is offered only through a global profile. That isn't permitted here, so it takes another model that passes its quality tests. It's good that this was discovered on the first day and not a week before the launch.
 
-### Why it's designed this way
+**Second decision: how to survive the loss of a data centre?** The FastAPI application runs in containers in three zones. A load balancer checks regularly whether they respond. If a zone fails, it sends the users to the other two. S3, DynamoDB and Bedrock use several zones without any work. The vector database needs a setting for this, and the team turns it on.
 
-- **Multi-AZ** handles the common failures (one AZ down) automatically: high availability.
-- **Warm standby** meets a 1-hour RTO: the stack already runs; you just scale it up and fail over DNS.
-- **RPO 15 minutes:** S3 replication (with Replication Time Control, 99.99% of objects within 15 minutes) and DynamoDB global tables fit easily. The OpenSearch index in Hyderabad is kept current by running the ingestion pipeline in both Regions (or by snapshots + reindexing, which takes longer).
-- Both Regions are in India, so residency is preserved. Bedrock model choice is restricted to models available in-Region in both.
+**Third decision: how to survive the loss of Mumbai?** The limit is one hour. "Backup and restore" would take several hours. "Active in both Regions" would be too expensive. The team chooses warm standby: a small complete system in Hyderabad.
 
-### What happens when components fail
+**Fourth decision: how does the data get there?** S3 can copy new documents to another Region automatically, and with an extra option, it's designed to copy nearly all of them within 15 minutes. DynamoDB copies the chat history with a feature called global tables. The vector database doesn't copy itself automatically. So the same process that creates embeddings also runs in Hyderabad and fills the search index there from the copied documents.
 
-| Failure | Result |
-|---|---|
-| One AZ in Mumbai | ALB stops sending to that AZ; tasks in the other two serve. Users barely notice. |
-| One Fargate task crashes | ECS replaces it; ALB health checks remove it meanwhile |
-| Bedrock throttling in Mumbai | App retries with backoff; consider provisioned throughput or an approved fallback model |
-| Mumbai Region outage | Route 53 health checks fail → DNS fails over to Hyderabad; scale up DR tasks and OpenSearch |
-| Replication lag | Up to RPO worth of recent docs/chats may be missing in DR |
+### Why not simply copy the vectors by hand each night?
 
-### Security and performance
+Because then up to 24 hours of new documents would be missing in the search, and the limit is 15 minutes. There's a second trap here: both Regions must use **the same embedding model**. Vectors from two different models can't be compared, and the search in Hyderabad would return nonsense without any error message.
 
-- SCP limiting all accounts to `ap-south-1` and `ap-south-2`.
-- Same IAM roles, KMS keys (multi-Region keys or separate keys per Region) and guardrails in both Regions, deployed by IaC.
-- Keep chatty components in the same AZ where possible to reduce cross-AZ data charges; let the load balancer spread users.
-- Test failover regularly (game days).
+### What happens on a bad day
+
+**One container crashes.** It's replaced automatically. Nobody notices.
+
+**One zone fails.** The load balancer stops using it. The other two zones take over the work. This only goes well if they have enough reserve, so the team always runs more containers than it needs.
+
+**All of Mumbai isn't reachable.** Route 53 notices that the main system doesn't respond and sends users to Hyderabad. The small system starts more containers. For some minutes, answers are slower, and the last few chat messages may be missing. The limits of one hour and 15 minutes are met.
+
+**The team never tested it.** This is the worst case. On the day of the disaster, it turns out that a secret, an image or a permission is missing in Hyderabad. That's why the team moves to Hyderabad on purpose twice a year, on a quiet Sunday.
+
+---
 
 ---
 
@@ -576,69 +556,54 @@ Generally not usefully: responses are personalised and requests are POSTs. Seman
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### What to do in real projects
 
-- Default to multi-AZ for anything user-facing.
-- Decide RTO/RPO with the business *before* designing DR.
-- Use IaC so a DR Region can be built identically.
-- Restrict Regions with SCPs; enable a multi-Region CloudTrail.
-- Test failover regularly; document runbooks.
+**Use at least two zones for everything that users depend on.** For services like Lambda or DynamoDB, you don't need to do anything. For servers, containers and databases, you do.
 
-### Vulnerabilities and prevention
+**Ask for RTO and RPO before you design.** If you ask "should it always be available?", everyone says yes. Ask instead: "What does one hour without this system cost?" The answer often shows that a simple backup is enough.
 
-| Risk | Prevention |
+**Describe your infrastructure as code** (Topic 41). If the setup exists only as clicks in a website, nobody can build it again in another Region under time pressure.
+
+**Write down everything the second Region needs.** People remember the database. They forget the secrets, the encryption keys, the container images, the prompts, the guardrails, the vector index and the raised Bedrock limits. All of these are separate for each Region.
+
+### Mistakes that happen often
+
+**The application is in three zones, the database is in one.** If that zone fails, all three copies of the application are useless.
+
+**There's no reserve.** Three containers run at 90 percent each. One zone fails, and the remaining two would need 135 percent. They fail too.
+
+**The Region is written in the code.** `ap-south-1` appears in 40 files. In an emergency, nobody can change that quickly. Read it from an environment variable.
+
+**Everything is built for two Regions from the beginning.** A startup with 50 users pays double and has twice the work, although nobody asked for it.
+
+### When something doesn't work
+
+| What you notice | What to check |
 |---|---|
-| Resources created in unapproved Regions (shadow IT, residency breach) | SCP on `aws:RequestedRegion` |
-| Unmonitored Regions used by attackers (e.g. crypto mining) | GuardDuty and CloudTrail in all Regions; deny unused Regions |
-| DR Region missing security controls | Same IaC baseline in every Region |
+| Your resource has disappeared | The Region at the top right of the console |
+| It works in the USA but not in Mumbai | Is the service or model offered in Mumbai? Does the IAM policy contain a Region name? |
+| `Could not connect to the endpoint URL` | A typing error in the Region code, for example `ap-south1` |
+| Hyderabad refuses your login | The Region isn't switched on in your account |
+| The bill for data transfer grows | Are the data and the servers in different zones or Regions? |
+| The switch to the second Region didn't happen | The health check in Route 53, and how long DNS answers are remembered |
 
-### Performance and scalability
-
-- Keep compute, data and model endpoint in the same Region.
-- For chatty services, be aware of cross-AZ latency (small) and cost.
-- Check per-Region quotas (Bedrock tokens per minute, GPU instances) before launch.
-
-### Common mistakes
-
-- Single-AZ database behind a multi-AZ app.
-- Assuming multi-AZ = DR.
-- Forgetting that vector indexes, secrets, KMS keys, ECR images and parameters also need to exist in the DR Region.
-- Embedding models differing between Regions.
-
-### Troubleshooting
-
-| Symptom | Check |
-|---|---|
-| Works in us-east-1, fails in Mumbai | Service/model availability in Mumbai; Region-specific ARNs in policies |
-| Unexpected data transfer bill | Cross-AZ/cross-Region traffic, NAT gateway processing |
-| Failover didn't happen | Route 53 health check config, TTLs, DR capacity |
-
-### Cost optimisation and fault tolerance
-
-Match DR strategy to real RTO/RPO; use smaller standby capacity; use S3 lifecycle and replication filters to replicate only what's needed.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. Region = geographic area; AZ = isolated data centre group inside a Region; edge location = CDN/DNS site near users.
-2. Most services are regional; IAM, Route 53, CloudFront are global; EC2/EBS are zonal.
-3. Multi-AZ = high availability; multi-Region = disaster recovery.
-4. RTO = downtime limit; RPO = data loss limit.
-5. Region choice: compliance → availability (services and models) → latency → cost → DR.
-6. Opt-in Regions (post-2019, like Hyderabad) must be enabled.
+1. A Region is an area with several Availability Zones. A zone is an independent group of data centres. An edge location only keeps copies close to users.
+2. Regions are separate. Your data stays where you put it, unless you copy it.
+3. Several zones protect you when a building fails. A second Region protects you when the whole Region fails.
+4. RTO is how long you may be offline. RPO is how much data you may lose. These two numbers decide how much you need to build.
+5. S3, Lambda, DynamoDB and Bedrock use several zones by themselves. For servers and disks, you must arrange it.
+6. When you choose a Region, look first at the law, then at services and models, and only then at speed and price.
+7. With cross-Region inference, a prompt can be processed in a different Region from the one in your code.
 
-**Key terminology:** Region, AZ, AZ ID, data centre, edge location, regional edge cache, Local Zone, Wavelength, Outposts, partition, opt-in Region, HA, FT, DR, RTO, RPO, pilot light, warm standby, active/active, cross-Region inference.
-
-**Interview concepts:** the four-way comparison; Region selection; HA vs DR; DR strategies; latency troubleshooting.
-
-**Real-world takeaway:** for an AI app, the model's regional availability and the data residency rules often decide the Region before latency does.
-
-**Common mistakes:** single-AZ dependencies, confusing edge locations with AZs, forgetting to replicate vector indexes and images for DR.
-
-**Production considerations:** multi-AZ by default, SCP Region restrictions, IaC for DR, regular failover tests.
+**What a real AI Engineer takes away:** before writing any code, ask where the data may be processed, and check that your exact model can be used in that way. This one question on the first day can save you from rebuilding the system later.
 
 **Next topic:** [Topic 4: Amazon S3](04-amazon-s3.md)
 

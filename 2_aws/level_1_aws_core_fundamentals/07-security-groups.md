@@ -6,266 +6,267 @@
 
 ## PART A: Topic Overview
 
-### 1. What is a security group?
+### What a security group is, explained from scratch
 
-A **security group (SG)** is a **stateful virtual firewall** attached to a network interface (ENI). It controls which traffic may reach a resource (inbound rules) and which traffic it may send (outbound rules). Every EC2 instance, ECS task (awsvpc mode), Lambda in a VPC, RDS/Aurora database, OpenSearch domain in a VPC, load balancer and interface endpoint has at least one.
+A program that waits for connections listens on a **port**. That's simply a number. Your FastAPI application listens on 8000, PostgreSQL on 5432, a secure website on 443. If you know the address of a server and the port, you can try to connect.
 
-Analogy: a guard at each flat's door with an **allow list**.
+"Anyone can try" is a problem. Your database should talk to your application and to nobody else. You need something that stands in front of the database and rejects all other connections before they reach the program. Such a thing is called a **firewall**.
 
-- The guard only has a list of who **may** come in. Anyone not on the list is turned away. (Allow rules only; no deny rules.)
-- If you go out to buy something, the guard lets you back in without checking the list. (**Stateful**: replies to allowed traffic are allowed automatically.)
-- The list can say "anyone wearing the *App Team* badge" instead of naming people. (Reference another security group instead of IP addresses.)
+In AWS, this firewall is called a **security group**. It's a short list of rules. Each says: "This source may connect on this port." Everything that isn't on the list is rejected.
 
-### 2. Why are security groups important for an AI engineer?
+You attach a security group to a server, a container, a database, a load balancer or a VPC endpoint. All of these have a network connection, and the security group sits exactly there.
 
-- Your RAG API, vector database, model server and endpoints only work if SG rules allow the right paths, and are only safe if they allow **nothing else**.
-- Misconfigured SGs are the #1 reason for "connection timed out" between an app and Aurora/OpenSearch/Redis.
-- Open SGs (`0.0.0.0/0` on database or model-server ports) are a common real-world breach cause: exposed Jupyter notebooks, Elasticsearch/OpenSearch clusters and unauthenticated model servers have leaked data and been hijacked.
-- Interviewers ask "security group vs NACL" in almost every AWS round.
+### Why you'll need it every week
 
-### 3. What problem does it solve?
+Remember the network from Topic 6. A subnet decides whether there's **a way**. A security group decides **who may use this way**. Even in a private subnet, all servers in the VPC can reach each other as far as the routes are concerned. Without security groups, a small test server could open a connection to the production database.
 
-| Problem | Security group answer |
-|---|---|
-| Servers reachable by anyone on the internet | Only explicitly allowed sources/ports |
-| IPs change constantly with autoscaling | Rules can reference other SGs, not IPs |
-| Need different rules for each tier | Separate SG per tier: ALB, app, DB |
-| Must allow responses without opening every port | Stateful tracking handles return traffic |
+In an AI system, there are many such connections. The load balancer talks to the API. The API talks to the vector database, the cache, a model server and the Bedrock endpoint. Each of them needs one rule. If one is missing, your application hangs until a timeout. If one is too wide, someone else can get in.
 
-### 4. Where are they used in AI applications?
+Both happen all the time. "My container can't reach the database" is a classic question in every team chat, and the answer is nearly always a missing rule.
 
-- ALB SG: allow 443 from the internet (or from the corporate CIDR).
-- App SG (FastAPI/LangGraph on ECS): allow 8000 **from the ALB SG only**.
-- Vector DB SG (Aurora pgvector 5432, OpenSearch 443): allow **from the app SG only**.
-- GPU model server SG (vLLM 8000): allow from the app SG only.
-- Interface endpoint SG (Bedrock, Secrets Manager): allow 443 from app and Lambda SGs.
-- Lambda SG: usually no inbound rules (Lambda isn't called over its ENI), outbound to the DB and endpoints.
+### What happens when it's too open
 
-### 5. Why do organisations rely on them?
+You want to try something quickly and start a Jupyter notebook on a GPU server. The connection doesn't work, so you allow access from everywhere. In AWS, "everywhere" is written `0.0.0.0/0`. Now it works.
 
-They're free, simple, stateful, integrated with every VPC resource, and support identity-like rules (SG references), which matches how microservices scale.
+But "everywhere" really means everywhere. Automated programs constantly search the entire internet for open ports. A notebook without a password lets a stranger run any code on your server, with the permissions of its IAM role. Vector databases, model servers and caches are found in the same way. Some of them have no password at all in their default settings, because their developers assumed that they'd never be reachable from outside.
 
-### 6. Advantages and limitations
+One wrong line in a security group can therefore make the difference between a private system and a data leak.
 
-| Advantages | Limitations |
-|---|---|
-| Free | Allow-only: can't explicitly block a specific IP (use NACLs or AWS WAF/Network Firewall) |
-| Stateful: simpler rules | Layer 3/4 only: ports and IPs, no URL/HTTP inspection |
-| SG references survive IP changes | Quotas (default 60 inbound + 60 outbound rules per SG, 5 SGs per ENI) |
-| Changes apply immediately to existing connections' future packets | Large rule sets get hard to audit |
-| Multiple SGs per ENI (rules are combined) | Region/VPC scoped (cross-VPC references only with peering in same Region) |
+### What it can't do
 
-### 7. When to use security groups vs alternatives
+A security group sees addresses and ports. It doesn't look into the content. It can't recognise a malicious prompt or distinguish a normal user from an attacker if both come over port 443. For that, there are other tools: a login (Topic 40), AWS WAF (Topic 34) and Guardrails (Topic 15).
 
-| Need | Use |
-|---|---|
-| Control which sources reach a resource on which ports | **Security group** |
-| Block a known bad IP range at subnet level | Network ACL |
-| HTTP-layer protection (SQL injection, bots, rate limits) | AWS WAF (Topic 34) |
-| Centralised stateful inspection, domain-based egress filtering | AWS Network Firewall |
-| Service-to-service auth across VPCs at app layer | VPC Lattice |
+And it can only allow, not forbid. You can't write "everyone except this address". For this, you need a network ACL or WAF.
+
+Security groups are free. There's no reason to save on them.
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. How a security group behaves
+## PART B: Important Concepts, Explained One at a Time
 
-| Property | Behaviour |
-|---|---|
-| Attached to | ENIs (so effectively instances, tasks, DBs, load balancers, endpoints) |
-| Rule type | **Allow only** |
-| Evaluation | All rules from all attached SGs are combined; if any rule allows, traffic is allowed |
-| State | **Stateful**: if inbound is allowed, the response goes out automatically (and vice versa) |
-| Default for new SG | **No inbound rules**, **all outbound allowed** |
-| Default SG of a VPC | Allows inbound from members of the same SG, all outbound (best practice: don't use it; restrict it) |
-| Scope | One VPC |
+### 1. The three parts of a rule
 
-### 2. Rule components
+Every rule answers three questions:
 
-| Field | Examples |
-|---|---|
-| Type / protocol | TCP, UDP, ICMP, All |
-| Port range | `443`, `5432`, `8000-8001` |
-| Source (inbound) / destination (outbound) | CIDR (`10.0.0.0/16`, `203.0.113.10/32`), **security group ID** (`sg-app`), **prefix list** (`pl-...` for S3 or your own list) |
-| Description | "From ALB" (always fill this in) |
+- **Which protocol?** Almost always TCP.
+- **Which port?** For example 5432.
+- **From where?** For example from a certain address or from another security group.
 
-### 3. Tiered pattern (SG chaining)
+Read aloud, a rule sounds like this: "Allow TCP connections on port 5432 from the security group of the API."
 
-```mermaid
-flowchart LR
-    I["Internet"] -->|"443"| ALBSG["sg-alb<br/>inbound 443 from 0.0.0.0/0"]
-    ALBSG -->|"8000"| APPSG["sg-app<br/>inbound 8000 from sg-alb"]
-    APPSG -->|"5432"| DBSG["sg-db<br/>inbound 5432 from sg-app"]
-    APPSG -->|"443"| EPSG["sg-endpoints<br/>inbound 443 from sg-app"]
-```
+There are two separate lists. **Inbound** rules say who may connect to this resource. **Outbound** rules say where this resource may connect to itself.
 
-Each tier accepts traffic **only from the tier in front of it**. No IP addresses needed; new tasks automatically fit.
+A new security group has no inbound rules, so nobody can come in. Its outbound list allows everything. For beginners, this is a good starting position: you open only what you need.
 
-### 4. Security groups vs network ACLs
+### 2. Giving access to a group instead of an address
+
+Now comes the idea that makes security groups really useful.
+
+Your API runs in containers. Today there are three, with the addresses `10.0.1.12`, `10.0.1.47` and `10.0.2.9`. In an hour, there are eight because many users came, and all of them have new addresses. If you wrote addresses into the rules of the database, you'd have to change them all day.
+
+Instead, you write: "Allow port 5432 from **sg-api**." `sg-api` is the security group that all API containers have. Every new container gets it automatically, and so it may connect immediately. When a container disappears, its access disappears with it.
+
+So don't think in addresses, think in **roles**: "the API may talk to the database". This is a sentence that you can also explain to a colleague.
+
+### 3. A chain from the internet to the database
+
+If you use this idea for the whole system, you get a chain:
+
+- The load balancer accepts port 443 from the internet.
+- The API accepts port 8000 only from the load balancer.
+- The database accepts port 5432 only from the API.
+
+What does an attacker see from the internet? Only the load balancer. They can't even try to connect to the API directly, and certainly not to the database. They'd first have to take over each link in the chain.
+
+This is a very common interview task: "Draw the security groups for a web application with a database." The chain is the answer.
+
+### 4. It remembers connections
+
+Suppose the API asks the database something. The question goes in on port 5432, and there's a rule for this. The answer goes back to the API. Do you need another rule for it?
+
+No. The security group **remembers** that this connection was allowed, and lets the answers through automatically. This is called **stateful**.
+
+It also explains something that puzzles many people: the security group of the API doesn't need an inbound rule for answers from the database or from Bedrock. The API started the connection. An inbound rule is needed only by those who are **called**.
+
+### 5. The difference to a network ACL
+
+A network ACL belongs to a subnet and forgets everything immediately. This is called **stateless**. Even if the question was allowed, you need a separate rule for the answer.
+
+And the answer goes to an unexpected port. When a program opens a connection, its computer chooses a random high port number for itself, for example 49152. The answer comes back there. That's why you must allow a large range, 1024 to 65535, in a network ACL. If you forget this, the question arrives, and the answer is lost.
 
 | | Security group | Network ACL |
 |---|---|---|
-| Applies to | ENI | Subnet |
-| Stateful | **Yes** | **No** |
-| Rules | Allow only | Allow **and** Deny |
-| Order | All evaluated, any allow wins | Numbered, lowest number first, first match wins |
-| Return traffic | Automatic | Must allow ephemeral ports (1024-65535) explicitly |
-| Default | Deny all inbound, allow all outbound | Default NACL allows all both ways |
-| Use | Primary, fine-grained control | Coarse subnet guardrail, explicit IP blocks |
+| Protects | a single resource | an entire subnet |
+| Remembers connections | yes | no |
+| Can forbid something | no, only allow | yes |
+| Order of the rules | doesn't matter, all are read | from the smallest number, the first match counts |
+| How often you'll use it | always | rarely, for example to block an address range |
 
-Traffic must pass **both** the NACL (subnet boundary) and the SG (ENI) to arrive.
+A packet from outside must pass both.
 
-### 5. Stateful explained with an example
+### 6. Several groups on one resource
 
-The app task (sg-app) opens a connection to Aurora on 5432:
+A resource can have several security groups, normally up to five. Their rules are **added together**. If one of them allows something, it's allowed.
 
-1. Outbound from sg-app: allowed (default all outbound, or explicit rule to sg-db on 5432).
-2. Inbound to sg-db on 5432 from sg-app: allowed by rule.
-3. Aurora's response back to the app's ephemeral port: **allowed automatically** (connection tracked). No inbound rule on sg-app is needed for responses.
+It follows that you can't make a second group stricter to take something away from the first. When you want to forbid something, you must delete the rule that allows it. If something is open and you don't know why, look at **all** the groups on this resource.
 
-With NACLs, step 3 would need an explicit rule for ephemeral ports.
+### 7. Outbound rules: where may your program go?
 
-### 6. Outbound rules matter too
+Most tutorials ignore outbound rules, because everything is allowed by default. For AI systems, they deserve a second look.
 
-The default "allow all outbound" is convenient but permissive. In sensitive environments, restrict outbound: app SG may only reach sg-db (5432), sg-endpoints (443), and specific prefix lists. This limits damage if a container is compromised (e.g. via a malicious package or a prompt-injected tool that tries to call an attacker's server).
+Think of an agent that runs tools. Through a manipulated document, someone gets it to send a request to a stranger's server, with customer data in it. Or a Python package you installed contains malicious code that wants to send your environment variables home.
 
-### 7. Quotas (defaults, adjustable)
+If your container may connect only to the database, the cache and the Bedrock endpoint, these attempts simply fail. The attacker is inside but can't get anything out.
 
-| Item | Default |
-|---|---|
-| Security groups per VPC | 2,500 |
-| Inbound rules per SG | 60 (IPv4 and IPv6 counted separately) |
-| Outbound rules per SG | 60 |
-| SGs per network interface | 5 (max 16) |
+For learning, leave the outbound rules open. For a system with sensitive data, limit them.
 
-Rules per ENI = SGs per ENI × rules per SG, which has an overall cap; use **managed prefix lists** to group CIDRs.
+### 8. The most important special cases
 
-### 8. Special cases
+**Lambda in a VPC.** Nobody connects to a Lambda function over the network. It's called through the AWS API. So its security group needs no inbound rules. But the group is important as a **source**: the database allows `sg-lambda`.
 
-- **Lambda:** SG on its ENIs controls outbound from the function to VPC resources; inbound rules are rarely needed.
-- **Interface endpoints:** need an SG allowing 443 from callers.
-- **ALB:** SG on the ALB itself; targets' SG references the ALB SG. Health checks also come from the ALB.
-- **RDS/Aurora:** SG on the DB instances.
-- **EKS:** node SGs, plus "security groups for pods" if enabled.
+**Interface endpoints.** The endpoint for Bedrock is also a destination in your network and has a security group. It must allow port 443 from your application. This is often forgotten: the endpoint exists, everything looks right, and every call ends in a timeout.
 
-### 9. Security considerations
+**Load balancer.** It regularly checks whether your containers are healthy. This check also needs to get through. If the health check uses another port than the application, this port must be allowed too.
 
-- Never `0.0.0.0/0` on admin/database/model ports (22, 3389, 5432, 6379, 9200, 8000, 8888...).
-- Prefer Session Manager over port 22.
-- Use SG references and prefix lists, not wide CIDRs.
-- Describe every rule; tag SGs with owner/app.
-- Detect open SGs with AWS Config rules, Security Hub and Trusted Advisor.
+**ECS containers.** Each has its own network connection, and therefore its own security group.
 
-### 10. Performance and cost
+**Services without a VPC.** For S3, DynamoDB or Bedrock itself, there's no security group. Access to them is controlled by IAM.
 
-Security groups have no performance cost you need to plan for and are **free**. Connection tracking has limits on very high-connection workloads (rarely an issue for typical AI APIs).
+### 9. The "default" group
 
-### 11. Comparison with other firewalls
+Every VPC has a group with the name `default`. It allows all connections between its members. If you don't choose any group when creating a server, it gets this one.
 
-| Control | Layer | Stateful | Where |
-|---|---|---|---|
-| Security group | L3/L4 | Yes | ENI |
-| Network ACL | L3/L4 | No | Subnet |
-| AWS Network Firewall | L3-L7 (domains, IPS) | Yes | VPC routing path |
-| AWS WAF | L7 HTTP | n/a | ALB, API Gateway, CloudFront |
+This is how, over time, many unrelated things end up in the same group and can all reach each other. Create your own group for each part, and don't use `default` for anything.
+
+### 10. When does a change take effect?
+
+Immediately. You don't need to restart anything.
+
+There's one small exception. If a connection already exists and you delete the rule that allowed it, the connection may continue for a while. If you test whether something is really blocked, open a **new** connection.
+
+### 11. How many rules are possible?
+
+By default, 60 inbound and 60 outbound rules per group. If you ever get near that number, you're probably maintaining long lists of addresses. For this, there are **prefix lists**: you put the addresses in one list with a name and use this name in a rule. AWS also provides such lists, for example for the addresses of S3 or CloudFront.
+
+### 12. Security group or IAM?
+
+These two are confused surprisingly often. They check completely different things:
+
+A security group asks: "May this **connection** be opened?" It knows nothing about users or actions. IAM asks: "May this **identity** perform this **action**?" It doesn't care about ports.
+
+A call to Bedrock through an endpoint must pass both. If the security group blocks it, you wait until the timeout. If IAM refuses it, you immediately get `AccessDenied`. So the way in which something fails already tells you where to look.
+
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> Official AWS diagrams are on the linked pages; Mermaid diagrams render on GitHub.
+> These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
 
-### Diagram 1: Security groups vs NACLs in a VPC
+### Diagram 1: The chain
 
 ```mermaid
-flowchart TB
-    subgraph VPC["VPC"]
-        subgraph SUBNET["Subnet (protected by Network ACL: stateless, allow + deny)"]
-            I1["Instance A<br/>SG: web (stateful, allow only)"]
-            I2["Instance B<br/>SG: app"]
-        end
-    end
-    T["Traffic from internet"] -->|"1. NACL inbound rules"| SUBNET
-    SUBNET -->|"2. SG inbound rules"| I1
+flowchart LR
+    I["Internet"] -->|"443"| ALB["Load balancer<br/>sg-alb: allows 443 from everywhere"]
+    ALB -->|"8000"| API["API containers<br/>sg-api: allows 8000 from sg-alb"]
+    API -->|"5432"| DB["Database<br/>sg-db: allows 5432 from sg-api"]
+    I -.->|"no rule: rejected"| DB
+```
+
+AWS's own example rules for this pattern: [Security group rules for different use cases](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html)
+
+**How to read it:** look at the source in each box. Except for the first, it's always the name of the group before it. That's the chain. No IP address appears after the load balancer.
+
+### Diagram 2: Two controls on the way
+
+```mermaid
+flowchart LR
+    T["Connection from outside"] --> N{"Network ACL<br/>of the subnet"}
+    N -->|"forbidden"| X["Rejected"]
+    N -->|"allowed"| S{"Security group<br/>of the server"}
+    S -->|"no rule fits"| X
+    S -->|"a rule fits"| OK["Reaches the program"]
 ```
 
 Official comparison with AWS's diagram: [Control traffic to your AWS resources using security groups](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html) and [Network ACLs](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html)
 
-**Explanation:** traffic entering a subnet passes the NACL first, then the security group of the target ENI. Responses to allowed SG traffic are automatic; NACLs must explicitly allow return traffic.
+**How to read it:** the network ACL comes first because it stands at the border of the subnet. As it normally allows everything, the second question is almost always the one that decides.
 
-### Diagram 2: Three-tier SG chaining
-
-The flowchart in Part B section 3. AWS's own example rules for this pattern: [Security group rules for different use cases](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html)
-
-### Diagram 3: Stateful return traffic
+### Diagram 3: Why the answer needs no rule
 
 ```mermaid
 sequenceDiagram
-    participant App as ECS task (sg-app)
-    participant DB as Aurora (sg-db)
-    App->>DB: TCP SYN to 5432 (sg-db allows 5432 from sg-app)
-    DB-->>App: Response to ephemeral port 49152 (allowed automatically: tracked connection)
+    participant App as API container (sg-api)
+    participant DB as Database (sg-db)
+    App->>DB: Opens a connection to port 5432
+    Note over DB: Rule in sg-db: 5432 from sg-api. Allowed and remembered.
+    DB-->>App: Answer to port 49152
+    Note over App: No rule needed. The connection is known.
 ```
+
+**How to read it:** port 49152 is a random number that the container chose for this connection. You never have to write it in a security group.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-A startup runs a customer-support AI: a FastAPI + LangGraph service on ECS, a self-hosted reranker model on a GPU EC2 instance, Aurora pgvector, Redis for semantic caching, and Bedrock via interface endpoint. A pentest found the reranker port open to the VPC CIDR and Redis reachable from every subnet. Fix it with least-privilege security groups.
+A startup runs an AI assistant for customer service. It consists of an API with FastAPI and LangGraph in containers, a database with embeddings, a Redis cache for repeated questions, a GPU server that sorts search results by relevance (a reranker), and a private endpoint to Bedrock.
 
-### Services involved
+A security company tested the system and found two problems. The reranker could be reached from **every** server in the network, and so could the cache. The reason: during development, someone had allowed `10.0.0.0/16`, the whole VPC, because it was quicker.
 
-ALB, ECS Fargate, EC2 GPU, Aurora PostgreSQL, ElastiCache Redis, interface endpoints, security groups.
+### Why is that a problem, if nobody can get in from outside?
 
-### Architecture with SG rules
+Because "nobody from outside" is only the first line of defence. In the same network, there's also an old test server with an unpatched program. If someone takes it over, they're inside. From there, they could read the cache, which contains real customer questions and answers, or write false answers into it, which would then be shown to other customers.
+
+The internal rules decide whether a small incident stays small.
+
+### The new design
 
 ```mermaid
 flowchart LR
-    NET["Internet"] -->|"443"| ALB["ALB<br/>sg-alb: in 443 from 0.0.0.0/0"]
-    ALB -->|"8000"| API["ECS API tasks<br/>sg-api: in 8000 from sg-alb"]
-    API -->|"8080"| RR["GPU reranker EC2<br/>sg-reranker: in 8080 from sg-api"]
-    API -->|"5432"| PG["Aurora pgvector<br/>sg-db: in 5432 from sg-api"]
-    API -->|"6379"| RD["Redis cache<br/>sg-cache: in 6379 from sg-api"]
-    API -->|"443"| EP["Bedrock endpoint<br/>sg-vpce: in 443 from sg-api"]
+    NET["Internet"] -->|"443"| ALB["Load balancer<br/>sg-alb"]
+    ALB -->|"8000"| API["API containers<br/>sg-api"]
+    API -->|"8080"| RR["Reranker on GPU<br/>sg-reranker"]
+    API -->|"5432"| PG["Vector database<br/>sg-db"]
+    API -->|"6379"| RD["Redis cache<br/>sg-cache"]
+    API -->|"443"| EP["Bedrock endpoint<br/>sg-vpce"]
 ```
 
-### Rules table
+### Building it, step by step
 
-| SG | Inbound | Outbound |
-|---|---|---|
-| sg-alb | 443 from `0.0.0.0/0` | 8000 to sg-api |
-| sg-api | 8000 from sg-alb | 8080 to sg-reranker, 5432 to sg-db, 6379 to sg-cache, 443 to sg-vpce, 443 to S3 prefix list |
-| sg-reranker | 8080 from sg-api | 443 to S3 prefix list (model weights) |
-| sg-db | 5432 from sg-api | none needed (stateful) |
-| sg-cache | 6379 from sg-api | none needed |
-| sg-vpce | 443 from sg-api | none needed |
+**Step 1: write down who really talks to whom.** The team draws the diagram above. Each arrow is one connection. This is the actual work. The rules then follow almost by themselves.
 
-### Flow
+**Step 2: one group for each part.** Six parts, six groups, with names that say what they are.
 
-1. User → ALB (443) → API task (8000).
-2. API checks Redis for a cached answer (6379).
-3. On miss: embed via Bedrock (443 to endpoint), retrieve from pgvector (5432), rerank on GPU (8080), generate via Bedrock, cache the result.
+**Step 3: turn each arrow into an inbound rule at its tip:**
 
-### Why designed this way
+| Group | Who may come in |
+|---|---|
+| `sg-alb` | everyone, on port 443 |
+| `sg-api` | only `sg-alb`, on port 8000 |
+| `sg-reranker` | only `sg-api`, on port 8080 |
+| `sg-db` | only `sg-api`, on port 5432 |
+| `sg-cache` | only `sg-api`, on port 6379 |
+| `sg-vpce` | only `sg-api`, on port 443 |
 
-- Each tier reachable only from the tier that needs it.
-- Restricted outbound limits exfiltration if the API container is compromised.
-- SG references make autoscaling seamless.
+**Step 4: replace the old rules without an outage.** Here, the order counts. First they add the new rules. Then they check in the Flow Logs whether anything still uses the old wide rule. Only then do they delete it. If they did it the other way round, the assistant would be offline until the last rule is right.
 
-### Failure handling
+In doing so, they make a discovery: a forgotten nightly script writes new embeddings directly into the database. It isn't in the diagram. Without the check, it would have failed silently the next night.
 
-| Change | Symptom | Fix |
-|---|---|---|
-| New batch-ingest service added | Can't write to pgvector (timeout) | Add inbound 5432 from sg-ingest to sg-db |
-| Restricted outbound forgot S3 | Reranker can't download weights | Add 443 to S3 prefix list |
-| ALB health checks fail | Targets unhealthy | Ensure sg-api allows health check port from sg-alb |
+**Step 5: limit the way out.** The API may now connect only to the four destinations in the diagram and to S3. For a system in which an LLM selects tools, this is an effective additional protection.
 
-### Security and performance
+### What happens the next time something is added
 
-Use AWS Config rules (`restricted-ssh`, `vpc-sg-open-only-to-authorized-ports`) and Security Hub to catch regressions; no performance impact.
+The team builds a separate process for reading documents. The first test ends in a timeout when writing into the database. That's correct! The new process has its own group, `sg-ingest`, and the database doesn't know it yet. They add one rule: 5432 from `sg-ingest`. It takes a minute, and it's a conscious decision, visible in the pull request.
+
+---
 
 ---
 
@@ -413,7 +414,7 @@ aws ec2 delete-security-group --group-id $APP --profile learn --region ap-south-
 |---|---|
 | Broad rules from your IP to test | SG chaining only; no direct access |
 | Default outbound all | Restricted outbound where sensitive |
-| Console edits | IaC with policy checks |
+| Console edits | infrastructure as code with policy checks |
 
 ---
 
@@ -502,61 +503,63 @@ Timeouts indicate network blocking (SG, NACL, route). An HTTP 403/401 or an AWS 
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### What to do in real projects
 
-- SG per tier/workload, defined in IaC with reviewed changes.
-- SG references and managed prefix lists instead of CIDRs.
-- Restrict outbound for sensitive workloads.
-- AWS Config + Security Hub + Firewall Manager for detection and enforcement.
-- Remove unused SGs periodically.
+**One group per part of the system**, with a clear name. Not one large group for everything.
 
-### Vulnerabilities and prevention
+**Fill in the description of every rule.** "Reranker calls from the API" helps the colleague who asks in two years whether the rule can be deleted. Without a description, nobody dares to touch it, and the list only grows.
 
-| Vulnerability | Prevention |
+**Never open these ports to the world:** 22 (SSH), 3389 (Windows), 5432 and 3306 (databases), 6379 (Redis), 9200 (OpenSearch), 8888 (Jupyter), and 8000 or 8080 for model servers. In a normal web application, only the load balancer is open to everyone, and only on 443 (and perhaps on 80, to redirect to 443).
+
+**Let tools check it.** AWS Config and Security Hub report automatically when someone opens a sensitive port. People forget, especially on a Friday evening.
+
+**Manage the rules as code.** Then every change is visible in a pull request, and you can undo it.
+
+### "Just open it to test" and how to do it better
+
+You'll be tempted to allow `0.0.0.0/0` for a test. There are better ways that take the same amount of time:
+
+- Allow only **your own** address, followed by `/32`. The console offers "My IP" for this.
+- For a server without a public address, use Session Manager with **port forwarding**. The notebook then appears at `localhost:8888` on your laptop, and no port is open.
+- If you don't know whether the security group is the problem, use the Reachability Analyzer. It tells you the reason and changes nothing.
+
+### Finding the mistake
+
+Look first at **how** it fails:
+
+| What you see | What it means |
 |---|---|
-| World-open DB/vector store/notebook ports | Config rules, Security Hub controls, SG chaining |
-| SSH open to world | Session Manager; remove port 22 |
-| Overly broad VPC-CIDR rules | SG references |
-| Unrestricted egress enabling exfiltration | Outbound restrictions, Network Firewall |
+| It hangs and ends in a timeout | The connection is blocked: security group, network ACL or route |
+| "Connection refused" immediately | The connection arrived. The program isn't running, or uses another port |
+| "Password authentication failed" | The network is fine. Check the login |
+| `AccessDenied` | The network is fine. Check IAM |
 
-### Common mistakes
+If it's a timeout, check these things in this order:
 
-Using the default SG; forgetting health check ports; rules without descriptions; assuming SGs can deny.
+1. Which group does the **destination** have? Is there an inbound rule for the right port?
+2. Is the **source** in this rule really the group that the caller has? It's often the group of another service or an old one.
+3. Do both belong to the same VPC?
+4. Has someone limited the outbound rules of the caller?
 
-### Troubleshooting table
+Another typical case: the load balancer reports your containers as "unhealthy", although the application runs. Then `sg-api` probably doesn't allow the health check port from `sg-alb`.
 
-| Symptom | Likely cause |
-|---|---|
-| Timeout | SG/NACL/route |
-| Connection refused | Service not listening / wrong port |
-| Works from one service, not another | Target SG references only the first service's SG |
-| Intermittent after changes | Tracked connections vs new connections behaviour |
-
-### Cost and fault tolerance
-
-Free and highly available; nothing to scale.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. SGs are stateful, allow-only firewalls on ENIs.
-2. New SG: no inbound, all outbound.
-3. Chain tiers by SG references.
-4. NACLs: stateless, subnet-level, allow + deny, ordered.
-5. Timeouts usually mean SG/NACL/route problems.
+1. A security group is a list that says who may connect to a resource and on which port. Everything else is rejected.
+2. As a source, use another security group and not an address. Then the rules still fit when containers come and go.
+3. The chain is: internet to load balancer, load balancer to API, API to database. Only the first is public.
+4. A security group remembers connections, so answers need no rule. A network ACL forgets, so answers need one.
+5. A security group can only allow. To block a certain address, you need a network ACL or WAF.
+6. A timeout means the connection was blocked. "Refused" means it arrived, but nobody was listening.
+7. Limited outbound rules make it harder to steal data, which matters especially for agents that use tools.
 
-**Key terminology:** security group, ENI, inbound/outbound rule, stateful, SG reference, prefix list, NACL, ephemeral ports, Reachability Analyzer.
-
-**Interview concepts:** SG vs NACL; tier design; blocking IPs (NACL/WAF); troubleshooting connectivity vs authorisation.
-
-**Real-world takeaway:** the safest AI stack exposes only the load balancer; every other component accepts traffic only from the tier that needs it.
-
-**Common mistakes:** world-open data ports, default SG use, missing health-check rules, VPC-wide CIDR rules.
-
-**Production considerations:** IaC, outbound restrictions, continuous compliance checks.
+**What a real AI Engineer takes away:** draw the parts of your system with an arrow for each connection. Each arrow is exactly one rule. If a rule doesn't belong to any arrow, delete it. If an arrow has no rule, you'll soon see a timeout.
 
 **Next topic:** [Topic 8: AWS Secrets Manager](08-secrets-manager.md)
 

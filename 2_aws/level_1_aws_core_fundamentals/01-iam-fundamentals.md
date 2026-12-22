@@ -6,137 +6,104 @@
 
 ## PART A: Topic Overview
 
-### 1. What is IAM?
+### What IAM is, explained from scratch
 
-**AWS Identity and Access Management (IAM)** is the AWS service that decides **who** can do **what** on **which** AWS resources, and **under what conditions**.
+You've written a small Python script that sends a question to an LLM in Amazon Bedrock and prints the answer. You run it on your laptop. Between your laptop and the model, something has to answer two questions: **who is sending this request**, and **is that person or program allowed to do it?**
 
-Simple analogy: an office building.
+The service that answers these questions is **AWS Identity and Access Management**, or **IAM**. It checks every request that reaches AWS. It doesn't matter whether you click a button in the AWS website, type a command in your terminal, or run Python code. Each of these becomes a request to AWS, and IAM looks at each one before anything happens. If IAM says no, the request stops there, and you get an error called `AccessDenied`.
 
-| Building | AWS IAM |
-|---|---|
-| The building | Your AWS account |
-| A person with an employee ID | An IAM user or an Identity Center user |
-| A department (Finance, Engineering) | An IAM group |
-| A temporary visitor badge you pick up at reception | An IAM role (temporary credentials) |
-| The rules printed on the badge ("floors 2 and 3, 9 AM to 6 PM") | An IAM policy |
-| The security guard checking every door | IAM evaluating every API request |
+The two questions have names that you'll hear in every interview:
 
-Every single AWS API call, whether from the console, the CLI, boto3, a Lambda function or a container, is checked by IAM. If IAM says no, nothing happens.
+- **Authentication** means proving who you are. You do it when you type a password and a code from your phone. Your Python code does it by adding a signature to each request.
+- **Authorisation** means deciding what you're allowed to do. You may be successfully logged in and still not be allowed to delete a database.
 
-Two words you must keep separate:
+Beginners often mix them up when something fails. If your login has expired, that's an authentication problem, and you need to log in again. If you get `AccessDenied`, AWS knows exactly who you are, and you don't have the permission. Logging in again won't help.
 
-- **Authentication (AuthN):** proving *who you are*. Password + MFA, access keys, SSO login, or a role's temporary token.
-- **Authorization (AuthZ):** deciding *what you're allowed to do*. This is what policies control.
+### Why an AI Engineer needs this on the first day
 
-### 2. Why is IAM important for an AI engineer?
+Think about a RAG application on AWS. It isn't one program. It's several programs that call AWS services:
 
-An AI application on AWS is a set of components calling each other:
+- A Lambda function reads PDF files from an S3 bucket.
+- The same function calls Bedrock to turn the text into embeddings.
+- It writes the embeddings into a vector database.
+- An API running in a container calls Bedrock to generate answers.
+- An agent calls tools that read customer data from a database.
 
-- A FastAPI container calls **Bedrock** to generate an answer.
-- A Lambda function reads PDFs from **S3** and writes embeddings to **OpenSearch**.
-- A LangGraph agent calls tools that query **DynamoDB**.
-- A CI/CD pipeline pushes a Docker image to **ECR** and deploys to **ECS**.
+Each of these actions is a request, and IAM must allow each one. This is why the most common error in your first weeks on AWS will be `AccessDeniedException`. You'll write correct code, and it won't work, because the program isn't allowed to do what you asked.
 
-Every arrow in that picture is an API call that IAM must allow. If you get IAM wrong you get one of two failures:
+There's an opposite mistake, and it's more dangerous. To make the error go away, many people give the program permission to do **everything**. The application works, and nobody notices the problem. Now imagine that this program is an AI agent, and a user writes a message that tricks the model into calling the wrong tool. If the agent can only read one table, little can happen. If it has full access, it could delete your data.
 
-1. **Too little permission:** `AccessDeniedException` and a broken app.
-2. **Too much permission:** a security hole. A prompt-injected agent with `AdministratorAccess` can delete your whole account.
+This leads to the idea that you'll use for the rest of this course: give each program only the permissions it needs for its job. This is called **least privilege**.
 
-IAM is also the most common topic in AWS interviews, because it shows whether you can build things *safely*.
+### What it was like without it
 
-### 3. What problem does IAM solve?
+Suppose a team of five shares one login for their AWS account, and the access key is written in the Python code. Several things go wrong sooner or later:
 
-| Problem | IAM's answer |
-|---|---|
-| Sharing one root password across the team | Separate identities per person, each with MFA |
-| Hard-coding access keys in Python code | Roles that give temporary credentials automatically |
-| Everyone having full access "to keep it simple" | Fine-grained policies (least privilege) |
-| Not knowing who deleted a resource | Every call is tied to an identity and logged in CloudTrail |
-| Letting another company's account use your bucket | Cross-account roles and resource-based policies |
-| Giving a Lambda function access to Bedrock without secrets | An execution role the function assumes |
+- Someone uploads the code to a public GitHub repository. Automated programs find AWS keys there within minutes. A stranger starts expensive servers on the team's account.
+- A production database is deleted. The log shows only the shared login, so nobody knows who did it.
+- One person leaves the company. The password must be changed for everyone, and all programs that use the key stop working.
 
-### 4. Where is IAM used in real AI applications?
+IAM solves these problems. Each person gets their own identity. Programs get temporary access without a stored key. Each action is recorded with the name of the person or program that did it.
 
-- **Lambda execution role** allowing `bedrock:InvokeModel` on one specific model and `s3:GetObject` on one bucket.
-- **ECS task role** letting a FastAPI RAG service read a secret from Secrets Manager.
-- **SageMaker execution role** for training jobs that read datasets from S3 and write model artifacts back.
-- **Bedrock Knowledge Base service role** that lets Bedrock read your S3 documents and write to your vector store.
-- **Bedrock Agent service role** that lets the agent call its foundation model.
-- **GitHub Actions OIDC role** so your CI/CD pipeline deploys without storing AWS keys in GitHub.
-- **IAM Identity Center** for data scientists and engineers signing in with company SSO.
+### Which kind of identity for which situation
 
-### 5. Why do organisations choose IAM?
+You'll see four ways of giving access, and the right one depends on **who** needs it:
 
-They don't really choose it; it's built into AWS and **free**. What organisations choose is *how* to use it:
+**You and your colleagues** sign in through **IAM Identity Center**. It gives you one login page, and after signing in you get access that expires after some hours. You've used this if you've ever typed `aws sso login`.
 
-- Central sign-in through **IAM Identity Center** connected to their corporate directory (Okta, Microsoft Entra ID, Google Workspace).
-- **Roles everywhere** for workloads, so there are no long-lived keys to leak.
-- **Least privilege** policies reviewed with **IAM Access Analyzer**.
-- **Guardrails** across many accounts with AWS Organizations **SCPs** (covered in Topic 2).
+**Your code running on AWS**, for example in Lambda or a container, uses an **IAM role**. This is the most important idea in this topic, and Part B explains it slowly.
 
-### 6. Advantages and limitations
+**Code running outside AWS**, for example a GitHub Actions pipeline, can also use a role, by proving its identity with a token from GitHub.
 
-| Advantages | Limitations |
-|---|---|
-| Free | Policy JSON is easy to get wrong and hard to read at scale |
-| Very fine-grained (action, resource, condition) | Default quotas (for example 10 managed policies per role, can be raised to 20) |
-| Temporary credentials via STS, no secrets in code | Changes are eventually consistent: a new permission can take a few seconds to apply |
-| Integrated with every AWS service | Error messages sometimes don't say *which* policy denied you |
-| Global: same identities in every Region | Complex evaluation when many policy types combine |
-| Every call auditable via CloudTrail | Not a user-management system for your app's end users (use Cognito for that) |
+**The customers of your application** aren't IAM's business at all. If 10,000 people log in to your chatbot, you don't create 10,000 IAM users. You use Amazon Cognito or a similar login service. IAM is for the people and programs that build and run the system, not for those who use the product.
 
-### 7. When to use what
+### What it costs and where its limits are
 
-| Need | Use |
-|---|---|
-| Humans (you, your team) signing in to AWS | **IAM Identity Center** (recommended) |
-| Code running on AWS (Lambda, ECS, EC2, SageMaker) | **IAM role** attached to the compute |
-| Code running outside AWS (GitHub Actions, on-prem) | **IAM role via OIDC federation** or IAM Roles Anywhere; IAM user access keys only as a last resort |
-| End users of *your* app (customers logging into your chatbot) | **Amazon Cognito** or your own identity provider, **not IAM users** |
-| Emergency "break glass" access | Root user (with MFA, locked away) or a dedicated emergency IAM user |
+IAM is free. It works for your whole account, in all Regions at once. Its main difficulty is that permissions are written in JSON. A small mistake, such as a missing `/*`, leads to an error that takes an hour to find. By the end of this topic, you'll know the usual mistakes.
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. The building blocks
+## PART B: Important Concepts, Explained One at a Time
 
-| Term | What it is | Has long-term credentials? | Notes |
-|---|---|---|---|
-| **Root user** | The email that created the account | Yes (password, optionally keys) | Unlimited power, can't be restricted by IAM policies. Lock it away with MFA. |
-| **IAM user** | A permanent identity in one account | Yes (password and/or access keys) | Now mostly for special cases. Prefer Identity Center for humans and roles for code. |
-| **IAM group** | A collection of IAM users | No | Attach policies to the group, users inherit them. **Groups can't be nested and can't be a principal** in a policy. |
-| **IAM role** | An identity *anyone trusted* can temporarily become | **No**, only temporary credentials | The most important concept in IAM. Used by services, apps, other accounts and SSO users. |
-| **Policy** | A JSON document listing permissions | n/a | Attached to users, groups, roles or resources. |
-| **Principal** | Whoever is making the request | n/a | A user, a role session, a service (`lambda.amazonaws.com`), or another account. |
-| **STS** | Security Token Service | n/a | Issues temporary credentials when a role is assumed. |
-| **ARN** | Amazon Resource Name | n/a | Unique ID: `arn:aws:iam::123456789012:role/rag-lambda-role` |
+### 1. The root user: the login you should almost never use
 
-### 2. Users vs roles (the most asked IAM question)
+When you create an AWS account, you do it with an email address and a password. That login is the **root user**. It can do everything, including closing the account, and no permission rule inside the account can limit it.
 
-| | IAM user | IAM role |
-|---|---|---|
-| Who uses it | One specific person or app | Anyone/anything the role **trusts** |
-| Credentials | Long-term password / access keys | Temporary keys + session token, expire automatically (15 min to 12 h) |
-| How you get in | Sign in or use keys directly | **Assume** the role (STS `AssumeRole`), or the service does it for you |
-| Two policies? | Permissions only | **Trust policy** (who may assume it) + **permissions policy** (what it can do) |
-| Risk if leaked | High: keys work until someone deletes them | Lower: credentials expire |
-| Typical use | Legacy, break-glass, tools that can't use roles | Lambda, ECS, EC2, SageMaker, cross-account, CI/CD, SSO |
+Because it's so powerful, you protect it and then leave it alone. Turn on multi-factor authentication (MFA), don't create any access keys for it, and use it only for the few tasks that require it, such as changing the account's email. For daily work, you use a separate identity.
 
-**Rule of thumb in production: humans use Identity Center, workloads use roles, and IAM users with access keys are the exception you have to justify.**
+### 2. IAM users: a permanent identity
 
-### 3. How a role works: trust policy + permissions policy
+An **IAM user** is an identity that you create inside the account. It can have a password for the website and an **access key** for code. An access key consists of two pieces of text, an ID and a secret. Any program that has both can act as that user.
 
-Every role has two sides:
+The problem is the word **permanent**. The key works today, next month and next year, until someone deletes it. If it's copied into a notebook, a Docker image or a chat message, it still works there. Nearly all stories about surprise AWS bills begin with a leaked access key.
 
-```mermaid
-flowchart LR
-    A["Lambda service<br/>lambda.amazonaws.com"] -->|"1. sts:AssumeRole<br/>(allowed by TRUST policy)"| R["IAM role<br/>rag-lambda-role"]
-    R -->|"2. STS returns temporary<br/>AccessKeyId, SecretAccessKey, SessionToken"| A
-    A -->|"3. Calls Bedrock / S3 with temp creds<br/>(allowed by PERMISSIONS policy)"| S["Bedrock, S3"]
-```
+For this reason, you'll rarely create IAM users today. You need to understand them because older companies still have many, and because interviewers ask about them.
 
-**Trust policy** ("who can become me"):
+A **group** is a list of users. If you give a permission to the group `data-scientists`, all its members have it. That's easier than changing ten users one by one.
+
+### 3. IAM roles: access without a permanent key
+
+A **role** is also an identity with permissions, but nobody owns it, and it has no password and no permanent key. Someone who's trusted can **take on** the role for a limited time. AWS calls this **assuming a role**.
+
+Here is what happens when your Lambda function uses a role:
+
+1. You create a role called `rag-lambda-role` and give it permission to read one S3 bucket and call one model.
+2. You connect it to your Lambda function.
+3. When the function starts, the Lambda service asks AWS: "I'd like to use this role." The service that answers is called **STS** (Security Token Service).
+4. STS returns temporary credentials: an ID, a secret and a session token. They stop working after some time.
+5. Your Python code calls `boto3.client("s3")`. boto3 finds these temporary credentials by itself and uses them.
+
+Look at what you **didn't** do. You didn't create a key, copy it, store it or hide it. There's nothing in your code that could leak. Before the credentials expire, AWS replaces them, and your code doesn't notice.
+
+That's why the rule in professional teams is: **people use Identity Center, programs use roles, and an IAM user with an access key needs a good reason.**
+
+### 4. The two sides of a role
+
+A role has two different documents, and confusing them causes many errors.
+
+The **trust policy** answers: "Who may use this role?" For a Lambda function, it says that the Lambda service may:
 
 ```json
 {
@@ -151,7 +118,7 @@ flowchart LR
 }
 ```
 
-**Permissions policy** ("what I can do once someone becomes me"):
+The **permissions policy** answers: "What may the role do once someone is using it?"
 
 ```json
 {
@@ -173,245 +140,231 @@ flowchart LR
 }
 ```
 
-### 4. Anatomy of a policy document
+If the trust policy is wrong, your function can't start using the role at all. If the permissions policy is wrong, the function starts, and a particular call fails. When you see an error, this tells you which document to open.
 
-| Element | Required? | Meaning | Example |
-|---|---|---|---|
-| `Version` | Yes (in practice) | Policy language version. Always use `"2012-10-17"`; the older one breaks variables. | `"2012-10-17"` |
-| `Statement` | Yes | A list of rules | `[ {...}, {...} ]` |
-| `Sid` | No | A label for the statement | `"ReadRagDocuments"` |
-| `Effect` | Yes | `Allow` or `Deny` | `"Allow"` |
-| `Action` | Yes (or `NotAction`) | API operations, `service:Operation` | `"s3:GetObject"`, `"bedrock:*"` |
-| `Resource` | Yes in identity policies | Which resources, by ARN | `"arn:aws:s3:::acme-rag-docs/*"` |
-| `Condition` | No | Extra rules that must be true | only from a VPC, only with MFA, only in a Region |
-| `Principal` | Only in resource-based and trust policies | Who the policy applies to | `{"Service": "lambda.amazonaws.com"}` |
+### 5. How to read a policy
 
-**Common condition keys you should recognise:**
+A **policy** is a JSON document with rules. Read the second example above aloud as sentences:
 
-| Condition key | Use |
-|---|---|
-| `aws:MultiFactorAuthPresent` | Require MFA for sensitive actions |
-| `aws:RequestedRegion` | Restrict actions to approved Regions (data residency) |
-| `aws:SourceIp` | Only from your office IP range |
-| `aws:SourceVpce` / `aws:SourceVpc` | Only through your VPC endpoint |
-| `aws:PrincipalTag/<key>` and `aws:ResourceTag/<key>` | Attribute-based access control (ABAC): allow if the user's `team` tag matches the resource's `team` tag |
-| `aws:SourceArn` / `aws:SourceAccount` | Stop the "confused deputy" problem when a service acts on your behalf |
-| `s3:prefix` | Limit `ListBucket` to a folder-like prefix (per-tenant data) |
+"**Allow** the action **read an object from S3**, on **every object in the bucket acme-rag-docs**. **Allow** the action **call a model**, on **this one Titan embedding model**."
 
-### 5. Types of identity policies
+Every rule has the same parts:
 
-| Type | Who creates it | Reusable? | When to use |
-|---|---|---|---|
-| **AWS managed policy** | AWS (e.g. `AmazonS3ReadOnlyAccess`, `AmazonBedrockFullAccess`) | Yes | Learning, quick starts. Usually too broad for production. |
-| **Customer managed policy** | You | Yes, attach to many roles | Production: least-privilege policies you version and review |
-| **Inline policy** | You, embedded in one user/role/group | No | A strict 1:1 relationship that should be deleted with the identity |
+- `Effect` is either `Allow` or `Deny`.
+- `Action` is the operation, written as service, colon, operation: `s3:GetObject`. A star means "all", so `s3:*` is everything you can do in S3.
+- `Resource` says on which thing. AWS gives each thing a unique address called an **ARN** (Amazon Resource Name).
+- `Condition` is optional and adds an extra requirement, for example "only if the request comes from our office network" or "only in the Mumbai Region".
+- `Sid` is only a label for humans.
+- `Version` is always `"2012-10-17"`. It isn't the date of your policy. It's the version of the policy language, and you copy it as it is.
 
-### 6. How IAM evaluates a request (memorise this)
+### 6. The `/*` that everyone forgets
 
-Inside one account, simplified:
+These two addresses look almost the same and mean different things:
 
-```mermaid
-flowchart TD
-    A["Request arrives<br/>(principal, action, resource, context)"] --> B{"Any explicit DENY<br/>in any applicable policy?"}
-    B -->|Yes| D1["DENIED"]
-    B -->|No| C{"SCP / RCP / permissions boundary /<br/>session policy present<br/>and NOT allowing it?"}
-    C -->|Yes| D2["DENIED (implicit)"]
-    C -->|No| E{"Any explicit ALLOW<br/>(identity-based or resource-based)?"}
-    E -->|Yes| OK["ALLOWED"]
-    E -->|No| D3["DENIED (implicit deny = default)"]
+- `arn:aws:s3:::acme-rag-docs` is the **bucket itself**.
+- `arn:aws:s3:::acme-rag-docs/*` is **the files inside the bucket**.
+
+Listing the files is an action on the bucket. Reading a file is an action on the file. If your code lists files successfully and then fails to read one, you most likely wrote the first address for both. You need one rule with `s3:ListBucket` on the bucket, and another with `s3:GetObject` on `bucket/*`.
+
+### 7. How IAM decides: three rules
+
+When a request arrives, IAM collects all policies that apply and decides with three rules:
+
+1. **The starting answer is no.** If no policy mentions an action, it's forbidden.
+2. **An Allow changes the answer to yes.**
+3. **A Deny always wins.** If ten policies allow something and one denies it, it's denied.
+
+The third rule is what makes company-wide safety possible. The security team can write "deny everything outside the India Regions" once. After that, no developer can go around it by giving themselves more permissions.
+
+Remember the difference between "not allowed" and "denied". If a permission is simply missing, you add it. If there's an explicit Deny somewhere, adding another Allow does nothing. You have to find the Deny, and it's often in a place you can't change yourself (Topic 2).
+
+### 8. How your Python code finds its credentials
+
+You write the same line everywhere:
+
+```python
+bedrock = boto3.client("bedrock-runtime")
 ```
 
-Three rules:
+On your laptop it uses your login. In Lambda it uses the role. How? boto3 looks in several places in a fixed order and takes the first credentials it finds: values written directly in the code, then environment variables, then the files in your `.aws` folder with your SSO login, and finally the special address where containers and servers get their role's credentials.
 
-1. **Everything is denied by default** (implicit deny).
-2. **An explicit Allow** overrides the default.
-3. **An explicit Deny always wins**, no matter how many Allows exist.
+This explains a strange problem. Suppose you once set `AWS_ACCESS_KEY_ID` as an environment variable on your laptop and forgot about it. You log in with SSO, but boto3 still uses the old key, because environment variables come first. When you're not sure who you are, ask AWS:
 
-(Topic 2 extends this for cross-account access, where *both* accounts must allow the request.)
+```powershell
+aws sts get-caller-identity --profile learn
+```
 
-### 7. Temporary credentials and STS
+This command always works and tells you which identity you're using. Make it your first step whenever a permission problem confuses you.
 
-When a role is assumed, STS returns three values:
+### 9. Where the role is attached for each service
 
-| Value | Example shape |
-|---|---|
-| `AccessKeyId` | starts with `ASIA...` (temporary). Long-term user keys start with `AKIA...` |
-| `SecretAccessKey` | 40 characters |
-| `SessionToken` | long string; *must* be sent with temporary keys |
+The idea is the same for all services that run code. Only the place where you set it differs:
 
-Session length: a role's **maximum session duration** is 1 hour by default and can be set up to **12 hours**. **Role chaining** (a role assuming another role) is capped at 1 hour.
+- **Lambda** has an **execution role**.
+- **EC2** has an **instance profile**, which is a small wrapper around a role.
+- **SageMaker** has an execution role for each job, notebook or endpoint.
+- **ECS**, the container service, has **two** roles. The **task role** is for your code, for example to call Bedrock. The **task execution role** is for ECS itself, to download your image and write logs. If your container starts but can't call Bedrock, the permission is missing in the task role. If the container doesn't start because the image can't be downloaded, look at the execution role.
+- **Kubernetes (EKS)** connects a role to a pod.
 
-Important STS APIs:
+### 10. Ready-made policies and your own
 
-| API | Who uses it |
-|---|---|
-| `AssumeRole` | Apps and users assuming a role in the same or another account |
-| `AssumeRoleWithWebIdentity` | OIDC federation: GitHub Actions, EKS pods (IRSA), Cognito |
-| `AssumeRoleWithSAML` | Corporate SAML identity providers |
-| `GetCallerIdentity` | "Who am I right now?" Always allowed; your first debugging command |
+AWS offers hundreds of ready-made policies, such as `AmazonS3ReadOnlyAccess`. They're called **AWS managed policies**. They're useful for learning, but they're broad: this one allows reading **every** bucket in your account, including the one with salary data.
 
-### 8. How compute gets its role (no keys anywhere)
+For real applications, you write your own. A **customer managed policy** is one that you create and can attach to several roles. An **inline policy** is written directly into one role and disappears with it.
 
-| Compute | Where the role is attached | How the SDK finds credentials |
-|---|---|---|
-| Lambda | Execution role | Environment variables injected by Lambda |
-| ECS / Fargate | **Task role** (for your code) + **task execution role** (for ECS to pull images and write logs) | Container credentials endpoint |
-| EC2 | **Instance profile** wrapping a role | Instance Metadata Service (use IMDSv2) |
-| EKS | IRSA or EKS Pod Identity | Web identity token / Pod Identity agent |
-| SageMaker | Execution role on the job, notebook or endpoint | Same as above, managed by SageMaker |
-| Your laptop | Identity Center profile | `~/.aws/config` + cached SSO token |
+### 11. One permission that deserves attention: `iam:PassRole`
 
-boto3's **credential provider chain** checks, roughly in order: explicit parameters → environment variables → shared credentials/config files (including SSO profiles) → container credentials → instance metadata. Your code stays identical everywhere: `boto3.client("bedrock-runtime")`.
+When you create a Lambda function and choose its role, you're handing a role to a service. That requires the permission `iam:PassRole`.
 
-### 9. IAM Identity Center (for humans)
+Why does this matter? Suppose a developer isn't an administrator but may create Lambda functions and pass **any** role. They could create a function with an administrator role, run any code in it, and so become an administrator. That's called **privilege escalation**. The solution is to allow `iam:PassRole` only for specific roles.
 
-- One portal, sign in once, pick an account and a **permission set**.
-- A permission set becomes a role in each assigned account (named `AWSReservedSSO_<PermissionSet>_...`).
-- Connects to an external identity provider (Okta, Entra ID, Google) or uses its own directory.
-- Users get **temporary** credentials for console and CLI (`aws configure sso`, `aws sso login`).
+### 12. Changes need a few seconds
 
-### 10. Service limits worth knowing (defaults, some adjustable)
+IAM is copied to many places around the world. After you change a permission, it can take a few seconds until it works everywhere. If your script creates a role and uses it immediately, the first try may fail and the second may work. Your code isn't wrong. Wait for a moment and try again.
 
-| Item | Default |
-|---|---|
-| IAM users per account | 5,000 |
-| Roles per account | 1,000 (adjustable) |
-| Managed policies attached per user or role | 10 (adjustable up to 20) |
-| Customer managed policy size | 6,144 characters |
-| Inline policies total per role | 10,240 characters |
-| Groups a user can be in | 10 |
-| Policy versions kept per managed policy | 5 |
+### 13. Permissions based on tags
 
-### 11. Security, performance and cost
+Suppose your company has five AI teams, and each has its own S3 buckets, functions and vector stores. You could write a policy for each team that lists its resources. Every new bucket would then mean changing a policy.
 
-- **Security:** MFA everywhere, no root access keys, least privilege, rotate or eliminate access keys, review with Access Analyzer, use permission boundaries to let teams create roles safely.
-- **Performance:** IAM is evaluated on every call but adds no noticeable latency. The thing to know is **eventual consistency**: right after you create a role or attach a policy, the first calls can fail for a few seconds. Scripts that create a role and immediately use it should retry.
-- **Cost:** IAM, STS and Identity Center are free. The cost of bad IAM is a breach or a runaway bill from leaked keys.
+There's another way. In AWS, you can put labels on things, called **tags**, for example `team = search`. Roles can have tags too. One policy can then say: "You may use a resource if its `team` tag is the same as yours."
 
-### 12. IAM compared with similar things
+```json
+"Condition": {
+  "StringEquals": { "aws:ResourceTag/team": "${aws:PrincipalTag/team}" }
+}
+```
 
-| | IAM | IAM Identity Center | Amazon Cognito |
-|---|---|---|---|
-| Who it's for | Workloads and admin-level identities in an account | Your workforce signing into AWS | **Your app's end users** |
-| Typical scale | Hundreds of roles | Thousands of employees | Millions of customers |
-| Example | Lambda role calling Bedrock | Data scientist opens SageMaker Studio | A customer logging in to your chatbot website |
+Now a new bucket with the tag `team = search` is available to the search team at once, and nobody edits a policy. AWS calls this **attribute-based access control**. Two things to know before you use it. Not every service supports tags in permissions, so check the service's documentation. And you must control who may change tags, because someone who can change a tag can change their own access.
+
+### 14. How GitHub Actions gets access without a key
+
+When you push code, a pipeline on GitHub's computers should deploy it to AWS. Those computers aren't part of AWS, so they have no role. The old solution was to store an access key in the GitHub settings. That's a permanent key again.
+
+The modern solution uses the fact that GitHub can prove who's running a pipeline:
+
+1. For each run, GitHub creates a short signed message: "This is the repository `acme/rag-api`, on the branch `main`."
+2. The pipeline sends this message to STS and asks for a role.
+3. The role's trust policy says: "I trust GitHub, but only for this repository and this branch."
+4. STS checks the signature and returns temporary credentials.
+
+This is called **OIDC federation**. Nothing is stored in GitHub that could be stolen. The important detail is step 3. If you forget to name the repository, other people's repositories may be able to use your role.
+
+### 15. Walking through your first permission error
+
+Let's put everything together with a situation you'll certainly meet. You deploy a Lambda function that calls a Bedrock model. The log shows:
+
+```
+AccessDeniedException: User: arn:aws:sts::123456789012:assumed-role/rag-query-role/rag-query
+is not authorized to perform: bedrock:InvokeModel on resource:
+arn:aws:bedrock:ap-south-1::foundation-model/amazon.nova-lite-v1:0
+because no identity-based policy allows the bedrock:InvokeModel action
+```
+
+It looks frightening, but it tells you everything you need. Read it in four parts:
+
+- **Who:** `assumed-role/rag-query-role`. The function is using the right role. Authentication worked.
+- **What:** `bedrock:InvokeModel`. This is the action it needs.
+- **On which thing:** the Nova Lite model in Mumbai.
+- **Why not:** "no identity-based policy allows". Nothing forbids it. The permission is simply missing.
+
+So you open the policy of `rag-query-role`, and you see that it allows only the Titan embedding model. Someone changed the model in the code and forgot the policy. You add the address of the new model, wait some seconds, and it works. You didn't need to guess, and you didn't need `*`.
+
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> **About images:** the official AWS diagrams for this topic live on the pages linked below. This repo uses only verified official links and simple Mermaid diagrams (which GitHub renders directly), so no image here can break or be fake. Open each source link to see AWS's own diagram next to the explanation.
+> These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
 
-### Diagram 1: How IAM works (authentication → authorization → action)
+### Diagram 1: What happens to one request
 
 ```mermaid
 flowchart LR
-    P["Principal<br/>(user, role, app)"] -->|"1. Sign in / present credentials"| AU["Authentication<br/>Is this really who it says?"]
-    AU -->|"2. Request: action + resource + context"| AZ["Authorization<br/>Do the policies allow it?"]
-    AZ -->|"3. Allowed"| AC["Action performed<br/>e.g. s3:GetObject on a bucket"]
-    AZ -->|"Denied"| X["AccessDenied error"]
+    P["Your code calls<br/>bedrock.converse()"] -->|"signed with its credentials"| AU["Who is this?<br/>(authentication)"]
+    AU --> D{"Does any policy<br/>DENY it?"}
+    D -->|"yes"| X["AccessDenied"]
+    D -->|"no"| A{"Does any policy<br/>ALLOW it?"}
+    A -->|"no"| X
+    A -->|"yes"| OK["Bedrock runs the model"]
 ```
 
-Official diagram and text: [How IAM works](https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html)
+Official reference: [Policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
 
-**Explanation:**
+**How to read it:** there are two ways to end at `AccessDenied`. Either something forbids the request, or nothing allows it. The solution is different for each, so find out which one it is.
 
-- **Principal:** the identity sending the request: an IAM user, a role session, a federated user or an AWS service.
-- **Authentication:** AWS checks the credentials (password + MFA, signed request with access keys, or temporary STS credentials).
-- **Request context:** AWS bundles the **action** (`bedrock:InvokeModel`), the **resource** (the model ARN), the **principal**, and **environment data** (source IP, time, whether MFA was used, whether TLS is on).
-- **Authorization:** IAM collects every policy that applies and runs the evaluation logic from Part B section 6.
-- **Action:** only if allowed does the service actually perform the operation.
-
-### Diagram 2: Users, groups, roles and policies
+### Diagram 2: How a Lambda function gets access without a key
 
 ```mermaid
-flowchart TB
-    subgraph Account["AWS account 123456789012"]
-        G1["Group: data-scientists"] --> U1["User: priya"]
-        G1 --> U2["User: arjun"]
-        PG["Policy: SageMakerUserAccess"] -.attached to.-> G1
-        R1["Role: rag-lambda-role"]
-        PR["Policy: RagLambdaPermissions"] -.attached to.-> R1
-        TR["Trust policy: lambda.amazonaws.com"] -.on.-> R1
-    end
-    L["Lambda function"] -->|"assumes"| R1
+sequenceDiagram
+    participant L as Lambda service
+    participant S as STS
+    participant F as Your function
+    participant B as Bedrock
+    L->>S: I want to use rag-lambda-role
+    S->>S: Check the trust policy
+    S-->>L: Temporary credentials
+    L->>F: Start the function with these credentials
+    F->>B: Call the model (boto3 signs the request)
+    B->>B: IAM checks the permissions policy
+    B-->>F: Answer
 ```
 
-Official reference: [IAM identities (users, groups, roles)](https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html)
+Official reference: [IAM identities](https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html)
 
-**Explanation:** policies attach to groups (users inherit them), and to roles. Users are permanent identities; the Lambda function doesn't have its own identity, it **assumes** the role and gets temporary credentials. The trust policy is what allows Lambda to do that.
+**How to read it:** the trust policy is checked once at the beginning. The permissions policy is checked for every call after that.
 
-### Diagram 3: Policy evaluation
-
-Official flowchart: [Policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html). The Mermaid version is in Part B section 6. The official page's chart adds the cross-account and Organizations steps you'll meet in Topic 2.
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-A fintech company wants an internal "policy assistant": employees upload policy PDFs, and a RAG API answers questions about them. Security requirements: no AWS keys in code, each component can only touch what it needs, and auditors must see who called the model.
+A finance company wants an internal assistant. Employees upload documents with company rules, and other employees ask questions about them. The security team has three requirements. No AWS keys may appear in the code. Each part of the system may touch only what it needs. And an auditor must be able to see which program called the model.
 
-### Services involved
-
-API Gateway, Lambda (ingestion and query), S3 (documents), Bedrock (Titan embeddings and an LLM), OpenSearch Serverless (vectors), CloudWatch Logs, CloudTrail, IAM.
-
-### Architecture
+### The design
 
 ```mermaid
 flowchart LR
-    U["Employee"] --> APIGW["API Gateway"]
-    APIGW --> QL["Query Lambda<br/>role: rag-query-role"]
-    S3["S3: policy-docs bucket"] -->|"ObjectCreated event"| IL["Ingest Lambda<br/>role: rag-ingest-role"]
-    IL -->|"s3:GetObject"| S3
-    IL -->|"bedrock:InvokeModel (Titan Embeddings)"| BR["Amazon Bedrock"]
-    IL -->|"aoss:APIAccessAll (write)"| OS["OpenSearch Serverless"]
-    QL -->|"bedrock:InvokeModel (embeddings + LLM)"| BR
-    QL -->|"aoss:APIAccessAll (read)"| OS
-    QL --> CW["CloudWatch Logs"]
-    IL --> CW
-    CT["CloudTrail records every API call<br/>with the role session name"]
+    U["Employee"] --> G["API Gateway"]
+    G --> Q["Query function<br/>role: rag-query-role"]
+    S["S3: policy documents"] -->|"new file"| I["Ingest function<br/>role: rag-ingest-role"]
+    I -->|"read file"| S
+    I -->|"create embeddings"| B["Bedrock"]
+    I -->|"write vectors"| V["Vector store"]
+    Q -->|"embeddings and answer"| B
+    Q -->|"search"| V
 ```
 
-### How the services communicate and authenticate
+### How you would decide on the permissions
 
-1. Each Lambda has its **own execution role**. Lambda assumes it automatically (trust policy: `lambda.amazonaws.com`).
-2. boto3 inside Lambda picks up the temporary credentials from environment variables. No keys in code.
-3. **rag-ingest-role** can: `s3:GetObject` on `policy-docs/*`, `bedrock:InvokeModel` on the Titan embeddings model ARN only, write to the OpenSearch collection, write its own logs.
-4. **rag-query-role** can: invoke the embeddings model and the chosen LLM ARN only, read from OpenSearch, write logs. It **cannot** read raw S3 documents or write to the index.
-5. OpenSearch Serverless additionally checks its own **data access policy** naming those role ARNs (a resource-side control; Topic 2 and Topic 17).
+Go through each function and ask: **what does it really do?**
 
-### Complete request flow (query)
+The **ingest function** reads a file, calls the embedding model and writes vectors. So `rag-ingest-role` gets exactly this: read objects in this one bucket, call this one embedding model, write to the vector store, and write its own logs.
 
-1. Employee sends a question to API Gateway (authenticated by the company's identity provider; Topic 40).
-2. API Gateway invokes the Query Lambda (API Gateway has permission via the Lambda's resource-based policy).
-3. Lambda calls Bedrock to embed the question; IAM checks `bedrock:InvokeModel` on that model ARN.
-4. Lambda searches OpenSearch; IAM + the collection's data access policy both allow it.
-5. Lambda calls the LLM with the retrieved chunks; IAM checks the LLM's ARN.
-6. CloudTrail logs every call as `assumed-role/rag-query-role/<function-name>`.
+The **query function** creates an embedding of the question, searches, and calls the LLM. So `rag-query-role` may call the embedding model and one LLM and read from the vector store. It has **no** access to the S3 bucket and **can't write** to the vector store.
 
-### Why it's designed this way
+A beginner would ask: why two roles? One role with all permissions would be less work, and both functions belong to the same application.
 
-- **Separate roles per function** limit the blast radius: if the query function is compromised (for example by prompt injection that tricks it into tool calls), it still can't read raw documents or delete the index.
-- **Resource-level ARNs** stop someone switching to an expensive model by changing one environment variable.
-- **No secrets** means nothing to rotate or leak.
+Think about which of the two is in more danger. The query function handles text written by users. If someone finds a way to misuse it, for example through a manipulated prompt that reaches a tool, the attacker has the permissions of **that** function. With separate roles, they can't download the original documents and can't add false information to the search index. The second role takes five minutes to create and limits the damage of a bad day.
 
-### What happens when something fails
+### Following one question through the system
 
-| Failure | Symptom | Fix |
-|---|---|---|
-| Role missing `bedrock:InvokeModel` for the new model | `AccessDeniedException` from Bedrock | Add that model's ARN (or inference profile ARN) to the policy |
-| Policy attached seconds ago | Intermittent `AccessDenied` right after deploy | Eventual consistency; retry, or wait before first use |
-| Someone adds an explicit Deny via SCP for a Region | All Bedrock calls in that Region fail | Check Organizations SCPs (Topic 2) |
-| Session expired in a long job | `ExpiredToken` | SDKs refresh automatically for roles; for manual `AssumeRole`, refresh before expiry |
+An employee asks a question. API Gateway starts the query function. Lambda has already received temporary credentials for `rag-query-role`. The function calls Bedrock for the embedding, and IAM checks: may this role call this model? Yes. It searches the vector store, and access is checked again. Then it calls the LLM, and IAM checks that model too. AWS CloudTrail can record the calls with the name of the role, so the auditor sees which function called which model and when.
 
-### Security and performance considerations
+The function called three services and never handled a password.
 
-- Tag roles (`app=policy-assistant`, `env=prod`) for ABAC and cost tracking.
-- Add `aws:SourceAccount` / `aws:SourceArn` conditions on service trust policies where AWS documents them.
-- Enable CloudTrail data events for S3 if auditors need object-level reads.
-- IAM adds no meaningful latency; the slowest part of this flow is the LLM.
+### What goes wrong in practice
+
+**The team changes to a newer model, and all answers fail with `AccessDeniedException`.** The role allows only the old model. This is annoying for five minutes, but it's also a protection: nobody can switch to a model that costs ten times more just by changing a setting. The fix is to add the new model's address to the policy.
+
+**After a deployment, the first few requests fail and then everything works.** The new permission needed some seconds to spread. A retry in the code solves it.
+
+**It works on the developer's laptop but not in Lambda.** This is the classic one. On the laptop, the code runs with the developer's administrator login. In Lambda, it runs with the limited role. The code is the same, but the identity isn't.
+
+---
 
 ---
 
@@ -519,7 +472,7 @@ pip install boto3
 ### 3. Console: create a least-privilege role for a Lambda function
 
 1. IAM console → **Policies** → **Create policy** → **JSON** tab.
-2. Paste the permissions policy from Part B section 3 (change the bucket name). **Next**, name it `RagLambdaPermissions`, **Create policy**.
+2. Paste the permissions policy from Part B section 4 (change the bucket name). **Next**, name it `RagLambdaPermissions`, **Create policy**.
 3. **Roles** → **Create role** → Trusted entity: **AWS service** → Use case: **Lambda** → **Next**.
 4. Attach `RagLambdaPermissions` and the AWS managed `AWSLambdaBasicExecutionRole` (for CloudWatch Logs). **Next**.
 5. Name it `rag-lambda-role` → **Create role**.
@@ -528,7 +481,7 @@ pip install boto3
 ### 4. CLI: the same thing
 
 ```powershell
-# trust.json and perms.json contain the two policies from Part B section 3
+# trust.json and perms.json contain the two policies from Part B section 4
 aws iam create-role --role-name rag-lambda-role `
     --assume-role-policy-document file://trust.json --profile learn
 
@@ -772,77 +725,57 @@ When a SaaS vendor's AWS account assumes a role in your account, the external ID
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production design recommendations
+### How companies organise this
 
-- Multi-account setup with AWS Organizations (dev / staging / prod) and Identity Center for access.
-- One role per workload, named clearly (`<app>-<component>-<env>-role`).
-- Policies in infrastructure as code, reviewed in pull requests, validated by Access Analyzer in CI.
-- Permission boundaries if developers are allowed to create roles themselves.
-- Session names that identify the caller (`RoleSessionName=eval-job-1234`) for audit.
-- Tag everything for ABAC and cost allocation.
+Companies don't put everything into one AWS account. They have separate accounts for development, testing and production, so a mistake in development can't touch customer data. Employees log in once through Identity Center and choose the account they need.
 
-### Security vulnerabilities and prevention
+Roles have names that explain themselves, such as `rag-ingest-prod-role`. Policies are kept in Git like code. When someone wants a new permission, they open a pull request, and a colleague asks "why does it need this?" before it's approved.
 
-| Vulnerability | Prevention |
+A tool called **IAM Access Analyzer** helps in two ways. It shows which permissions a role hasn't used for a long time, so you can remove them. And it can create a policy from what a role really did in the past weeks, which is a good starting point for least privilege.
+
+### The mistakes that cause real incidents
+
+**A temporary administrator role that stays forever.** Someone is under time pressure and attaches `AdministratorAccess` to a Lambda function "only for today". Two years later, it's still there. If you do this in a test account, write down when you'll remove it.
+
+**Keys in places where nobody expects them.** They aren't only in code, but also in notebook outputs, Docker images, screenshots and chat messages. The only complete solution is to have no permanent keys at all.
+
+**An agent with too much power.** An agent's tools run with the permissions of the role behind them. A sentence in the prompt like "never delete anything" is a request to the model. A missing `Delete` permission is a fact. Only the second one is security.
+
+**Trust that's too wide.** If a role's trust policy allows everyone, or a GitHub role doesn't check **which** repository is asking, strangers may be able to use it.
+
+### How to find a permission problem step by step
+
+1. Run `get-caller-identity`, or log its result once in your function. Are you the identity you think you are?
+2. Read the whole error message. It names the action, and often the resource and the reason, for example "no identity-based policy allows" or "explicit deny in a service control policy".
+3. Compare the action in the message with the policy, letter by letter. Streaming answers from Bedrock need `bedrock:InvokeModelWithResponseStream`, which isn't the same as `bedrock:InvokeModel`.
+4. Compare the resource. Is the Region right? Is it the bucket or the files in it?
+5. If everything looks right, look for a Deny outside your role. Topic 2 shows where.
+
+| What you notice | The most likely reason |
 |---|---|
-| Leaked access keys (GitHub, Docker images, notebooks) | No long-term keys; roles and SSO; secret scanning in CI |
-| Over-permissive policies (`*:*`) | Least privilege; Access Analyzer unused-access findings |
-| `iam:PassRole` on `*` | Restrict `PassRole` to specific role ARNs; otherwise a user can hand an admin role to a Lambda they create (privilege escalation) |
-| Wildcard `Principal: "*"` in trust policies | Always name principals; add conditions |
-| Confused deputy | `aws:SourceArn`, `aws:SourceAccount`, external ID |
-| AI agent tool misuse via prompt injection | Agent runtime role scoped to exactly its tools; deny destructive actions explicitly |
-| Root user used daily | MFA, no keys, alerting on root sign-in |
+| Works locally, fails in Lambda | Your own login has more permissions than the role |
+| Works in one Region only | The policy names one Region, or the company forbids the others |
+| Listing files works, reading fails | `/*` is missing at the end of the bucket address |
+| Fails right after a change, then works | The change needed some seconds to spread |
+| The function can't use the role at all | The trust policy is wrong |
 
-### Performance and scalability
-
-- Create SDK clients once and reuse them; credential refresh is handled for you.
-- IAM itself scales with AWS; the scaling concern is **organisational**: thousands of roles need naming, tagging and automation.
-- STS has request quotas; very high-volume `AssumeRole` loops should cache credentials until near expiry.
-
-### Common implementation mistakes
-
-- Attaching `AdministratorAccess` to a Lambda "temporarily" and forgetting.
-- Confusing the ECS **task role** (your code) with the **task execution role** (ECS pulling images and writing logs).
-- Forgetting `/*` on S3 object ARNs: `arn:aws:s3:::bucket` is the bucket (for `ListBucket`); `arn:aws:s3:::bucket/*` is the objects (for `GetObject`).
-- Using IAM users for app end users.
-- Hard-coding the account ID and Region in many policies instead of parameterising them in IaC.
-
-### Troubleshooting table
-
-| Symptom | Likely cause | First check |
-|---|---|---|
-| Works locally, fails in Lambda | Local SSO admin vs narrow Lambda role | Compare `get_caller_identity()` in both |
-| Works in one Region only | SCP Region restriction or resource ARN has a Region | Error message + SCPs |
-| `ListBucket` works but `GetObject` fails | Missing `/*` resource | Policy resource ARNs |
-| Cross-account access fails | Only one side allows it | Both identity and resource policy (Topic 2) |
-| Fails right after deployment, then works | IAM eventual consistency | Add retry with backoff |
-
-### Cost optimisation and fault tolerance
-
-IAM is free and globally resilient. Design for its eventual consistency (retries) and avoid making your app's request path depend on *changing* IAM at runtime.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points to remember**
+**The ideas you should be able to explain in your own words:**
 
-1. IAM answers: who (principal) can do what (action) on which resource (ARN) under which conditions.
-2. Everything is denied by default; explicit Allow grants; explicit Deny always wins.
-3. Roles give temporary credentials through STS; use them for all workloads.
-4. A role = trust policy (who can assume) + permissions policy (what it can do).
-5. Humans use IAM Identity Center; app end users use Cognito, not IAM.
-6. IAM is global and free.
+1. IAM checks each request to AWS and asks who is sending it and whether they may do it.
+2. Everything is forbidden until a policy allows it, and a Deny always wins over an Allow.
+3. An IAM user has permanent keys that can leak. A role gives temporary credentials that expire, so programs should use roles.
+4. A role has a trust policy, which says who may use it, and a permissions policy, which says what it may do.
+5. boto3 finds credentials by itself, so the same code runs on your laptop and in AWS with different identities.
+6. Each part of an AI system should have its own small role, so a problem in one part doesn't spread to the others.
+7. Customers of your application don't belong in IAM.
 
-**Key terminology:** principal, IAM user, group, role, trust policy, permissions policy, managed vs inline policy, STS, AssumeRole, session token, instance profile, task role, execution role, Identity Center, permission set, ARN, condition key, ABAC, least privilege, `iam:PassRole`, confused deputy, external ID.
-
-**Important interview concepts:** user vs role; evaluation logic; least privilege; OIDC federation for CI/CD; troubleshooting `AccessDenied`; confused deputy; `PassRole` privilege escalation.
-
-**One real-world takeaway:** in a RAG or agent system, give every component its own narrowly scoped role so that a compromised or prompt-injected component can't reach beyond its job.
-
-**Common mistakes:** admin policies on workloads, long-term keys in code, missing `/*` on S3 ARNs, confusing task role and execution role, forgetting inference profile ARNs for Bedrock.
-
-**Production considerations:** IaC-managed policies, Access Analyzer in CI, permission boundaries, tagging, multi-account with SCPs, CloudTrail for audit.
+**What a real AI Engineer takes away:** when you design an AI system, write down for each part what it must read, write and call. That list is your IAM policy. Never rely on the prompt to stop a model from doing something its role allows.
 
 **Next topic:** [Topic 2: Identity-Based vs Resource-Based Policies](02-iam-policy-types.md)
 

@@ -6,331 +6,287 @@
 
 ## PART A: Topic Overview
 
-### 1. What is Amazon VPC?
+### What a VPC is, explained from scratch
 
-**Amazon Virtual Private Cloud (VPC)** is your own logically isolated private network inside AWS. You choose its IP address range, split it into **subnets**, and control how traffic flows in, out and between them with **route tables**, **gateways**, **security groups** and **network ACLs**.
+At home, your laptop, phone and printer are in one network. They can talk to each other, and a stranger on the internet can't simply open your printer. Your router stands between your network and the internet.
 
-Analogy: a gated residential society.
+A **VPC** (Virtual Private Cloud) is the same kind of private network, but inside AWS. You decide which addresses it uses, how it's divided, and which connections to the outside exist. Servers, containers and databases that you put in it can talk to each other. Other AWS customers can't see them.
 
-| Gated society | VPC |
-|---|---|
-| The whole society with its boundary wall | VPC (e.g. `10.0.0.0/16`) |
-| Blocks/towers | Subnets (each in one AZ) |
-| Main gate to the public road | Internet gateway |
-| A one-way exit: residents can go out, strangers can't come in | NAT gateway |
-| Signboards telling you which road leads where | Route tables |
-| Security guard at each flat's door | Security groups (stateful) |
-| Guard at each block's entrance checking a list both ways | Network ACLs (stateless) |
-| A private tunnel straight to the shopping mall | VPC endpoints (private access to AWS services) |
-| A bridge to the neighbouring society | VPC peering / Transit Gateway |
+There's no real cable or router that belongs to you. It's all software. You create a network with a few clicks or a file, and AWS makes it behave like a real one.
 
-### 2. Why is VPC important for an AI engineer?
+### Why an AI Engineer can't avoid it
 
-- Production AI services (ECS tasks, EC2 GPU servers, OpenSearch, Aurora pgvector, SageMaker endpoints) run **inside VPCs**.
-- Enterprises require that prompts and documents **don't traverse the public internet**: you call Bedrock, S3 and Secrets Manager through **VPC endpoints (AWS PrivateLink)**.
-- Lambda functions that query a vector DB in a VPC must be **attached to the VPC**, and then need a path (endpoint or NAT) to reach Bedrock.
-- **NAT gateway** charges are one of the most common surprise costs in AI pipelines that pull large data through private subnets.
-- "Why can't my Lambda reach Bedrock?" is a networking interview classic.
+For your first experiments, you don't need a VPC. A Lambda function calls Bedrock, and it works. The moment you add a database, it changes. Let's look at a very typical story.
 
-### 3. What problem does it solve?
+You have a Lambda function that calls Bedrock. Now it should also search in a PostgreSQL database with embeddings. The database is in a private network, for good reason, because it contains company documents. So you connect the function to this network. The database query works immediately. But suddenly the call to **Bedrock** no longer works. It doesn't return an error. It waits and waits, and then it's aborted because time is up.
 
-| Problem | VPC solution |
-|---|---|
-| Servers exposed directly on the internet | Private subnets with no inbound route from the internet |
-| Need outbound internet (pip install, third-party APIs) from private servers | NAT gateway |
-| Sensitive traffic to AWS services shouldn't use the internet | Gateway and interface VPC endpoints |
-| Separate environments/teams | Separate VPCs, subnets, security groups |
-| Connect to on-premises data centres | Site-to-Site VPN, Direct Connect |
-| Connect many VPCs | Transit Gateway, peering |
-| Audit network traffic | VPC Flow Logs |
+You didn't change a single line of the Bedrock code. The reason is the network: your function is now inside the private network, and this network has no way out to Bedrock.
 
-### 4. Where is it used in real AI applications?
+After this topic, you'll understand this problem and know two solutions. It's one of the most common questions in AWS interviews for AI roles.
 
-- A RAG API on ECS Fargate in private subnets, behind an internet-facing ALB in public subnets.
-- Aurora PostgreSQL with pgvector in isolated subnets with no internet route at all.
-- An interface endpoint for `bedrock-runtime` so model calls stay on the AWS network.
-- A gateway endpoint for S3 so a training job reads terabytes without NAT processing charges.
-- SageMaker Studio in VPC-only mode for regulated data science teams.
+### What companies want to achieve with it
 
-### 5. Why do organisations choose VPC designs carefully?
+**Nobody from outside should reach the database.** The best protection is that there's no way at all from the internet to the database. A password that nobody can try can't be guessed.
 
-Security (network isolation), compliance (private connectivity), cost (NAT and data transfer), and connectivity to corporate networks.
+**Prompts shouldn't travel over the public internet.** Banks and hospitals often require this. With a private connection, a request to Bedrock stays in the AWS network.
 
-### 6. Advantages and limitations
+**A hacked program shouldn't be able to send data anywhere.** If your container has no way to the internet, it can't send documents to a stranger's server, even if it contains malicious code.
 
-| Advantages | Limitations |
-|---|---|
-| Strong isolation, you control IP ranges and routing | Complex: many moving parts to get right |
-| Private access to AWS services via endpoints | NAT gateways and interface endpoints cost money hourly + per GB |
-| Multi-AZ subnets for resilience | CIDR ranges are hard to change later; overlapping CIDRs block peering |
-| Flow logs for visibility | Lambda in a VPC needs extra setup to reach the internet/services |
-| Connects to on-prem networks | Debugging connectivity requires checking several layers |
+### What makes it difficult
 
-### 7. When to choose which networking option
+Networks punish small mistakes in an unpleasant way: you usually don't get a helpful error message, but only a timeout. There are also several places that can block a connection. That's why Part H contains a fixed order for searching.
 
-| Need | Choose |
-|---|---|
-| Private servers need to download packages | NAT gateway (one per AZ in production) |
-| Private access to S3 or DynamoDB | **Gateway endpoint** (free) |
-| Private access to Bedrock, Secrets Manager, ECR, SQS, CloudWatch... | **Interface endpoint** (PrivateLink) |
-| Connect 2-3 VPCs | VPC peering |
-| Connect many VPCs and on-prem | Transit Gateway |
-| Expose your service privately to other accounts | PrivateLink endpoint service (NLB-backed) |
-| Simple experiments | Default VPC |
+And there are costs. The VPC itself is free. But two of its parts, the NAT gateway and the interface endpoints, cost money for every hour that they exist. In small projects, they can be more expensive than the LLM.
 
 ---
 
-## PART B: Important Concepts
+---
 
-### 1. CIDR blocks and IP addressing
+## PART B: Important Concepts, Explained One at a Time
 
-A VPC has an IPv4 **CIDR block** between `/16` (65,536 addresses) and `/28` (16 addresses), usually from private ranges: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. You can add secondary CIDRs and IPv6.
+### 1. Addresses, and what `10.0.0.0/16` means
 
-| CIDR | Addresses | Typical use |
-|---|---|---|
-| `10.0.0.0/16` | 65,536 | A whole VPC |
-| `10.0.1.0/24` | 256 | One subnet |
-| `10.0.1.0/28` | 16 | Tiny subnet |
+Every device in a network has an IP address, for example `10.0.1.25`. When you create a VPC, you decide which addresses it may use. You write this as `10.0.0.0/16`. This notation is called **CIDR**.
 
-AWS reserves **5 IP addresses in every subnet** (first four and the last), so a `/24` gives 251 usable addresses.
+You don't need to calculate in binary. The number after the slash tells you how much of the address is fixed:
 
-Plan CIDRs so VPCs **don't overlap** with each other or your corporate network, or you can't peer/route between them.
+- `/16`: the first two numbers are fixed. All addresses begin with `10.0.`, and there are about 65,000 of them.
+- `/24`: the first three numbers are fixed. All addresses begin with, for example, `10.0.1.`, and there are 256 of them.
+- `/32`: everything is fixed. It's exactly one address.
 
-### 2. Subnets
+So **the larger the number, the smaller the network**. And `0.0.0.0/0` means: any address in the world.
 
-A **subnet** is a range of the VPC's IPs **in exactly one AZ**.
+Choose addresses that start with `10.`, `172.16.` to `172.31.` or `192.168.`. These are reserved for private networks. If your company has several networks, they must not use the same addresses. Two networks with `10.0.0.0/16` can't be connected later, just as two houses with the same address confuse any navigation system. Ask your network team before you choose.
 
-| Subnet type | Route to internet | Typical contents |
-|---|---|---|
-| **Public** | `0.0.0.0/0 → internet gateway` | Load balancers, NAT gateways, bastion (avoid) |
-| **Private** | `0.0.0.0/0 → NAT gateway` (outbound only) | App servers, ECS tasks, Lambda ENIs, GPU instances |
-| **Isolated** (private, no NAT) | None | Databases, vector stores |
+### 2. Subnets: dividing the network
 
-"Public" is purely about the route table, not a checkbox.
+You divide the VPC into smaller parts called **subnets**, for example `10.0.1.0/24` and `10.0.2.0/24`. There are two reasons.
 
-### 3. Route tables
+First, **each subnet is in exactly one Availability Zone**. If your application should run in two zones, you need at least two subnets.
 
-Each subnet is associated with one route table. Every route table has a `local` route for the VPC CIDR (all subnets can reach each other). Most specific route wins.
+Second, different subnets can have different rules. One may be reachable from the internet, and another may not.
 
-Public subnet route table:
+A detail for planning: AWS keeps five addresses in each subnet for itself. From 256, you can use 251. Don't make subnets too small. Each container and many Lambda connections need their own address, and when no more are left, new ones can't start.
 
-| Destination | Target |
+### 3. Route tables: the way of a packet
+
+When a server wants to send something, the network must decide where to send it. This is written in the **route table** of its subnet. It's a list with two columns: "for this destination, take this way".
+
+| Destination | Way |
 |---|---|
-| `10.0.0.0/16` | local |
-| `0.0.0.0/0` | `igw-...` |
+| `10.0.0.0/16` | local (stays in the VPC) |
+| `0.0.0.0/0` | internet gateway |
 
-Private subnet route table:
+Read it like this: "Addresses that start with 10.0 are here in our network. For everything else, use the internet gateway." If several lines fit, the most precise one wins.
 
-| Destination | Target |
-|---|---|
-| `10.0.0.0/16` | local |
-| `0.0.0.0/0` | `nat-...` (in the same AZ) |
-| S3 prefix list `pl-...` | `vpce-...` (gateway endpoint) |
+The first line is always there. So by default, all subnets of a VPC can reach each other.
 
-### 4. Gateways
+### 4. Public and private: only one line is different
 
-| Component | Purpose | Cost |
-|---|---|---|
-| **Internet gateway (IGW)** | Two-way internet access for resources with public IPs | Free (data transfer charges apply) |
-| **NAT gateway** | Outbound-only IPv4 internet for private subnets; lives in a public subnet, zonal | **Hourly + per GB processed** |
-| **Egress-only internet gateway** | Outbound-only for IPv6 | Free |
-| **Virtual private gateway / Transit Gateway** | VPN / multi-VPC connectivity | Hourly + data |
+You often hear "put the database in a private subnet". You might look for a switch called "private". It doesn't exist. The difference is only in the route table:
 
-Production pattern: **one NAT gateway per AZ**, with each private subnet routing to the NAT in its own AZ, so an AZ failure doesn't cut off the others (and to avoid cross-AZ data charges). (AWS also offers a Regional NAT gateway option that spans AZs; check current docs when designing.)
+**A public subnet** has a route to the **internet gateway**. This is the connection between your VPC and the internet, in both directions. Load balancers belong here.
 
-### 5. VPC endpoints
+**A private subnet** has no such route. Nobody from the internet can reach a server there directly. Your application servers and containers belong here.
 
-| | Gateway endpoint | Interface endpoint (PrivateLink) |
-|---|---|---|
-| Services | **S3 and DynamoDB only** | Most AWS services: `bedrock-runtime`, `bedrock-agent-runtime`, `secretsmanager`, `ecr.api`, `ecr.dkr`, `logs`, `sqs`, `sts`, `kms`, `ssm`, ... |
-| How | Route table entry to a prefix list | ENIs with private IPs in your subnets; private DNS overrides the public hostname |
-| Cost | **Free** | Hourly per AZ + per GB |
-| Security | Endpoint policy | Endpoint policy + security group |
+**An isolated subnet** has no way to the internet at all, not even outwards. Databases belong here.
 
-Endpoint policies can restrict which resources are reachable (e.g. only your buckets), which helps prevent data exfiltration.
+### 5. NAT gateway: out yes, in no
 
-### 6. Security groups vs network ACLs
+Your container in a private subnet needs to download a Python package or call an external API. It should be able to reach the outside, but nobody should reach it.
 
-| | Security group | Network ACL |
-|---|---|---|
-| Level | ENI/instance | Subnet |
-| Stateful? | **Yes** (return traffic auto-allowed) | **No** (must allow return traffic, ephemeral ports 1024-65535) |
-| Rules | Allow only | Allow and deny, numbered, evaluated in order |
-| Default | Inbound: none (except from same SG in the default SG); outbound: all | Default NACL allows all |
-| Typical use | Primary control | Coarse subnet-level blocks (e.g. deny a malicious IP range) |
+This is what a **NAT gateway** does. It's in the public subnet. Your container sends its request to it, and it forwards it with its own public address. When the answer comes, it knows who asked and passes it on. A stranger who wants to start a connection from outside has no chance.
 
-Details in [Topic 7](07-security-groups.md).
+Two things matter in practice:
 
-### 7. Connectivity options
+**It costs money, all the time.** You pay for each hour and additionally for each gigabyte that passes through. For a learning project, delete it immediately after the exercise.
 
-| Option | Use |
-|---|---|
-| **VPC peering** | Private routing between two VPCs (same or different account/Region); not transitive |
-| **Transit Gateway** | Hub-and-spoke for many VPCs and on-prem; transitive |
-| **Site-to-Site VPN** | Encrypted tunnel to on-prem over the internet |
-| **Direct Connect** | Dedicated private line to AWS |
-| **PrivateLink endpoint service** | Publish your service (behind NLB) to consumers in other VPCs without exposing networks |
-| **VPC Lattice** | Service-to-service connectivity and auth across VPCs/accounts at the application layer |
+**It's normally in one zone.** If this zone fails, all others that use it also lose their connection. In production, companies therefore place one in each zone. AWS now also offers a regional variant that covers several zones by itself.
 
-### 8. DNS
+### 6. VPC endpoints: a private way to AWS services
 
-VPCs have the Amazon-provided DNS resolver (at VPC base + 2). Enable **DNS hostnames** and **DNS resolution** for interface endpoint private DNS to work. Route 53 private hosted zones give internal names (e.g. `llm.internal`).
+Here's a fact that surprises many: **Bedrock, S3 and Secrets Manager aren't in your VPC.** They have public addresses. From the point of view of your private subnet, Bedrock is "outside", like any website.
 
-### 9. VPC Flow Logs
+You could go there through the NAT gateway. But there's a better way: a **VPC endpoint**, a private connection directly from your network to a particular AWS service. There are two kinds.
 
-Capture metadata about IP traffic (source, destination, port, accept/reject) at VPC, subnet or ENI level into CloudWatch Logs or S3. Essential for debugging "connection timed out" and for security forensics. They don't capture packet contents.
+**The gateway endpoint** exists only for S3 and DynamoDB. It's an entry in the route table: "S3 is this way." **It's free.** There's almost no reason not to have it.
 
-### 10. Lambda and VPCs
+**The interface endpoint** exists for most other services: Bedrock, Secrets Manager, SQS, CloudWatch Logs, ECR and many more. AWS places a network connection with a private address in your subnet. Your code still calls the normal Bedrock address, but the name now leads to this private address. You don't need to change your code. It costs money per hour, per zone and per gigabyte.
 
-- By default, Lambda runs in an AWS-managed VPC with internet access and can call Bedrock directly.
-- When you attach Lambda to **your** VPC (to reach RDS/OpenSearch in private subnets), it gets ENIs in your subnets and **loses default internet access**. It then needs a **NAT gateway** or **VPC endpoints** to reach Bedrock, S3, Secrets Manager, etc.
-- Lambda never gets a public IP, so putting it in a public subnet doesn't give internet access.
+An endpoint can have its own policy. With it, you can say, for example: "Through this connection, only buckets of our company can be reached." This prevents a hacked program from copying documents to a stranger's bucket.
 
-### 11. Quotas (defaults)
+### 7. Why your Lambda function suddenly can't reach Bedrock
 
-| Item | Default |
-|---|---|
-| VPCs per Region | 5 (adjustable) |
-| Subnets per VPC | 200 |
-| Route tables per VPC | 200 |
-| Security groups per VPC | 2,500 |
-| Interface endpoints per VPC | 50 (adjustable) |
-| NAT gateways per AZ | 5 |
+Now you can solve the riddle from Part A.
 
-### 12. Cost implications
+**Without a VPC**, a Lambda function runs in a network that belongs to AWS. From there, it can reach the internet and all public AWS addresses. That's why Bedrock worked.
 
-| Item | Cost |
-|---|---|
-| VPC, subnets, route tables, IGW, security groups, NACLs | Free |
-| NAT gateway | Hourly per gateway + per GB processed |
-| Interface endpoints | Hourly per AZ + per GB |
-| Gateway endpoints | Free |
-| Public IPv4 addresses | Hourly per address |
-| Cross-AZ traffic | Per GB |
-| Flow logs | Log ingestion/storage |
+**With a VPC**, it gets a connection in your private subnet. From now on, the route table of this subnet applies. It says how to get to the database, but not how to get to Bedrock. The packets have no way, and the function waits until it's aborted.
 
-**Big lesson:** private subnets pulling large data from S3 through a NAT gateway pay NAT processing on every GB. A free S3 gateway endpoint removes that.
+There are two solutions:
+
+1. An interface endpoint for `bedrock-runtime`. The traffic stays private.
+2. A NAT gateway. The function can then reach everything on the internet.
+
+Many people first try a third one: they put the function into the **public** subnet. That doesn't work, because a Lambda function never gets a public address there. This is a popular trick question in interviews.
+
+And the best question at the end: does the function need the VPC at all? If it only uses S3, DynamoDB and Bedrock, leave it out. That's faster, cheaper and simpler.
+
+### 8. DNS: from the name to the address
+
+Your code calls `bedrock-runtime.ap-south-1.amazonaws.com`. The network must first translate this name into an address. For an interface endpoint, it has to return the **private** address.
+
+For this, three settings must be right: "DNS resolution" and "DNS hostnames" must be switched on in the VPC, and "private DNS" must be active on the endpoint. If one is missing, your code gets the public address and ends in a timeout, although the endpoint exists and looks right. Remember this when everything else seems correct.
+
+### 9. Two kinds of protection: security groups and network ACLs
+
+Even if there's a way, a connection can be forbidden. There are two controls:
+
+A **security group** sits directly on a server, a container or a database, and says who may connect. It remembers connections: if a request was allowed in, the answer may go out automatically. You'll work with it every day, and the whole of Topic 7 is about it.
+
+A **network ACL** applies to an entire subnet. It can also forbid, for example a certain address range. But it doesn't remember anything, so you must allow the answers separately. By default, it allows everything, and most teams leave it that way.
+
+### 10. Connecting networks with each other
+
+You'll read these names in architecture diagrams, so you should know what they mean:
+
+**VPC peering** connects two VPCs directly. If A is connected with B, and B with C, then A still can't reach C. **Transit Gateway** is a central hub for many networks. **Site-to-Site VPN** connects your office with AWS through an encrypted tunnel over the internet. **Direct Connect** is a private line between them. **PrivateLink** makes a single service from one network available in another, without connecting the networks completely.
+
+As an AI Engineer, you'll rarely set these up. But you'll need to know why an internal chatbot is reachable only through the company's network.
+
+### 11. Flow Logs: seeing what the network does
+
+**VPC Flow Logs** record which connections were attempted: from which address, to which address, on which port, and whether they were accepted or rejected. The content isn't recorded.
+
+If a connection fails and you see `REJECT`, a security group or a network ACL has blocked it. If you see `ACCEPT` and it still doesn't work, the network is probably fine, and you should look at the application. If you see nothing, the packet perhaps never got there.
+
+### 12. The bill
+
+The VPC, subnets, route tables, internet gateway, security groups and gateway endpoints are free. You pay for:
+
+- NAT gateways, per hour and per gigabyte
+- Interface endpoints, per hour, per zone and per gigabyte
+- Public IPv4 addresses, per hour
+- Traffic between zones, per gigabyte
+
+Here's a real pattern of an unpleasant surprise. A process in a private subnet reads 5 TB of training data from S3 each night. Nobody thought about the way. The data passes through the NAT gateway, and each gigabyte is charged. A gateway endpoint for S3 takes two minutes to create and reduces these costs to zero.
+
+---
 
 ---
 
 ## PART C: Visual Learning
 
-> Official AWS diagrams are linked; diagrams here are Mermaid.
+> These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
 
-### Diagram 1: A production VPC across two AZs
+### Diagram 1: A typical network for an AI application
 
 ```mermaid
 flowchart TB
-    INET["Internet"] --> IGW["Internet gateway"]
-    subgraph VPC["VPC 10.0.0.0/16 (ap-south-1)"]
-        subgraph AZA["AZ a"]
-            PUBA["Public subnet 10.0.0.0/24<br/>ALB node, NAT gateway A"]
-            PRIA["Private subnet 10.0.10.0/24<br/>ECS tasks / EC2"]
-            DBA["Isolated subnet 10.0.20.0/24<br/>Aurora / OpenSearch"]
+    INET["Internet"] <--> IGW["Internet gateway"]
+    subgraph VPC["VPC 10.0.0.0/16"]
+        subgraph AZA["Zone a"]
+            PUBA["Public subnet<br/>load balancer, NAT gateway"]
+            PRIA["Private subnet<br/>application containers"]
+            DBA["Isolated subnet<br/>database"]
         end
-        subgraph AZB["AZ b"]
-            PUBB["Public subnet 10.0.1.0/24<br/>ALB node, NAT gateway B"]
-            PRIB["Private subnet 10.0.11.0/24<br/>ECS tasks / EC2"]
-            DBB["Isolated subnet 10.0.21.0/24<br/>Aurora / OpenSearch"]
+        subgraph AZB["Zone b"]
+            PUBB["Public subnet<br/>load balancer, NAT gateway"]
+            PRIB["Private subnet<br/>application containers"]
+            DBB["Isolated subnet<br/>copy of the database"]
         end
-        S3EP["S3 gateway endpoint"]
-        BREP["Interface endpoint: bedrock-runtime"]
+        EP["Endpoints<br/>for S3 and Bedrock"]
     end
-    IGW --> PUBA
-    IGW --> PUBB
+    IGW <--> PUBA
+    IGW <--> PUBB
     PUBA --> PRIA
     PUBB --> PRIB
-    PRIA -->|"0.0.0.0/0"| PUBA
-    PRIB -->|"0.0.0.0/0"| PUBB
     PRIA --> DBA
     PRIB --> DBB
-    PRIA --> S3EP
-    PRIA --> BREP
+    PRIA --> EP
+    PRIB --> EP
 ```
 
-Official example with AWS's diagram and route tables: [VPC with servers in private subnets and NAT](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html)
+Official example with AWS's own diagram: [VPC with servers in private subnets and NAT](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html)
 
-**Explanation:**
+**How to read it:** go from top to bottom, and with each level, it gets harder to reach. The internet reaches only the load balancer. The load balancer reaches the containers. Only the containers reach the database. The right side is the same again in a second zone.
 
-- **Internet gateway:** the VPC's door to the internet; only subnets whose route table points `0.0.0.0/0` to it are public.
-- **Public subnets:** hold the ALB nodes and one NAT gateway per AZ.
-- **Private subnets:** app servers/tasks; their default route goes to the NAT gateway **in the same AZ** for outbound-only internet.
-- **Isolated subnets:** databases with no internet route at all.
-- **Endpoints:** S3 traffic goes through the free gateway endpoint; Bedrock calls go through an interface endpoint, never touching the internet.
-
-### Diagram 2: How a private Lambda reaches Bedrock
+### Diagram 2: Lambda in a VPC
 
 ```mermaid
 flowchart LR
-    L["Lambda attached to VPC<br/>(ENI in private subnet)"] --> OS["OpenSearch<br/>(same VPC)"]
-    L -->|"bedrock-runtime.ap-south-1.amazonaws.com<br/>resolves to private IPs"| EP["Interface endpoint<br/>(ENIs in private subnets)"]
-    EP --> BR["Amazon Bedrock"]
-    L -.without endpoint or NAT: timeout.-> X["Internet"]
+    L["Lambda function<br/>in the private subnet"] -->|"works"| DB["Database<br/>in the same VPC"]
+    L -->|"works"| EP["Interface endpoint"]
+    EP --> BR["Bedrock"]
+    L -.->|"without endpoint and NAT:<br/>timeout"| X["Public address of Bedrock"]
 ```
 
 Official reference: [Access Amazon Bedrock using an interface VPC endpoint](https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html)
 
-### Diagram 3: Gateway vs interface endpoints
+**How to read it:** both ways lead to the same Bedrock. The lower one has no route in this network, so the packets go nowhere.
 
-Official overview: [AWS PrivateLink and VPC endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html) and [Gateway endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html). The comparison table in Part B section 5 summarises them.
+### Diagram 3: Which way for which destination?
+
+```mermaid
+flowchart TB
+    Q{"Where does your program<br/>need to go?"}
+    Q -->|"S3 or DynamoDB"| G["Gateway endpoint<br/>free"]
+    Q -->|"Bedrock, Secrets Manager,<br/>ECR, CloudWatch"| I["Interface endpoint<br/>paid per hour"]
+    Q -->|"another company's API"| N["NAT gateway<br/>paid per hour and GB"]
+    Q -->|"another server in the VPC"| L["nothing needed"]
+```
+
+Official overview: [AWS PrivateLink and VPC endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html) and [Gateway endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html)
+
+**How to read it:** make a list of everything your program calls and answer the question for each entry. The result is your network design.
+
+---
 
 ---
 
 ## PART D: AI Engineering Use Case
 
-### Business problem
+### The business problem
 
-A bank's RAG assistant must ensure that **no prompt, document chunk or model response travels over the public internet**, and the vector database must not be reachable from the internet at all.
+A bank is building an assistant for its employees. The security department has two rules. No question, no document and no answer may travel over the public internet. And the database with the embeddings must not be reachable from the internet in any way.
 
-### Services involved
-
-VPC (public, private, isolated subnets in 3 AZs), ALB, ECS Fargate (FastAPI + LangGraph), Aurora PostgreSQL with pgvector, interface endpoints (`bedrock-runtime`, `secretsmanager`, `ecr.api`, `ecr.dkr`, `logs`, `sts`), S3 gateway endpoint, VPC Flow Logs.
-
-### Architecture
+### The design
 
 ```mermaid
 flowchart TB
-    U["Employees (corporate network)"] -->|"Direct Connect / VPN"| ALB["Internal ALB<br/>(private subnets)"]
-    ALB --> ECS["ECS Fargate tasks<br/>FastAPI + LangGraph<br/>(private subnets, 3 AZs)"]
-    ECS -->|"5432"| AUR["Aurora PostgreSQL + pgvector<br/>(isolated subnets)"]
-    ECS --> EPB["VPCE: bedrock-runtime"]
-    ECS --> EPS["VPCE: secretsmanager"]
-    ECS --> EPL["VPCE: logs"]
-    ECS --> GW3["Gateway endpoint: S3"]
-    TASKPULL["ECS pulls images"] --> EPE["VPCE: ecr.api + ecr.dkr (+ S3 gateway for layers)"]
-    FL["VPC Flow Logs -> S3"]
+    U["Employees in the bank's network"] -->|"private line"| ALB["Internal load balancer"]
+    ALB --> ECS["Containers with FastAPI and LangGraph<br/>private subnets in 3 zones"]
+    ECS --> AUR["Aurora PostgreSQL with pgvector<br/>isolated subnets"]
+    ECS --> E1["Endpoint: Bedrock"]
+    ECS --> E2["Endpoint: Secrets Manager"]
+    ECS --> E3["Endpoint: CloudWatch Logs"]
+    ECS --> E4["Endpoints: ECR"]
+    ECS --> E5["Gateway endpoint: S3"]
 ```
 
-### Flow
+### Building it, decision by decision
 
-1. An employee's browser reaches the internal ALB over the corporate connection.
-2. The ALB forwards to a Fargate task in a private subnet.
-3. The task reads the DB password from Secrets Manager through the interface endpoint.
-4. It embeds the question via Bedrock through the `bedrock-runtime` endpoint, queries pgvector in Aurora, and calls the LLM through the same endpoint.
-5. Logs go to CloudWatch through the `logs` endpoint.
-6. There is **no NAT gateway**: nothing in the VPC can reach the internet.
+**First: does the network need internet access at all?** The team lists everything the application calls: Bedrock, S3, Secrets Manager, CloudWatch and ECR for the container images. Everything is AWS. No external API is needed. So they leave out the internet gateway and the NAT gateway. A network without an exit is easier to defend than one with a guarded exit.
 
-### Why designed this way
+**Second: which endpoints?** One for each service on the list. This is where the typical mistake happens. They remember Bedrock and S3, because these appear in the code. They forget the services that the **container platform** needs. The first start fails with an error message about downloading the image. They need two endpoints for ECR, and the one for S3, because ECR stores the parts of the images there. Then the container starts, but there are no logs, because the endpoint for CloudWatch Logs is missing.
 
-- Interface endpoints keep AWS API traffic on the AWS network; endpoint policies limit which resources can be used (e.g. only approved model ARNs, only company buckets).
-- Isolated subnets make the database unreachable from outside.
-- No NAT means no path for data exfiltration to arbitrary internet hosts (and no NAT cost).
+**Third: how many zones?** Three for the containers. So the interface endpoints must also be in all three. If they were only in zone a and this zone failed, the containers in b and c would still be running but couldn't reach Bedrock.
 
-### Failure handling
+**Fourth: who may talk to whom?** The database accepts connections only from the containers. The endpoints accept connections on port 443, also only from the containers. The endpoint for S3 gets a policy that allows only the bank's buckets.
 
-| Failure | Effect / mitigation |
-|---|---|
-| Missing ECR endpoints | Tasks fail to start with image pull errors: add `ecr.api`, `ecr.dkr` and S3 gateway endpoint |
-| Endpoint in only one AZ | That AZ failing breaks Bedrock calls from all AZs: deploy endpoints in every AZ used |
-| Private DNS disabled | SDK resolves public IPs and times out: enable private DNS + VPC DNS settings |
-| Security group on endpoint blocks 443 | Timeouts: allow 443 from the tasks' SG |
+### Following one question
 
-### Security and performance
+An employee opens the internal website. The request arrives over the bank's private line at the internal load balancer, which has no public address. It goes to a container in zone b. The container gets the database password through the endpoint for Secrets Manager. It sends the question through the Bedrock endpoint and gets an embedding back. It searches in Aurora for matching passages, and sends them with the question to the LLM, again through the endpoint. The answer goes back the same way. No step used the public internet.
 
-- Endpoint security group: inbound 443 from app SGs only.
-- Endpoint policies restricting actions/resources.
-- Flow logs for audit; GuardDuty for threat detection.
-- Interface endpoints add negligible latency; keep tasks and endpoints in the same AZs.
+### Is it worth the effort?
+
+For this bank, yes. But look at the price: six interface endpoints in three zones make 18 connections that are charged for each hour, whether or not someone asks a question. For a small internal tool without sensitive data, Lambda without a VPC would do the same job for almost nothing. A good engineer builds the secure network when the requirement exists, and not out of habit.
+
+### What can go wrong later
+
+A developer adds a tool that calls a weather API. It works on their laptop. In production, it ends in a timeout. That isn't a bug. The network does exactly what it should. Now a conscious decision is needed: is there a controlled way out for this one address, or does the tool stay out?
+
+---
 
 ---
 
@@ -465,7 +421,7 @@ vpc-lab/
 
 - Use at least 2 AZs (3 for production).
 - Size subnets generously: EKS pods and Lambda ENIs consume IPs.
-- Reserve non-overlapping CIDRs per environment (e.g. dev `10.10.0.0/16`, prod `10.20.0.0/16`).
+- Reserve non-overlapping address ranges (CIDRs) per environment (for example dev `10.10.0.0/16`, prod `10.20.0.0/16`).
 
 ### 8. Security best practices
 
@@ -473,7 +429,7 @@ vpc-lab/
 2. Databases and vector stores in isolated subnets.
 3. VPC endpoints with restrictive endpoint policies for sensitive services.
 4. Flow logs on; GuardDuty on.
-5. Security groups referencing each other instead of CIDRs.
+5. Security groups referencing each other instead of address ranges (CIDRs).
 6. No `0.0.0.0/0` inbound except on public load balancers (ports 80/443).
 
 ### 9. Common errors
@@ -485,7 +441,7 @@ vpc-lab/
 | Private instance can't `pip install` | No NAT gateway | Add NAT (per AZ) or use a package mirror/CodeArtifact |
 | Interface endpoint not used | Private DNS off or VPC DNS attributes disabled | Enable both |
 | `DependencyViolation` deleting VPC | ENIs, endpoints, gateways still exist | Delete dependents first (Lambda ENIs can take time to release) |
-| Peering doesn't work | Overlapping CIDRs, missing routes in both VPCs, SGs | Non-overlapping CIDRs; routes both ways |
+| Peering doesn't work | Overlapping address ranges (CIDRs), missing routes in both VPCs, SGs | Non-overlapping address ranges (CIDRs); routes both ways |
 
 ### 10. Debugging techniques
 
@@ -508,7 +464,7 @@ Console: **VPC** → select `rag-lab` → **Delete VPC** (it deletes subnets, ro
 |---|---|
 | Default VPC, public subnets | Custom VPC, 3 AZs, public/private/isolated tiers |
 | No NAT, no endpoints | NAT per AZ (if internet needed) + endpoints for AWS services |
-| Manual console setup | IaC (CDK/Terraform), CIDR plan, flow logs, Reachability Analyzer in reviews |
+| Manual console setup | infrastructure as code (CDK/Terraform), CIDR plan, flow logs, Reachability Analyzer in reviews |
 
 ---
 
@@ -598,68 +554,62 @@ Security group references allow traffic from any resource with that SG regardles
 
 ## PART H: Production Notes and Troubleshooting
 
-### Production recommendations
+### What to do in real projects
 
-- Standard 3-tier subnet layout across 3 AZs.
-- CIDR plan across all accounts and on-prem to avoid overlaps.
-- Endpoints for AWS services used by private workloads; centralise interface endpoints in a shared VPC for large orgs.
-- NAT per AZ only where internet egress is needed; consider egress filtering (AWS Network Firewall, proxies).
-- Flow logs to S3 with lifecycle; Reachability Analyzer in change reviews.
+**Use the same basic structure each time:** public subnets for load balancers, private ones for applications, isolated ones for databases, spread over two or three zones.
 
-### Security vulnerabilities and prevention
+**Write down which network uses which addresses.** Do it before you create the second VPC.
 
-| Risk | Prevention |
+**Always create the gateway endpoint for S3.** It costs nothing.
+
+**Describe the network as code.** Nobody can reliably rebuild 40 clicks, and a review in a pull request finds the wrong route.
+
+**Never build in the default VPC in production.** AWS creates one in each Region, and all its subnets are public. It's meant for trying things out.
+
+### The fixed order for "connection timed out"
+
+Don't guess. Follow the packet from the start to the destination:
+
+1. **Is the name right?** Which address does it lead to, a private or a public one? For an endpoint, it must be private.
+2. **Is there a way?** Look at the route table of the subnet from which you're calling.
+3. **May it leave?** Look at the outbound rules of the caller's security group.
+4. **May it enter?** Look at the inbound rules of the destination's security group. This is the most common cause.
+5. **Is there a network ACL** that someone changed?
+6. **Is the program listening at all**, and on the right port?
+
+The **VPC Reachability Analyzer** does a large part of this for you. You enter the start and destination, and it tells you which part blocks the connection.
+
+Also remember the difference between errors. A **timeout** almost always means a network problem: nobody answered. **Connection refused** means that the packet arrived, but no program is listening on this port. **AccessDenied** means that the network is perfectly fine, and that you should look at IAM.
+
+### Situations you'll meet
+
+| What you notice | The most likely reason |
 |---|---|
-| Workloads exposed publicly | Private subnets; only ALBs public |
-| Data exfiltration via internet egress | No NAT or filtered egress; endpoint policies |
-| Lateral movement | SG-to-SG rules, segmentation, separate VPCs/accounts |
-| Untracked traffic | Flow logs, GuardDuty |
+| Lambda reaches the database but not Bedrock | No endpoint and no NAT gateway |
+| Works in one zone, not in another | The endpoint or NAT gateway is missing in that zone |
+| A container can't download its image | Endpoints for ECR (two) or the one for S3 are missing |
+| The endpoint exists, but there's still a timeout | Private DNS is off, or port 443 is closed on the endpoint |
+| New containers don't start, "no free IP addresses" | The subnet is too small |
+| The NAT gateway is the largest item on the bill | Traffic to S3 or ECR passes through it. Create endpoints |
+| Two VPCs can't be connected | Their address ranges overlap |
 
-### Performance and scalability
-
-- Plan IP space for scaling (EKS pods, Lambda ENIs).
-- Keep chatty services in the same AZ when possible.
-- NAT gateways scale automatically up to high bandwidth; for extreme throughput, distribute across AZs.
-
-### Common mistakes
-
-Overlapping CIDRs; single NAT gateway for all AZs; forgetting endpoints for ECR/logs in no-NAT VPCs; disabling VPC DNS; tiny subnets that run out of IPs.
-
-### Troubleshooting table
-
-| Symptom | Likely cause |
-|---|---|
-| Timeout to AWS API from private subnet | No NAT/endpoint, endpoint SG, private DNS |
-| Timeout between services | Security group or NACL |
-| Works in one AZ only | Endpoint/NAT/subnet missing in other AZ |
-| High NAT bill | S3/ECR traffic via NAT: add gateway/interface endpoints |
-
-### Cost optimisation and fault tolerance
-
-Gateway endpoints for S3/DynamoDB, right number of interface endpoints, NAT per AZ for resilience (accept the cost) or none if no internet is needed.
+---
 
 ---
 
 ## PART I: Quick Revision
 
-**Important points**
+**The ideas you should be able to explain in your own words:**
 
-1. A VPC is your isolated network; subnets live in one AZ.
-2. Public/private is decided by the route table (IGW vs NAT vs none).
-3. NAT = outbound-only internet for private subnets; costs per hour + per GB.
-4. Gateway endpoints (S3, DynamoDB) are free; interface endpoints (Bedrock, Secrets Manager, ECR...) cost per hour per AZ.
-5. Security groups are stateful (instance level); NACLs are stateless (subnet level).
-6. Lambda in a VPC needs NAT or endpoints to reach AWS services.
+1. A VPC is your private network in AWS. You divide it into subnets, and each is in exactly one zone.
+2. Whether a subnet is public or private depends only on whether its route table leads to the internet gateway.
+3. A NAT gateway lets private servers go out to the internet, without anyone being able to come in. It costs money every hour.
+4. Bedrock and S3 aren't inside your VPC. Endpoints create a private way to them. For S3 and DynamoDB, it's free.
+5. A Lambda function in a VPC loses its normal way to the internet and therefore to Bedrock.
+6. A timeout points to the network. `AccessDenied` points to IAM.
+7. If your program doesn't need anything from a private network, leave the VPC out.
 
-**Key terminology:** CIDR, subnet, route table, IGW, NAT gateway, egress-only IGW, VPC endpoint, PrivateLink, endpoint policy, security group, NACL, peering, Transit Gateway, Direct Connect, Flow Logs, Reachability Analyzer.
-
-**Interview concepts:** public vs private subnets; Lambda-in-VPC connectivity; endpoint types; connection troubleshooting; NAT cost.
-
-**Real-world takeaway:** regulated AI apps keep model and data traffic private with interface endpoints and isolated subnets, and often have no internet egress at all.
-
-**Common mistakes:** single NAT, overlapping CIDRs, missing ECR/logs endpoints, DNS settings off.
-
-**Production considerations:** 3-AZ tiered design, CIDR planning, endpoints, flow logs, IaC.
+**What a real AI Engineer takes away:** make a list of everything your program calls, including the services that start it and write its logs. For each entry, you need a way. This list prevents most network problems before they appear.
 
 **Next topic:** [Topic 7: AWS Security Groups](07-security-groups.md)
 
