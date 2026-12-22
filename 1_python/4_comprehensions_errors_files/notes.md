@@ -18,6 +18,24 @@ Type every example into a scratch file and run it yourself. Reading code is not 
 
 ---
 
+## The big picture
+
+So far, your data was written directly in the program, and everything went well. In reality, data comes from files and services, and things go wrong all the time: a file is missing, a line is broken, a model answers with half a JSON object. This lesson makes your programs ready for that.
+
+```mermaid
+flowchart LR
+    F["questions.jsonl<br/>(Part C and D)"] --> R["read line by line"]
+    R --> T{"Is the line<br/>valid? (Part B)"}
+    T -->|"no"| L["note the error,<br/>go on with the next"]
+    T -->|"yes"| C["clean and filter<br/>(Part A)"]
+    C --> S["report.json<br/>(Part D)"]
+    L --> S
+```
+
+You'll build exactly this pipeline in the worked example at the end. Most programs for preparing data for a RAG system or for an evaluation have the same shape.
+
+---
+
 # Part A: Comprehensions
 
 ## A1. The problem comprehensions solve
@@ -354,6 +372,18 @@ except (ValueError, TypeError):
 ```
 
 ## B8. else and finally
+
+```mermaid
+flowchart TD
+    T["try: run this"] --> Q{"Error?"}
+    Q -->|"no"| E["else"]
+    Q -->|"yes, and it matches"| X["except"]
+    Q -->|"yes, but nothing matches"| U["not handled here"]
+    E --> F["finally: always runs<br/>(after it, an unhandled error<br/>goes to the caller)"]
+    X --> F
+    U --> F
+```
+
 
 ```python
 try:
@@ -902,7 +932,45 @@ Things to notice: `sum()` on a list of booleans counts the `True`s; `zip` pairs 
 - Mixing up `json.load` (file) and `json.loads` (string).
 - Trusting LLM output to be valid JSON.
 
-## Interview questions on this lesson
+## Interview questions with full answers
+
+**Question 1: Your program processes 10,000 documents overnight, and one of them is broken. How do you design it?**
+
+**Answer:** I put the `try` around the processing of **one** document, inside the loop. If there's an error, I log the ID of the document and the reason, add it to a list of failures, and go on. At the end, I report how many worked and how many didn't, and the program can be started again for the failed ones only.
+
+**Why it matters:** If the `try` is around the whole loop, one broken document stops the other 9,999. If I catch errors and say nothing, documents are missing from the search index and nobody knows about it.
+
+**Follow-up:** Do you catch every kind of error there?
+
+**Answer:** Only the ones that have to do with the document, such as `ValueError` or `UnicodeDecodeError`. If the password for the database is wrong, every document will fail, so the program should stop at once. A limit such as "stop if more than 5 percent fail" helps as well.
+
+---
+
+**Question 2: What's the difference between `except Exception` and a bare `except:`?**
+
+**Answer:** A bare `except:` catches everything, including `KeyboardInterrupt` (Ctrl+C) and `SystemExit`. So you may not even be able to stop the program. `except Exception` leaves those two alone, but it's still very broad. It's best to name the specific errors that I expect and can handle.
+
+**Why it matters:** A broad `except` also hides your own mistakes. A typing error in a variable name becomes "document could not be read", and you search in the wrong place for hours.
+
+**Follow-up:** When is `except Exception` acceptable?
+
+**Answer:** At the outermost edge of a program, for example in the main loop of a worker, if the error is logged with its traceback.
+
+---
+
+**Question 3: A 20 GB JSONL file has to be processed. How do you read it?**
+
+**Answer:** Line by line, with `for line in file`. Only one line is in memory at a time. `file.read()` or `json.load` would load everything at once.
+
+**Why it matters:** A server often has less memory than the file needs. The program then slows down or is stopped by the operating system.
+
+**Follow-up:** Why JSONL and not one large JSON file?
+
+**Answer:** In JSONL, every line is complete in itself. I can read it piece by piece, append to it, and a broken line only affects itself. A normal JSON file has to be read to the end before it's valid.
+
+---
+
+## More interview questions, short answers
 
 1. **List comprehension vs a for loop?** Same result; a comprehension is a shorter way to build a new list. Use a loop when the logic is complex or has side effects.
 2. **List comprehension vs generator expression?** `[]` builds the whole list in memory; `()` produces items one at a time, using little memory.
@@ -939,3 +1007,5 @@ Things to notice: `sum()` on a list of booleans counts the `True`s; `zip` pairs 
 8. No, it raises `JSONDecodeError`. JSON requires double quotes: `'{"a": 1}'`.
 
 </details>
+
+**Previous:** [Lesson 3](../3_functions/notes.md) · **Next:** [Lesson 5](../5_oop/notes.md)

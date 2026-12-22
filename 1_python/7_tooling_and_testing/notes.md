@@ -35,6 +35,24 @@ Until now, you've learned the language. This lesson is about the tools that turn
 
 ---
 
+## The big picture
+
+There's a big difference between code that works on your laptop and code that a team can rely on. The five tools in this lesson close that gap. Each one answers a question that somebody will ask you sooner or later:
+
+```mermaid
+flowchart TD
+    C["Your code works<br/>on your laptop"] --> A["Does it run on my computer too?<br/>uv and lock file"]
+    A --> B["What happened last night at 3?<br/>logging"]
+    B --> T["Does it still work after your change?<br/>pytest"]
+    T --> P["What if the model returns nonsense?<br/>Pydantic"]
+    P --> H["What if the service doesn't answer?<br/>httpx with timeout and retry"]
+    H --> R["Code that a team can rely on"]
+```
+
+In interviews for people with some professional experience, it's often this part that decides, and not the knowledge of the newest model.
+
+---
+
 # Part A: Environments and uv
 
 ## A1. Why every project needs its own environment
@@ -641,6 +659,22 @@ A response consists of a **status code**, headers and a body. You should know th
 
 The distinction in the right-hand column is important: for **your** mistakes, repeating is pointless. For **temporary** problems, it makes sense.
 
+```mermaid
+sequenceDiagram
+    participant C as Your code
+    participant S as Model service
+    C->>S: POST /v1/generate<br/>with key and JSON
+    alt everything is fine
+        S-->>C: 200 and the answer
+    else too many requests
+        S-->>C: 429, wait and try again
+    else wrong key
+        S-->>C: 401, don't try again
+    else no answer
+        Note over C: the timeout ends the waiting
+    end
+```
+
 ## E2. The first request
 
 ```python
@@ -853,7 +887,45 @@ Take some time to read it. The key points are:
 - Repeating after a 400 or 401.
 - Using a dataclass for data from outside and assuming that the types are right.
 
-## Interview questions on this lesson
+## Interview questions with full answers
+
+**Question 1: How do you test code that calls an LLM?**
+
+**Answer:** I separate two things. My own logic, such as building prompts, reading answers and handling errors, is tested with pytest and a fake model that gives fixed answers. The quality of the real answers is measured separately, with a set of test questions and a score.
+
+**Why it matters:** Tests with a real model are slow, cost money and give a different result each time. After a while, nobody trusts them any more, and nobody runs them.
+
+**Follow-up:** What do you test with the fake model in particular?
+
+**Answer:** The unpleasant cases: broken JSON, an empty answer, a timeout, a 429 that works the second time. With a real model, I could hardly produce these on purpose.
+
+---
+
+**Question 2: A model is supposed to return JSON, but sometimes it doesn't. What do you do?**
+
+**Answer:** I define the structure as a Pydantic model and pass its schema to the API, if the service supports structured output. I check every answer with `model_validate_json`. If there's an error, I send the message back once or twice so that the model can correct itself. After that, there's a clear error or a fallback.
+
+**Why it matters:** The answer goes into a database or triggers an action. Without a check, wrong data would spread unnoticed.
+
+**Follow-up:** Is an answer correct if Pydantic accepts it?
+
+**Answer:** No. The structure is right, but the content may still be invented. That needs rules of my own, such as comparing totals, and evaluations.
+
+---
+
+**Question 3: Which errors do you repeat when calling an API?**
+
+**Answer:** 429, 500, 502, 503, 504 and network errors, with a waiting time that gets longer, a bit of randomness, and a maximum number of attempts. If the answer contains a `Retry-After` header, I follow it. I don't repeat 400, 401, 403 and 404.
+
+**Why it matters:** The first group is temporary. The second one is a mistake in the request, and that doesn't go away by waiting.
+
+**Follow-up:** Why the randomness?
+
+**Answer:** If a thousand programs fail at the same moment and all wait for exactly two seconds, they'll all come back at the same moment. A random addition (**jitter**) spreads them out.
+
+---
+
+## More interview questions, short answers
 
 1. **Why virtual environments?** So that every project has its own library versions and they don't get in each other's way.
 2. **What's a lock file for?** It records the exact version of every library, including the indirect ones. So everybody, and also the server, gets the same environment.
@@ -888,3 +960,5 @@ Take some time to read it. The key points are:
 7. It proves that no expensive model call happens when nothing was found.
 
 </details>
+
+**Previous:** [Lesson 6](../6_decorators_generators/notes.md) · **Next:** [Lesson 8](../8_async_pandas_project/notes.md)

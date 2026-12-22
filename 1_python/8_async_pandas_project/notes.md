@@ -35,6 +35,24 @@ Async is the part that takes the most getting used to. Pandas is the part that y
 
 ---
 
+## The big picture
+
+This lesson is about the two jobs in which Python spends its time in AI work: **waiting** for models, and **calculating** with a lot of numbers. There's a different tool for each.
+
+```mermaid
+flowchart TD
+    Q{"What is your<br/>program doing?"} -->|"waiting for answers<br/>from the network"| A["async<br/>many requests at the same time"]
+    Q -->|"calculating with vectors"| N["NumPy<br/>whole arrays at once"]
+    Q -->|"analysing tables<br/>and results"| P["Pandas<br/>group, filter, combine"]
+    A --> E["An evaluation of 1,000 questions<br/>in minutes, not hours"]
+    N --> E
+    P --> E
+```
+
+In the mini project at the end, all three work together.
+
+---
+
 # Part A: async and await
 
 ## A1. The problem: waiting costs time
@@ -100,6 +118,22 @@ There's **one** worker that takes care of all the tasks. It's called the **event
 4. The answer to question 4 arrives. The loop continues question 4 at the place where it was paused.
 
 This also explains the most important rule: **it only works if the tasks are really waiting.** If a task has to calculate for a long time, the only worker is busy, and everybody else has to wait.
+
+```mermaid
+sequenceDiagram
+    participant L as Event loop
+    participant A as Question A
+    participant B as Question B
+    L->>A: start
+    A-->>L: await, I'm waiting for the model
+    L->>B: start
+    B-->>L: await, I'm waiting as well
+    Note over L: both are being answered<br/>at the same time
+    L->>B: your answer is here, go on
+    B-->>L: finished
+    L->>A: your answer is here, go on
+    A-->>L: finished
+```
 
 ## A4. The three mistakes that everybody makes
 
@@ -333,6 +367,15 @@ print(matrix.sum(axis=1))    # [ 6. 15.]    along each row
 With embeddings, a table of `(1000, 1024)` means: 1,000 texts, and 1,024 numbers for each. When something doesn't work with vectors, always print the `shape` first. It's almost always the cause.
 
 ## B3. Similarity: the heart of every vector search
+
+```mermaid
+flowchart LR
+    Q["Question"] --> E["Embedding<br/>a list of numbers"]
+    E --> C["Compare with the<br/>vectors of all documents"]
+    D["Documents, already stored<br/>as a table of vectors"] --> C
+    C --> K["Take the k<br/>most similar ones"]
+```
+
 
 How similar are two texts? You turn both into embeddings and measure the angle between them. That's the **cosine similarity**. 1 means the same direction, 0 means they have nothing to do with each other.
 
@@ -619,7 +662,45 @@ Replace `fake_model` with a real one, and you have a tool that teams really use.
 - Throwing out failed requests and then being happy about the good result.
 - Stating a rate without the number of cases.
 
-## Interview questions on this lesson
+## Interview questions with full answers
+
+**Question 1: You have to send 10,000 questions to a model. How do you do it?**
+
+**Answer:** With async: an `AsyncClient`, one coroutine per question, a semaphore that limits the number of simultaneous requests, a time limit, and a retry for temporary errors. I save the results as I go, so that a crash doesn't cost everything.
+
+**Why it matters:** One after the other, with 2 seconds each, takes more than five hours. With 20 at the same time, it's about 17 minutes.
+
+**Follow-up:** How do you choose the number of simultaneous requests?
+
+**Answer:** By the limits of the provider, both for requests and for tokens per minute. I start low and increase it until the first 429 errors appear. If it isn't urgent, I also check whether there's a batch API, which is usually cheaper.
+
+---
+
+**Question 2: Async, threads or processes?**
+
+**Answer:** Async when there's a lot of waiting and the library supports it. Threads when there's waiting but the library blocks, such as boto3. Processes for heavy calculations in pure Python.
+
+**Why it matters:** In the standard version of Python, only one thread at a time runs Python code (the **GIL**). So threads don't speed up calculations, but they do help with waiting, because the lock is released during that time.
+
+**Follow-up:** What happens if a FastAPI route with `async def` calls a blocking function?
+
+**Answer:** The whole server stops for that time, for all users. Either I use an async library, or `asyncio.to_thread`, or I write the route with a normal `def`. FastAPI then runs it in a thread by itself.
+
+---
+
+**Question 3: The new model has 91 percent accuracy, the old one 89. Do you switch?**
+
+**Answer:** Not on the basis of this number alone. I'd ask how many questions there were. With 100 questions, a difference of 2 may be pure chance. Then I look at the results by topic, the questions that got **worse**, the response time and the cost.
+
+**Why it matters:** An average hides a lot. The new model may be better in general and worse in precisely the topic that matters most to the customers.
+
+**Follow-up:** How do you check whether it was chance?
+
+**Answer:** Both models answer the same questions, so I compare them question by question: how often is only the new one right, and how often only the old one? With bootstrapping, I calculate a range for the difference. If it includes 0, I need more questions.
+
+---
+
+## More interview questions, short answers
 
 1. **What does `await` do?** It pauses the current coroutine until the result is there, and lets the event loop take care of others in the meantime.
 2. **async, threads or processes?** Async for a lot of waiting, with many simultaneous connections. Threads for libraries that block. Processes for heavy calculation.
@@ -654,3 +735,5 @@ Replace `fake_model` with a real one, and you have a tool that teams really use.
 7. Out of how many cases? And were the failed requests counted?
 
 </details>
+
+**Previous:** [Lesson 7](../7_tooling_and_testing/notes.md) · **Next:** [the mini project](mini_project.md)

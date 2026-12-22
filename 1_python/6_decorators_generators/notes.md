@@ -28,6 +28,25 @@ Type every example yourself and run it. For decorators, add extra `print` lines 
 
 ---
 
+## The big picture
+
+These four tools have one thing in common: they separate **what your code does** from **everything around it**.
+
+```mermaid
+flowchart LR
+    subgraph around["Everything around it"]
+        D["Decorator<br/>measure time, repeat, cache"]
+        C["Context manager<br/>open and close safely"]
+        T["Type hints<br/>say what goes in and out"]
+        G["Generator<br/>deliver data bit by bit"]
+    end
+    around --> F["Your function<br/>answer the question"]
+```
+
+You'll meet all of them in the first AI framework you use. `@tool` makes a function available to an agent (decorator). `for chunk in stream` shows an answer word by word (generator). `with client:` closes the connection (context manager). And from the type hints, the framework knows which arguments the tool needs.
+
+---
+
 # Part A: Functions are values
 
 Decorators look like magic until you've understood one thing. So we'll look at that first and take our time.
@@ -173,6 +192,21 @@ What happened in `summarise = timed(summarise)`?
 3. `wrapper` comes back and is stored under the old name `summarise`.
 
 From now on, anybody who calls `summarise(...)` is really calling `wrapper(...)`. It starts the clock, runs the original, stops the clock and passes the result on. The original function has no idea that it's being measured.
+
+```mermaid
+sequenceDiagram
+    participant Y as Your call
+    participant W as wrapper
+    participant F as original function
+    Y->>W: call with arguments
+    Note over W: before: start the clock
+    W->>F: pass the arguments on
+    F-->>W: result
+    Note over W: after: stop the clock, print
+    W-->>Y: pass the result on
+```
+
+You think you're calling your function. In fact, you're calling the wrapper, which stands in between.
 
 ## B3. The `@` sign
 
@@ -475,6 +509,20 @@ print(next(documents))      # continues: document 1
 ```
 
 `next(...)` asks for the next value. A `for` loop does nothing else: it keeps calling `next` until there are no more.
+
+```mermaid
+sequenceDiagram
+    participant L as for loop
+    participant G as generator
+    L->>G: next value, please
+    Note over G: runs until yield
+    G-->>L: first value, then pauses
+    L->>G: next value, please
+    Note over G: goes on after the yield
+    G-->>L: second value, then pauses
+    L->>G: next value, please
+    G-->>L: finished (StopIteration)
+```
 
 ## C3. A generator can only be used once
 
@@ -927,7 +975,45 @@ If you replace `FakeEmbedder` with a real service, you have the first half of a 
 - A context manager without `try` / `finally`.
 - Believing that type hints check anything at runtime. They don't. For that, there's Pydantic (Lesson 7).
 
-## Interview questions on this lesson
+## Interview questions with full answers
+
+**Question 1: Write a decorator that repeats a function when there's an error. What do you have to look out for?**
+
+**Answer:** Three layers: the outer function takes the settings, the middle one the function, and the inner one the call with `*args, **kwargs`. I repeat only for certain errors, wait longer each time, raise the last error at the end, and use `functools.wraps`.
+
+**Why it matters:** A retry for **every** error hides mistakes and costs money. If the API key is wrong, ten attempts won't help either.
+
+**Follow-up:** When is a retry dangerous?
+
+**Answer:** If the action has an effect that mustn't happen twice, such as a payment or an e-mail. The first attempt may have worked, and only the answer was lost. For this, you need an idempotency key, so that the other side recognises the repetition.
+
+---
+
+**Question 2: When do you use a generator instead of a list?**
+
+**Answer:** When there's a lot of data and I only go through it once, or when the values arrive over time, such as the answer of a model. A generator holds only one value in memory.
+
+**Why it matters:** For 5 million text passages, a list needs many gigabytes. A generator processes them one at a time, or in batches.
+
+**Follow-up:** What are the disadvantages?
+
+**Answer:** It can only be used once, it has no `len`, and you can't jump to a position. Errors also appear later, only when the value is requested.
+
+---
+
+**Question 3: What does `with` do, and how do you write your own context manager?**
+
+**Answer:** It guarantees that the tidying up happens, even after an error. Either with `@contextmanager` and a `yield` inside `try`/`finally`, or as a class with `__enter__` and `__exit__`.
+
+**Why it matters:** Connections that are never closed add up. After some hours, the database refuses new ones, and the application stops working.
+
+**Follow-up:** What happens if you forget `try`/`finally` around the `yield`?
+
+**Answer:** If there's an error in the block, it's raised at the `yield`, and the lines after it don't run. So the tidying up is missing precisely when you need it.
+
+---
+
+## More interview questions, short answers
 
 1. **What is a decorator?** A function that takes a function and returns a new one, usually with extra behaviour. `@timed` above `def f` is short for `f = timed(f)`.
 2. **Why `functools.wraps`?** It copies the name and docstring to the wrapper. Otherwise debugging gets harder, and tools that read the docstring (such as LangChain's `@tool`) break.
@@ -963,3 +1049,5 @@ If you replace `FakeEmbedder` with a real service, you have the first half of a 
 7. There may be no result. They have to check for `None` before using it.
 
 </details>
+
+**Previous:** [Lesson 5](../5_oop/notes.md) · **Next:** [Lesson 7](../7_tooling_and_testing/notes.md)
