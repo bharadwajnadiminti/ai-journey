@@ -2,7 +2,7 @@
 
 AWS from fundamentals to production AI systems, written for AI Engineer / GenAI Engineer / LLM Engineer roles at the 3-5 years level. The focus is building, securing, scaling and running real AI applications (RAG, agents, model serving) on AWS, and explaining those designs in interviews.
 
-**Progress: 32 of 42 topics written.**
+**Progress: 36 of 42 topics written.**
 
 ## How every topic is organised
 
@@ -91,10 +91,10 @@ AWS from fundamentals to production AI systems, written for AI Engineer / GenAI 
 
 | # | Topic | Status |
 |---|---|---|
-| 33 | Amazon CloudWatch, AWS CloudTrail and AWS X-Ray | Not written yet |
-| 34 | IAM Security Best Practices, KMS Encryption and AWS WAF | Not written yet |
-| 35 | LLM Observability, Logging and Monitoring | Not written yet |
-| 36 | Cost Optimisation, Fault Tolerance and Resilience | Not written yet |
+| 33 | [Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](level_7_monitoring_and_security/33-observability-aws.md) | Written |
+| 34 | [IAM Security Best Practices, KMS Encryption and AWS WAF](level_7_monitoring_and_security/34-security-hardening.md) | Written |
+| 35 | [LLM Observability, Logging and Monitoring](level_7_monitoring_and_security/35-llm-observability.md) | Written |
+| 36 | [Cost Optimisation, Fault Tolerance and Resilience](level_7_monitoring_and_security/36-cost-resilience.md) | Written |
 
 ### Level 8: Production AI Architecture
 

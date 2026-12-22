@@ -1,6 +1,6 @@
 # Topic 32: Model Monitoring and SageMaker Pipelines
 
-**Level 6: AWS Machine Learning Services** · Topic 32 of 42 · Previous: [Topic 31: Training Jobs, Processing Jobs, Model Deployment and Inference](31-sagemaker-workloads.md) · Next: Topic 33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray
+**Level 6: AWS Machine Learning Services** · Topic 32 of 42 · Previous: [Topic 31: Training Jobs, Processing Jobs, Model Deployment and Inference](31-sagemaker-workloads.md) · Next: [Topic 33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](../level_7_monitoring_and_security/33-observability-aws.md)
 
 ---
 
@@ -756,7 +756,7 @@ A solution is to assign a small part of the messages, for example 2 percent, by 
 
 **What a real AI Engineer takes away:** deploying isn't the end but the beginning. The same cycle applies to models, prompts and RAG systems: record, compare, improve, check, release. If you build it from the start, you find problems before your users do.
 
-**Next topic:** Topic 33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray (Level 7: Monitoring and Security)
+**Next topic:** [Topic 33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](../level_7_monitoring_and_security/33-observability-aws.md) (Level 7: Monitoring and Security)
 
 ---
 
