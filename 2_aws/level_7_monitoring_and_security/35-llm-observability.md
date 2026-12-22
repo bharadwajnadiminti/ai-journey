@@ -165,6 +165,8 @@ You don't have to build everything yourself. AWS has four building blocks:
 
 **CloudWatch generative AI observability.** Ready-made dashboards for model calls and agents, with traces of individual conversations. It works with Strands, LangChain and LangGraph, is available in Mumbai too, and doesn't cost anything extra. You pay the normal CloudWatch prices for the data.
 
+**CloudWatch Omni.** A new, separate interface for monitoring applications and agents, generally available since September 2026. It's based on OpenTelemetry, brings data from several accounts and regions together, and contains evaluations and experiments for AI agents. Mumbai is on the list of supported regions. For learning, the dashboards above are enough. Look at Omni when you have several agents or several accounts. ([Official page](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-supported-regions.html))
+
 **AgentCore Evaluations.** Takes a sample of real conversations, has them assessed by a judge model, and writes the scores as metrics into CloudWatch. There are ready-made criteria such as `Builtin.Faithfulness` and `Builtin.Helpfulness`, and you can define your own.
 
 ### 11. What about Langfuse, LangSmith and the others?

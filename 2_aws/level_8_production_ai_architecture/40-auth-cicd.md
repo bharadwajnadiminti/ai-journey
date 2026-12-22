@@ -1,6 +1,6 @@
 # Topic 40: Authentication, Authorisation and CI/CD for AI Applications
 
-**Level 8: Production AI Architecture** · Topic 40 of 42 · Previous: [Topic 39: Multi-Tenant AI Applications and Asynchronous Processing](39-multitenancy-async.md) · Next: Topic 41: Infrastructure as Code, High Availability and Disaster Recovery
+**Level 8: Production AI Architecture** · Topic 40 of 42 · Previous: [Topic 39: Multi-Tenant AI Applications and Asynchronous Processing](39-multitenancy-async.md) · Next: [Topic 41: Infrastructure as Code, High Availability and Disaster Recovery](41-iac-ha-dr.md)
 
 ---
 
@@ -980,7 +980,7 @@ This topic uses GitHub Actions, because that's where most teams have their code.
 
 **What a real AI Engineer takes away:** security and quality mustn't depend on somebody remembering something. Build it so that the wrong thing is stopped automatically and the right way is also the easiest.
 
-**Next topic:** Topic 41: Infrastructure as Code, High Availability and Disaster Recovery
+**Next topic:** [Topic 41: Infrastructure as Code, High Availability and Disaster Recovery](41-iac-ha-dr.md)
 
 ---
 

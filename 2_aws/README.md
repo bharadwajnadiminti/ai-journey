@@ -2,7 +2,7 @@
 
 AWS from fundamentals to production AI systems, written for AI Engineer / GenAI Engineer / LLM Engineer roles at the 3-5 years level. The focus is building, securing, scaling and running real AI applications (RAG, agents, model serving) on AWS, and explaining those designs in interviews.
 
-**Progress: 40 of 42 topics written.**
+**Progress: 42 of 42 topics written.**
 
 ## How every topic is organised
 
@@ -104,8 +104,8 @@ AWS from fundamentals to production AI systems, written for AI Engineer / GenAI 
 | 38 | [Scalable LLM Applications and AI Agent Deployment](level_8_production_ai_architecture/38-scalable-llm-agents.md) | Written |
 | 39 | [Multi-Tenant AI Applications and Asynchronous Processing](level_8_production_ai_architecture/39-multitenancy-async.md) | Written |
 | 40 | [Authentication, Authorisation and CI/CD for AI Applications](level_8_production_ai_architecture/40-auth-cicd.md) | Written |
-| 41 | Infrastructure as Code, High Availability and Disaster Recovery | Not written yet |
-| 42 | Enterprise AI System Design Capstone | Not written yet |
+| 41 | [Infrastructure as Code, High Availability and Disaster Recovery](level_8_production_ai_architecture/41-iac-ha-dr.md) | Written |
+| 42 | [Enterprise AI System Design Capstone](level_8_production_ai_architecture/42-enterprise-ai-capstone.md) | Written |
 
 ## Folder structure
 
@@ -166,6 +166,4 @@ One folder per level, with the topic files directly inside it:
 │   ├── 42-enterprise-ai-capstone.md
 ```
 
-Folders for levels that have no written topics yet appear once their first topic is added.
-
-Python is paused while this track runs and resumes afterwards (see [`../1_python`](../1_python)).
+The Python track is in [`../1_python`](../1_python).
