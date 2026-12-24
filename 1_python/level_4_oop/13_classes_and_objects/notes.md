@@ -1,0 +1,491 @@
+# Topic 13: Classes and objects
+
+**Level 4:** Object-oriented programming · **Topic 13 of 37** · [All topics](../../README.md) · [Exercises](exercises/tasks.md)
+
+**Previous:** [Topic 12: JSON and JSONL](../../level_3_data_and_errors/12_json_and_jsonl/notes.md) · **Next:** [Topic 14: Dataclasses](../14_dataclasses/notes.md)
+
+---
+
+## Overview
+
+A class bundles data with the functions that work on it. Instead of passing a dict with a chat history from function to function, you have a `Conversation` that knows its messages and can add new ones.
+
+**After this topic you can**
+
+- write a class with `__init__`, attributes and methods
+- explain what `self` is
+- avoid the trap in which all objects share one list
+- check values when an object is created, and use properties
+
+**Why an AI Engineer needs it:** every library that you'll use consists of classes. `client = OpenAI()`, `agent = Agent(...)`, `retriever = Retriever(...)`: in each case, you create an object that remembers its settings and offers methods. If you understand classes, you can read these libraries instead of only copying from them.
+
+## Warm-up quiz (answer before reading on)
+
+1. What's wrong with `def add(item, items=[])`, and how do you fix it? (Yes, again. It matters even more with classes.)
+2. What's the difference between `json.load` and `json.loads`?
+3. What does `[x if x > 0 else 0 for x in [-1, 2, -3]]` produce?
+
+<details>
+<summary>Answers</summary>
+
+1. The list is created only once, so all calls share it. Use `items=None` and create the list inside. In classes, you'll meet the same trap in a new form.
+2. `json.load` reads from a file, `json.loads` from a text (the `s` stands for string).
+3. `[0, 2, 0]`. The `if`/`else` is at the front, so every element stays, and only its value is chosen.
+
+</details>
+
+## The big picture
+
+You already know functions, and you know dicts. An AI application, however, consists of things that have **both**: data and abilities. A chat has messages and can add new ones. A model client has settings and can send a request. A class keeps the two together.
+
+```mermaid
+classDiagram
+    class BaseLLM {
+        name
+        generate(prompt)*
+    }
+    class LargeModel {
+        generate(prompt)
+    }
+    class FakeModel {
+        generate(prompt)
+    }
+    class Chatbot {
+        llm
+        history
+        ask(question)
+    }
+    BaseLLM <|-- LargeModel : is a
+    BaseLLM <|-- FakeModel : is a
+    Chatbot o-- BaseLLM : has a
+```
+
+Read the diagram like this: `LargeModel` and `FakeModel` **are** both language models, so they inherit from `BaseLLM`. The `Chatbot` isn't a model, but it **has** one. It doesn't care which one it is. In the tests, you give it the fake one, and in operation the real one. At the end of this level, you'll be able to build all of it.
+
+## 1. The problem classes solve
+
+So far you've stored things in dicts and written functions that work on them:
+
+```python
+conversation = {"system": "You are helpful.", "messages": []}
+
+def add_user_message(conv, text):
+    conv["messages"].append({"role": "user", "content": text})
+
+def message_count(conv):
+    return len(conv["messages"])
+
+add_user_message(conversation, "What is RAG?")
+print(message_count(conversation))   # 1
+```
+
+This works, but there are problems as code grows:
+- The data (the dict) and the functions that use it live separately. Nothing ties them together.
+- Anyone can type `conversation["mesages"]` (typo) and get a `KeyError` at runtime.
+- Nothing stops someone passing a completely different dict into `add_user_message`.
+- With 20 such functions, it's hard to know which ones belong to "conversation".
+
+A **class** bundles the data and the functions that work on it into one unit.
+
+## 2. Class vs object: the blueprint analogy
+
+- A **class** is a **blueprint**. It describes what something has and what it can do.
+- An **object** (also called an **instance**) is one actual thing built from that blueprint.
+
+One `House` blueprint → many actual houses, each with its own address and paint colour.
+One `Conversation` class → many conversation objects, each with its own messages.
+
+You've used objects all along without knowing it:
+```python
+name = "rag"          # name is an object of class str
+name.upper()          # upper is a method defined in the str class
+type(name)            # <class 'str'>
+
+scores = [0.9, 0.7]   # an object of class list
+scores.append(0.8)    # append is a method of list
+```
+Now you'll write your own classes.
+
+![One class describes what every conversation has. Each object has its own values.](images/class-and-objects.png)
+
+## 3. Your first class
+
+```python
+class Dog:
+    pass
+
+rex = Dog()        # create an object (an instance) of Dog
+print(type(rex))   # <class '__main__.Dog'>
+```
+- `class Dog:` starts the blueprint. Class names use **CapitalizedWords** (`ChatMessage`, `TokenBudget`), unlike functions and variables (`snake_case`).
+- `pass` means "nothing here yet".
+- `Dog()` with brackets **creates** a new object. Each call makes a separate one.
+
+## 4. `__init__` and `self`: the two things that confuse everyone
+
+```python
+class Dog:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+rex = Dog("Rex", 3)
+bella = Dog("Bella", 5)
+
+print(rex.name)     # Rex
+print(bella.age)    # 5
+```
+
+### What is `__init__`?
+`__init__` is a special method that runs **automatically** every time you create an object. Its job is to set up the new object's starting data. (The double underscores on each side are pronounced "dunder", so this is "dunder init".)
+
+When you write `Dog("Rex", 3)`, Python:
+1. Creates a brand new, empty Dog object.
+2. Calls `__init__` on it, passing `"Rex"` and `3`.
+3. Hands you back the finished object.
+
+### What is `self`?
+`self` is **the object being worked on right now**.
+
+Inside `__init__`, `self` is the brand new dog being built. `self.name = name` means "store this name **on this particular dog**".
+
+When Python runs `Dog("Rex", 3)`, it really calls `Dog.__init__(new_dog, "Rex", 3)`. The new object is passed in automatically as the first argument, and by convention we call that first parameter `self`.
+
+Think of `self` as the word "my" on a form: "**my** name is ___, **my** age is ___". Each dog fills in its own form.
+
+```python
+rex = Dog("Rex", 3)     # inside __init__, self is rex
+bella = Dog("Bella", 5) # inside __init__, self is bella
+```
+That's why `rex.name` and `bella.name` are different: each object has its own storage.
+
+### Attributes
+`self.name` and `self.age` are called **attributes**: variables that belong to an object. Read them with a dot: `rex.name`. You can also change them:
+```python
+rex.age = 4
+print(rex.age)   # 4
+```
+
+## 5. Methods: functions that belong to a class
+
+```python
+class Dog:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def bark(self):
+        return f"{self.name} says woof!"
+
+    def have_birthday(self):
+        self.age += 1
+
+rex = Dog("Rex", 3)
+print(rex.bark())       # Rex says woof!
+rex.have_birthday()
+print(rex.age)          # 4
+```
+- A **method** is a function defined inside a class.
+- Its first parameter is always `self`, so it can reach the object's attributes.
+- You call it with a dot: `rex.bark()`. You **don't** pass `self` yourself; Python does it. `rex.bark()` is really `Dog.bark(rex)`.
+
+Two kinds of methods, same as with functions:
+- Methods that **return** something (`bark`) answer a question.
+- Methods that **change** the object (`have_birthday`) do an action. They usually return nothing.
+
+## 6. A real example: Conversation as a class
+
+Let's rebuild the dict-based conversation from the beginning of this page.
+
+```python
+class Conversation:
+    def __init__(self, system_prompt):
+        self.system_prompt = system_prompt
+        self.messages = []                 # each conversation gets its OWN new list
+
+    def add_user(self, text):
+        self.messages.append({"role": "user", "content": text})
+
+    def add_assistant(self, text):
+        self.messages.append({"role": "assistant", "content": text})
+
+    def message_count(self):
+        return len(self.messages)
+
+    def to_api_format(self):
+        """The list of messages a chat API expects, system prompt first."""
+        return [{"role": "system", "content": self.system_prompt}] + self.messages
+
+chat = Conversation("You are a helpful AI tutor.")
+chat.add_user("What is RAG?")
+chat.add_assistant("RAG means retrieval-augmented generation...")
+print(chat.message_count())   # 2
+print(chat.to_api_format()[0])   # {'role': 'system', 'content': 'You are a helpful AI tutor.'}
+
+other = Conversation("You are a SQL expert.")
+print(other.message_count())  # 0, completely separate from chat
+```
+Now the data and everything you can do with it live together. Typing `chat.mesages` gives a clear `AttributeError`, and your editor will autocomplete `chat.` for you.
+
+## 7. Printing objects: `__str__` and `__repr__`
+
+```python
+rex = Dog("Rex", 3)
+print(rex)    # <__main__.Dog object at 0x000001F2A3B4C5D0>   not very useful
+```
+Add `__str__` to control what `print()` shows:
+
+```python
+class Dog:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def __str__(self):
+        return f"{self.name} ({self.age} years)"
+
+    def __repr__(self):
+        return f"Dog(name={self.name!r}, age={self.age})"
+
+rex = Dog("Rex", 3)
+print(rex)       # Rex (3 years)         uses __str__
+print([rex])     # [Dog(name='Rex', age=3)]   lists show items with __repr__
+```
+- `__str__`: friendly text for users (`print`, `str()`, f-strings).
+- `__repr__`: unambiguous text for developers (the shell, debugging, inside lists). Ideally it looks like the code that would recreate the object.
+- `!r` in an f-string uses `repr()`, which adds quotes around strings.
+
+If you only write one, write `__repr__`. (Dataclasses, in [Topic 14: Dataclasses](../14_dataclasses/notes.md), write it for you.)
+
+## 8. Class attributes vs instance attributes
+
+```python
+class LLMClient:
+    provider = "openai"            # CLASS attribute: shared by all objects
+
+    def __init__(self, model):
+        self.model = model         # INSTANCE attribute: one per object
+
+a = LLMClient("gpt-4o-mini")
+b = LLMClient("gpt-4o")
+
+print(a.provider, b.provider)   # openai openai   (shared)
+print(a.model, b.model)         # gpt-4o-mini gpt-4o   (separate)
+```
+Use class attributes for constants that are the same for every object, like a default value or a fixed setting.
+
+### The shared-list trap (same bug as the mutable default!)
+```python
+class BadConversation:
+    messages = []                       # class attribute, shared by EVERY object
+
+    def add(self, text):
+        self.messages.append(text)
+
+c1 = BadConversation()
+c2 = BadConversation()
+c1.add("hello")
+print(c2.messages)   # ['hello']   c2 sees c1's message!
+```
+Lists, dicts and sets that each object should own **must** be created inside `__init__` with `self.messages = []`. It's the class version of the `items=[]` default-argument bug from [Topic 06: Functions and arguments](../../level_2_functions_and_modules/06_functions_and_arguments/notes.md).
+
+## 9. Validating in `__init__`
+
+An object should never be built in a broken state. Check inputs at creation time:
+
+```python
+class TokenBudget:
+    def __init__(self, limit):
+        if limit <= 0:
+            raise ValueError("limit must be positive")
+        self.limit = limit
+        self.used = 0
+
+    def spend(self, tokens):
+        if tokens < 0:
+            raise ValueError("tokens can't be negative")
+        if self.used + tokens > self.limit:
+            raise ValueError(f"over budget: {self.used + tokens} > {self.limit}")
+        self.used += tokens
+
+    def remaining(self):
+        return self.limit - self.used
+
+budget = TokenBudget(1000)
+budget.spend(400)
+print(budget.remaining())   # 600
+budget.spend(700)           # ValueError: over budget: 1100 > 1000
+```
+This is the "fail fast" idea from [Topic 10: Exceptions](../../level_3_data_and_errors/10_exceptions/notes.md), applied to objects.
+
+## 10. "Private" attributes and properties
+
+Python has no truly private attributes. Instead there's a convention: a name starting with **one underscore** means "internal, please don't touch from outside".
+
+```python
+class TokenBudget:
+    def __init__(self, limit):
+        self.limit = limit
+        self._used = 0           # internal: change it only through spend()
+
+    def spend(self, tokens):
+        self._used += tokens
+
+    @property
+    def remaining(self):
+        return self.limit - self._used
+
+b = TokenBudget(1000)
+b.spend(250)
+print(b.remaining)    # 750, no brackets!
+```
+`@property` turns a method into something you read like an attribute. Use it for values that are **calculated** from other attributes, so they can never get out of sync. (The `@` syntax is a "decorator", covered properly in [Topic 19: Decorators](../../level_5_advanced_python/19_decorators/notes.md). For now, treat `@property` as "read this like a value".)
+
+## 11. Where classes show up in AI work
+
+You'll use classes from libraries constantly, and write your own:
+```python
+client = OpenAI()                                  # an object of class OpenAI
+response = client.chat.completions.create(...)     # calling a method
+response.choices[0].message.content                # reading attributes
+```
+Your own code will have classes like `Conversation`, `Retriever`, `EvalRunner`, `Agent`, `Tool`. FastAPI request/response models and Pydantic models ([Topic 27: Pydantic](../../level_7_professional_python/27_pydantic/notes.md)) are classes too.
+
+## How an AI Engineer uses this
+
+A client for a model is the most typical class in an AI project. It remembers its settings and counts what was used:
+
+```python
+class ModelClient:
+    """Calls a model and keeps track of the tokens used."""
+
+    def __init__(self, model: str, price_per_million: float):
+        if price_per_million < 0:
+            raise ValueError("price can't be negative")
+        self.model = model
+        self.price_per_million = price_per_million
+        self.tokens_used = 0
+
+    def generate(self, prompt: str) -> str:
+        reply = f"answer to: {prompt}"             # here, the real call would happen
+        self.tokens_used += (len(prompt) + len(reply)) // 4
+        return reply
+
+    @property
+    def cost(self) -> float:
+        return self.tokens_used * self.price_per_million / 1_000_000
+
+    def __repr__(self) -> str:
+        return f"ModelClient({self.model!r}, tokens_used={self.tokens_used})"
+
+client = ModelClient("small", price_per_million=2.0)
+client.generate("What is RAG?")
+client.generate("What is LoRA?")
+print(client)                        # ModelClient('small', tokens_used=17)
+print(f"${client.cost:.6f}")         # $0.000034
+```
+
+The settings are given once, in the constructor. After that, every call only needs the prompt. And because `cost` is calculated from `tokens_used` each time, the two can never contradict each other.
+
+## Common mistakes
+
+- Forgetting `self` as the first parameter of a method → `TypeError: ... takes 1 positional argument but 2 were given`.
+- Forgetting `self.` inside a method (`name` instead of `self.name`) → `NameError`.
+- Creating lists/dicts as **class** attributes instead of in `__init__` → shared between all objects.
+- Calling a method without brackets: `rex.bark` gives the method itself, `rex.bark()` calls it. (The opposite with `@property`: no brackets.)
+- Building a class when a simple function would do. Not everything needs to be a class.
+
+## Interview questions with answers
+
+**Question 1: What's the difference between a class attribute and an instance attribute?**
+
+**Answer:** A class attribute exists once and is shared by all objects. An instance attribute is created in `__init__` with `self.` and belongs to one object.
+
+**Why it matters:** If a list is a class attribute, all objects write to the same list. In a chatbot, users would then see each other's messages.
+
+**Follow-up:** What happens with `self.count += 1` if `count` is a class attribute?
+
+**Answer:** Python reads the value from the class and then writes the result to the object. From then on, the object has its own `count`, and the one in the class stays the same.
+
+---
+
+**Question 2: What's the difference between `__str__` and `__repr__`?**
+
+**Answer:** `__str__` is for users and should be easy to read. `__repr__` is for developers and should be unambiguous, ideally like the code that would create the object. `print` uses `__str__` and falls back on `__repr__`. In a list, `__repr__` is always used.
+
+**Why it matters:** In a log, `Hit('it.pdf', 0.9)` tells you everything. `<Hit object at 0x7f3a>` tells you nothing.
+
+**Follow-up:** If you can only write one of them?
+
+**Answer:** `__repr__`, because it also takes over the job of `__str__`.
+
+---
+
+**Question 3: What is `self`?**
+
+**Answer:** The object on which the method was called. `client.generate("Hi")` is the same as `ModelClient.generate(client, "Hi")`. Python passes the object as the first argument automatically.
+
+**Why it matters:** It explains the most common error message for beginners: `takes 1 positional argument but 2 were given`. The second one is the object that Python passes without you seeing it.
+
+**Real example:** Somebody writes `def generate(prompt)` in a class. The call `client.generate("Hi")` fails, because Python passes two arguments: the object and the text.
+
+**Follow-up:** Does it have to be called `self`? **Answer:** No, it's only a convention. But everybody follows it, so you should too.
+
+---
+
+**Question 4: When do you write a class, and when are functions enough?**
+
+**Answer:** A class when data and functions belong together and the data lives for some time, such as a connection or a chat history. A function when something goes in and something comes out.
+
+**Why it matters:** A class with only `__init__` and one method is usually a function in disguise.
+
+**Real example:** `estimate_tokens(text)` stays a function. A budget that remembers for each user what has been used becomes a class.
+
+**Follow-up:** How do you recognise a missing class? **Answer:** Several functions always pass the same three or four values to each other.
+
+### More questions, short answers
+
+1. **What's the difference between a class and an object?** Blueprint vs a thing built from it.
+2. **What is `self`?** The instance the method is being called on; Python passes it automatically.
+3. **What does `__init__` do? Is it a constructor?** It initialises a newly created object. (Technically `__new__` creates it and `__init__` sets it up, but "constructor" is fine in conversation.)
+4. **Class attribute vs instance attribute?** Shared by all instances vs one per instance.
+5. **What are the four pillars of OOP?** Encapsulation (bundle data + behaviour, hide internals), abstraction (expose a simple interface), inheritance (reuse via is-a), polymorphism (same interface, different behaviour).
+
+## Quick revision
+
+| Word | Meaning |
+|---|---|
+| Class | The description: which data and which methods |
+| Object, instance | One concrete thing made from it, with its own values |
+| `__init__` | Runs when an object is created and sets the attributes |
+| `self` | The object itself |
+| Class attribute | One value, shared by all the objects |
+| `@property` | A calculated value that's read like an attribute |
+| `_name` | "Please don't touch this from outside" |
+
+## Quick self-check
+
+1. In `rex = Dog("Rex", 3)`, what is `self` inside `__init__`?
+2. Why does `c2.messages` show `c1`'s message in the `BadConversation` example?
+3. What's printed: `print(ChatMessage("hi"))` for a `@dataclass` with `content: str` and `role: str = "user"`? (A look ahead at the next topic.)
+
+<details>
+<summary>Answers</summary>
+
+1. The new Dog object being created (which then becomes `rex`).
+2. `messages = []` is a class attribute, created once and shared by every object. Create it in `__init__` with `self.messages = []`.
+3. `ChatMessage(content='hi', role='user')`
+
+</details>
+
+## Resources
+
+- [Classes](https://docs.python.org/3/tutorial/classes.html): the official tutorial
+- [property](https://docs.python.org/3/builtins/functions.html#property): calculated attributes
+- [Python Tutor](https://pythontutor.com/): watch how objects are created, step by step
+
+---
+
+**Practise now:** [exercises/tasks.md](exercises/tasks.md)
+
+**Previous:** [Topic 12: JSON and JSONL](../../level_3_data_and_errors/12_json_and_jsonl/notes.md) · **Next:** [Topic 14: Dataclasses](../14_dataclasses/notes.md)

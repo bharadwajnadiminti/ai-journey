@@ -4,14 +4,14 @@ My hands-on log of moving from data analytics into AI engineering.
 I came in with SQL, Excel, some Pandas and statistics, and I'm building up the engineering side from the ground up:
 Python, APIs, auth, Docker, LLMs, RAG, agents, evals, cloud and system design.
 
-Each lesson folder has small exercises written by hand, then reviewed and cleaned up.
+Each Python topic has small exercises written by hand, then reviewed and cleaned up.
 Most of them are tiny pieces of real LLM work: token cost estimates, prompt builders, model routing, eval harnesses.
 
 ## Repo layout
 
 | Folder | What's inside |
 |---|---|
-| [`1_python/`](1_python) | One folder per lesson: `notes.md` with the theory, plus the exercises |
+| [`1_python/`](1_python) | Python in 37 topics across 9 levels. Every topic has its own folder with `notes.md` (theory, diagrams, interview questions, resources) and an `exercises/` folder |
 | [`2_aws/`](2_aws) | AWS for AI engineering in 42 topics across 8 levels: core AWS, Bedrock, vector databases and RAG, serverless apps, containers, SageMaker, monitoring and security, production AI architecture |
 
 New numbered folders get added as each part of the roadmap starts.
@@ -23,10 +23,11 @@ Python 3.13.
 ```powershell
 py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1
-python 1_python\01_basics\ex2.py
+cd 1_python\level_1_fundamentals\02_numbers_and_strings\exercises
+python ex1.py
 ```
 
-For lessons with imports (like `03_functions`), run the files from inside that folder so the imports resolve.
+Run the exercises from inside their own `exercises` folder, so that imports and data files are found.
 
 ## Skill map
 
@@ -58,7 +59,7 @@ DSA runs alongside everything: 3–4 problems a week, never zero.
 
 | Phase | Focus | Milestone |
 |---|---|---|
-| Month 1 | Python foundations, Git, start DSA | Python lessons 1–8 done, clean commits on GitHub, ~15 DSA problems |
+| Month 1 | Python foundations, Git, start DSA | Python topics 01–36 done, clean commits on GitHub, ~15 DSA problems |
 | Month 2 | FastAPI, auth, testing, Docker, first LLM API app | Dockerised FastAPI service with JWT auth, role-based routes and pytest tests |
 | Months 3–4 | LLM engineering, RAG, evals | Project 1: text-to-SQL "ask your data in English" with JWT + RBAC, or permission-aware RAG with an eval dashboard |
 | Months 5–6 | Agents, MCP, observability, PyTorch/transformer basics | Project 2: data-analyst agent (query → analyze → chart → summary) with least-privilege tools and an approval step |
@@ -73,19 +74,72 @@ DSA runs alongside everything: 3–4 problems a week, never zero.
 | Projects | 0 | 3 |
 
 ### Python foundations
-- [x] L1: Setup, variables, int/float/str/bool, strings and f-strings, numbers, lists
-- [x] L2: if/elif/else, for/while loops, dicts, tuples, sets
-- [x] L3: Functions, args/kwargs, scope, modules and imports
-- [x] L4: Comprehensions, exceptions, file I/O, JSON
-- [ ] L5: OOP: classes, dataclasses, inheritance
-- [ ] L6: Decorators, generators, context managers, type hints
-- [ ] L7: venv/uv, logging, pytest, requests/httpx, Pydantic
-- [ ] L8: async/await, Pandas/NumPy refresh, mini project
-- [ ] L9: Iterators, class and static methods, MRO
-- [ ] L10: collections, itertools, functools, regex, dates
-- [ ] L11: Threads, processes, GIL, memory, speed
-- [ ] L12: Project structure, clean code, design patterns, debugging
-- [ ] L13: Python interview preparation
+
+37 topics in 9 levels, details in [`1_python/`](1_python/README.md).
+
+**Level 1: Fundamentals**
+
+- [x] 01 Setup and variables
+- [x] 02 Numbers and strings
+- [x] 03 Lists and copies
+- [x] 04 Conditions and loops
+- [x] 05 Dicts, tuples and sets
+
+**Level 2: Functions and modules**
+
+- [x] 06 Functions and arguments
+- [x] 07 Scope, lambda and functions as values
+- [x] 08 Modules and packages
+
+**Level 3: Data and errors**
+
+- [x] 09 Comprehensions
+- [x] 10 Exceptions
+- [x] 11 Files and paths
+- [x] 12 JSON and JSONL
+
+**Level 4: Object-oriented programming**
+
+- [ ] 13 Classes and objects
+- [ ] 14 Dataclasses
+- [ ] 15 Inheritance and composition
+- [ ] 16 Dunder methods
+- [ ] 17 Class methods, static methods and the MRO
+
+**Level 5: Advanced Python**
+
+- [ ] 18 Iterators and generators
+- [ ] 19 Decorators
+- [ ] 20 Context managers
+- [ ] 21 Type hints
+
+**Level 6: Standard library**
+
+- [ ] 22 collections, itertools and functools
+- [ ] 23 Regular expressions
+- [ ] 24 Dates and time zones
+
+**Level 7: Professional Python**
+
+- [ ] 25 Environments, uv and logging
+- [ ] 26 Testing with pytest
+- [ ] 27 Pydantic
+- [ ] 28 HTTP with httpx
+- [ ] 29 Clean code and design patterns
+- [ ] 30 Debugging
+
+**Level 8: Performance and data**
+
+- [ ] 31 async and await
+- [ ] 32 Threads, processes and the GIL
+- [ ] 33 Memory and speed
+- [ ] 34 NumPy
+- [ ] 35 Pandas
+
+**Level 9: Project and interviews**
+
+- [ ] 36 Mini project: an evaluation tool
+- [ ] 37 Interview preparation
 
 ### Git & engineering
 - [ ] Git basics: init, add, commit, log, .gitignore

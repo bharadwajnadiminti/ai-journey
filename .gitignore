@@ -244,3 +244,10 @@ scratch/
 1_python/**/temp_prompt.txt
 1_python/**/*cache*.json
 1_python/**/results/
+1_python/**/experiment.json
+1_python/**/train.jsonl
+1_python/**/raw_log.txt
+1_python/**/clean_log.txt
+1_python/**/sample_docs/
+1_python/**/prompt_versions/
+1_python/**/report.md
