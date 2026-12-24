@@ -648,4 +648,4 @@ print(data)              # [1]
 
 </details>
 
-**Previous:** [Lesson 2](../2_control_flow/notes.md) · **Next:** [Lesson 4: comprehensions, exceptions, files and JSON](../4_comprehensions_errors_files/notes.md)
+**Previous:** [Lesson 2](../02_control_flow/notes.md) · **Next:** [Lesson 4: comprehensions, exceptions, files and JSON](../04_comprehensions_errors_files/notes.md)

@@ -657,4 +657,4 @@ What to take from it:
 
 </details>
 
-**Next:** [Lesson 2: conditions, loops, dicts, tuples and sets](../2_control_flow/notes.md)
+**Next:** [Lesson 2: conditions, loops, dicts, tuples and sets](../02_control_flow/notes.md)

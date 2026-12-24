@@ -23,10 +23,10 @@ Python 3.13.
 ```powershell
 py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1
-python 1_python\1_basics\ex2.py
+python 1_python\01_basics\ex2.py
 ```
 
-For lessons with imports (like `3_functions`), run the files from inside that folder so the imports resolve.
+For lessons with imports (like `03_functions`), run the files from inside that folder so the imports resolve.
 
 ## Skill map
 

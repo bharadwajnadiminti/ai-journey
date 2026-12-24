@@ -80,4 +80,4 @@ else:
 print(f"Case 3: {estimated_tokens} tokens, urgent={is_urgent}, tier={user_tier} -> {model}")
 
 # Copying the same block 3 times is exactly the problem functions solve.
-# See 3_functions/ex2.py for the clean version.
+# See 03_functions/ex2.py for the clean version.

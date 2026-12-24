@@ -571,4 +571,4 @@ Create `ex1.py` to `ex4.py` and `bonus.py` in this folder.
 
 </details>
 
-**Previous:** [Lesson 9](../9_iterators_class_methods/notes.md) · **Next:** [Lesson 11: how Python works inside](../11_python_internals/notes.md)
+**Previous:** [Lesson 9](../09_iterators_class_methods/notes.md) · **Next:** [Lesson 11: how Python works inside](../11_python_internals/notes.md)

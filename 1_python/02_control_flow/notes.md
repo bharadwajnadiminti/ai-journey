@@ -667,4 +667,4 @@ print(Counter(words).most_common(1))    # [('rag', 2)]
 
 </details>
 
-**Previous:** [Lesson 1](../1_basics/notes.md) · **Next:** [Lesson 3: functions and modules](../3_functions/notes.md)
+**Previous:** [Lesson 1](../01_basics/notes.md) · **Next:** [Lesson 3: functions and modules](../03_functions/notes.md)

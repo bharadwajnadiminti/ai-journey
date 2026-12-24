@@ -1050,4 +1050,4 @@ If you replace `FakeEmbedder` with a real service, you have the first half of a 
 
 </details>
 
-**Previous:** [Lesson 5](../5_oop/notes.md) · **Next:** [Lesson 7](../7_tooling_and_testing/notes.md)
+**Previous:** [Lesson 5](../05_oop/notes.md) · **Next:** [Lesson 7](../07_tooling_and_testing/notes.md)

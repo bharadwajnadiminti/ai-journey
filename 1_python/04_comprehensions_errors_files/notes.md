@@ -1008,4 +1008,4 @@ Things to notice: `sum()` on a list of booleans counts the `True`s; `zip` pairs 
 
 </details>
 
-**Previous:** [Lesson 3](../3_functions/notes.md) · **Next:** [Lesson 5](../5_oop/notes.md)
+**Previous:** [Lesson 3](../03_functions/notes.md) · **Next:** [Lesson 5](../05_oop/notes.md)

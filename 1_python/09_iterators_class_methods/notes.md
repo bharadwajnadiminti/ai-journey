@@ -539,4 +539,4 @@ Create the files `ex1.py` to `ex4.py` and `bonus.py` in this folder. Hints are g
 
 </details>
 
-**Previous:** [Lesson 8](../8_async_pandas_project/notes.md) · **Next:** [Lesson 10: Python's built-in tools](../10_builtin_tools/notes.md)
+**Previous:** [Lesson 8](../08_async_pandas_project/notes.md) · **Next:** [Lesson 10: Python's built-in tools](../10_builtin_tools/notes.md)

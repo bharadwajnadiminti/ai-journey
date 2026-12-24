@@ -736,4 +736,4 @@ Replace `fake_model` with a real one, and you have a tool that teams really use.
 
 </details>
 
-**Previous:** [Lesson 7](../7_tooling_and_testing/notes.md) · **Next:** [the mini project](mini_project.md)
+**Previous:** [Lesson 7](../07_tooling_and_testing/notes.md) · **Next:** [the mini project](mini_project.md), then [Lesson 9](../09_iterators_class_methods/notes.md)

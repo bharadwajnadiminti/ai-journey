@@ -1230,4 +1230,4 @@ Notice: dataclasses for the data (`Message`, `Conversation`), a base class + sub
 
 </details>
 
-**Previous:** [Lesson 4](../4_comprehensions_errors_files/notes.md) · **Next:** [Lesson 6](../6_decorators_generators/notes.md)
+**Previous:** [Lesson 4](../04_comprehensions_errors_files/notes.md) · **Next:** [Lesson 6](../06_decorators_generators/notes.md)

@@ -961,4 +961,4 @@ Take some time to read it. The key points are:
 
 </details>
 
-**Previous:** [Lesson 6](../6_decorators_generators/notes.md) · **Next:** [Lesson 8](../8_async_pandas_project/notes.md)
+**Previous:** [Lesson 6](../06_decorators_generators/notes.md) · **Next:** [Lesson 8](../08_async_pandas_project/notes.md)
