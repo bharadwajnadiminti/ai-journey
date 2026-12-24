@@ -1,0 +1,314 @@
+# 01: Setup and variables
+
+**Topic 1:** Fundamentals · **Sub-topic 1 of 37** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+
+**Next:** [02: Numbers and strings](02_numbers_and_strings.md)
+
+---
+
+## Overview
+
+This sub-topic gets Python running on your computer and explains the first building block: a **variable**, which is a name for a value. Everything later, from a prompt to an agent, is built from variables that hold text, numbers and yes/no values.
+
+**After this sub-topic you can**
+
+- explain what happens when you run a `.py` file
+- create a virtual environment and know when it's switched on
+- store values in variables, check their type and convert between types
+- show results on the screen and read input from a person
+
+**Why an AI Engineer needs it:** the settings of every model call are variables. The model name is text, the temperature is a decimal number, the maximum number of tokens is a whole number, and "stream the answer: yes or no" is a boolean. If one of them has the wrong type, the API refuses the request.
+
+Type the examples yourself and run them. Change a value and guess the result before you press Enter. When your guess is wrong, you've found something worth learning.
+
+## The big picture
+
+Almost every AI application does the same thing: it takes some text, puts it together with instructions, sends it to a model, and does something with the answer.
+
+```mermaid
+flowchart LR
+    Q["User's question<br/>(a string)"] --> P["Prompt<br/>(strings joined together)"]
+    S["Settings: model name, temperature,<br/>max tokens<br/>(string, float, int)"] --> M["Model"]
+    P --> M
+    M --> A["Answer<br/>(a string)"]
+    A --> H["Chat history<br/>(a list)"]
+    H --> P
+```
+
+Look at the words in brackets. String, float, int, list: those are the basic data types of Python, and you'll meet them in the first three sub-topics. So even though the examples are small, you're already learning the parts that a chatbot is made of.
+
+## 1. What happens when you run a Python file
+
+You write text in a file such as `ex1.py`. Your computer can't do anything with this text by itself. The **Python interpreter** is the program that reads the file and carries it out, line by line, from top to bottom.
+
+```mermaid
+flowchart LR
+    F["ex1.py<br/>your text"] --> I["Python translates it<br/>into bytecode"]
+    I --> V["Python runs the bytecode<br/>line by line"]
+    V --> O["Output in the terminal"]
+```
+
+**Bytecode** is an in-between form that Python can read faster than your text. You never have to touch it. It explains the `__pycache__` folders that appear next to your files: Python stores the bytecode of imported files there, so that the next start is faster.
+
+Because Python goes from top to bottom, the order matters. You can only use something after it has been created.
+
+## 2. Installing Python on Windows
+
+1. Install Python 3.13 from python.org. Tick **"Add python.exe to PATH"** in the first window. PATH is the list of folders in which Windows looks for programs. Without the tick, the terminal answers that it doesn't know `python`.
+2. Check it in PowerShell with `py --version`.
+3. Install VS Code and its **Python** extension by Microsoft.
+
+## 3. The virtual environment
+
+Your first project needs version 1 of a library, your second one needs version 2. If both share one installation, one of them breaks. That's why each project gets its own private folder with its own libraries. This folder is a **virtual environment**, and it's usually called `.venv`.
+
+```powershell
+py -3.13 -m venv .venv              # create it, once per project
+.venv\Scripts\Activate.ps1          # switch it on, in every new terminal
+deactivate                          # switch it off
+```
+
+When it's on, the line in your terminal starts with `(.venv)`. Always look for this before you install something with `pip`.
+
+If PowerShell refuses to run the activation script, allow it once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+VS Code has to know about it as well: press Ctrl+Shift+P, choose "Python: Select Interpreter", and pick the one inside `.venv`. If a library is installed and VS Code still underlines the import, this setting is almost always the reason.
+
+## 4. Three ways to run Python
+
+You'll see all three in a normal working day, and each has its purpose.
+
+| Way | How to start it | When you use it |
+|---|---|---|
+| A file | `python ex1.py` | Everything you want to keep: exercises, projects, tests |
+| The interactive shell | `python`, then type line by line, `exit()` to leave | Trying out one line quickly: "what does this method return?" |
+| A notebook | An `.ipynb` file in VS Code, cell by cell | Exploring data and trying out prompts, when you want to see results in between |
+
+You know notebooks from data analysis. They're fine for exploring, but the code of an application goes into `.py` files. The reason is that notebook cells can be run in any order. A notebook may work only because you ran a cell an hour ago that you've since deleted. A file always runs from top to bottom, so it works the same on a server as on your computer.
+
+One difference surprises beginners. The shell shows the value of a line by itself, but a file doesn't. In a file, you need `print()` to see anything.
+
+## 5. A variable is a name for a value
+
+```python
+model_name = "small-model"
+max_tokens = 500
+temperature = 0.7
+is_streaming = True
+
+print(model_name)     # small-model
+print(max_tokens)     # 500
+```
+
+Read the `=` as "gets the name" and not as "is equal to". On the right, there's a value. On the left, there's the name that you give it. From then on, you can use the name instead of the value.
+
+Why bother? Suppose the model name appears in ten places in your program, and next month you change the model. With a variable, you change one line.
+
+## 6. The four basic types
+
+Every value has a **type**, which says what kind of thing it is and what you can do with it.
+
+| Type | What it is | Example | Where you meet it in AI work |
+|---|---|---|---|
+| `str` | Text, always in quotes | `"What is RAG?"` | Prompts, answers, model names |
+| `int` | A whole number | `500` | Number of tokens, number of documents |
+| `float` | A number with a decimal point | `0.7` | Temperature, similarity scores, prices |
+| `bool` | Yes or no | `True`, `False` | Streaming on or off, answer correct or not |
+
+```python
+print(type(max_tokens))     # <class 'int'>
+print(type("500"))          # <class 'str'>
+print(500 + 1)              # 501
+print("500" + "1")          # 5001
+```
+
+The last line shows why the type matters. With numbers, `+` calculates. With text, it glues the two together. `500` and `"500"` look alike, but for Python they're two completely different things.
+
+There's also a fifth value that you'll see all the time: `None`. It means "there's nothing here", for example when a user hasn't chosen a model yet.
+
+```python
+chosen_model = None
+print(chosen_model is None)     # True
+```
+
+## 7. The type belongs to the value, not to the name
+
+```python
+value = 5
+value = "five"      # allowed
+print(value)        # five
+```
+
+This is called **dynamic typing**. It's convenient, but mistakes are only noticed when the line runs. That's why larger projects add **type hints**, which you'll learn about in [06: Functions and arguments](../level_2_functions_and_modules/06_functions_and_arguments.md) and [21: Type hints](../level_5_advanced_python/21_type_hints.md).
+
+## 8. Converting between types
+
+Text from a file, from a website, or typed in by a person always arrives as a string. If you want to calculate with it, you have to convert it first.
+
+```python
+print(int("500") + 1)      # 501
+print(float("0.7") * 2)    # 1.4
+print(str(42) + " tokens") # 42 tokens
+print(int(3.9))            # 3     it cuts off, it doesn't round!
+```
+
+Not everything can be converted. `int("abc")` stops the program with a `ValueError`. And `int("0.7")` does so as well, because `"0.7"` isn't a whole number. Go through float: `int(float("0.7"))`.
+
+There's a trap with `bool`:
+
+```python
+print(bool(""))         # False   empty text counts as "no"
+print(bool("hello"))    # True
+print(bool("False"))    # True !
+```
+
+Any text that isn't empty counts as true, even the word `"False"`. So if a setting comes from a file as text, compare it instead: `value.lower() == "true"`.
+
+## 9. Giving good names
+
+- Lower case with underscores: `user_question`, `max_tokens`. This is called `snake_case`.
+- The name says what's inside. `x` and `data2` don't tell you anything next week.
+- Names for yes/no values read like a question: `is_streaming`, `has_context`.
+- A name can't start with a digit and can't contain spaces.
+- Don't use names that Python already uses, such as `list`, `str`, `sum` or `type`. Python allows it, but afterwards the original no longer works.
+
+## 10. Output and input
+
+```python
+print("a", "b", "c")            # a b c
+print("a", "b", sep=" | ")      # a | b
+print("loading", end="... ")    # stays on the same line
+print("done")                   # loading... done
+```
+
+`input` reads what the user types. It **always** returns a string:
+
+```python
+name = input("Your name: ")
+age = int(input("Your age: "))
+```
+
+If someone types `abc` for the age, the program stops with a `ValueError`. In [10: Exceptions](../level_3_data_and_errors/10_exceptions.md), you'll learn to catch this.
+
+## 11. Comments: explain why, not what
+
+Everything after a `#` is ignored by Python. It's a note for people.
+
+```python
+# Bad: repeats the code
+max_tokens = 500          # set max_tokens to 500
+
+# Good: gives the reason
+max_tokens = 500          # answers above this length were cut off in the chat window
+print(max_tokens)         # 500
+```
+
+The code already says **what** happens. A good comment says **why** it's done this way, because in three months nobody will remember that, including you.
+
+## How an AI Engineer uses this
+
+Before you call a model, you collect the settings in one place at the top of the file. This is what the beginning of a real script looks like:
+
+```python
+MODEL_NAME = "small-model"
+TEMPERATURE = 0.2            # low: we want the same answer for the same question
+MAX_TOKENS = 500
+STREAM = False
+
+print(f"Calling {MODEL_NAME} (temperature={TEMPERATURE}, max_tokens={MAX_TOKENS})")
+# Calling small-model (temperature=0.2, max_tokens=500)
+```
+
+The names are in capital letters because these values don't change while the program runs. When you want to test another model, you change exactly one line. In sub-topic 25, these settings move out of the code into environment variables, but the idea stays the same.
+
+Types matter here as well. Settings that come from a file or from the environment are always **text**. `"0.2"` isn't `0.2`, and `bool("False")` is `True`. So the first thing a program does with such values is convert them.
+
+## Common mistakes
+
+- Calculating with text: `"5" * 3` is `"555"`.
+- Using `list` or `sum` as a variable name.
+- Installing a library while `.venv` is switched off.
+- Expecting a `.py` file to show a value without `print()`. Only the interactive shell does that.
+- Converting settings with `bool(text)`. Every text that isn't empty counts as `True`, even `"False"`.
+- Forgetting that `input()` always gives you text, even if the person types a number.
+
+## Mistakes I made (from code review)
+
+- Wrote `temperature = 0.70` expecting it to print `0.70`. Formatting happens when printing: `f"{temperature:.2f}"`.
+- Printed bare numbers without labels. Every output gets a label.
+
+## Interview questions with answers
+
+**Question 1: What does it mean that Python is dynamically typed?**
+
+**Answer:** The type belongs to the value and not to the variable name. The same name can first hold a number and later a text. Python checks whether an operation fits only when the line runs.
+
+**Why it matters:** You notice type mistakes late, sometimes only in production. That's why larger projects use type hints and a checker such as mypy, and validate data from outside with Pydantic.
+
+**Real example:** A setting `MAX_TOKENS=500` is read from the environment and is therefore the text `"500"`. The code works until the first comparison `tokens > max_tokens`, which raises a `TypeError`. Converting it right at the start with `int(...)` prevents this.
+
+**Follow-up:** Is Python also strongly typed? **Answer:** Yes. It doesn't silently convert between text and numbers. `"5" + 3` is an error, while some other languages would give `"53"`.
+
+---
+
+**Question 2: Why does every project need its own virtual environment?**
+
+**Answer:** So that each project has its own versions of its libraries. Installing or updating something for one project can't break another one.
+
+**Why it matters:** AI libraries change quickly. An update can rename functions, and then code that worked yesterday stops working.
+
+**Real example:** One project needs version 1 of a library and a new one needs version 2. With one shared installation, only one of them can work. With two `.venv` folders, both do.
+
+**Follow-up:** Do you put `.venv` into Git? **Answer:** No. It's large, and it only fits your operating system. You commit the list of libraries, and everybody creates their own environment from it.
+
+---
+
+**Question 3: Is Python compiled or interpreted?**
+
+**Answer:** Both, in a way. Python first translates your file into bytecode, which is a simpler form, and then the interpreter runs this bytecode step by step.
+
+**Why it matters:** It explains why Python is slower than C for calculations in loops, and why libraries such as NumPy move these loops into C code.
+
+**Real example:** You may have seen `__pycache__` folders. They contain the bytecode of imported modules, so that Python doesn't have to translate them again next time.
+
+**Follow-up:** Should `__pycache__` be committed? **Answer:** No, it's created automatically. It belongs in `.gitignore`.
+
+## Quick revision
+
+| Idea | Remember |
+|---|---|
+| Variable | A name for a value. `=` gives the name, it doesn't compare |
+| Basic types | `str`, `int`, `float`, `bool`, and `None` for "nothing" |
+| Conversion | `int("5")`, `float("0.2")`, `str(5)`. Input and settings arrive as text |
+| `.venv` | One per project, switched on before every `pip install` |
+| Naming | `max_tokens` for variables, `MAX_TOKENS` for fixed settings |
+
+## Quick self-check
+
+1. What does `bool("False")` give?
+2. What does `type(input("Age: "))` give if somebody types 30?
+3. How do you see that your virtual environment is switched on?
+4. What's the difference between running a line in the shell and in a file?
+
+<details>
+<summary>Answers</summary>
+
+1. `True`, because the text isn't empty.
+2. `<class 'str'>`. Input is always text.
+3. The line in the terminal starts with `(.venv)`.
+4. The shell shows the value by itself. In a file, you need `print()`.
+
+</details>
+
+## Resources
+
+- [Using Python on Windows](https://docs.python.org/3/using/windows.html): the official installation guide
+- [An informal introduction to Python](https://docs.python.org/3/tutorial/introduction.html): numbers, text and variables in the official tutorial
+- [venv: virtual environments](https://docs.python.org/3/library/venv.html): what the folder contains and how it's created
+- [PEP 8](https://peps.python.org/pep-0008/): the style guide for names and layout that all Python teams know
+
+---
+
+**Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Fundamentals.
+
+**Next:** [02: Numbers and strings](02_numbers_and_strings.md)
