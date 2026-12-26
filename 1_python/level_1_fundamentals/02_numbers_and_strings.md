@@ -325,12 +325,12 @@ The estimate "4 characters are one token" is only a rule of thumb for English te
 - Using the result of `find()` without checking for `-1`.
 - Rounding too early. Round only when you print, and calculate with the full number.
 
-## Mistakes I made (from code review)
+## Mistakes that often come up in code reviews
 
-- Left a trailing space inside an f-string. It's invisible, but it breaks exact comparisons later.
-- **Monthly cost bug:** multiplied the cost of ONE request by days and rate, and forgot the requests per day. It printed ₹2.56 instead of ₹51,255. Always ask "does this number make sense?"
-- `.2f` on a tiny value printed `0.00` and hid it. Use more decimals (`.6f`) for small amounts.
-- Stripped the question but not the role.
+- Leaving a space at the end of an f-string. It's invisible, but it breaks exact comparisons later.
+- **Wrong monthly cost:** multiplying the cost of ONE request by the days and the exchange rate, and forgetting the requests per day. The program then prints ₹2.56 instead of ₹51,255, without any error. Always ask "does this number make sense?"
+- Using `.2f` for a tiny value. It prints `0.00` and hides the number. Use more decimals (`.6f`) for small amounts.
+- Cleaning one input with `.strip()` and forgetting the other, for example the question but not the role. Treat all the text that comes from a user in the same way.
 
 ## Interview questions with answers
 

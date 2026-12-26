@@ -8,7 +8,9 @@
 
 ## Overview
 
-You already know Pandas from data analysis. This sub-topic refreshes it with a new purpose: evaluating models, reading logs, and calculating costs. It's the part of AI engineering in which your experience is an advantage.
+**Pandas** is Python's library for tables. You load data from a CSV file, a database or a log, and then you clean, filter, group and summarise it with a few lines instead of long loops. AI engineers need it again and again: for evaluating models, reading logs, and calculating costs.
+
+You don't need any previous knowledge of Pandas. This sub-topic starts with what a table looks like in Python. If you've worked with Excel or SQL before, you'll recognise many of the ideas.
 
 **After this sub-topic you can**
 
@@ -20,6 +22,30 @@ You already know Pandas from data analysis. This sub-topic refreshes it with a n
 **Why an AI Engineer needs it:** "Which model should we take?" isn't answered with a feeling but with a table. Whoever can build this table, and knows its weaknesses, makes the decisions in the team.
 
 ## 1. Loading and looking
+
+A table in Pandas is called a **DataFrame**, and the variable for it is usually called `df`. It has rows and columns, like a sheet in a spreadsheet. A single column is called a **Series**. On the left, every row has a label, the **index**. If you don't choose one, Pandas simply numbers the rows from 0.
+
+The quickest way to a small table is a dict. Each key becomes a column:
+
+```python
+import pandas as pd
+
+calls = pd.DataFrame({
+    "model": ["small", "large"],
+    "seconds": [1.2, 3.4],
+})
+print(calls)
+print(calls["seconds"].max())      # 3.4    one column, one number from it
+```
+```text
+   model  seconds
+0  small      1.2
+1  large      3.4
+```
+
+`calls["seconds"]` takes one column out of the table. A Series has methods such as `.max()`, `.mean()` and `.sum()`, which calculate with the whole column. You don't write a loop for it.
+
+In real work, the data usually comes from a file, with `pd.read_csv("log.csv")`. In the next example, `io.StringIO` makes a text behave like a file, so that you can run it without creating one. It's a small log with one row per request to a model, and it has typical problems: a missing time, different spellings of a topic, and a row that appears twice.
 
 ```python
 import io
@@ -38,7 +64,17 @@ print(df.isna().sum().sum()) # 1    one missing value
 print(df["topic"].dtype)     # str
 ```
 
-In a new dataset, always look at these first: `df.head()`, `df.info()`, `df.describe()`, `df.isna().sum()` and `df["column"].value_counts()`. Most wrong evaluations come from dirty data and not from wrong formulas.
+`df.shape` gives the number of rows and columns. `df.isna()` marks every empty cell, and the two `.sum()` count them, first per column and then in total.
+
+In a new dataset, always look at these first:
+
+- `df.head()` shows the first five rows.
+- `df.info()` lists the columns with their types and how many values each one has.
+- `df.describe()` calculates the minimum, maximum, average and more for the columns with numbers.
+- `df.isna().sum()` counts the missing values per column.
+- `df["column"].value_counts()` shows how often each value appears. This is how you find different spellings.
+
+Most wrong evaluations come from dirty data and not from wrong formulas.
 
 **New since Pandas 3:** columns with text have the type `str`. Before, it was `object`. In older instructions, you'll still see `object`.
 
@@ -154,7 +190,7 @@ small    0.0030
 Name: cost, dtype: float64
 ```
 
-That's a `LEFT JOIN`, as you know it from SQL. `validate="many_to_one"` checks that each model appears only once in the price list. Without it, a duplicate price would silently double your rows, and your costs along with them.
+This is what databases call a `LEFT JOIN`: every row of the left table stays, and the matching values from the right table are added to it. `validate="many_to_one"` checks that each model appears only once in the price list. Without it, a duplicate price would silently double your rows, and your costs along with them.
 
 ## 6. Percentiles: why the average lies
 

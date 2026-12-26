@@ -6,11 +6,11 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | Token helpers | 06 | [`ex1.py`](ex1.py) | solved and reviewed |
-| Exercise 2 | Model router as a function | 06 | [`ex2.py`](ex2.py) | solved and reviewed |
-| Exercise 3 | Prompt builder function | 06 | [`ex3.py`](ex3.py) | solved and reviewed |
-| Exercise 4 | Your own module | 08 | [`llm_utils.py`](llm_utils.py), [`ex4_main.py`](ex4_main.py) | solved and reviewed |
-| Bonus | Eval harness as functions | 06, 07 | [`bonus.py`](bonus.py) | solved and reviewed |
+| Exercise 1 | Token helpers | 06 | [`ex1.py`](ex1.py) | solution included |
+| Exercise 2 | Model router as a function | 06 | [`ex2.py`](ex2.py) | solution included |
+| Exercise 3 | Prompt builder function | 06 | [`ex3.py`](ex3.py) | solution included |
+| Exercise 4 | Your own module | 08 | [`llm_utils.py`](llm_utils.py), [`ex4_main.py`](ex4_main.py) | solution included |
+| Bonus | Eval harness as functions | 06, 07 | [`bonus.py`](bonus.py) | solution included |
 
 ---
 

@@ -76,7 +76,7 @@ If you try it out alone, there's a quick setup that does all this with sensible 
 
 **SageMaker Studio** is a website on which you find everything together: your notebooks, training jobs, models and endpoints.
 
-You can choose how you want to work. **JupyterLab** is the notebook environment that you know from data analysis. **Code Editor** looks and behaves like VS Code. You can also connect the VS Code on your own laptop with a machine in Studio. Then you write in your familiar environment, but the code runs on a large machine at AWS.
+You can choose how you want to work. **JupyterLab** is a notebook environment that's widely used in data analysis and machine learning: you write code in small cells and see the result directly below each one. **Code Editor** looks and behaves like VS Code. You can also connect the VS Code on your own laptop with a machine in Studio. Then you write in your familiar environment, but the code runs on a large machine at AWS.
 
 Each of these runs in a **space**. A space is a small workplace with its own machine and its own storage. You can stop it, and your files are still there the next day.
 

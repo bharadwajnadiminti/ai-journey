@@ -6,11 +6,11 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | TokenBudget | 13 | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | Document | 14 | [`ex2.py`](ex2.py) | to do |
-| Exercise 3 | Swappable fake LLMs | 15 | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | A collection of chunks | 16, 17 | [`ex4.py`](ex4.py) | to do |
-| Bonus | EvalRunner | 13 to 15 | [`bonus.py`](bonus.py) | to do |
+| Exercise 1 | TokenBudget | 13 | [`ex1.py`](ex1.py) | open |
+| Exercise 2 | Document | 14 | [`ex2.py`](ex2.py) | open |
+| Exercise 3 | Swappable fake LLMs | 15 | [`ex3.py`](ex3.py) | open |
+| Exercise 4 | A collection of chunks | 16, 17 | [`ex4.py`](ex4.py) | open |
+| Bonus | EvalRunner | 13 to 15 | [`bonus.py`](bonus.py) | open |
 
 ---
 

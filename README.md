@@ -1,11 +1,22 @@
 # ai-journey
 
-My hands-on log of moving from data analytics into AI engineering.
-I came in with SQL, Excel, some Pandas and statistics, and I'm building up the engineering side from the ground up:
-Python, APIs, auth, Docker, LLMs, RAG, agents, evals, cloud and system design.
+Notes, exercises and projects for everyone who wants to become an AI engineer.
+The path starts with the basics and goes all the way to production: Python, APIs, authentication, Docker, LLMs, RAG, agents, evaluations, cloud and system design.
 
-Each Python topic has small exercises written by hand, then reviewed and cleaned up.
-Most of them are tiny pieces of real LLM work: token cost estimates, prompt builders, model routing, eval harnesses.
+You don't need any previous knowledge. Every new idea is explained in plain English, then shown in code or a diagram, and then connected with what AI engineers do in real projects.
+The exercises are small pieces of real LLM work: estimating token costs, building prompts, choosing a model for a request, measuring the quality of answers.
+
+New topics are added when the field changes.
+
+## How to use this repo
+
+1. Start with [Python](1_python/README.md), and follow the numbers. Later topics build on earlier ones.
+2. Type the examples yourself and change them. Reading alone doesn't stick.
+3. Solve the exercises of a topic before you look at a solution.
+4. Answer the interview questions out loud before you read the answer below them.
+5. Go at your own speed. Understanding a topic properly is worth more than finishing it quickly.
+
+If you already know a subject, read only the "Quick revision" or the interview questions at the end of each page, and fill the gaps from there.
 
 ## Repo layout
 
@@ -14,7 +25,7 @@ Most of them are tiny pieces of real LLM work: token cost estimates, prompt buil
 | [`1_python/`](1_python) | Python in 9 topics with 37 sub-topics. Every topic is a folder with one markdown file per sub-topic (explanation, diagrams, interview questions, resources) and one `exercises/` folder |
 | [`2_aws/`](2_aws) | AWS for AI engineering in 42 topics across 8 levels: core AWS, Bedrock, vector databases and RAG, serverless apps, containers, SageMaker, monitoring and security, production AI architecture |
 
-New numbered folders get added as each part of the roadmap starts.
+The other subjects of the learning path get their own numbered folders as they're written.
 
 ## Running the code
 
@@ -27,9 +38,20 @@ cd 1_python\level_1_fundamentals\exercises
 python ex1.py
 ```
 
+On macOS and Linux:
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+cd 1_python/level_1_fundamentals/exercises
+python ex1.py
+```
+
 Run the exercises from inside their own `exercises` folder, so that imports and data files are found.
 
 ## Skill map
+
+This is what AI engineering jobs ask for, and how deep the knowledge should be:
 
 🔴 must be strong · 🟡 working knowledge · 🟢 good to have
 
@@ -53,25 +75,24 @@ Run the exercises from inside their own `exercises` folder, so that imports and 
 14. **Fine-tuning & LLMOps** 🟢: LoRA/QLoRA, Hugging Face, vLLM, quantization, fine-tune vs RAG
 15. **System design** 🔴: caching, load balancing, databases, queues, scaling; AI design (chatbot, enterprise search, doc-AI pipeline, LLM inference/batching, multi-tenant AI SaaS auth)
 
-## Roadmap
+## Learning path
 
-DSA runs alongside everything: 3–4 problems a week, never zero.
+The order matters more than the speed. DSA runs alongside everything else, because a few problems every week work much better than many at once.
 
-| Phase | Focus | Milestone |
+| Stage | Focus | You're ready for the next stage when |
 |---|---|---|
-| Month 1 | Python foundations, Git, start DSA | Python topics 1–9 done, clean commits on GitHub, ~15 DSA problems |
-| Month 2 | FastAPI, auth, testing, Docker, first LLM API app | Dockerised FastAPI service with JWT auth, role-based routes and pytest tests |
-| Months 3–4 | LLM engineering, RAG, evals | Project 1: text-to-SQL "ask your data in English" with JWT + RBAC, or permission-aware RAG with an eval dashboard |
-| Months 5–6 | Agents, MCP, observability, PyTorch/transformer basics | Project 2: data-analyst agent (query → analyze → chart → summary) with least-privilege tools and an approval step |
-| Month 7 | AWS, deployment, fine-tuning intro | All projects deployed on AWS |
-| Month 8 | System design (classic + AI), DSA graphs/DP | 6+ design problems worked end to end, 120+ DSA problems |
+| 1 | Python foundations, Git, first DSA patterns | You've solved the exercises of Python topics 1–9, and you use Git for your own code |
+| 2 | FastAPI, authentication, testing, Docker, first LLM app | You've built a FastAPI service in Docker with JWT login, routes for different roles and pytest tests |
+| 3 | LLM engineering, RAG, evaluations | Project 1 works: text-to-SQL ("ask your data in English") with JWT and RBAC, or permission-aware RAG with a dashboard for evaluations |
+| 4 | Agents, MCP, observability, basics of PyTorch and transformers | Project 2 works: an agent that analyses data (query → analysis → chart → summary) with least-privilege tools and an approval step |
+| 5 | AWS, deployment, introduction to fine-tuning | Your projects run on AWS |
+| 6 | System design (classic and AI), DSA graphs and dynamic programming | You've worked through at least 6 design problems from start to finish |
 
-## Progress
+Two goals to aim for along the way: the 150 problems of [NeetCode 150](https://neetcode.io/practice), and three finished projects.
 
-| Counter | Done | Target |
-|---|---|---|
-| DSA problems (NeetCode 150) | 0 | 150 |
-| Projects | 0 | 3 |
+## Checklist
+
+All the subjects of the learning path, in small steps. A ticked box means that the exercises for it are solved in this repo. Fork the repo and tick your own boxes as you go.
 
 ### Python foundations
 
@@ -236,6 +257,9 @@ DSA runs alongside everything: 3–4 problems a week, never zero.
 - [ ] Transformers: attention, tokenization, embeddings
 
 ### Cloud (AWS)
+
+The notes for this part are in [`2_aws/`](2_aws/README.md).
+
 - [ ] IAM: roles and policies
 - [ ] EC2
 - [ ] S3
@@ -278,8 +302,8 @@ DSA runs alongside everything: 3–4 problems a week, never zero.
 
 ### Projects
 - [ ] Project 1: text-to-SQL with JWT + RBAC, or permission-aware RAG with an eval dashboard
-- [ ] Project 2: data-analyst agent with least-privilege tools and an approval step
-- [ ] Project 3: an LLM project shipped in a real work setting
+- [ ] Project 2: an agent that analyses data, with least-privilege tools and an approval step
+- [ ] Project 3: an LLM application that real people use, for example at work, for a club or as open source
 
 ## Resources
 

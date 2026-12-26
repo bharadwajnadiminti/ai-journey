@@ -1,6 +1,6 @@
 # Python
 
-Python for AI engineering in 9 topics with 37 sub-topics, from the first variable to a small evaluation tool and interview questions.
+Python for AI engineering in 9 topics with 37 sub-topics, from the first variable to a small evaluation tool and interview questions. It's written for everyone who wants to become an AI engineer, and you don't need any previous knowledge.
 
 ## How it's built
 
@@ -18,23 +18,23 @@ Python for AI engineering in 9 topics with 37 sub-topics, from the first variabl
 
 1. Read the sub-topics of a topic in order and type the examples yourself.
 2. Open `exercises/tasks.md` and write the code in the exercise files. Together, the exercises practise the whole topic.
-3. After the review, the finished solution goes into the same file, and the topic is marked as done.
+3. Where a topic has solutions, they're in the same exercise files. Cover the file, write your own version first, and then compare. The table below shows which topics have them. In the others, the files contain the task and hints, and you write the solution yourself.
 
 The numbers of the sub-topics run through all the topics, so the order is always 01 to 37.
 
-## Progress
+## Overview
 
-| Topic | Sub-topics | Exercises solved | Status |
+| Topic | Sub-topics | Exercises | Solutions |
 |---|---|---|---|
-| [1. Fundamentals](#topic-1-fundamentals) | 01 to 05 | [10 of 10](level_1_fundamentals/exercises/tasks.md) | Done |
-| [2. Functions and modules](#topic-2-functions-and-modules) | 06 to 08 | [5 of 5](level_2_functions_and_modules/exercises/tasks.md) | Done |
-| [3. Data and errors](#topic-3-data-and-errors) | 09 to 12 | [5 of 5](level_3_data_and_errors/exercises/tasks.md) | Done |
-| [4. Object-oriented programming](#topic-4-object-oriented-programming) | 13 to 17 | [0 of 5](level_4_oop/exercises/tasks.md) | To do |
-| [5. Advanced Python](#topic-5-advanced-python) | 18 to 21 | [0 of 5](level_5_advanced_python/exercises/tasks.md) | To do |
-| [6. Standard library](#topic-6-standard-library) | 22 to 24 | [0 of 5](level_6_standard_library/exercises/tasks.md) | To do |
-| [7. Professional Python](#topic-7-professional-python) | 25 to 30 | [0 of 5](level_7_professional_python/exercises/tasks.md) | To do |
-| [8. Performance and data](#topic-8-performance-and-data) | 31 to 35 | [0 of 5](level_8_performance_and_data/exercises/tasks.md) | To do |
-| [9. Project and interviews](#topic-9-project-and-interviews) | 36 to 37 | [0 of 5](level_9_project_and_interviews/exercises/tasks.md) | To do |
+| [1. Fundamentals](#topic-1-fundamentals) | 01 to 05 | [10](level_1_fundamentals/exercises/tasks.md) | Included |
+| [2. Functions and modules](#topic-2-functions-and-modules) | 06 to 08 | [5](level_2_functions_and_modules/exercises/tasks.md) | Included |
+| [3. Data and errors](#topic-3-data-and-errors) | 09 to 12 | [5](level_3_data_and_errors/exercises/tasks.md) | Included |
+| [4. Object-oriented programming](#topic-4-object-oriented-programming) | 13 to 17 | [5](level_4_oop/exercises/tasks.md) | Open, solve them yourself |
+| [5. Advanced Python](#topic-5-advanced-python) | 18 to 21 | [5](level_5_advanced_python/exercises/tasks.md) | Open, solve them yourself |
+| [6. Standard library](#topic-6-standard-library) | 22 to 24 | [5](level_6_standard_library/exercises/tasks.md) | Open, solve them yourself |
+| [7. Professional Python](#topic-7-professional-python) | 25 to 30 | [5](level_7_professional_python/exercises/tasks.md) | Open, solve them yourself |
+| [8. Performance and data](#topic-8-performance-and-data) | 31 to 35 | [5](level_8_performance_and_data/exercises/tasks.md) | Open, solve them yourself |
+| [9. Project and interviews](#topic-9-project-and-interviews) | 36 to 37 | [5](level_9_project_and_interviews/exercises/tasks.md) | Open, solve them yourself |
 
 ## Topic 1: Fundamentals
 
@@ -144,6 +144,8 @@ Run a file from inside its own `exercises` folder, so that imports and data file
 cd 1_python\level_1_fundamentals\exercises
 python ex1.py
 ```
+
+On macOS and Linux, write the path with `/`: `cd 1_python/level_1_fundamentals/exercises`.
 
 The later topics need extra packages:
 

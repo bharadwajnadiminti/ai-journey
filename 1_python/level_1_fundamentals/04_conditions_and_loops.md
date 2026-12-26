@@ -378,12 +378,12 @@ Look at `MAX_STEPS`. Without it, a confused model could ask for the same tool fo
 - A `while` loop that never ends.
 - Changing a list while going through it.
 
-## Mistakes I made (from code review)
+## Mistakes that often come up in code reviews
 
-- Calculated totals but never printed them. Re-read the task against the output before saying done.
-- Wrote `elif is_urgent is True:`. Just `elif is_urgent:`.
-- Forgot the "why" comment that the exercise asked for.
-- Checked `.lower() == "exit"` without `.strip()`, so `" exit "` didn't stop the loop. Saved the raw input instead of the cleaned one.
+- Calculating totals but never printing them. Compare the output with the task once more before you call it done.
+- Writing `elif is_urgent is True:`. The variable is already True or False, so `elif is_urgent:` is enough.
+- Overlooking a small part of the task, such as a comment that explains **why** the order of the conditions matters. Go through the task point by point at the end.
+- Checking `.lower() == "exit"` without `.strip()`, so that `" exit "` doesn't stop the loop. Or cleaning the input for the check, but then saving the raw one.
 - Small style things: `counter , value` (space before the comma), `if x > 3000 :` (space before the colon), numbers in the code instead of named constants.
 
 ## Interview questions with answers

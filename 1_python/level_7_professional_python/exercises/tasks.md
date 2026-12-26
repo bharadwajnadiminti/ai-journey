@@ -6,11 +6,11 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | Settings and logging | 25 | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | Find three bugs with tests | 26, 30 | [`ex2_cleaner.py`](ex2_cleaner.py), [`test_ex2.py`](test_ex2.py) | to do |
-| Exercise 3 | Checking invoices from a model | 27 | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | A robust search client | 28 | [`ex4.py`](ex4.py) | to do |
-| Bonus | A real project with uv | 25 to 29 | [`bonus.py`](bonus.py) | to do |
+| Exercise 1 | Settings and logging | 25 | [`ex1.py`](ex1.py) | open |
+| Exercise 2 | Find three bugs with tests | 26, 30 | [`ex2_cleaner.py`](ex2_cleaner.py), [`test_ex2.py`](test_ex2.py) | open |
+| Exercise 3 | Checking invoices from a model | 27 | [`ex3.py`](ex3.py) | open |
+| Exercise 4 | A robust search client | 28 | [`ex4.py`](ex4.py) | open |
+| Bonus | A real project with uv | 25 to 29 | [`bonus.py`](bonus.py) | open |
 
 ---
 

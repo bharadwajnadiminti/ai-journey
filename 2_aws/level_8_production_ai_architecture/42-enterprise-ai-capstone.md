@@ -823,7 +823,7 @@ Reading alone won't make this stick. What makes it stick is the project from Par
 
 **What a real AI Engineer takes away:** companies don't pay for knowledge of services. They pay for somebody who understands a problem, builds the simplest thing that solves it, and can prove that it works.
 
-**Next step:** This is the end of the AWS track. Continue with the [Python track](../../1_python/README.md), where object-oriented programming is the current lesson. Everything you write there will be used in the project from Part F.
+**Next step:** This is the end of the AWS track. If you want to strengthen your Python, continue with the [Python track](../../1_python/README.md). Classes, testing, async and Pydantic from there are exactly what you need for the project from Part F.
 
 ---
 

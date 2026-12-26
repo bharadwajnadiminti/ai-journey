@@ -73,7 +73,7 @@ You'll come across three tools.
 | Other clouds | No | No | Yes |
 | Good for | Understanding what happens underneath | Teams that write Python anyway | Companies with several clouds or an existing Terraform setup |
 
-For you as an AI Engineer, the CDK is the easiest way in, because you already know Python. But also learn to **read** Terraform. In job interviews and in companies, you'll meet it often.
+For you as an AI Engineer, the CDK is the easiest way in, because you can write it in Python, like the rest of your application. But also learn to **read** Terraform. In job interviews and in companies, you'll meet it often.
 
 ### 4. Look before you change
 

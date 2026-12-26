@@ -327,10 +327,10 @@ The set in the third step is a security feature. The user only sees documents th
 - Changing the size of a dict while looping over it. Loop over `list(d)` instead.
 - Forgetting the comma in a tuple with one element. `("a")` is just text, `("a",)` is a tuple.
 
-## Mistakes I made (from code review)
+## Mistakes that often come up in code reviews
 
-- Counted correct answers by starting at the total and subtracting. It works, but counting up from 0 is easier to read.
-- No guard against an empty list: `x / len(items)` crashes.
+- Counting correct answers by starting at the total and subtracting. It works, but counting up from 0 is easier to read.
+- Forgetting the empty list: `x / len(items)` then crashes with a `ZeroDivisionError`.
 
 ## Interview questions with answers
 

@@ -326,8 +326,8 @@ rt = boto3.Session(profile_name="learn").client("bedrock-runtime", region_name="
 MODEL_ID = "<model-or-inference-profile-id>"
 
 history = [
-    {"role": "user", "content": [{"text": "My name is Bharadwaj."}]},
-    {"role": "assistant", "content": [{"text": "Nice to meet you, Bharadwaj!"}]},
+    {"role": "user", "content": [{"text": "My name is Asha."}]},
+    {"role": "assistant", "content": [{"text": "Nice to meet you, Asha!"}]},
     {"role": "user", "content": [{"text": "What's my name?"}]},
 ]
 resp = rt.converse(

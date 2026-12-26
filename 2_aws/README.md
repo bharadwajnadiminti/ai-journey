@@ -1,6 +1,6 @@
 # AWS for AI Engineering
 
-AWS from fundamentals to production AI systems, written for AI Engineer / GenAI Engineer / LLM Engineer roles at the 3-5 years level. The focus is building, securing, scaling and running real AI applications (RAG, agents, model serving) on AWS, and explaining those designs in interviews.
+AWS from fundamentals to production AI systems, written for everyone who wants to work as an AI Engineer, GenAI Engineer or LLM Engineer. You don't need any previous knowledge of AWS, only basic Python (Topics 1 to 3 of the [Python track](../1_python/README.md)). The focus is building, securing, scaling and running real AI applications (RAG, agents, model serving) on AWS, and explaining those designs in interviews.
 
 **Progress: 42 of 42 topics written.**
 
@@ -22,8 +22,9 @@ AWS from fundamentals to production AI systems, written for AI Engineer / GenAI 
 
 **Cost note:** practicals mark which steps create billable resources and end with cleanup instructions.
 
-## Roadmap and status
+**Commands:** the examples are written for PowerShell on Windows. On macOS and Linux, use a backslash `\` instead of the backtick at the end of a line, and set a variable with `B="my-bucket"` instead of `$B = "my-bucket"`. The AWS commands themselves are the same.
 
+## Topics
 
 ### Level 1: AWS Core Fundamentals
 
