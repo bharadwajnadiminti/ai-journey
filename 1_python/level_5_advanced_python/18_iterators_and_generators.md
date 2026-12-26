@@ -21,7 +21,7 @@ What does `for` really do? And how can a program process a million documents wit
 
 ## The big picture
 
-You've used `for` since the first topic. Now you'll look behind it, and you'll see why the same loop works for a list, a file, a dict and the streamed answer of a model.
+You've written `for` hundreds of times. Now you'll look behind it, and you'll see why the same loop works for a list, a file, a dict and the streamed answer of a model.
 
 ```mermaid
 flowchart LR

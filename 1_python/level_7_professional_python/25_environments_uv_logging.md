@@ -19,7 +19,7 @@ This sub-topic is about the first two questions that every team asks about your 
 
 **Why an AI Engineer needs it:** AI libraries change every week, so a project without fixed versions breaks by itself. And if a user reports a bad answer from yesterday, only the log can tell you which documents were found and which prompt was used.
 
-For the exercises of this topic, install the libraries once into your virtual environment (with `.venv` switched on):
+For the exercises of this topic, install the libraries once into the environment of this repo (with `.venv` switched on):
 
 ```powershell
 pip install pytest httpx pydantic pydantic-settings

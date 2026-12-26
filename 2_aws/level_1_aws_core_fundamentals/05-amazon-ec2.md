@@ -515,7 +515,7 @@ Compute cost per million tokens for both: for EC2, instance hourly cost divided 
 On-Demand for experiments and unpredictable workloads; Savings Plans (or Reserved Instances) for steady baseline usage with 1- or 3-year commitments; Spot for interruptible work at large discounts with a two-minute interruption notice; Capacity Reservations or Capacity Blocks for ML to guarantee GPU capacity for planned training runs. For an AI platform I'd put the always-on API baseline under a Compute Savings Plan, run batch embedding and checkpointed training on Spot with multiple instance types, and use On-Demand for burst capacity.
 
 **Why:**
-An AI engineer who can explain what a system costs, and how to make it cheaper, is trusted with bigger decisions. That's why interviewers ask about it so often.
+Cost optimisation is a core expectation at 3-5 years.
 
 **Real-world example:**
 Nightly re-embedding of a 50-million-chunk corpus on Spot `g5`/`g6` instances, processing from an SQS queue so interrupted work is retried.

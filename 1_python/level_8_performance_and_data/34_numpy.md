@@ -21,9 +21,7 @@ NumPy calculates with whole columns and tables of numbers at once, without a loo
 
 ## 1. Why not just lists?
 
-**NumPy** is Python's library for calculating with large amounts of numbers. Its most important part is the **array**. An array looks like a list, but all its elements have the same type and lie next to each other in memory. That's why NumPy can calculate with all of them in one go.
-
-Many other libraries depend on it. Pandas and scikit-learn use NumPy arrays inside, and PyTorch works in a very similar way. For AI, it's important for one reason: **embeddings are lists of numbers**, and you have to calculate with thousands of them at the same time.
+You know NumPy from Pandas, which is built on it. For AI, it's important for one reason: **embeddings are lists of numbers**, and you have to calculate with thousands of them at the same time.
 
 ```python
 import numpy as np

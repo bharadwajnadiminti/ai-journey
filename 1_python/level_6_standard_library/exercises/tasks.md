@@ -6,11 +6,11 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | The last messages of every chat | 22 | [`ex1.py`](ex1.py) | open |
-| Exercise 2 | A plan for experiments | 22 | [`ex2.py`](ex2.py) | open |
-| Exercise 3 | Extend the redaction | 23 | [`ex3.py`](ex3.py) | open |
-| Exercise 4 | Working hours | 24 | [`ex4.py`](ex4.py) | open |
-| Bonus | From the raw log to a report per hour | 22 to 24 | [`bonus.py`](bonus.py) | open |
+| Exercise 1 | The last messages of every chat | 22 | [`ex1.py`](ex1.py) | to do |
+| Exercise 2 | A plan for experiments | 22 | [`ex2.py`](ex2.py) | to do |
+| Exercise 3 | Extend the redaction | 23 | [`ex3.py`](ex3.py) | to do |
+| Exercise 4 | Working hours | 24 | [`ex4.py`](ex4.py) | to do |
+| Bonus | From the raw log to a report per hour | 22 to 24 | [`bonus.py`](bonus.py) | to do |
 
 ---
 

@@ -6,16 +6,16 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | Model config card | 01 | [`ex1.py`](ex1.py) | solution included |
-| Exercise 2 | Token cost calculator | 02 | [`ex2.py`](ex2.py) | solution included |
-| Exercise 3 | Prompt builder | 02 | [`ex3.py`](ex3.py) | solution included |
-| Exercise 4 | Eval scores | 03 | [`ex4.py`](ex4.py) | solution included |
-| Exercise 5 | Model router | 04 | [`ex5.py`](ex5.py) | solution included |
-| Exercise 6 | Batch token report | 04 | [`ex6.py`](ex6.py) | solution included |
-| Exercise 7 | Word counter | 05 | [`ex7.py`](ex7.py) | solution included |
-| Exercise 8 | Mini eval harness | 05 | [`ex8.py`](ex8.py) | solution included |
-| Bonus 1 | Rough token estimator | 02 | [`bonus1.py`](bonus1.py) | solution included |
-| Bonus 2 | Chat history loop | 04 | [`bonus2.py`](bonus2.py) | solution included |
+| Exercise 1 | Model config card | 01 | [`ex1.py`](ex1.py) | solved and reviewed |
+| Exercise 2 | Token cost calculator | 02 | [`ex2.py`](ex2.py) | solved and reviewed |
+| Exercise 3 | Prompt builder | 02 | [`ex3.py`](ex3.py) | solved and reviewed |
+| Exercise 4 | Eval scores | 03 | [`ex4.py`](ex4.py) | solved and reviewed |
+| Exercise 5 | Model router | 04 | [`ex5.py`](ex5.py) | solved and reviewed |
+| Exercise 6 | Batch token report | 04 | [`ex6.py`](ex6.py) | solved and reviewed |
+| Exercise 7 | Word counter | 05 | [`ex7.py`](ex7.py) | solved and reviewed |
+| Exercise 8 | Mini eval harness | 05 | [`ex8.py`](ex8.py) | solved and reviewed |
+| Bonus 1 | Rough token estimator | 02 | [`bonus1.py`](bonus1.py) | solved and reviewed |
+| Bonus 2 | Chat history loop | 04 | [`bonus2.py`](bonus2.py) | solved and reviewed |
 
 ---
 

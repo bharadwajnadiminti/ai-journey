@@ -53,7 +53,7 @@ Take OpenSearch when you need word search and meaning together, with many filter
 
 ### 1. An index is like a table
 
-A comparison with an ordinary database helps here: an **index** in OpenSearch corresponds to a table. A **document** corresponds to a row. It's a JSON object with several fields.
+If you come from the world of SQL, this comparison helps: an **index** in OpenSearch corresponds to a table. A **document** corresponds to a row. It's a JSON object with several fields.
 
 In a RAG system, one document is usually **one chunk**, not a whole PDF:
 

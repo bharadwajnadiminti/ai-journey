@@ -52,17 +52,11 @@ flowchart LR
 
 Because Python goes from top to bottom, the order matters. You can only use something after it has been created.
 
-## 2. Installing Python
-
-**On Windows:**
+## 2. Installing Python on Windows
 
 1. Install Python 3.13 from python.org. Tick **"Add python.exe to PATH"** in the first window. PATH is the list of folders in which Windows looks for programs. Without the tick, the terminal answers that it doesn't know `python`.
 2. Check it in PowerShell with `py --version`.
 3. Install VS Code and its **Python** extension by Microsoft.
-
-**On macOS and Linux:** install Python 3.13 from python.org or with your package manager, for example `brew install python@3.13` on a Mac. Check it with `python3.13 --version`. VS Code and the extension are the same.
-
-The commands in these notes are written for PowerShell on Windows. Most of them, such as `python ex1.py` and `pip install ...`, are the same everywhere. Where something is different, it's nearly always the way a path is written: `\` on Windows, `/` on macOS and Linux.
 
 ## 3. The virtual environment
 
@@ -72,13 +66,6 @@ Your first project needs version 1 of a library, your second one needs version 2
 py -3.13 -m venv .venv              # create it, once per project
 .venv\Scripts\Activate.ps1          # switch it on, in every new terminal
 deactivate                          # switch it off
-```
-
-On macOS and Linux, the first two commands look like this:
-
-```bash
-python3.13 -m venv .venv
-source .venv/bin/activate
 ```
 
 When it's on, the line in your terminal starts with `(.venv)`. Always look for this before you install something with `pip`.
@@ -97,7 +84,7 @@ You'll see all three in a normal working day, and each has its purpose.
 | The interactive shell | `python`, then type line by line, `exit()` to leave | Trying out one line quickly: "what does this method return?" |
 | A notebook | An `.ipynb` file in VS Code, cell by cell | Exploring data and trying out prompts, when you want to see results in between |
 
-Notebooks are popular in data analysis and machine learning, so you'll meet them in many tutorials. They're fine for exploring, but the code of an application goes into `.py` files. The reason is that notebook cells can be run in any order. A notebook may work only because you ran a cell an hour ago that you've since deleted. A file always runs from top to bottom, so it works the same on a server as on your computer.
+You know notebooks from data analysis. They're fine for exploring, but the code of an application goes into `.py` files. The reason is that notebook cells can be run in any order. A notebook may work only because you ran a cell an hour ago that you've since deleted. A file always runs from top to bottom, so it works the same on a server as on your computer.
 
 One difference surprises beginners. The shell shows the value of a line by itself, but a file doesn't. In a file, you need `print()` to see anything.
 
@@ -245,10 +232,10 @@ Types matter here as well. Settings that come from a file or from the environmen
 - Converting settings with `bool(text)`. Every text that isn't empty counts as `True`, even `"False"`.
 - Forgetting that `input()` always gives you text, even if the person types a number.
 
-## Mistakes that often come up in code reviews
+## Mistakes I made (from code review)
 
-- Writing `temperature = 0.70` and expecting it to print `0.70`. Python prints `0.7`. Formatting happens when printing: `f"{temperature:.2f}"`.
-- Printing bare numbers without labels. A week later, nobody knows what `51255` was. Every output gets a label.
+- Wrote `temperature = 0.70` expecting it to print `0.70`. Formatting happens when printing: `f"{temperature:.2f}"`.
+- Printed bare numbers without labels. Every output gets a label.
 
 ## Interview questions with answers
 

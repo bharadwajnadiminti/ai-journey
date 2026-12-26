@@ -6,11 +6,11 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | Cleaning retrieved chunks | 09 | [`ex1.py`](ex1.py) | solution included |
-| Exercise 2 | Surviving bad data | 10 | [`ex2.py`](ex2.py) | solution included |
-| Exercise 3 | Prompt library on disk | 11 | [`ex3.py`](ex3.py) | solution included |
-| Exercise 4 | Parsing LLM JSON replies | 10, 12 | [`ex4.py`](ex4.py) | solution included |
-| Bonus | Eval pipeline with JSONL | 09 to 12 | [`bonus.py`](bonus.py) | solution included |
+| Exercise 1 | Cleaning retrieved chunks | 09 | [`ex1.py`](ex1.py) | solved and reviewed |
+| Exercise 2 | Surviving bad data | 10 | [`ex2.py`](ex2.py) | solved and reviewed |
+| Exercise 3 | Prompt library on disk | 11 | [`ex3.py`](ex3.py) | solved and reviewed |
+| Exercise 4 | Parsing LLM JSON replies | 10, 12 | [`ex4.py`](ex4.py) | solved and reviewed |
+| Bonus | Eval pipeline with JSONL | 09 to 12 | [`bonus.py`](bonus.py) | solved and reviewed |
 
 ---
 

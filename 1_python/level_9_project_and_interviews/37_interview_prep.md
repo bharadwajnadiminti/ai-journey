@@ -12,7 +12,7 @@ This page collects what's asked in Python interviews for AI Engineers. Each ques
 
 **How to use it:**
 - Cover the answer, say your own **out loud**, and only then compare. Reading along feels like knowing, but it isn't.
-- Aim for 30 to 60 seconds: first the short answer, then the reason, then an example from your own work or from a project of yours.
+- Aim for 30 to 60 seconds: first the short answer, then the reason, then an example from your own work.
 - For the coding problems, set a timer for 20 minutes before you open the solution.
 
 ---
@@ -516,7 +516,7 @@ Admitting that you don't know something is fine. Guessing with great confidence 
 - [ ] I can answer questions 1 to 30 out loud without looking.
 - [ ] I've solved all eight problems without the solution, in under 20 minutes each.
 - [ ] I can name the Big-O of each of my solutions.
-- [ ] For each topic (async, tests, error handling), I have an example from my own work or from one of my projects.
+- [ ] For each topic (async, tests, error handling), I have an example from my own work.
 - [ ] I've done at least one practice interview with another person.
 
 ## Resources

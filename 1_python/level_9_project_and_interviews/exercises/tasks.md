@@ -6,11 +6,11 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | Words with the same letters | 37 | [`ex1.py`](ex1.py) | open |
-| Exercise 2 | Merge time ranges | 37 | [`ex2.py`](ex2.py) | open |
-| Exercise 3 | Trim a chat history | 37 | [`ex3.py`](ex3.py) | open |
-| Exercise 4 | Flatten a nested dict | 37 | [`ex4.py`](ex4.py) | open |
-| Bonus | Count valid lines | 37 | [`bonus.py`](bonus.py) | open |
+| Exercise 1 | Words with the same letters | 37 | [`ex1.py`](ex1.py) | to do |
+| Exercise 2 | Merge time ranges | 37 | [`ex2.py`](ex2.py) | to do |
+| Exercise 3 | Trim a chat history | 37 | [`ex3.py`](ex3.py) | to do |
+| Exercise 4 | Flatten a nested dict | 37 | [`ex4.py`](ex4.py) | to do |
+| Bonus | Count valid lines | 37 | [`bonus.py`](bonus.py) | to do |
 
 ---
 

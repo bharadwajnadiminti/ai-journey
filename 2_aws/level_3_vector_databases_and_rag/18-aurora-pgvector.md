@@ -8,14 +8,7 @@
 
 ### What this is about
 
-**SQL** is the language in which you ask a database questions. Four building blocks are enough to follow this topic:
-
-- `SELECT` says which columns you want to see, and `FROM` says from which table.
-- `WHERE` keeps only the rows that fulfil a condition.
-- `JOIN` connects the rows of two tables that belong together, for example each product with its stock.
-- `ORDER BY ... LIMIT 5` sorts the rows and returns only the first five.
-
-The good news: these same building blocks are all you need to build the search of a RAG system.
+You know SQL. You've written `SELECT`, `JOIN` and `WHERE` many times. Here's the good news: you can use exactly this knowledge to build a RAG system.
 
 **PostgreSQL** is one of the most widely used databases in the world. Many companies store their customers, orders and products in it. **pgvector** is an extension for it, a kind of add-on. After installing it, PostgreSQL has a new column type: `vector`. And you can sort by similarity:
 
@@ -36,7 +29,7 @@ Imagine an online shop. A customer searches for "a cheap laptop for video editin
 
 With a separate vector database, you have two systems. You'd have to copy the price and stock there with each change. If the copy is late, the customer sees a product that was sold out an hour ago.
 
-With pgvector, everything is in one place. You write one query with a normal `JOIN`, which connects each product with its stock:
+With pgvector, everything is in one place. You write a normal `JOIN`:
 
 ```sql
 SELECT p.name, p.price

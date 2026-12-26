@@ -242,9 +242,9 @@ print(len(chat_d))                  # 1   separated
 - Copying a list of dicts with `.copy()` and then changing a value **inside** one of the dicts. The dicts are still shared.
 - Creating a list of lists with `[[]] * 3`. That's three times the same inner list. Write `[[] for _ in range(3)]`.
 
-## Mistakes that often come up in code reviews
+## Mistakes I made (from code review)
 
-- Writing `reverse= True`. Keyword arguments are written `reverse=True`, without spaces.
+- Used `reverse= True`. Keyword arguments are written `reverse=True`, without spaces.
 
 ## Interview questions with answers
 

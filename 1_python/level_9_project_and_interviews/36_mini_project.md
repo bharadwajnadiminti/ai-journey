@@ -10,7 +10,7 @@
 
 You'll build a tool that asks a model many questions at the same time, checks the answers and shows you where it's weak. Teams that run an AI product have a tool like this, and it's a good project to talk about in an interview.
 
-**Time:** plan about 6 to 8 hours, spread over several days. Do it in the steps below, and only start the next step when the last one works.
+**Time:** about two weekend sessions. Do it in the steps below, and only start the next step when the last one works.
 
 ## What it should do
 
@@ -126,7 +126,7 @@ In the real program, call `parse_args()` without a list. It then reads what you 
 
 ## How you'd talk about it in an interview
 
-People will ask you about this project. These questions come up almost every time, and after building it, you can answer them with what you've seen yourself:
+People will ask you about this project. These questions come up almost every time, and you should have an answer from your own experience:
 
 **Question 1: Why did you build your own evaluation tool, although there are finished ones?**
 

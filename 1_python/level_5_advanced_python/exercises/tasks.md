@@ -6,11 +6,11 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | A document pipeline with generators | 18 | [`ex1.py`](ex1.py) | open |
-| Exercise 2 | Three decorators | 19 | [`ex2.py`](ex2.py) | open |
-| Exercise 3 | Steps, temporary files and a usage meter | 20 | [`ex3.py`](ex3.py) | open |
-| Exercise 4 | Type hints and a tool registry | 21 | [`ex4.py`](ex4.py) | open |
-| Bonus | A caching, rate-limited, streaming model | 18 to 20 | [`bonus.py`](bonus.py) | open |
+| Exercise 1 | A document pipeline with generators | 18 | [`ex1.py`](ex1.py) | to do |
+| Exercise 2 | Three decorators | 19 | [`ex2.py`](ex2.py) | to do |
+| Exercise 3 | Steps, temporary files and a usage meter | 20 | [`ex3.py`](ex3.py) | to do |
+| Exercise 4 | Type hints and a tool registry | 21 | [`ex4.py`](ex4.py) | to do |
+| Bonus | A caching, rate-limited, streaming model | 18 to 20 | [`bonus.py`](bonus.py) | to do |
 
 ---
 
