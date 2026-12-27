@@ -6,17 +6,17 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | TokenBudget | 13 | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | Document | 14 | [`ex2.py`](ex2.py) | to do |
-| Exercise 3 | Swappable fake LLMs | 15 | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | A collection of chunks | 16, 17 | [`ex4.py`](ex4.py) | to do |
-| Bonus | EvalRunner | 13 to 15 | [`bonus.py`](bonus.py) | to do |
+| Exercise 1 | TokenBudget | [13](../13_classes_and_objects.md) | [`ex1.py`](ex1.py) | to do |
+| Exercise 2 | Document | [14](../14_dataclasses.md) | [`ex2.py`](ex2.py) | to do |
+| Exercise 3 | Swappable fake LLMs | [15](../15_inheritance_and_composition.md) | [`ex3.py`](ex3.py) | to do |
+| Exercise 4 | A collection of chunks | [16](../16_dunder_methods.md), [17](../17_class_static_methods_mro.md) | [`ex4.py`](ex4.py) | to do |
+| Bonus | EvalRunner | [13](../13_classes_and_objects.md) to [15](../15_inheritance_and_composition.md) | [`bonus.py`](bonus.py) | to do |
 
 ---
 
 ## Exercise 1: TokenBudget
 
-**File:** [`ex1.py`](ex1.py) · **Sub-topics:** 13
+**File:** [`ex1.py`](ex1.py) · **Sub-topics:** [13](../13_classes_and_objects.md)
 
 Write a class that keeps track of how many tokens a user has used, and refuses to go over the limit.
 
@@ -64,7 +64,7 @@ Hints:
 
 ## Exercise 2: Document
 
-**File:** [`ex2.py`](ex2.py) · **Sub-topics:** 14
+**File:** [`ex2.py`](ex2.py) · **Sub-topics:** [14](../14_dataclasses.md)
 
 Write a dataclass for documents with a list of tags, a check for empty text, and a way to JSON and back.
 
@@ -110,7 +110,7 @@ Hints:
 
 ## Exercise 3: Swappable fake LLMs
 
-**File:** [`ex3.py`](ex3.py) · **Sub-topics:** 15
+**File:** [`ex3.py`](ex3.py) · **Sub-topics:** [15](../15_inheritance_and_composition.md)
 
 Write a base class and three models that all have the same method, and use them in one loop.
 
@@ -156,7 +156,7 @@ Hints:
 
 ## Exercise 4: A collection of chunks
 
-**File:** [`ex4.py`](ex4.py) · **Sub-topics:** 16, 17
+**File:** [`ex4.py`](ex4.py) · **Sub-topics:** [16](../16_dunder_methods.md), [17](../17_class_static_methods_mro.md)
 
 1. Write a class ChunkCollection that's created from a list of texts.
 2. Make these work: len(c), c[0], c[-1], "some text" in c, a for loop, c == other, and c + other, which gives a new collection.
@@ -181,7 +181,7 @@ Hints:
 
 ## Bonus: EvalRunner
 
-**File:** [`bonus.py`](bonus.py) · **Sub-topics:** 13 to 15
+**File:** [`bonus.py`](bonus.py) · **Sub-topics:** [13](../13_classes_and_objects.md) to [15](../15_inheritance_and_composition.md)
 
 Write an evaluation that has a model and test cases, and find the better one of two models.
 

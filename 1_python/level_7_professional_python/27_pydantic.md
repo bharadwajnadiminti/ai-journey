@@ -1,6 +1,6 @@
 # 27: Pydantic
 
-**Topic 7:** Professional Python · **Sub-topic 27 of 37** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
+**[Topic 7: Professional Python](../README.md#topic-7-professional-python)** · **Sub-topic 27 of 37** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
 
 **Previous:** [26: Testing with pytest](26_pytest.md) · **Next:** [28: HTTP with httpx](28_http_with_httpx.md)
 

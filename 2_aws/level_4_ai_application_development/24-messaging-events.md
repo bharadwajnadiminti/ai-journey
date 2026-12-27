@@ -1,6 +1,6 @@
 # Topic 24: Amazon SQS, SNS and EventBridge
 
-**Level 4: AI Application Development** · Topic 24 of 42 · Previous: [Topic 23: Amazon DynamoDB](23-dynamodb.md) · Next: [Topic 25: AWS Step Functions and AWS AppConfig](25-step-functions-appconfig.md)
+**[Level 4: AI Application Development](../README.md#level-4-ai-application-development)** · Topic 24 of 42 · Previous: [Topic 23: Amazon DynamoDB](23-dynamodb.md) · Next: [Topic 25: AWS Step Functions and AWS AppConfig](25-step-functions-appconfig.md)
 
 ---
 
@@ -12,7 +12,7 @@ Imagine the first version of your document pipeline. The upload API receives a P
 
 It works in your demo. In production, it breaks in several ways:
 
-- The user waits 90 seconds, and the request hits the API timeout (Topic 22).
+- The user waits 90 seconds, and the request hits the API timeout ([Topic 22: API Gateway](22-api-gateway.md)).
 - Bedrock throttles at embedding number 140. Everything fails, and the user must upload the file again.
 - The email service is down for five minutes. During that time no document can be indexed, even though email has nothing to do with indexing.
 - A customer uploads 2,000 files at once. All 2,000 copies call Bedrock together, and most of them are rejected.
@@ -85,7 +85,7 @@ A **standard queue** has almost no speed limit. In return, it makes two weaker p
 
 A **FIFO queue** (first in, first out) keeps the order and removes duplicates that are sent within 5 minutes. Order is kept inside a **message group**. If you use the document ID as the group ID, then "created", "updated" and "deleted" for document 4512 are processed in that order, while other documents are processed at the same time.
 
-Use a standard queue by default and make your workers safe for duplicates (Topic 23). Use FIFO when wrong order would cause wrong data. For example, if "delete" is processed before "update", a deleted document would come back into your search results.
+Use a standard queue by default and make your workers safe for duplicates ([Topic 23: DynamoDB](23-dynamodb.md)). Use FIFO when wrong order would cause wrong data. For example, if "delete" is processed before "update", a deleted document would come back into your search results.
 
 ### 5. Controlling the speed: how a queue protects your Bedrock quota
 
@@ -93,7 +93,7 @@ This is the biggest reason AI Engineers like queues. Suppose your account may ma
 
 Without a queue, 2,000 functions start and most calls fail. With a queue, you decide how many workers run at the same time. On the connection between SQS and Lambda, set **maximum concurrency** to, say, 10. Ten documents are processed at once and the other 1,990 wait. It takes longer, but everything succeeds, and nobody has to press retry.
 
-Maximum concurrency is better for this than the reserved concurrency you saw in Topic 21. With reserved concurrency alone, Lambda may take a message from the queue and then find no free worker. The message goes back, but the attempt can count towards the DLQ limit. Good messages can end up in the DLQ without ever being processed. With maximum concurrency, Lambda doesn't take more than it can handle.
+Maximum concurrency is better for this than the reserved concurrency you saw in [Topic 21: Lambda](21-lambda.md). With reserved concurrency alone, Lambda may take a message from the queue and then find no free worker. The message goes back, but the attempt can count towards the DLQ limit. Good messages can end up in the DLQ without ever being processed. With maximum concurrency, Lambda doesn't take more than it can handle.
 
 ### 6. Fair queues: when one customer fills the queue
 
@@ -254,7 +254,7 @@ This shows why there are **separate queues for work with different urgency**. If
 
 ### Why these decisions?
 
-**Why EventBridge and not direct S3 notifications?** S3 can send events directly to one queue, and for a simple pipeline that's enough (Topic 21). Here, the same file must go to different places depending on its folder, and more consumers will be added. With EventBridge, adding one doesn't touch the others.
+**Why EventBridge and not direct S3 notifications?** S3 can send events directly to one queue, and for a simple pipeline that's enough ([Topic 21: Lambda](21-lambda.md)). Here, the same file must go to different places depending on its folder, and more consumers will be added. With EventBridge, adding one doesn't touch the others.
 
 **Why a maximum concurrency for each queue?** All three workers share the same Bedrock account limits. 10 + 5 + 5 keeps the total under the quota and guarantees that indexing can't take everything.
 
@@ -266,7 +266,7 @@ This shows why there are **separate queues for work with different urgency**. If
 |---|---|---|
 | Bedrock is throttled for 10 minutes | Queues grow | Messages come back and are retried. No files are lost |
 | A scanned PDF with no text | The same message fails 5 times | It goes to the DLQ, and the alarm informs the team |
-| The same event arrives twice | The file is processed twice | Chunk IDs are fixed, so the second run overwrites the first (Topic 21) |
+| The same event arrives twice | The file is processed twice | Chunk IDs are fixed, so the second run overwrites the first ([Topic 21: Lambda](21-lambda.md)) |
 | A new version of the worker has a bug | The DLQ fills up quickly | Fix the bug, then redrive the DLQ. No customer has to upload again |
 
 ---
@@ -367,7 +367,7 @@ If `handle_record` raises an error for one message, Powertools catches it and co
 
 ### A worker in a Docker container
 
-Some work doesn't suit Lambda, such as OCR with a large local model or jobs that take an hour. Then a container on ECS (Topic 27) reads the queue itself:
+Some work doesn't suit Lambda, such as OCR with a large local model or jobs that take an hour. Then a container on ECS ([Topic 27](../level_5_containerisation_and_deployment/27-ecs-fargate.md)) reads the queue itself:
 
 ```python
 import os
@@ -417,9 +417,9 @@ def document_indexed(document_id: str, chunks: int) -> None:
 
 ### LangGraph and agents
 
-An agent that runs for minutes should be started from a queue and not inside an HTTP request. The worker takes the message, continues the graph with its `thread_id`, and saves its state (Topic 23). If the worker crashes, the message comes back and the next worker continues from the last saved step.
+An agent that runs for minutes should be started from a queue and not inside an HTTP request. The worker takes the message, continues the graph with its `thread_id`, and saves its state ([Topic 23: DynamoDB](23-dynamodb.md)). If the worker crashes, the message comes back and the next worker continues from the last saved step.
 
-Be careful with an agent's **tools** in this setup. If the agent sent an email and then crashed, the retry could send it again. Tools that change something in the real world need the duplicate protection from Topic 23.
+Be careful with an agent's **tools** in this setup. If the agent sent an email and then crashed, the retry could send it again. Tools that change something in the real world need the duplicate protection from [Topic 23: DynamoDB](23-dynamodb.md).
 
 ### When you don't need speed: Bedrock batch inference
 
@@ -470,7 +470,7 @@ You received the message and never deleted it, so SQS assumed that you had crash
 ### Step 3: Connect S3 to the queue through EventBridge
 
 1. In your bucket, open **Properties → Amazon EventBridge** and turn on notifications.
-2. In **EventBridge → Rules**, create a rule on the **default** bus with the pattern from Part B. Use your own bucket name.
+2. In **EventBridge → Rules**, create a rule on the **default** bus with the pattern from [Part B](#part-b-important-concepts-explained-one-at-a-time). Use your own bucket name.
 3. Choose `lab-queue` as the target. The console adds the permission that allows EventBridge to write to the queue.
 4. Upload one PDF to `contracts/` and one text file. Check that only the PDF produces a message.
 

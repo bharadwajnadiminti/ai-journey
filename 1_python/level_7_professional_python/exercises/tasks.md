@@ -6,17 +6,17 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | Settings and logging | 25 | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | Find three bugs with tests | 26, 30 | [`ex2_cleaner.py`](ex2_cleaner.py), [`test_ex2.py`](test_ex2.py) | to do |
-| Exercise 3 | Checking invoices from a model | 27 | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | A robust search client | 28 | [`ex4.py`](ex4.py) | to do |
-| Bonus | A real project with uv | 25 to 29 | [`bonus.py`](bonus.py) | to do |
+| Exercise 1 | Settings and logging | [25](../25_environments_uv_logging.md) | [`ex1.py`](ex1.py) | to do |
+| Exercise 2 | Find three bugs with tests | [26](../26_pytest.md), [30](../30_debugging.md) | [`ex2_cleaner.py`](ex2_cleaner.py), [`test_ex2.py`](test_ex2.py) | to do |
+| Exercise 3 | Checking invoices from a model | [27](../27_pydantic.md) | [`ex3.py`](ex3.py) | to do |
+| Exercise 4 | A robust search client | [28](../28_http_with_httpx.md) | [`ex4.py`](ex4.py) | to do |
+| Bonus | A real project with uv | [25](../25_environments_uv_logging.md) to [29](../29_clean_code_and_design_patterns.md) | [`bonus.py`](bonus.py) | to do |
 
 ---
 
 ## Exercise 1: Settings and logging
 
-**File:** [`ex1.py`](ex1.py) · **Sub-topics:** 25
+**File:** [`ex1.py`](ex1.py) · **Sub-topics:** [25](../25_environments_uv_logging.md)
 
 Replace print with logging in a small program, and move the key from the code into the environment.
 
@@ -62,7 +62,7 @@ Hints:
 
 ## Exercise 2: Find three bugs with tests
 
-**File:** [`ex2_cleaner.py`](ex2_cleaner.py), [`test_ex2.py`](test_ex2.py) · **Sub-topics:** 26, 30
+**File:** [`ex2_cleaner.py`](ex2_cleaner.py), [`test_ex2.py`](test_ex2.py) · **Sub-topics:** [26](../26_pytest.md), [30](../30_debugging.md)
 
 Write tests for a module that contains three bugs. Repair it only after your tests have found them.
 
@@ -116,7 +116,7 @@ Hints:
 
 ## Exercise 3: Checking invoices from a model
 
-**File:** [`ex3.py`](ex3.py) · **Sub-topics:** 27
+**File:** [`ex3.py`](ex3.py) · **Sub-topics:** [27](../27_pydantic.md)
 
 Describe an invoice as nested models, check several replies, and let the model correct its own mistakes.
 
@@ -172,7 +172,7 @@ Hints:
 
 ## Exercise 4: A robust search client
 
-**File:** [`ex4.py`](ex4.py) · **Sub-topics:** 28
+**File:** [`ex4.py`](ex4.py) · **Sub-topics:** [28](../28_http_with_httpx.md)
 
 Write a client with a timeout, a retry and a check of the answer, against a server that plays all kinds of failure.
 
@@ -217,7 +217,7 @@ Hints:
 
 ## Bonus: A real project with uv
 
-**File:** [`bonus.py`](bonus.py) · **Sub-topics:** 25 to 29
+**File:** [`bonus.py`](bonus.py) · **Sub-topics:** [25](../25_environments_uv_logging.md) to [29](../29_clean_code_and_design_patterns.md)
 
 Build a small command line tool as a uv project of its own, with settings, logging and tests.
 

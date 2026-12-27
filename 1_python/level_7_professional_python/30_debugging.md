@@ -1,6 +1,6 @@
 # 30: Debugging
 
-**Topic 7:** Professional Python · **Sub-topic 30 of 37** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
+**[Topic 7: Professional Python](../README.md#topic-7-professional-python)** · **Sub-topic 30 of 37** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
 
 **Previous:** [29: Clean code and design patterns](29_clean_code_and_design_patterns.md) · **Next:** [31: async and await](../level_8_performance_and_data/31_async.md)
 

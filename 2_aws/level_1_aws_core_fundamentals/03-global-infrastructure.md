@@ -1,6 +1,6 @@
 # Topic 3: AWS Global Infrastructure: Regions, Availability Zones and Edge Locations
 
-**Level 1: AWS Core Fundamentals** · Topic 3 of 42 · Previous: [Topic 2: Policy Types](02-iam-policy-types.md) · Next: [Topic 4: Amazon S3](04-amazon-s3.md)
+**[Level 1: AWS Core Fundamentals](../README.md#level-1-aws-core-fundamentals)** · Topic 3 of 42 · Previous: [Topic 2: Policy Types](02-iam-policy-types.md) · Next: [Topic 4: Amazon S3](04-amazon-s3.md)
 
 ---
 
@@ -156,7 +156,7 @@ Go through these questions in this order. The order is important, because an ans
 
 1. **What does the law or the customer demand?** If the data must be stored and processed in India, only Indian Regions remain.
 2. **Are all services available there?** Check every service in your design.
-3. **Is the model available there, and how?** Section 12 explains why "how" matters.
+3. **Is the model available there, and how?** [Section 12](#12-a-trap-with-bedrock-where-is-the-text-processed) explains why "how" matters.
 4. **Where are the users?** Closer is faster.
 5. **What does it cost?** Prices differ between Regions.
 6. **Are the limits high enough?** Bedrock has limits on the number of tokens per minute, and graphics cards aren't available in the same quantity everywhere.
@@ -182,7 +182,7 @@ For text, this rarely matters. An answer from a chatbot is a few kilobytes. It m
 
 ### 14. Forbidding Regions
 
-Companies often allow only a few Regions with a company-wide rule (an SCP, Topic 2). It uses the condition `aws:RequestedRegion`. There are two reasons: data can't end up in the wrong country by mistake, and attackers can't start servers in a forgotten corner. If you get "explicit deny in a service control policy" in one Region and not in another, you've found this rule.
+Companies often allow only a few Regions with a company-wide rule (an SCP, [Topic 2: IAM policy types](02-iam-policy-types.md)). It uses the condition `aws:RequestedRegion`. There are two reasons: data can't end up in the wrong country by mistake, and attackers can't start servers in a forgotten corner. If you get "explicit deny in a service control policy" in one Region and not in another, you've found this rule.
 
 ---
 
@@ -236,7 +236,7 @@ flowchart LR
 
 Official explanation: [AZ IDs](https://docs.aws.amazon.com/global-infrastructure/latest/regions/az-ids.html)
 
-**How to read it:** both accounts have a zone called `ap-south-1a`, but the arrows lead to different places. This is only an example. Your own mapping may be different, and the lab in Part F shows you how to see it. AWS assigns names in this way only in older Regions, opened up to November 2012. In newer Regions, the names are the same for all.
+**How to read it:** both accounts have a zone called `ap-south-1a`, but the arrows lead to different places. This is only an example. Your own mapping may be different, and the lab in [Part F](#part-f-practical-implementation) shows you how to see it. AWS assigns names in this way only in older Regions, opened up to November 2012. In newer Regions, the names are the same for all.
 
 ### Diagram 3: How much preparation do you need?
 
@@ -334,7 +334,7 @@ regions = boto3.Session().get_available_regions("bedrock-runtime")
 print(sorted(regions))     # from the SDK's bundled data: good hint, not a guarantee for every model
 ```
 
-For models, query Bedrock itself in each Region (`bedrock.list_foundation_models()`), Topic 10.
+For models, query Bedrock itself in each Region (`bedrock.list_foundation_models()`), [Topic 10](../level_2_aws_generative_ai_services/10-bedrock-architecture.md).
 
 ### FastAPI
 
@@ -360,7 +360,7 @@ Indexes don't replicate automatically across Regions. Options: run ingestion in 
 
 ### 1. Prerequisites
 
-AWS account secured as in Topic 1 (root MFA, Identity Center admin), AWS CLI v2 with SSO profile `learn`, Python with boto3.
+AWS account secured as in [Topic 1: IAM](01-iam-fundamentals.md) (root MFA, Identity Center admin), AWS CLI v2 with SSO profile `learn`, Python with boto3.
 
 ### 2. Console steps
 
@@ -562,7 +562,7 @@ Generally not usefully: responses are personalised and requests are POSTs. Seman
 
 **Ask for RTO and RPO before you design.** If you ask "should it always be available?", everyone says yes. Ask instead: "What does one hour without this system cost?" The answer often shows that a simple backup is enough.
 
-**Describe your infrastructure as code** (Topic 41). If the setup exists only as clicks in a website, nobody can build it again in another Region under time pressure.
+**Describe your infrastructure as code** ([Topic 41](../level_8_production_ai_architecture/41-iac-ha-dr.md)). If the setup exists only as clicks in a website, nobody can build it again in another Region under time pressure.
 
 **Write down everything the second Region needs.** People remember the database. They forget the secrets, the encryption keys, the container images, the prompts, the guardrails, the vector index and the raised Bedrock limits. All of these are separate for each Region.
 

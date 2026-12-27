@@ -1,6 +1,6 @@
 # 18: Iterators and generators
 
-**Topic 5:** Advanced Python · **Sub-topic 18 of 37** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
+**[Topic 5: Advanced Python](../README.md#topic-5-advanced-python)** · **Sub-topic 18 of 37** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
 
 **Previous:** [17: Class methods, static methods and the MRO](../level_4_oop/17_class_static_methods_mro.md) · **Next:** [19: Decorators](19_decorators.md)
 

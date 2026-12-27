@@ -1,6 +1,6 @@
 # 13: Classes and objects
 
-**Topic 4:** Object-oriented programming · **Sub-topic 13 of 37** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Object-oriented programming](../README.md#topic-4-object-oriented-programming)** · **Sub-topic 13 of 37** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
 
 **Previous:** [12: JSON and JSONL](../level_3_data_and_errors/12_json_and_jsonl.md) · **Next:** [14: Dataclasses](14_dataclasses.md)
 

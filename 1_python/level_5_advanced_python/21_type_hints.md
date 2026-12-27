@@ -1,6 +1,6 @@
 # 21: Type hints
 
-**Topic 5:** Advanced Python · **Sub-topic 21 of 37** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
+**[Topic 5: Advanced Python](../README.md#topic-5-advanced-python)** · **Sub-topic 21 of 37** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
 
 **Previous:** [20: Context managers](20_context_managers.md) · **Next:** [22: collections, itertools and functools](../level_6_standard_library/22_collections_itertools_functools.md)
 

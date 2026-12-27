@@ -6,17 +6,17 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | A document pipeline with generators | 18 | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | Three decorators | 19 | [`ex2.py`](ex2.py) | to do |
-| Exercise 3 | Steps, temporary files and a usage meter | 20 | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | Type hints and a tool registry | 21 | [`ex4.py`](ex4.py) | to do |
-| Bonus | A caching, rate-limited, streaming model | 18 to 20 | [`bonus.py`](bonus.py) | to do |
+| Exercise 1 | A document pipeline with generators | [18](../18_iterators_and_generators.md) | [`ex1.py`](ex1.py) | to do |
+| Exercise 2 | Three decorators | [19](../19_decorators.md) | [`ex2.py`](ex2.py) | to do |
+| Exercise 3 | Steps, temporary files and a usage meter | [20](../20_context_managers.md) | [`ex3.py`](ex3.py) | to do |
+| Exercise 4 | Type hints and a tool registry | [21](../21_type_hints.md) | [`ex4.py`](ex4.py) | to do |
+| Bonus | A caching, rate-limited, streaming model | [18](../18_iterators_and_generators.md) to [20](../20_context_managers.md) | [`bonus.py`](bonus.py) | to do |
 
 ---
 
 ## Exercise 1: A document pipeline with generators
 
-**File:** [`ex1.py`](ex1.py) · **Sub-topics:** 18
+**File:** [`ex1.py`](ex1.py) · **Sub-topics:** [18](../18_iterators_and_generators.md)
 
 Write four generators that clean, remove duplicates, cut and group, and connect them.
 
@@ -58,7 +58,7 @@ Hints:
 
 ## Exercise 2: Three decorators
 
-**File:** [`ex2.py`](ex2.py) · **Sub-topics:** 19
+**File:** [`ex2.py`](ex2.py) · **Sub-topics:** [19](../19_decorators.md)
 
 Write a decorator that logs, one that counts, and one that repeats and has a setting.
 
@@ -107,7 +107,7 @@ Hints:
 
 ## Exercise 3: Steps, temporary files and a usage meter
 
-**File:** [`ex3.py`](ex3.py) · **Sub-topics:** 20
+**File:** [`ex3.py`](ex3.py) · **Sub-topics:** [20](../20_context_managers.md)
 
 Write two context managers with @contextmanager and one as a class, and show what happens when there's an error.
 
@@ -154,7 +154,7 @@ Hints:
 
 ## Exercise 4: Type hints and a tool registry
 
-**File:** [`ex4.py`](ex4.py) · **Sub-topics:** 21
+**File:** [`ex4.py`](ex4.py) · **Sub-topics:** [21](../21_type_hints.md)
 
 Build a registry for tools with complete type hints, including a Protocol for the model.
 
@@ -208,7 +208,7 @@ Hints:
 
 ## Bonus: A caching, rate-limited, streaming model
 
-**File:** [`bonus.py`](bonus.py) · **Sub-topics:** 18 to 20
+**File:** [`bonus.py`](bonus.py) · **Sub-topics:** [18](../18_iterators_and_generators.md) to [20](../20_context_managers.md)
 
 Combine a cache on disk, a limit on calls per second, a generator and a context manager.
 

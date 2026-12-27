@@ -1,6 +1,6 @@
 # Topic 31: Training Jobs, Processing Jobs, Model Deployment and Inference
 
-**Level 6: AWS Machine Learning Services** · Topic 31 of 42 · Previous: [Topic 30: Amazon SageMaker AI and SageMaker Studio](30-sagemaker-overview.md) · Next: [Topic 32: Model Monitoring and SageMaker Pipelines](32-sagemaker-operations.md)
+**[Level 6: AWS Machine Learning Services](../README.md#level-6-aws-machine-learning-services)** · Topic 31 of 42 · Previous: [Topic 30: Amazon SageMaker AI and SageMaker Studio](30-sagemaker-overview.md) · Next: [Topic 32: Model Monitoring and SageMaker Pipelines](32-sagemaker-operations.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### From the notebook into the real world
 
-In Topic 30, you trained a small classifier in a notebook. It recognises whether a message is about a delivery, a refund or an invoice. That's nice, but nobody else can use it. If you close the notebook, it's gone.
+In [Topic 30: SageMaker AI](30-sagemaker-overview.md), you trained a small classifier in a notebook. It recognises whether a message is about a delivery, a refund or an invoice. That's nice, but nobody else can use it. If you close the notebook, it's gone.
 
 In this topic, you bring it into the real world, in three steps:
 
@@ -33,7 +33,7 @@ There are **four ways** of making a model available. If you choose the wrong one
 - **Asynchronous:** requests go into a queue, and the result is later in S3.
 - **Batch transform:** a job processes a large amount of data at once and then ends.
 
-Part B explains how you find the right one with three questions.
+[Part B](#part-b-important-concepts-explained-one-at-a-time) explains how you find the right one with three questions.
 
 ### Why this matters to you as an AI Engineer
 
@@ -114,7 +114,7 @@ The container must follow simple rules so that SageMaker AI can use it. It start
 - `GET /ping`: "Are you ready?" A 200 means yes.
 - `POST /invocations`: Here comes the actual request.
 
-SageMaker AI unpacks the model file beforehand into the folder `/opt/ml/model`. That's all. You can write such a server with FastAPI in 30 lines, and you'll do so in Part E.
+SageMaker AI unpacks the model file beforehand into the folder `/opt/ml/model`. That's all. You can write such a server with FastAPI in 30 lines, and you'll do so in [Part E](#part-e-integration-with-ai-engineering-technologies).
 
 ### 8. Way 1: the real-time endpoint
 
@@ -122,7 +122,7 @@ One or more machines run permanently, with the model already loaded in memory. A
 
 It allows requests of up to 25 MB and up to 60 seconds of processing time. If the model sends its answer in pieces, up to 8 minutes are possible.
 
-You pay for each hour in which the machines are running, day and night. This is worthwhile if there's constant traffic and users are waiting. It can grow with the load, as you know from Topic 29.
+You pay for each hour in which the machines are running, day and night. This is worthwhile if there's constant traffic and users are waiting. It can grow with the load, as you know from [Topic 29: Load balancing and scaling](../level_5_containerisation_and_deployment/29-load-balancing-scaling.md).
 
 ### 9. Way 2: the serverless endpoint
 
@@ -234,7 +234,7 @@ Official reference: [Inference options in Amazon SageMaker AI](https://docs.aws.
 
 ### The business problem
 
-A bank in India has a document assistant like the one in Topic 20. The search finds the right passage among the first 30 but often not among the first five. A reranker would help. Bedrock doesn't offer one in Mumbai, and the documents must stay in India. So the team wants to run an open reranking model itself.
+A bank in India has a document assistant like the one in [Topic 20: Production RAG](../level_3_vector_databases_and_rag/20-production-rag.md). The search finds the right passage among the first 30 but often not among the first five. A reranker would help. Bedrock doesn't offer one in Mumbai, and the documents must stay in India. So the team wants to run an open reranking model itself.
 
 In addition, every night, 80,000 new documents have to be examined for personal data.
 
@@ -413,7 +413,7 @@ In LangGraph, `rerank` is a normal function that you call in the node for search
 
 ### Step 1: Prerequisites
 
-Docker, the AWS CLI with the profile `learn`, `pip install "sagemaker>=3"`, an S3 bucket and the files from Part E. In PowerShell:
+Docker, the AWS CLI with the profile `learn`, `pip install "sagemaker>=3"`, an S3 bucket and the files from [Part E](#part-e-integration-with-ai-engineering-technologies). In PowerShell:
 
 ```powershell
 $env:AWS_PROFILE = "learn"; $env:AWS_DEFAULT_REGION = "ap-south-1"
@@ -432,7 +432,7 @@ The first command tests the script on your laptop. Continue only when `model/mod
 
 ### Step 3: Build the images
 
-You need two: one for training, with `pandas`, `scikit-learn` and `joblib`, and the one for the server. Push both to ECR, as in Topic 26. Note that serverless endpoints need an image without a manifest list. If you get an error about the format, build with `--provenance=false`.
+You need two: one for training, with `pandas`, `scikit-learn` and `joblib`, and the one for the server. Push both to ECR, as in [Topic 26](../level_5_containerisation_and_deployment/26-docker-ecr.md). Note that serverless endpoints need an image without a manifest list. If you get an error about the format, build with `--provenance=false`.
 
 ### Step 4: The role
 
@@ -446,7 +446,7 @@ You yourself need `iam:PassRole` for exactly this role.
 
 ### Step 5: Train
 
-Run the code from Part E. In the console, under **Training jobs**, you can watch the phases: starting, downloading, training, uploading. Afterwards, look at two values: **training time** and **billable time**.
+Run the code from [Part E](#part-e-integration-with-ai-engineering-technologies). In the console, under **Training jobs**, you can watch the phases: starting, downloading, training, uploading. Afterwards, look at two values: **training time** and **billable time**.
 
 Then look in S3. There's your `model.tar.gz`.
 
@@ -484,7 +484,7 @@ For a real-time endpoint, you replace `ServerlessConfig` by `"InstanceType": "ml
 
 ### Step 7: Test it
 
-Use the function `classify` from Topic 30. Measure the time of the first and the second request. The difference is the cold start.
+Use the function `classify` from [Topic 30: SageMaker AI](30-sagemaker-overview.md). Measure the time of the first and the second request. The difference is the cold start.
 
 ```powershell
 aws sagemaker-runtime invoke-endpoint --endpoint-name ticket-classifier --content-type application/json `

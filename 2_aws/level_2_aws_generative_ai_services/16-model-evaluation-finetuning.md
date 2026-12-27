@@ -1,6 +1,6 @@
 # Topic 16: Model Evaluation and Fine-Tuning
 
-**Level 2: AWS Generative AI Services** · Topic 16 of 42 · Previous: [Topic 15: Bedrock Guardrails](15-bedrock-guardrails.md) · Next: [Topic 17: OpenSearch Vector Engine](../level_3_vector_databases_and_rag/17-opensearch-vector-engine.md)
+**[Level 2: AWS Generative AI Services](../README.md#level-2-aws-generative-ai-services)** · Topic 16 of 42 · Previous: [Topic 15: Bedrock Guardrails](15-bedrock-guardrails.md) · Next: [Topic 17: OpenSearch Vector Engine](../level_3_vector_databases_and_rag/17-opensearch-vector-engine.md)
 
 ---
 
@@ -37,8 +37,8 @@ A common misunderstanding: "We train the model with our documents, then it knows
 Each step costs more than the previous one. Go on only when you've measured that the current one isn't enough:
 
 1. **A better prompt**, with clear instructions and a few examples. It costs nothing.
-2. **RAG**, if knowledge is missing (Topic 13).
-3. **Tools**, if current data or actions are missing (Topic 14).
+2. **RAG**, if knowledge is missing ([Topic 13: Knowledge Bases](13-bedrock-knowledge-bases.md)).
+3. **Tools**, if current data or actions are missing ([Topic 14: Bedrock Agents](14-bedrock-agents.md)).
 4. **Fine-tuning**, if style, format or a special task isn't good enough despite good prompts, or if a small model should become as good as a large one.
 
 Most projects never reach step 4. That isn't a failure but a sign of good engineering.
@@ -106,7 +106,7 @@ You don't have to use it. A Python script of 60 lines that calls your applicatio
 
 ### 6. Before and after publishing
 
-**Before** publishing, you run your list. If the value falls below a limit, the change isn't published. This can run automatically with each pull request (Topic 40).
+**Before** publishing, you run your list. If the value falls below a limit, the change isn't published. This can run automatically with each pull request ([Topic 40: Login, permissions and CI/CD](../level_8_production_ai_architecture/40-auth-cicd.md)).
 
 **After** it, you observe the reality. Real users ask things that nobody had thought of. Look at a random sample each week, count the thumbs down and look at how often people give up. The bad cases go into your list. And the circle begins again.
 
@@ -383,7 +383,7 @@ dep = bedrock.create_custom_model_deployment(
 
 ### Docker / compute
 
-Evaluation scripts run fine in CI (GitHub Actions/CodeBuild) with an IAM role; Bedrock does the training compute for customisation jobs; heavier custom training of open models belongs to SageMaker (Topics 30–31).
+Evaluation scripts run fine in CI (GitHub Actions/CodeBuild) with an IAM role; Bedrock does the training compute for customisation jobs; heavier custom training of open models belongs to SageMaker ([Topic 30: SageMaker AI](../level_6_aws_machine_learning_services/30-sagemaker-overview.md) and [Topic 31: SageMaker training and inference](../level_6_aws_machine_learning_services/31-sagemaker-workloads.md)).
 
 ---
 
@@ -393,14 +393,14 @@ Evaluation scripts run fine in CI (GitHub Actions/CodeBuild) with an IAM role; B
 
 ### 1. Prerequisites
 
-Topic 11 lab; a small JSONL test set (30–50 labelled examples you write yourself, no confidential data); two candidate models.
+[Topic 11: Bedrock APIs](11-bedrock-apis.md) lab; a small JSONL test set (30–50 labelled examples you write yourself, no confidential data); two candidate models.
 
 ### 2. Console (evaluation)
 
 1. Bedrock → **Evaluations** → Create → Model evaluation (automatic or LLM-as-judge).
 2. Choose model(s), task type, metrics, dataset (S3 JSONL or built-in), output S3 location, service role.
 3. Run; open the report: scores per metric, example-level explanations from the judge.
-4. Try a **RAG evaluation** with a Knowledge Base if you still have one from Topic 13 (remember its cost).
+4. Try a **RAG evaluation** with a Knowledge Base if you still have one from [Topic 13](13-bedrock-knowledge-bases.md) (remember its cost).
 
 ### 3. Console (customisation, read-only walkthrough)
 

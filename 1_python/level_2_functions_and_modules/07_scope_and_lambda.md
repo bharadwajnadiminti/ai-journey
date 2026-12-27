@@ -1,6 +1,6 @@
 # 07: Scope, lambda and functions as values
 
-**Topic 2:** Functions and modules · **Sub-topic 7 of 37** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Functions and modules](../README.md#topic-2-functions-and-modules)** · **Sub-topic 7 of 37** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
 
 **Previous:** [06: Functions and arguments](06_functions_and_arguments.md) · **Next:** [08: Modules and packages](08_modules_and_packages.md)
 

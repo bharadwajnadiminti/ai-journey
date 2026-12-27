@@ -1,6 +1,6 @@
 # 31: async and await
 
-**Topic 8:** Performance and data · **Sub-topic 31 of 37** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md)
+**[Topic 8: Performance and data](../README.md#topic-8-performance-and-data)** · **Sub-topic 31 of 37** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md)
 
 **Previous:** [30: Debugging](../level_7_professional_python/30_debugging.md) · **Next:** [32: Threads, processes and the GIL](32_threads_processes_gil.md)
 

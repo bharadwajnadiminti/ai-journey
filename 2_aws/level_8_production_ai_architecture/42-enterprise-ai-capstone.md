@@ -1,6 +1,6 @@
 # Topic 42: Enterprise AI System Design Capstone
 
-**Level 8: Production AI Architecture** · Topic 42 of 42 · Previous: [Topic 41: Infrastructure as Code, High Availability and Disaster Recovery](41-iac-ha-dr.md) · Next: back to the [Python track](../../1_python/README.md)
+**[Level 8: Production AI Architecture](../README.md#level-8-production-ai-architecture)** · Topic 42 of 42 · Previous: [Topic 41: Infrastructure as Code, High Availability and Disaster Recovery](41-iac-ha-dr.md) · Next: back to the [Python track](../../1_python/README.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### Everything comes together here
 
-In 41 topics, you've got to know the individual parts: permissions, storage, networks, models, search, containers, monitoring, security. Each on its own makes sense. But at work, nobody says: "Please use Topic 23 now." Somebody says:
+In 41 topics, you've got to know the individual parts: permissions, storage, networks, models, search, containers, monitoring, security. Each on its own makes sense. But at work, nobody says: "Please use [Topic 23: DynamoDB](../level_4_ai_application_development/23-dynamodb.md) now." Somebody says:
 
 > "We want an AI assistant for the whole company. Can you design that?"
 
@@ -77,12 +77,12 @@ You don't need exact numbers. You need the order of magnitude. Is it 10 or 10,00
 There are five values that you always calculate:
 
 - **Questions per second at the busiest time.** Not the average. In many companies, a fifth of the day's questions come in a single hour.
-- **Answers at the same time.** Questions per second times duration (Topic 38).
+- **Answers at the same time.** Questions per second times duration ([Topic 38: Scalable LLM apps and agents](38-scalable-llm-agents.md)).
 - **Tokens per minute.** That's your quota.
 - **Size of the index.** Documents times passages times vector size.
 - **Costs per month.** Usually, the model is by far the largest item.
 
-In Part E, there's a small program for this. But also practise it in your head: 86,400 seconds in a day are roughly 100,000. One million requests per day are thus about 10 per second on average.
+In [Part E](#part-e-integration-with-ai-engineering-technologies), there's a small program for this. But also practise it in your head: 86,400 seconds in a day are roughly 100,000. One million requests per day are thus about 10 per second on average.
 
 ### 5. Step 4: begin with the simplest version
 
@@ -96,12 +96,12 @@ Beginners do it the other way round. They draw 25 boxes and then get asked about
 
 With AI systems, there are always the same six questions. If you've got an answer to each one, you've thought of more than most people:
 
-1. **Permissions:** How do you make sure that nobody sees anything they aren't allowed to? (Topics 34, 37, 39, 40)
-2. **Quality:** How do you know that the answers are good, and that they stay good? (Topics 16, 35, 40)
-3. **Attacks:** What happens if somebody tries to trick the model, or if there's an instruction hidden in a document? (Topics 15, 34)
-4. **Failure:** What does the user see if the model isn't available? (Topics 36, 41)
-5. **Costs:** What does an answer cost, and what stops somebody from causing 10,000 dollars in one night? (Topic 36)
-6. **Freshness:** How does a changed or deleted document get into the index, and how fast? (Topics 13, 37)
+1. **Permissions:** How do you make sure that nobody sees anything they aren't allowed to? ([Topic 34: Security hardening and WAF](../level_7_monitoring_and_security/34-security-hardening.md), [Topic 37: Enterprise RAG](37-enterprise-rag-architecture.md), [Topic 39: Multi-tenancy and async work](39-multitenancy-async.md), [Topic 40: Login, permissions and CI/CD](40-auth-cicd.md))
+2. **Quality:** How do you know that the answers are good, and that they stay good? ([Topic 16: Model evaluation](../level_2_aws_generative_ai_services/16-model-evaluation-finetuning.md), [Topic 35: LLM observability](../level_7_monitoring_and_security/35-llm-observability.md), [Topic 40: Login, permissions and CI/CD](40-auth-cicd.md))
+3. **Attacks:** What happens if somebody tries to trick the model, or if there's an instruction hidden in a document? ([Topic 15: Guardrails](../level_2_aws_generative_ai_services/15-bedrock-guardrails.md), [Topic 34: Security hardening and WAF](../level_7_monitoring_and_security/34-security-hardening.md))
+4. **Failure:** What does the user see if the model isn't available? ([Topic 36: Cost and resilience](../level_7_monitoring_and_security/36-cost-resilience.md), [Topic 41: Infrastructure as code and DR](41-iac-ha-dr.md))
+5. **Costs:** What does an answer cost, and what stops somebody from causing 10,000 dollars in one night? ([Topic 36: Cost and resilience](../level_7_monitoring_and_security/36-cost-resilience.md))
+6. **Freshness:** How does a changed or deleted document get into the index, and how fast? ([Topic 13: Knowledge Bases](../level_2_aws_generative_ai_services/13-bedrock-knowledge-bases.md), [Topic 37: Enterprise RAG](37-enterprise-rag-architecture.md))
 
 ### 7. Step 6: name what you've given up
 
@@ -218,7 +218,7 @@ Official reference: [Agentic AI Lens, AWS Well-Architected Framework](https://do
 
 ## PART D: AI Engineering Use Case
 
-We'll now go through a complete design, exactly in the order from Part B.
+We'll now go through a complete design, exactly in the order from [Part B](#part-b-important-concepts-explained-one-at-a-time).
 
 The company and its numbers are a made-up example, but the problems in it are typical ones.
 
@@ -272,21 +272,21 @@ An API on ECS, a search in OpenSearch, a model in Bedrock, DynamoDB for conversa
 
 ### Step 5: The hard parts
 
-**Permissions.** Every passage carries the groups that may see it. The search filters by the groups of the signed-in person **during** the search. The import checks for changed permissions every hour. For documents opened directly, the source system is asked once more. (Topics 37, 40)
+**Permissions.** Every passage carries the groups that may see it. The search filters by the groups of the signed-in person **during** the search. The import checks for changed permissions every hour. For documents opened directly, the source system is asked once more. ([Topic 37: Enterprise RAG](37-enterprise-rag-architecture.md), [Topic 40: Login, permissions and CI/CD](40-auth-cicd.md))
 
-**Quality.** 200 test questions, collected together with technicians and the HR department. 40 of them are must-pass: safety instructions, withdrawn documents, questions about other people. Every prompt change goes through the quality gate. A sample of 2 percent of real answers is evaluated every day. (Topics 16, 35, 40)
+**Quality.** 200 test questions, collected together with technicians and the HR department. 40 of them are must-pass: safety instructions, withdrawn documents, questions about other people. Every prompt change goes through the quality gate. A sample of 2 percent of real answers is evaluated every day. ([Topic 16: Model evaluation](../level_2_aws_generative_ai_services/16-model-evaluation-finetuning.md), [Topic 35: LLM observability](../level_7_monitoring_and_security/35-llm-observability.md), [Topic 40: Login, permissions and CI/CD](40-auth-cicd.md))
 
 **Safety instructions.** A small, special decision: if a question is about maintenance, the model writes only a short introduction. The steps themselves are shown as the original page. So the model can't invent a torque value.
 
-**Freshness.** A withdrawn document sends an event. A fast separate queue removes the passages from the index in seconds, and the large import runs through another one. (Topics 24, 37, 39)
+**Freshness.** A withdrawn document sends an event. A fast separate queue removes the passages from the index in seconds, and the large import runs through another one. ([Topic 24: SQS, SNS and EventBridge](../level_4_ai_application_development/24-messaging-events.md), [Topic 37: Enterprise RAG](37-enterprise-rag-architecture.md), [Topic 39: Multi-tenancy and async work](39-multitenancy-async.md))
 
-**Failure.** Retry, then a second model through an inference profile within the country, and then only the search results without a written answer. For a technician, the right page is already 80 percent of the benefit. (Topic 36)
+**Failure.** Retry, then a second model through an inference profile within the country, and then only the search results without a written answer. For a technician, the right page is already 80 percent of the benefit. ([Topic 36: Cost and resilience](../level_7_monitoring_and_security/36-cost-resilience.md))
 
-**Attacks.** Documents come from many people. Somebody could hide an instruction in one. So passages are marked as data, the guardrails check input and output, and above all: the assistant for questions has **no tools at all** with which it could cause damage. (Topics 15, 34)
+**Attacks.** Documents come from many people. Somebody could hide an instruction in one. So passages are marked as data, the guardrails check input and output, and above all: the assistant for questions has **no tools at all** with which it could cause damage. ([Topic 15: Guardrails](../level_2_aws_generative_ai_services/15-bedrock-guardrails.md), [Topic 34: Security hardening and WAF](../level_7_monitoring_and_security/34-security-hardening.md))
 
-**Costs.** Reranking reduces 20 passages to 5, so fewer tokens. Prompt caching for the fixed instructions. 60 percent of the questions are simple and go to a small model. Result: **410,000 tokens per minute** and about **5,800 dollars** per month. That's 0.73 dollars per person. (Topics 19, 36)
+**Costs.** Reranking reduces 20 passages to 5, so fewer tokens. Prompt caching for the fixed instructions. 60 percent of the questions are simple and go to a small model. Result: **410,000 tokens per minute** and about **5,800 dollars** per month. That's 0.73 dollars per person. ([Topic 19: Hybrid search and reranking](../level_3_vector_databases_and_rag/19-retrieval-techniques.md), [Topic 36: Cost and resilience](../level_7_monitoring_and_security/36-cost-resilience.md))
 
-**Holiday requests.** Not an agent, but a fixed workflow with one model call that recognises the dates. Then a form appears, already filled in, and the person clicks on "Send". The request goes to the HR system on behalf of the person. (Topics 25, 40)
+**Holiday requests.** Not an agent, but a fixed workflow with one model call that recognises the dates. Then a form appears, already filled in, and the person clicks on "Send". The request goes to the HR system on behalf of the person. ([Topic 25: Step Functions and AppConfig](../level_4_ai_application_development/25-step-functions-appconfig.md), [Topic 40: Login, permissions and CI/CD](40-auth-cicd.md))
 
 ### Step 6: What we decided against
 
@@ -312,7 +312,7 @@ When would we reconsider? If there are more than five different kinds of request
 
 ### How the example continued
 
-The prototype was finished after two weeks and disappointing. The search only found the right page for 61 percent of the questions. The reason wasn't the model: technicians type **error codes** such as "E-4471", and a pure vector search is bad at that. With hybrid search (Topic 19), it was 88 percent.
+The prototype was finished after two weeks and disappointing. The search only found the right page for 61 percent of the questions. The reason wasn't the model: technicians type **error codes** such as "E-4471", and a pure vector search is bad at that. With hybrid search ([Topic 19](../level_3_vector_databases_and_rag/19-retrieval-techniques.md)), it was 88 percent.
 
 The second surprise: the most frequent question was about the **canteen menu**. Nobody had thought of that. It was solved with a link and without AI.
 
@@ -404,7 +404,7 @@ Improved {'questions_per_second': 2.2, 'answers_at_once': 23, 'containers': 3, '
 
 Look at what the calculation shows. **Three containers** are enough for 8,000 employees, and even if one zone fails, two carry the load. The application itself is thus small and cheap. The effort belongs in the tokens. If somebody discusses Kubernetes at this point, you can show these numbers.
 
-`per_zone` contains the reserve from Topic 41: the number is chosen so that it's still enough if one zone is missing.
+`per_zone` contains the reserve from [Topic 41: Infrastructure as code and DR](41-iac-ha-dr.md): the number is chosen so that it's still enough if one zone is missing.
 
 The prices are **invented examples**. Enter the current ones from the Bedrock price list. The value of `cached_share` counts here for costs and for the quota. For most models on Bedrock, tokens read from the cache don't count towards the quota.
 
@@ -550,7 +550,7 @@ These five lines in the table are the five most important paths. Pay attention t
 
 ### And LangChain and LangGraph?
 
-For the straight path of answering questions, you don't need a framework. The class above is about 70 lines long and everybody understands it. LangChain helps if you want to use its finished connections to many sources. LangGraph becomes valuable as soon as there are branches, pauses for approval or several steps with tools (Topics 14 and 38).
+For the straight path of answering questions, you don't need a framework. The class above is about 70 lines long and everybody understands it. LangChain helps if you want to use its finished connections to many sources. LangGraph becomes valuable as soon as there are branches, pauses for approval or several steps with tools ([Topic 14: Bedrock Agents](../level_2_aws_generative_ai_services/14-bedrock-agents.md) and [Topic 38: Scalable LLM apps and agents](38-scalable-llm-agents.md)).
 
 The rule is the same as for all boxes: first the reason, then the tool.
 
@@ -558,7 +558,7 @@ The rule is the same as for all boxes: first the reason, then the tool.
 
 ## PART F: Practical Implementation
 
-> **Cost warning:** You can design and calculate for free. If you build the small version described below, most of the costs come from a running search database, a load balancer and a NAT gateway. For practising, pgvector in a small database or S3 Vectors, and an API on Lambda or on your own computer are enough. Set a budget with an alarm (Topic 36) before you start.
+> **Cost warning:** You can design and calculate for free. If you build the small version described below, most of the costs come from a running search database, a load balancer and a NAT gateway. For practising, pgvector in a small database or S3 Vectors, and an API on Lambda or on your own computer are enough. Set a budget with an alarm ([Topic 36: Cost and resilience](../level_7_monitoring_and_security/36-cost-resilience.md)) before you start.
 
 ### Project: build a small version of it yourself
 
@@ -582,14 +582,14 @@ This table is the most valuable thing about the whole project. "Hybrid search ra
 
 **Stage 3: Security.**
 
-- Add Cognito and the token check from Topic 40.
+- Add Cognito and the token check from [Topic 40](40-auth-cicd.md).
 - Invent two groups with different documents, and write a test that tries to cross over.
 - Put a document with a hidden instruction into the collection and see what happens.
 - Done when: the attack test runs automatically and passes.
 
 **Stage 4: To AWS.**
 
-- Write the CDK stack from Topic 41, and the pipeline from Topic 40 with the quality gate.
+- Write the CDK stack from [Topic 41: Infrastructure as code and DR](41-iac-ha-dr.md), and the pipeline from [Topic 40: Login, permissions and CI/CD](40-auth-cicd.md) with the quality gate.
 - Add logs, traces, a cost metric and two alarms.
 - Done when: a push to `main` brings a new version online without you touching anything.
 
@@ -737,7 +737,7 @@ I pick a real example from my own project and tell it in four sentences: what th
 This isn't about the mistake. The question is whether you measure, admit mistakes and learn from them. Somebody who has never made a mistake has never built anything.
 
 **Real-world example:**
-The example above is a pattern. Replace it with your own experience and your own numbers from the project in Part F. An invented story falls apart at the second question.
+The example above is a pattern. Replace it with your own experience and your own numbers from the project in [Part F](#part-f-practical-implementation). An invented story falls apart at the second question.
 
 **Possible follow-up question:**
 How did you notice that it was wrong?
@@ -819,11 +819,11 @@ After every design, ask yourself these questions. They come from the ideas of th
 | 7. Monitoring and security | See what's happening, protect it and keep costs under control |
 | 8. Production architecture | Design complete systems and justify them |
 
-Reading alone won't make this stick. What makes it stick is the project from Part F. If you only do one thing, do stage 1 and stage 2.
+Reading alone won't make this stick. What makes it stick is the project from [Part F](#part-f-practical-implementation). If you only do one thing, do stage 1 and stage 2.
 
 **What a real AI Engineer takes away:** companies don't pay for knowledge of services. They pay for somebody who understands a problem, builds the simplest thing that solves it, and can prove that it works.
 
-**Next step:** This is the end of the AWS track. Continue with the [Python track](../../1_python/README.md), where object-oriented programming is the current lesson. Everything you write there will be used in the project from Part F.
+**Next step:** This is the end of the AWS track. Continue with the [Python track](../../1_python/README.md), where object-oriented programming is the current lesson. Everything you write there will be used in the project from [Part F](#part-f-practical-implementation).
 
 ---
 

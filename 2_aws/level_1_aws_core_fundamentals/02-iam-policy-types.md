@@ -1,6 +1,6 @@
 # Topic 2: Identity-Based vs Resource-Based Policies
 
-**Level 1: AWS Core Fundamentals** · Topic 2 of 42 · Previous: [Topic 1: IAM Fundamentals](01-iam-fundamentals.md) · Next: [Topic 3: Global Infrastructure](03-global-infrastructure.md)
+**[Level 1: AWS Core Fundamentals](../README.md#level-1-aws-core-fundamentals)** · Topic 2 of 42 · Previous: [Topic 1: IAM Fundamentals](01-iam-fundamentals.md) · Next: [Topic 3: Global Infrastructure](03-global-infrastructure.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### Two places where a permission can be written
 
-In Topic 1, you gave permissions to a role: "`rag-lambda-role` may read files in this bucket." The rule was attached to the one who acts. But there's a second place where you can write a rule: on the **thing** that's being used. A bucket can have its own rule that says: "I may be read by `rag-lambda-role`."
+In [Topic 1: IAM](01-iam-fundamentals.md), you gave permissions to a role: "`rag-lambda-role` may read files in this bucket." The rule was attached to the one who acts. But there's a second place where you can write a rule: on the **thing** that's being used. A bucket can have its own rule that says: "I may be read by `rag-lambda-role`."
 
 Both rules describe the same access from two sides:
 
@@ -37,7 +37,7 @@ For a small project in one account, identity-based policies are enough, and you 
 
 Large companies have another need. With 200 AWS accounts and 1,000 developers, someone will make a mistake one day. The security team wants rules that hold **even if** a developer writes a bad policy. Two examples: "Nobody uses Regions outside India", and "Nobody outside our company can read our buckets".
 
-Such rules exist, and they work differently from normal policies. They never give access. They only set a limit. Part B explains them, because they're the reason for many errors that you can't solve in your own account.
+Such rules exist, and they work differently from normal policies. They never give access. They only set a limit. [Part B](#part-b-important-concepts-explained-one-at-a-time) explains them, because they're the reason for many errors that you can't solve in your own account.
 
 ---
 
@@ -79,7 +79,7 @@ Such rules exist, and they work differently from normal policies. They never giv
 
 There's a new line here: `Principal`. This policy is attached to a bucket, so it must say **who** may read it. A principal can be a role, a whole account, or an AWS service.
 
-This gives you a quick way to recognise which kind you're looking at. If a policy has a `Principal`, it belongs to a resource. The trust policy from Topic 1 also has one, because it's a resource-based policy attached to a role: it says who may use that role.
+This gives you a quick way to recognise which kind you're looking at. If a policy has a `Principal`, it belongs to a resource. The trust policy from [Topic 1: IAM](01-iam-fundamentals.md) also has one, because it's a resource-based policy attached to a role: it says who may use that role.
 
 ### 3. The dangerous star
 
@@ -382,7 +382,7 @@ Cross-account image pulls: the ECR repository policy in the CI account allows th
 
 ### 1. Prerequisites
 
-Topic 1 setup (SSO profile `learn`), boto3.
+[Topic 1: IAM](01-iam-fundamentals.md) setup (SSO profile `learn`), boto3.
 
 ### 2. Console: add a bucket policy
 
@@ -471,7 +471,7 @@ None.
 | `MalformedPolicy: Invalid principal in policy` | Role ARN doesn't exist (or was deleted and recreated) | Create the role first; recreated roles get a new internal ID, so re-save the policy |
 | `AccessDenied` on `put-bucket-policy` | Block Public Access rejects a public policy | Don't make it public, or (rarely) adjust BPA deliberately |
 | Cross-account `AccessDenied` | Only one side allows | Add both identity and resource policy statements |
-| S3 works, but reads fail with KMS error | Key policy doesn't allow the caller | Update the key policy (Topic 9) |
+| S3 works, but reads fail with KMS error | Key policy doesn't allow the caller | Update the key policy ([Topic 9: KMS](09-aws-kms.md)) |
 | Lambda not triggered by S3 | Missing Lambda resource policy | `add_permission` with S3 principal |
 
 ### 10. Debugging techniques
@@ -614,7 +614,7 @@ Take the time to read the end of an `AccessDenied` message. It often names the k
 | "explicit deny in a service control policy" | A company-wide rule. You can't change it yourself |
 | "no permissions boundary allows" | The role has a maximum that's too small |
 
-If the message doesn't help, search for the failed request in CloudTrail (Topic 33). With two accounts, look in both.
+If the message doesn't help, search for the failed request in CloudTrail ([Topic 33](../level_7_monitoring_and_security/33-observability-aws.md)). With two accounts, look in both.
 
 ---
 

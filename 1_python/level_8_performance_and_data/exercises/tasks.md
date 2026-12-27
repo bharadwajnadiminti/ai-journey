@@ -6,17 +6,17 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | Many calls, but in a controlled way | 31 | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | Prime numbers with processes | 32 | [`ex2.py`](ex2.py) | to do |
-| Exercise 3 | Find the slow part | 33 | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | A small vector search | 34 | [`ex4.py`](ex4.py) | to do |
-| Bonus | Which model is worth it? | 35 | [`bonus.py`](bonus.py) | to do |
+| Exercise 1 | Many calls, but in a controlled way | [31](../31_async.md) | [`ex1.py`](ex1.py) | to do |
+| Exercise 2 | Prime numbers with processes | [32](../32_threads_processes_gil.md) | [`ex2.py`](ex2.py) | to do |
+| Exercise 3 | Find the slow part | [33](../33_memory_and_speed.md) | [`ex3.py`](ex3.py) | to do |
+| Exercise 4 | A small vector search | [34](../34_numpy.md) | [`ex4.py`](ex4.py) | to do |
+| Bonus | Which model is worth it? | [35](../35_pandas.md) | [`bonus.py`](bonus.py) | to do |
 
 ---
 
 ## Exercise 1: Many calls, but in a controlled way
 
-**File:** [`ex1.py`](ex1.py) · **Sub-topics:** 31
+**File:** [`ex1.py`](ex1.py) · **Sub-topics:** [31](../31_async.md)
 
 Send 20 questions with a semaphore, a time limit and a retry, and count what worked.
 
@@ -61,7 +61,7 @@ Hints:
 
 ## Exercise 2: Prime numbers with processes
 
-**File:** [`ex2.py`](ex2.py) · **Sub-topics:** 32
+**File:** [`ex2.py`](ex2.py) · **Sub-topics:** [32](../32_threads_processes_gil.md)
 
 1. Count the prime numbers below 200,000 in one process.
 2. Split the range into 4 parts and count with ProcessPoolExecutor.
@@ -81,7 +81,7 @@ Hints:
 
 ## Exercise 3: Find the slow part
 
-**File:** [`ex3.py`](ex3.py) · **Sub-topics:** 33
+**File:** [`ex3.py`](ex3.py) · **Sub-topics:** [33](../33_memory_and_speed.md)
 
 1. Write down your guess first: which function takes the most time?
 2. Measure with cProfile, and copy the three most important lines of the report into a comment.
@@ -101,7 +101,7 @@ Hints:
 
 ## Exercise 4: A small vector search
 
-**File:** [`ex4.py`](ex4.py) · **Sub-topics:** 34
+**File:** [`ex4.py`](ex4.py) · **Sub-topics:** [34](../34_numpy.md)
 
 Write a search over embeddings with cosine similarity, and measure its quality with recall@k.
 
@@ -143,7 +143,7 @@ Hints:
 
 ## Bonus: Which model is worth it?
 
-**File:** [`bonus.py`](bonus.py) · **Sub-topics:** 35
+**File:** [`bonus.py`](bonus.py) · **Sub-topics:** [35](../35_pandas.md)
 
 Read the log of an assistant, clean it, compare two models, and write a recommendation. The data is in requests.csv.
 

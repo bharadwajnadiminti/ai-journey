@@ -1,6 +1,6 @@
 # 36: Mini project: an evaluation tool
 
-**Topic 9:** Project and interviews · **Sub-topic 36 of 37** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md)
+**[Topic 9: Project and interviews](../README.md#topic-9-project-and-interviews)** · **Sub-topic 36 of 37** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md)
 
 **Previous:** [35: Pandas](../level_8_performance_and_data/35_pandas.md) · **Next:** [37: Interview preparation](37_interview_prep.md)
 
@@ -120,7 +120,7 @@ In the real program, call `parse_args()` without a list. It then reads what you 
 
 ## If you want to go further
 
-- A cache on disk, so that a second run doesn't call the model again ([19: Decorators](../level_5_advanced_python/19_decorators.md) and the bonus exercise of Topic 5).
+- A cache on disk, so that a second run doesn't call the model again ([19: Decorators](../level_5_advanced_python/19_decorators.md) and [the bonus exercise of Topic 5](../level_5_advanced_python/exercises/tasks.md#bonus-a-caching-rate-limited-streaming-model)).
 - `--compare old.jsonl` shows which cases were right before and are wrong now. This is a **regression test** for prompts.
 - A real model behind the same `Model` class. The rest of the code shouldn't have to change at all. If it does, look at [15: Inheritance and composition](../level_4_oop/15_inheritance_and_composition.md) again.
 

@@ -1,6 +1,6 @@
 # 29: Clean code and design patterns
 
-**Topic 7:** Professional Python · **Sub-topic 29 of 37** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
+**[Topic 7: Professional Python](../README.md#topic-7-professional-python)** · **Sub-topic 29 of 37** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
 
 **Previous:** [28: HTTP with httpx](28_http_with_httpx.md) · **Next:** [30: Debugging](30_debugging.md)
 

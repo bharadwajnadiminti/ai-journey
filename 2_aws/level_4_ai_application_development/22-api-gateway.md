@@ -1,6 +1,6 @@
 # Topic 22: Amazon API Gateway
 
-**Level 4: AI Application Development** · Topic 22 of 42 · Previous: [Topic 21: AWS Lambda](21-lambda.md) · Next: [Topic 23: Amazon DynamoDB](23-dynamodb.md)
+**[Level 4: AI Application Development](../README.md#level-4-ai-application-development)** · Topic 22 of 42 · Previous: [Topic 21: AWS Lambda](21-lambda.md) · Next: [Topic 23: Amazon DynamoDB](23-dynamodb.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### What API Gateway is, explained from scratch
 
-In Topic 21 you wrote a Lambda function that can answer a question using RAG. At this point only you can run it, from the AWS console or the command line. A React website, a mobile app or another team's backend can't use it yet, because they all talk over HTTP. They need a URL such as `https://api.mycompany.com/ask` where they can send a request and get an answer.
+In [Topic 21: Lambda](21-lambda.md) you wrote a Lambda function that can answer a question using RAG. At this point only you can run it, from the AWS console or the command line. A React website, a mobile app or another team's backend can't use it yet, because they all talk over HTTP. They need a URL such as `https://api.mycompany.com/ask` where they can send a request and get an answer.
 
 Amazon API Gateway gives you that URL. You create an API, define which paths it has (`/ask`, `/documents`, `/feedback`), and connect each path to the code that should handle it. When a request arrives, API Gateway checks it, passes it to your Lambda function or container, waits for the result, and sends the result back to the caller.
 
@@ -31,7 +31,7 @@ API Gateway deals with these before your code runs. It rejects callers without a
 - **An upload endpoint**: `POST /documents` returns a pre-signed S3 URL, so the browser can upload a PDF directly to S3.
 - **A job endpoint for slow work**: `POST /reports` starts a long AI job and immediately returns a job ID. `GET /reports/{job_id}` tells the caller whether it's finished.
 - **A streaming chat endpoint**: the answer appears word by word while the model is still generating.
-- **A feedback endpoint**: `POST /feedback` stores thumbs up and thumbs down, which later become your evaluation dataset (Topic 16).
+- **A feedback endpoint**: `POST /feedback` stores thumbs up and thumbs down, which later become your evaluation dataset ([Topic 16](../level_2_aws_generative_ai_services/16-model-evaluation-finetuning.md)).
 - **A webhook**: Slack, GitHub or a payment system calls your URL when something happens, and your AI workflow starts.
 
 ### The one limit that shapes every AI API
@@ -40,7 +40,7 @@ API Gateway was designed for normal web requests that finish in under a second. 
 
 An HTTP API waits at most **30 seconds** for your code, and that can't be raised. A REST API waits **29 seconds** by default. For Regional and private REST APIs, you can ask AWS to raise it. When the time is up, the user gets a `504` error, even though your Lambda function is still running and you're still paying for the model call.
 
-So before you build an AI endpoint, ask how long the slowest answer takes. The three standard solutions are streaming, running the work in the background, and keeping a WebSocket open. Part B explains each of them.
+So before you build an AI endpoint, ask how long the slowest answer takes. The three standard solutions are streaming, running the work in the background, and keeping a WebSocket open. [Part B](#part-b-important-concepts-explained-one-at-a-time) explains each of them.
 
 ---
 
@@ -169,7 +169,7 @@ Throttling uses two numbers. The **rate** is how many requests per second are al
 
 A REST API can also have **usage plans**. You create a plan such as "Free: 1 request per second, 1,000 per month" and another such as "Pro: 20 per second, 100,000 per month", and attach each customer's API key to one of them.
 
-There's a catch that matters for AI: API Gateway counts **requests**, and Bedrock charges for **tokens**. One request with a 50-word question and one with a 100-page document both count as one. So real AI products have a second limit inside the application. After every model call, you read the `usage` field from the Bedrock response and add the tokens to that customer's daily total in DynamoDB (Topic 23). Before the next call, you check whether they have any budget left. AWS also says that usage plan limits are applied on a best-effort basis, so don't rely on them as an exact cost control.
+There's a catch that matters for AI: API Gateway counts **requests**, and Bedrock charges for **tokens**. One request with a 50-word question and one with a 100-page document both count as one. So real AI products have a second limit inside the application. After every model call, you read the `usage` field from the Bedrock response and add the tokens to that customer's daily total in DynamoDB ([Topic 23](23-dynamodb.md)). Before the next call, you check whether they have any budget left. AWS also says that usage plan limits are applied on a best-effort basis, so don't rely on them as an exact cost control.
 
 ### 9. CORS: the error every frontend developer sends you
 
@@ -362,15 +362,17 @@ def handler(event, context):
     return reply(200, {"answer": answer})
 ```
 
+**Read more:** [Topic 20: Production RAG](../level_3_vector_databases_and_rag/20-production-rag.md)
+
 The user sees a short message, while the real error code goes to the logs. Never send raw exceptions to the caller, because they can contain ARNs, table names and other internal details.
 
 ### FastAPI behind API Gateway
 
 If your team already has a FastAPI application, you have two ways to use it.
 
-**Inside Lambda.** Mangum (Topic 21) turns the API Gateway event into a normal web request. You create one catch-all route, `ANY /{proxy+}`, and FastAPI does the rest. This works well for small APIs without streaming.
+**Inside Lambda.** Mangum ([Topic 21](21-lambda.md)) turns the API Gateway event into a normal web request. You create one catch-all route, `ANY /{proxy+}`, and FastAPI does the rest. This works well for small APIs without streaming.
 
-**In a container.** FastAPI runs on ECS Fargate (Topic 27) behind a private load balancer. API Gateway reaches it through a **VPC link**, a private connection from API Gateway into your VPC. Your container has no public address, so every request must pass API Gateway's checks first.
+**In a container.** FastAPI runs on ECS Fargate ([Topic 27](../level_5_containerisation_and_deployment/27-ecs-fargate.md)) behind a private load balancer. API Gateway reaches it through a **VPC link**, a private connection from API Gateway into your VPC. Your container has no public address, so every request must pass API Gateway's checks first.
 
 This is a FastAPI streaming endpoint that works in a container:
 
@@ -409,7 +411,7 @@ def ask(body: AskRequest):
 
 For the words to reach the browser one by one, **every** part of the path must stream: Bedrock (`converse_stream`), your code (`yield`) and API Gateway (transfer mode `STREAM`). If any one of them collects the full answer first, the user sees nothing until the end. When streaming "doesn't work", check these three places in that order.
 
-For Python inside Lambda, use the Lambda Web Adapter from Topic 21, because native response streaming is only in the Node.js runtimes.
+For Python inside Lambda, use the Lambda Web Adapter from [Topic 21](21-lambda.md), because native response streaming is only in the Node.js runtimes.
 
 ### LangChain, LangGraph and agents
 
@@ -417,7 +419,7 @@ LangChain and LangGraph run inside your Lambda function or container, and API Ga
 
 - `chain.stream()` or `graph.stream()` gives you pieces that you `yield` to the response.
 - A LangGraph conversation needs a `thread_id`. Create it on the server, connect it to the verified user, and check on every request that this user owns that thread. Otherwise a user could guess an ID and read someone else's conversation.
-- An agent that runs for minutes belongs behind the job pattern: return `202`, run it in a worker or in AgentCore Runtime (Topic 14), and store the result.
+- An agent that runs for minutes belongs behind the job pattern: return `202`, run it in a worker or in AgentCore Runtime ([Topic 14](../level_2_aws_generative_ai_services/14-bedrock-agents.md)), and store the result.
 
 You can also use an API in the other direction. AgentCore Gateway can turn your existing APIs into tools that an agent can call.
 
@@ -429,12 +431,12 @@ You can also use an API in the other direction. AgentCore Gateway can turn your 
 
 ### Step 1: Prerequisites
 
-You need the SSO profile `learn`, access to one text model in Bedrock, and the ability to create a Lambda function (Topic 21).
+You need the SSO profile `learn`, access to one text model in Bedrock, and the ability to create a Lambda function ([Topic 21](21-lambda.md)).
 
 ### Step 2: Create the Lambda function
 
 1. Create a Python 3.13, arm64 function called `ask-api-lab`.
-2. Paste the handler from Part E. For this lab we have no login yet, so replace the `claims` and `user_id` lines with `user_id = "lab-user"`.
+2. Paste the handler from [Part E](#part-e-integration-with-ai-engineering-technologies). For this lab we have no login yet, so replace the `claims` and `user_id` lines with `user_id = "lab-user"`.
 3. Set the handler to `lambda_function.handler`, the timeout to 28 seconds and the memory to 512 MB.
 4. Add the environment variable `MODEL_ID` with a model or inference profile ID you have access to.
 5. Allow the function's role to call `bedrock:InvokeModel` on that model.

@@ -1,6 +1,6 @@
 # Topic 20: Production RAG Architecture on AWS
 
-**Level 3: Vector Databases and RAG on AWS** · Topic 20 of 42 · Previous: [Topic 19: Retrieval Techniques](19-retrieval-techniques.md) · Next: [Topic 21: AWS Lambda](../level_4_ai_application_development/21-lambda.md)
+**[Level 3: Vector Databases and RAG on AWS](../README.md#level-3-vector-databases-and-rag-on-aws)** · Topic 20 of 42 · Previous: [Topic 19: Retrieval Techniques](19-retrieval-techniques.md) · Next: [Topic 21: AWS Lambda](../level_4_ai_application_development/21-lambda.md)
 
 ---
 
@@ -23,7 +23,7 @@ A **production RAG system** is one that has answers to these questions. The mode
 
 ### Why this topic is so important
 
-This is the point where everything from the first three levels comes together: S3, IAM, VPC and KMS from Level 1, Bedrock and guardrails from Level 2, and the search from Level 3. In practice, it's probably the first large project that you'll work on as an AI Engineer. And "Design a RAG system for a bank" is one of the most frequent tasks in system design interviews.
+This is the point where everything from the first three levels comes together: S3, IAM, VPC and KMS from [Level 1](../README.md#level-1-aws-core-fundamentals), Bedrock and guardrails from [Level 2](../README.md#level-2-aws-generative-ai-services), and the search from [Level 3](../README.md#level-3-vector-databases-and-rag-on-aws). In practice, it's probably the first large project that you'll work on as an AI Engineer. And "Design a RAG system for a bank" is one of the most frequent tasks in system design interviews.
 
 You don't have to know everything by heart for this. You need an order in which you think, and that's what this topic gives you.
 
@@ -39,7 +39,7 @@ Both share only the vector store. If you separate them cleanly, a problem in one
 
 ### Three ways to build it
 
-**Everything ready-made:** Bedrock Knowledge Bases takes over the processing, the search and the answer (Topic 13). You're finished quickly, and for many cases, it's enough.
+**Everything ready-made:** Bedrock Knowledge Bases takes over the processing, the search and the answer ([Topic 13: Knowledge Bases](../level_2_aws_generative_ai_services/13-bedrock-knowledge-bases.md)). You're finished quickly, and for many cases, it's enough.
 
 **A mixture:** the Knowledge Base processes and searches, and you write the answer part yourself. This is a good way for many teams: the unpopular work is done by AWS, and you keep control over what the user sees.
 
@@ -64,7 +64,7 @@ A file is uploaded to S3. S3 reports this, and the message lands in a queue. Fro
 5. **Store** them, together with the metadata.
 6. **Record** in a list that this document is finished.
 
-For the order and repetition after errors, Step Functions is suitable (Topic 25).
+For the order and repetition after errors, Step Functions is suitable ([Topic 25](../level_4_ai_application_development/25-step-functions-appconfig.md)).
 
 ### 2. The list of documents
 
@@ -122,7 +122,7 @@ Question: {question}
 
 The numbers are important. They allow you to turn `[2]` into a link, and to check whether a source 2 exists at all. If the model names a source `[7]` although you provided only five, something is wrong with the answer.
 
-The permanent part is at the top, so that prompt caching works (Topic 10).
+The permanent part is at the top, so that prompt caching works ([Topic 10: Bedrock](../level_2_aws_generative_ai_services/10-bedrock-architecture.md)).
 
 ### 7. Permissions: the most important rule
 
@@ -137,14 +137,14 @@ Two traps await here. First, permissions **change**: if someone moves to another
 There are several places at which you can save:
 
 - **The vector of a question.** If the same question comes again, you don't need Titan.
-- **The complete answer** to a very similar question. This saves the most but is risky (Topic 12).
+- **The complete answer** to a very similar question. This saves the most but is risky ([Topic 12: Embeddings](../level_2_aws_generative_ai_services/12-bedrock-embeddings.md)).
 - **The permanent part of the prompt,** with prompt caching in Bedrock.
 
 Start with the third, since it carries no risk. For complete answers, you need a strict similarity limit, the permissions as part of the key, and a rule for deleting entries when a document changes.
 
 ### 9. How do you know that it works well?
 
-You need two views (Topic 16):
+You need two views ([Topic 16: Model evaluation](../level_2_aws_generative_ai_services/16-model-evaluation-finetuning.md)):
 
 **Before each change:** 200 to 400 fixed questions. Measure separately whether the search finds the right passage and whether the answer is supported and correct. If a value falls below a limit, the change isn't published.
 
@@ -189,7 +189,7 @@ Being a bit worse is better than not being there at all. This is called **gracef
 
 ### 13. Everything has a version
 
-An answer depends on many things: the prompt, the model, the guardrail, the search settings and the index. If you change one of these and the answers get worse, you want to go back. So each has a version number, and with each answer, you store which ones were used. AppConfig (Topic 25) can change these settings without a new deployment.
+An answer depends on many things: the prompt, the model, the guardrail, the search settings and the index. If you change one of these and the answers get worse, you want to go back. So each has a version number, and with each answer, you store which ones were used. AppConfig ([Topic 25](../level_4_ai_application_development/25-step-functions-appconfig.md)) can change these settings without a new deployment.
 
 ---
 
@@ -385,7 +385,7 @@ def ask(body: dict, user=Depends(current_user)):          # current_user verifie
     return StreamingResponse(stream(), media_type="text/plain", headers={"X-Trace-Id": trace_id})
 ```
 
-(Helper functions come from Topics 17–19; `settings` holds versioned model, prompt and guardrail IDs.)
+(Helper functions come from [Topic 17: OpenSearch](17-opensearch-vector-engine.md) to [Topic 19: Hybrid search and reranking](19-retrieval-techniques.md); `settings` holds versioned model, prompt and guardrail IDs.)
 
 ### LangGraph corrective RAG (outline)
 
@@ -418,7 +418,7 @@ Store `eval/cases.jsonl` (question, expected answer, relevant doc IDs, role). A 
 
 ### Docker / compute
 
-Package FastAPI with `uvicorn`/`gunicorn` in a slim Python image; run on ECS Fargate behind ALB for streaming; ingestion steps as Lambda functions (or Fargate tasks for heavy parsing) orchestrated by Step Functions (Topics 21–27).
+Package FastAPI with `uvicorn`/`gunicorn` in a slim Python image; run on ECS Fargate behind ALB for streaming; ingestion steps as Lambda functions (or Fargate tasks for heavy parsing) orchestrated by Step Functions ([Topic 21: Lambda](../level_4_ai_application_development/21-lambda.md) to [Topic 27: ECS and Fargate](../level_5_containerisation_and_deployment/27-ecs-fargate.md)).
 
 ---
 
@@ -428,7 +428,7 @@ Package FastAPI with `uvicorn`/`gunicorn` in a slim Python image; run on ECS Far
 
 ### 1. Prerequisites
 
-Topics 11–19 labs; Docker; a sample corpus (public documents, for example AWS whitepapers you download, or your own notes, never confidential data).
+[Topic 11: Bedrock APIs](../level_2_aws_generative_ai_services/11-bedrock-apis.md) to [Topic 19: Hybrid search and reranking](19-retrieval-techniques.md) labs; Docker; a sample corpus (public documents, for example AWS whitepapers you download, or your own notes, never confidential data).
 
 ### 2. Mini-production build plan
 
@@ -472,6 +472,8 @@ policy-copilot/
 ├── Dockerfile
 └── infra/                 # IaC later (Topic 41)
 ```
+
+**Read more:** [Topic 41: Infrastructure as code and DR](../level_8_production_ai_architecture/41-iac-ha-dr.md)
 
 ### 6. IAM (roles per component)
 

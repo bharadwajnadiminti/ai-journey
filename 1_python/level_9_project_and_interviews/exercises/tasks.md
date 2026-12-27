@@ -6,17 +6,17 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | Words with the same letters | 37 | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | Merge time ranges | 37 | [`ex2.py`](ex2.py) | to do |
-| Exercise 3 | Trim a chat history | 37 | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | Flatten a nested dict | 37 | [`ex4.py`](ex4.py) | to do |
-| Bonus | Count valid lines | 37 | [`bonus.py`](bonus.py) | to do |
+| Exercise 1 | Words with the same letters | [37](../37_interview_prep.md) | [`ex1.py`](ex1.py) | to do |
+| Exercise 2 | Merge time ranges | [37](../37_interview_prep.md) | [`ex2.py`](ex2.py) | to do |
+| Exercise 3 | Trim a chat history | [37](../37_interview_prep.md) | [`ex3.py`](ex3.py) | to do |
+| Exercise 4 | Flatten a nested dict | [37](../37_interview_prep.md) | [`ex4.py`](ex4.py) | to do |
+| Bonus | Count valid lines | [37](../37_interview_prep.md) | [`bonus.py`](bonus.py) | to do |
 
 ---
 
 ## Exercise 1: Words with the same letters
 
-**File:** [`ex1.py`](ex1.py) · **Sub-topics:** 37
+**File:** [`ex1.py`](ex1.py) · **Sub-topics:** [37](../37_interview_prep.md)
 
 1. Group the words that consist of the same letters.
 2. Say the time complexity and the memory you need in a comment.
@@ -34,7 +34,7 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 ## Exercise 2: Merge time ranges
 
-**File:** [`ex2.py`](ex2.py) · **Sub-topics:** 37
+**File:** [`ex2.py`](ex2.py) · **Sub-topics:** [37](../37_interview_prep.md)
 
 1. Merge the ranges that overlap. Ranges that only touch each other, such as [1, 3] and [3, 5], are merged too.
 2. The input isn't sorted, and it must not be changed.
@@ -52,7 +52,7 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 ## Exercise 3: Trim a chat history
 
-**File:** [`ex3.py`](ex3.py) · **Sub-topics:** 37
+**File:** [`ex3.py`](ex3.py) · **Sub-topics:** [37](../37_interview_prep.md)
 
 1. Return the history so that it fits within max_tokens. The system message always stays, and then as many of the newest messages as possible.
 2. One token is 4 characters, rounded up per message.
@@ -71,7 +71,7 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 ## Exercise 4: Flatten a nested dict
 
-**File:** [`ex4.py`](ex4.py) · **Sub-topics:** 37
+**File:** [`ex4.py`](ex4.py) · **Sub-topics:** [37](../37_interview_prep.md)
 
 1. Turn nested keys into one key with dots.
 2. Lists stay as they are. An empty dict inside stays as an empty dict.
@@ -90,7 +90,7 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 ## Bonus: Count valid lines
 
-**File:** [`bonus.py`](bonus.py) · **Sub-topics:** 37
+**File:** [`bonus.py`](bonus.py) · **Sub-topics:** [37](../37_interview_prep.md)
 
 1. Return the number of valid and broken lines of a JSONL file, without loading it completely.
 2. Empty lines count as neither.

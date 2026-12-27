@@ -1,6 +1,6 @@
 # Topic 27: Amazon ECS and AWS Fargate
 
-**Level 5: Containerisation and Deployment** · Topic 27 of 42 · Previous: [Topic 26: Docker and Amazon ECR](26-docker-ecr.md) · Next: [Topic 28: Amazon EKS](28-eks.md)
+**[Level 5: Containerisation and Deployment](../README.md#level-5-containerisation-and-deployment)** · Topic 27 of 42 · Previous: [Topic 26: Docker and Amazon ECR](26-docker-ecr.md) · Next: [Topic 28: Amazon EKS](28-eks.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### Where we are
 
-In Topic 26, you packed your RAG API into an image and pushed it to ECR. The image is now stored safely on AWS, but it doesn't do anything there. Nobody can send it a question. Something has to start a container from it, keep it running, and connect it to your users.
+In [Topic 26: Docker and ECR](26-docker-ecr.md), you packed your RAG API into an image and pushed it to ECR. The image is now stored safely on AWS, but it doesn't do anything there. Nobody can send it a question. Something has to start a container from it, keep it running, and connect it to your users.
 
 You could rent a server with EC2, log in, install Docker and type `docker run`. That works for an afternoon. Then the problems begin:
 
@@ -33,7 +33,7 @@ ECS can also use other sources of computing power, such as your own EC2 servers.
 
 ### Why not simply stay with Lambda?
 
-In Topic 21, you ran code on AWS without servers, too. Lambda is great, and for many tasks it's still the better choice. But think about what a chat API does. It opens a connection to the model and waits. The answer arrives word by word for 20 seconds. During this time, your program hardly calculates anything.
+In [Topic 21: Lambda](../level_4_ai_application_development/21-lambda.md), you ran code on AWS without servers, too. Lambda is great, and for many tasks it's still the better choice. But think about what a chat API does. It opens a connection to the model and waits. The answer arrives word by word for 20 seconds. During this time, your program hardly calculates anything.
 
 In a container with FastAPI, one process can hold a hundred such waiting connections at the same time. The container also runs permanently, so there's no cold start. Streaming works naturally, connections to a database stay open, and loaded libraries stay in memory.
 
@@ -95,7 +95,7 @@ How much does your application need? That depends on what it does.
 
 Don't guess for long. Start small, look at the actual usage in CloudWatch while real requests are running, and adjust. If the processor is at 5 percent all day, you're paying for something you don't use. If the memory reaches 100 percent, the container is stopped abruptly.
 
-Note that Fargate has no GPUs. If you want to run your own large model, you need EC2 with GPUs, ECS Managed Instances or SageMaker (Topic 30).
+Note that Fargate has no GPUs. If you want to run your own large model, you need EC2 with GPUs, ECS Managed Instances or SageMaker ([Topic 30](../level_6_aws_machine_learning_services/30-sagemaker-overview.md)).
 
 ### 6. Two IAM roles that everyone confuses
 
@@ -115,7 +115,7 @@ With Fargate, each task gets its own private IP address in your VPC and its own 
 
 In production, tasks are placed in **private subnets**. They can't be reached from the internet. Only the load balancer is public and passes requests on. The security group of the tasks allows incoming traffic only from the load balancer's security group. That way, nobody can go around it.
 
-But the tasks have to reach things themselves: ECR for the image, CloudWatch for logs, Secrets Manager, Bedrock. From a private subnet, this needs either a NAT gateway or VPC endpoints (Topic 6). If both are missing, the task can't fetch its image, and you get an error with a timeout. This is one of the most frequent problems for beginners.
+But the tasks have to reach things themselves: ECR for the image, CloudWatch for logs, Secrets Manager, Bedrock. From a private subnet, this needs either a NAT gateway or VPC endpoints ([Topic 6](../level_1_aws_core_fundamentals/06-amazon-vpc.md)). If both are missing, the task can't fetch its image, and you get an error with a timeout. This is one of the most frequent problems for beginners.
 
 ### 8. How the logs get out
 
@@ -149,7 +149,7 @@ When ECS stops a task, for example during an update, it first sends a signal cal
 
 What does this mean for you? If a user is in the middle of an answer that takes 40 seconds, the answer breaks off after 30. So set `stopTimeout` in the task definition higher. With Fargate, 120 seconds is the maximum. Uvicorn understands the signal: it accepts no new requests and finishes the running ones.
 
-A worker needs something similar. When it receives the signal, it should finish the current document and not fetch a new message from the queue. If it can't finish in time, that's no disaster: the message becomes visible again in SQS, and another worker takes it (Topic 24).
+A worker needs something similar. When it receives the signal, it should finish the current document and not fetch a new message from the queue. If it can't finish in time, that's no disaster: the message becomes visible again in SQS, and another worker takes it ([Topic 24](../level_4_ai_application_development/24-messaging-events.md)).
 
 ### 12. Fargate Spot: cheaper, but it can be taken away
 
@@ -259,9 +259,9 @@ A developer improves the prompt and merges the change. The pipeline builds the i
 
 **The new version doesn't start,** because someone forgot an environment variable. The new tasks crash. The old ones keep running, since ECS removes them only when new ones are healthy. After some attempts, the circuit breaker gives up and goes back. The team gets a message, and the customers notice nothing.
 
-**The database rejects connections.** At month-end, there are 12 API tasks and 20 workers, each with a pool of 20 connections. That's 640, more than the database allows. The team reduces the pools and puts RDS Proxy in between (Topic 18). This is a typical mistake: scaling one part moves the problem to the next.
+**The database rejects connections.** At month-end, there are 12 API tasks and 20 workers, each with a pool of 20 connections. That's 640, more than the database allows. The team reduces the pools and puts RDS Proxy in between ([Topic 18: Aurora and pgvector](../level_3_vector_databases_and_rag/18-aurora-pgvector.md)). This is a typical mistake: scaling one part moves the problem to the next.
 
-**Bedrock limits the requests.** More tasks don't help here. They make it worse, because even more requests arrive. The API needs waiting times between attempts, a limit per customer, and perhaps a higher quota (Topic 10).
+**Bedrock limits the requests.** More tasks don't help here. They make it worse, because even more requests arrive. The API needs waiting times between attempts, a limit per customer, and perhaps a higher quota ([Topic 10: Bedrock](../level_2_aws_generative_ai_services/10-bedrock-architecture.md)).
 
 ---
 
@@ -306,7 +306,7 @@ A developer improves the prompt and merges the change. The pipeline builds the i
 }
 ```
 
-Go through it with Part B open next to it. `cpu` is given in units, and 1024 units are one vCPU. `essential` means: if this container ends, the whole task ends, and the service starts a new one.
+Go through it with [Part B](#part-b-important-concepts-explained-one-at-a-time) open next to it. `cpu` is given in units, and 1024 units are one vCPU. `essential` means: if this container ends, the whole task ends, and the service starts a new one.
 
 ### FastAPI: streaming from a container
 
@@ -405,9 +405,9 @@ With `overrides`, you change settings for this one run. That way, you can test f
 
 ### LangChain, LangGraph and agents
 
-Nothing changes in your LangChain or LangGraph code. It runs in the container as on your laptop. Only one rule is new: **don't keep anything important in the container.** The next question from the same user may reach a different task, and each task can disappear at any time. So the conversation belongs in DynamoDB, and the state of a LangGraph agent in a checkpointer with PostgreSQL or DynamoDB (Topic 23).
+Nothing changes in your LangChain or LangGraph code. It runs in the container as on your laptop. Only one rule is new: **don't keep anything important in the container.** The next question from the same user may reach a different task, and each task can disappear at any time. So the conversation belongs in DynamoDB, and the state of a LangGraph agent in a checkpointer with PostgreSQL or DynamoDB ([Topic 23](../level_4_ai_application_development/23-dynamodb.md)).
 
-If your main goal is to run agents, also look at Bedrock AgentCore Runtime (Topic 14). It's built for agent sessions and separates users from each other. ECS is the general solution for all kinds of containers.
+If your main goal is to run agents, also look at Bedrock AgentCore Runtime ([Topic 14](../level_2_aws_generative_ai_services/14-bedrock-agents.md)). It's built for agent sessions and separates users from each other. ECS is the general solution for all kinds of containers.
 
 ---
 
@@ -417,7 +417,7 @@ If your main goal is to run agents, also look at Bedrock AgentCore Runtime (Topi
 
 ### Step 1: Prerequisites
 
-You need the image from Topic 26 in ECR, the AWS CLI in a recent version with your profile `learn`, and access to a Bedrock model. The commands are for PowerShell.
+You need the image from [Topic 26: Docker and ECR](26-docker-ecr.md) in ECR, the AWS CLI in a recent version with your profile `learn`, and access to a Bedrock model. The commands are for PowerShell.
 
 ### Step 2: Create the execution role
 
@@ -462,7 +462,7 @@ aws iam create-role --role-name rag-api-task --assume-role-policy-document file:
 aws iam put-role-policy --role-name rag-api-task --policy-name bedrock-access --policy-document file://task-permissions.json --profile learn
 ```
 
-If you use an inference profile, you also need its ARN and those of the models in the Regions behind it (Topic 10).
+If you use an inference profile, you also need its ARN and those of the models in the Regions behind it ([Topic 10: Bedrock](../level_2_aws_generative_ai_services/10-bedrock-architecture.md)).
 
 ### Step 4: Create the infrastructure role for Express Mode
 
@@ -494,11 +494,11 @@ Two values are often forgotten. The default port is 80, but your application lis
 
 After a few minutes, you'll find the HTTPS address in the answer or in the console. Open it with `/health` at the end.
 
-**Remember that the address is public.** Anyone who knows it can ask questions, and you pay for the model. Delete the service after trying it out, or protect it with a login (Topic 40).
+**Remember that the address is public.** Anyone who knows it can ask questions, and you pay for the model. Delete the service after trying it out, or protect it with a login ([Topic 40: Login, permissions and CI/CD](../level_8_production_ai_architecture/40-auth-cicd.md)).
 
 ### Step 6: Look at what was created
 
-Open the ECS console and look for the cluster `default`, the service, the task definition and the running task. Then open EC2, Load Balancers. Everything from Part B is there. This is the best exercise in this topic: find each of the parts and say aloud what it's for.
+Open the ECS console and look for the cluster `default`, the service, the task definition and the running task. Then open EC2, Load Balancers. Everything from [Part B](#part-b-important-concepts-explained-one-at-a-time) is there. This is the best exercise in this topic: find each of the parts and say aloud what it's for.
 
 ### Step 7: Read the logs
 
@@ -558,7 +558,7 @@ Then check in the EC2 console that the load balancer is really gone. Delete the 
 
 | In development | In production |
 |---|---|
-| Express Mode with the default values | Your own configuration as code (Topic 41) |
+| Express Mode with the default values | Your own configuration as code ([Topic 41: Infrastructure as code and DR](../level_8_production_ai_architecture/41-iac-ha-dr.md)) |
 | One task | At least two, better three, in different zones |
 | Public address, for a short time | Login, firewall and private subnets |
 | Spot for everything | Spot only for work that can be interrupted |

@@ -1,6 +1,6 @@
 # 17: Class methods, static methods and the MRO
 
-**Topic 4:** Object-oriented programming · **Sub-topic 17 of 37** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Object-oriented programming](../README.md#topic-4-object-oriented-programming)** · **Sub-topic 17 of 37** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
 
 **Previous:** [16: Dunder methods](16_dunder_methods.md) · **Next:** [18: Iterators and generators](../level_5_advanced_python/18_iterators_and_generators.md)
 

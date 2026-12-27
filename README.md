@@ -34,9 +34,9 @@ The order is fixed, the pace isn't. A stage is finished when its milestone works
 
 | Stage | Focus | Milestone | Status |
 |---|---|---|---|
-| 1 | Python basics (topics 1–3) | All 20 exercises solved | Done |
-| 2 | AWS for AI engineering | All 42 topics worked through, with the labs in a real account | In progress |
-| 3 | Rest of Python (topics 4–9), Git, start of DSA | All 50 exercises solved, evaluation tool built, clean commits on GitHub | Next |
+| 1 | Python basics ([topics 1–3](1_python/README.md#topic-1-fundamentals)) | All 20 exercises solved | Done |
+| 2 | [AWS for AI engineering](2_aws/README.md) | All 42 topics worked through, with the labs in a real account | In progress |
+| 3 | Rest of Python ([topics 4–9](1_python/README.md#topic-4-object-oriented-programming)), Git, start of DSA | All 50 exercises solved, evaluation tool built, clean commits on GitHub | Next |
 | 4 | SQL & data, FastAPI, auth, testing, Docker | Dockerised FastAPI service with JWT auth, role-based routes and pytest tests | |
 | 5 | LLM engineering, RAG, evals | Project 1: text-to-SQL "ask your data in English" with JWT + RBAC, or permission-aware RAG with an eval dashboard | |
 | 6 | Agents, MCP, observability | Project 2: data-analyst agent (query → analyze → chart → summary) with least-privilege tools and an approval step. Project 3: an LLM project shipped in a real work setting | |

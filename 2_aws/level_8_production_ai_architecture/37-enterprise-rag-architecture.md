@@ -1,6 +1,6 @@
 # Topic 37: Enterprise RAG Architecture
 
-**Level 8: Production AI Architecture** · Topic 37 of 42 · Previous: [Topic 36: Cost Optimisation, Fault Tolerance and Resilience](../level_7_monitoring_and_security/36-cost-resilience.md) · Next: [Topic 38: Scalable LLM Applications and AI Agent Deployment](38-scalable-llm-agents.md)
+**[Level 8: Production AI Architecture](../README.md#level-8-production-ai-architecture)** · Topic 37 of 42 · Previous: [Topic 36: Cost Optimisation, Fault Tolerance and Resilience](../level_7_monitoring_and_security/36-cost-resilience.md) · Next: [Topic 38: Scalable LLM Applications and AI Agent Deployment](38-scalable-llm-agents.md)
 
 ---
 
@@ -8,13 +8,13 @@
 
 ### Welcome to the last level
 
-Up to now, you've learned the building blocks: models, vector databases, containers, security and monitoring. In Level 8, you put them together. The question is no longer "How does this service work?" but "How do I build a whole system out of it that a large company can rely on?"
+Up to now, you've learned the building blocks: models, vector databases, containers, security and monitoring. In [Level 8](../README.md#level-8-production-ai-architecture), you put them together. The question is no longer "How does this service work?" but "How do I build a whole system out of it that a large company can rely on?"
 
 This is exactly what system design interviews for AI Engineers are about. And it's what separates a senior engineer from a beginner: not knowing more services, but making good decisions and being able to justify them.
 
 ### What changes when a company grows
 
-In Topic 20, you built a RAG system for production. It had one collection of documents, a pipeline, permissions and monitoring. Now imagine the same system in a company with 30,000 employees. What's different?
+In [Topic 20: Production RAG](../level_3_vector_databases_and_rag/20-production-rag.md), you built a RAG system for production. It had one collection of documents, a pipeline, permissions and monitoring. Now imagine the same system in a company with 30,000 employees. What's different?
 
 **The documents are everywhere.** Not in one S3 bucket, but in SharePoint, Confluence, Google Drive, a ticket system and three old file servers. Each has its own format and its own rules.
 
@@ -61,7 +61,7 @@ You can write connectors yourself, buy them, or use a service that already has t
 
 ### 3. Permissions, thought through to the end
 
-You know the basic rule from Topic 20: what a person may not see must never get into the prompt. So you filter during the search. In a large company, three further questions arise.
+You know the basic rule from [Topic 20: Production RAG](../level_3_vector_databases_and_rag/20-production-rag.md): what a person may not see must never get into the prompt. So you filter during the search. In a large company, three further questions arise.
 
 **Where do the permissions come from?** Not from you. The source system knows who may see a document. You copy this information along with the document. For each passage, you store the list of groups that may read it. When searching, you compare this list with the groups of the person asking.
 
@@ -132,9 +132,9 @@ On AWS, there are three levels today, from convenient to flexible:
 
 **Bedrock Managed Knowledge Base.** AWS takes over almost everything: storage, embeddings, reranking, and connectors for sources such as SharePoint, Confluence, Google Drive and others. It can also copy permissions, and for many of these sources, it checks in real time whether the person still has access. In addition, it can break down a complicated question into several searches by itself.
 
-**Bedrock Knowledge Bases with your own vector store**, as in Topic 13. You choose the database and how documents are divided. AWS runs the pipeline.
+**Bedrock Knowledge Bases with your own vector store**, as in [Topic 13](../level_2_aws_generative_ai_services/13-bedrock-knowledge-bases.md). You choose the database and how documents are divided. AWS runs the pipeline.
 
-**Building it yourself**, as in Topics 17 to 20. You have control over every step, and you're responsible for every step.
+**Building it yourself**, as in [Topic 17: OpenSearch](../level_3_vector_databases_and_rag/17-opensearch-vector-engine.md) to [Topic 20: Production RAG](../level_3_vector_databases_and_rag/20-production-rag.md). You have control over every step, and you're responsible for every step.
 
 How do you decide? Begin with the most convenient level, and only go further if you can name a **concrete reason**: a source that isn't supported, a special way of dividing documents, ranking with your own rules, a region where the service isn't available. "We want full control" isn't a reason but a feeling, and it costs two engineers.
 
@@ -151,7 +151,7 @@ On the read side, a question passes through several stations:
 5. **Reorder** with a reranker and keep the best four or five.
 6. **Check whether it's enough.** If the best hits are weak, it's better to say: "I didn't find anything about this."
 7. **Write the answer** with sources.
-8. **Record it**, as in Topic 35.
+8. **Record it**, as in [Topic 35: LLM observability](../level_7_monitoring_and_security/35-llm-observability.md).
 
 Not every question needs all the stations. "Thank you!" needs no search. Allow shortcuts, because each station costs time.
 
@@ -171,7 +171,7 @@ For other teams to be able to use your platform, it needs a clear interface. Two
 
 **`ask`** returns a finished answer with sources. Teams that want something quickly use this.
 
-Also offer the search as an **MCP tool** (Topic 14). Then agents of other teams can use your company's knowledge without knowing how it works. The permissions remain in force, because they're checked in your platform and not in the agent.
+Also offer the search as an **MCP tool** ([Topic 14: Bedrock Agents](../level_2_aws_generative_ai_services/14-bedrock-agents.md)). Then agents of other teams can use your company's knowledge without knowing how it works. The permissions remain in force, because they're checked in your platform and not in the agent.
 
 ---
 
@@ -386,7 +386,7 @@ This is the most security-critical piece of code in the whole platform, so let's
 
 **`permission_filter`** throws an error if a user has no groups. Without this check, an empty list might, depending on the database, mean "no restriction". So a person without any rights would see everything. Precisely such cases have led to real incidents.
 
-**`build_query`** contains the filter **twice**. The query searches in two ways, by words and by meaning, and each needs its own filter. If you forget one of them, half of the hits come through unchecked. By the way, a `hybrid` query in OpenSearch also needs a search pipeline that merges the two scores. You know this from Topic 19.
+**`build_query`** contains the filter **twice**. The query searches in two ways, by words and by meaning, and each needs its own filter. If you forget one of them, half of the hits come through unchecked. By the way, a `hybrid` query in OpenSearch also needs a search pipeline that merges the two scores. You know this from [Topic 19: Hybrid search and reranking](../level_3_vector_databases_and_rag/19-retrieval-techniques.md).
 
 **`double_check`** is the second lock. It should never trigger. But if somebody changes the query one day and makes a mistake, the program crashes instead of revealing something. A crash is bad. A data leak is much worse.
 
@@ -413,7 +413,7 @@ For documents in S3, there's no permission system that could be copied. There yo
 }
 ```
 
-If permission checking is switched on and this entry is missing, the document isn't included at all. So the service "fails closed", as described in Part B.
+If permission checking is switched on and this entry is missing, the document isn't included at all. So the service "fails closed", as described in [Part B](#part-b-important-concepts-explained-one-at-a-time).
 
 ### FastAPI: one door for everybody
 
@@ -442,7 +442,7 @@ def search(request: SearchRequest, user: User = Depends(current_user)):
     ]}
 ```
 
-`current_user` checks the token and creates the `User`. How this works is the subject of Topic 40. Notice the `/v1/` in the path. As soon as other teams depend on your interface, you can't simply change it any more. With a version in the path, you can offer `/v2/` in parallel.
+`current_user` checks the token and creates the `User`. How this works is the subject of [Topic 40: Login, permissions and CI/CD](40-auth-cicd.md). Notice the `/v1/` in the path. As soon as other teams depend on your interface, you can't simply change it any more. With a version in the path, you can offer `/v2/` in parallel.
 
 ### LangGraph: short way and long way
 
@@ -494,7 +494,7 @@ Simple questions go directly to the search. Complicated ones are first divided i
 
 ### LangChain, Bedrock and Docker
 
-You can offer the search to other teams as a LangChain **retriever** that calls your API in the background. Then they use it like any other data source. For embeddings and answers, you use Bedrock, as in Topics 11 and 12. The write side and the read side become two separate Docker images. The workers contain large libraries for reading PDFs, which the API doesn't need. So the API stays small and starts quickly.
+You can offer the search to other teams as a LangChain **retriever** that calls your API in the background. Then they use it like any other data source. For embeddings and answers, you use Bedrock, as in [Topic 11: Bedrock APIs](../level_2_aws_generative_ai_services/11-bedrock-apis.md) and [Topic 12: Embeddings](../level_2_aws_generative_ai_services/12-bedrock-embeddings.md). The write side and the read side become two separate Docker images. The workers contain large libraries for reading PDFs, which the API doesn't need. So the API stays small and starts quickly.
 
 ---
 
@@ -634,7 +634,7 @@ It asks for 50 hits and not for 5. A forbidden document in 12th place is just as
 | A new document isn't found | Still in the queue, failed or without permissions | Look in the document list |
 | Deleted document still appears | Deletion isn't recognised, or a cache is answering | Check the comparison. Empty the cache when something is deleted |
 | `429` from SharePoint | Too many queries | Fetch only changes, wait longer |
-| Search for special terms fails | Only searched by meaning | Hybrid search, Topic 19 |
+| Search for special terms fails | Only searched by meaning | Hybrid search, [Topic 19](../level_3_vector_databases_and_rag/19-retrieval-techniques.md) |
 | Answers mix up countries | Country isn't stored as a field | Add the field and filter by it |
 
 ### Step 9: Cleanup

@@ -1,6 +1,6 @@
 # Topic 13: Amazon Bedrock Knowledge Bases
 
-**Level 2: AWS Generative AI Services** · Topic 13 of 42 · Previous: [Topic 12: Titan Embeddings](12-bedrock-embeddings.md) · Next: [Topic 14: Bedrock Agents](14-bedrock-agents.md)
+**[Level 2: AWS Generative AI Services](../README.md#level-2-aws-generative-ai-services)** · Topic 13 of 42 · Previous: [Topic 12: Titan Embeddings](12-bedrock-embeddings.md) · Next: [Topic 14: Bedrock Agents](14-bedrock-agents.md)
 
 ---
 
@@ -12,7 +12,7 @@ An LLM knows a lot about the world but nothing about your company. It has never 
 
 The solution is called **RAG**, Retrieval-Augmented Generation. The idea is simple: before the model answers, you look for the matching passages in your documents and send them along with the question. "Here are five excerpts. Answer the question only with them."
 
-If you build this yourself, you need quite a number of parts. You read PDFs, divide them into chunks, create embeddings, store them in a vector database, update everything when documents change, search with each question, build a prompt and show the sources. You've seen each of these steps in Topic 12.
+If you build this yourself, you need quite a number of parts. You read PDFs, divide them into chunks, create embeddings, store them in a vector database, update everything when documents change, search with each question, build a prompt and show the sources. You've seen each of these steps in [Topic 12: Embeddings](12-bedrock-embeddings.md).
 
 **Amazon Bedrock Knowledge Bases** does all this for you. You say: "My documents are in this bucket. Use this embedding model and this vector store." Then you press "Sync". When it's finished, you ask questions:
 
@@ -46,9 +46,9 @@ It doesn't take the **thinking** off your hands. If your documents contradict ea
 
 Take a Knowledge Base when you have normal documents, want to be finished quickly and have a small team. This applies to most projects.
 
-Build it yourself (Topics 17 to 20) when you need full control, for example to combine several indexes with your own rules or to use special ranking.
+Build it yourself ([Topic 17: OpenSearch](../level_3_vector_databases_and_rag/17-opensearch-vector-engine.md) to [Topic 20: Production RAG](../level_3_vector_databases_and_rag/20-production-rag.md)) when you need full control, for example to combine several indexes with your own rules or to use special ranking.
 
-There's also an even more convenient version, the **Bedrock Managed Knowledge Base**. There, AWS also takes over the vector store, the embedding model and the reranking, and it offers more ready-made connections, for example to SharePoint and Confluence. In return, you can decide less yourself. This topic describes the version with your own vector store, because it shows you how everything works. Topic 37 compares the two.
+There's also an even more convenient version, the **Bedrock Managed Knowledge Base**. There, AWS also takes over the vector store, the embedding model and the reranking, and it offers more ready-made connections, for example to SharePoint and Confluence. In return, you can decide less yourself. This topic describes the version with your own vector store, because it shows you how everything works. [Topic 37: Enterprise RAG](../level_8_production_ai_architecture/37-enterprise-rag-architecture.md) compares the two.
 
 There's a clever way in between. You use the Knowledge Base **only for searching**, and write the prompt and the call to the model yourself. That way, you save yourself the pipeline and still keep control over the answer. Many professional projects do it like this.
 
@@ -66,7 +66,7 @@ There's a clever way in between. You use the Knowledge Base **only for searching
 
 **The vector store** is the database in which they're kept.
 
-**The service role** is an IAM role that Bedrock uses to do all this. It must be allowed to read your bucket, call the embedding model and write to the vector store. When a sync fails at the beginning, this role is the first suspect. If your files are encrypted, it also needs the right to the key (Topic 9).
+**The service role** is an IAM role that Bedrock uses to do all this. It must be allowed to read your bucket, call the embedding model and write to the vector store. When a sync fails at the beginning, this role is the first suspect. If your files are encrypted, it also needs the right to the key ([Topic 9: KMS](../level_1_aws_core_fundamentals/09-aws-kms.md)).
 
 ### 2. Syncing: when do new documents arrive?
 
@@ -86,7 +86,7 @@ Both cost more. So don't use them for everything, but for the documents that nee
 
 ### 4. Dividing: five ways
 
-You know the basic idea from Topic 12. Here, you choose it as a setting:
+You know the basic idea from [Topic 12: Embeddings](12-bedrock-embeddings.md). Here, you choose it as a setting:
 
 **Standard:** about 300 tokens per chunk, without cutting sentences. Good for the first attempt.
 
@@ -142,9 +142,9 @@ This is mainly a question of cost and of what you already have:
 
 **OpenSearch Serverless** is fast, can do hybrid search and is created with one click. But look at the version. The older **Classic** version charges a minimum amount every hour, even if nobody asks a question. That can be hundreds of dollars a month. The newer **NextGen** version can switch off its computing power when nobody uses it.
 
-**Aurora PostgreSQL** makes sense if you already use PostgreSQL (Topic 18).
+**Aurora PostgreSQL** makes sense if you already use PostgreSQL ([Topic 18](../level_3_vector_databases_and_rag/18-aurora-pgvector.md)).
 
-**Neptune Analytics** stores relationships between things (section 9). **Pinecone, Redis and MongoDB Atlas** are possible if your company already uses them.
+**Neptune Analytics** stores relationships between things ([section 9](#9-more-than-texts-tables-and-relationships)). **Pinecone, Redis and MongoDB Atlas** are possible if your company already uses them.
 
 ### 9. More than texts: tables and relationships
 
@@ -374,7 +374,7 @@ Use the KB retriever as a tool or node; add a "grade documents" node and a "rewr
 
 ### Agents
 
-Bedrock Agents can attach a knowledge base directly (Topic 14); AgentCore/Strands agents can call `Retrieve` as a tool.
+Bedrock Agents can attach a knowledge base directly ([Topic 14](14-bedrock-agents.md)); AgentCore/Strands agents can call `Retrieve` as a tool.
 
 ### Docker / compute
 

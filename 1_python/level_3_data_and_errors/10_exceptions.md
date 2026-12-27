@@ -1,6 +1,6 @@
 # 10: Exceptions
 
-**Topic 3:** Data and errors · **Sub-topic 10 of 37** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Data and errors](../README.md#topic-3-data-and-errors)** · **Sub-topic 10 of 37** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
 **Previous:** [09: Comprehensions](09_comprehensions.md) · **Next:** [11: Files and paths](11_files_and_paths.md)
 
@@ -201,7 +201,7 @@ finally:
 
 ## 9. raise: creating your own errors
 
-Sometimes *your* function should refuse bad input. You did this in exercise 3 of Topic 2, which belongs to [06: Functions and arguments](../level_2_functions_and_modules/06_functions_and_arguments.md):
+Sometimes *your* function should refuse bad input. You did this in [exercise 3 of Topic 2](../level_2_functions_and_modules/exercises/tasks.md#exercise-3-prompt-builder-function), which belongs to [06: Functions and arguments](../level_2_functions_and_modules/06_functions_and_arguments.md):
 
 ```python
 def build_prompt(question):
@@ -233,6 +233,9 @@ except TimeoutError:
     print("LLM call timed out")   # in real code: logging, sub-topic 25
     raise                         # bare raise = send the same error on up
 ```
+
+**Read more:** [25: Environments, uv and logging](../level_7_professional_python/25_environments_uv_logging.md)
+
 Use this when you want to record that something happened but can't actually fix it here.
 
 ## 11. assert: a self-check for things that must be true

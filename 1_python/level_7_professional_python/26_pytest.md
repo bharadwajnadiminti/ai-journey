@@ -1,6 +1,6 @@
 # 26: Testing with pytest
 
-**Topic 7:** Professional Python · **Sub-topic 26 of 37** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
+**[Topic 7: Professional Python](../README.md#topic-7-professional-python)** · **Sub-topic 26 of 37** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
 
 **Previous:** [25: Environments, uv and logging](25_environments_uv_logging.md) · **Next:** [27: Pydantic](27_pydantic.md)
 

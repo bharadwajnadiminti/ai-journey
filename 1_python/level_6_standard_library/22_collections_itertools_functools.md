@@ -1,6 +1,6 @@
 # 22: collections, itertools and functools
 
-**Topic 6:** Standard library · **Sub-topic 22 of 37** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
+**[Topic 6: Standard library](../README.md#topic-6-standard-library)** · **Sub-topic 22 of 37** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
 
 **Previous:** [21: Type hints](../level_5_advanced_python/21_type_hints.md) · **Next:** [23: Regular expressions](23_regular_expressions.md)
 

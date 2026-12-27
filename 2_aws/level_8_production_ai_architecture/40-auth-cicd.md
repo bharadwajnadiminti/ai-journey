@@ -1,6 +1,6 @@
 # Topic 40: Authentication, Authorisation and CI/CD for AI Applications
 
-**Level 8: Production AI Architecture** · Topic 40 of 42 · Previous: [Topic 39: Multi-Tenant AI Applications and Asynchronous Processing](39-multitenancy-async.md) · Next: [Topic 41: Infrastructure as Code, High Availability and Disaster Recovery](41-iac-ha-dr.md)
+**[Level 8: Production AI Architecture](../README.md#level-8-production-ai-architecture)** · Topic 40 of 42 · Previous: [Topic 39: Multi-Tenant AI Applications and Asynchronous Processing](39-multitenancy-async.md) · Next: [Topic 41: Infrastructure as Code, High Availability and Disaster Recovery](41-iac-ha-dr.md)
 
 ---
 
@@ -10,7 +10,7 @@
 
 Every application has two doors through which something can come in.
 
-Through the first door come **people**. They open the website and ask questions. You have to know who they are and what they're allowed to do. In Topics 37 and 39, we always relied on "the checked login token". Now you'll finally build this check.
+Through the first door come **people**. They open the website and ask questions. You have to know who they are and what they're allowed to do. In [Topic 37: Enterprise RAG](37-enterprise-rag-architecture.md) and [Topic 39: Multi-tenancy and async work](39-multitenancy-async.md), we always relied on "the checked login token". Now you'll finally build this check.
 
 Through the second door comes **new code**. You change a prompt, fix a bug, or update a library. This change has to get to production somehow. If anybody can upload anything at any time, without tests and without anyone noticing, then the best login on the front door is of no use.
 
@@ -91,7 +91,7 @@ There are several ways of deciding who may do what.
 
 **By role.** Dana is in the group `editors`, and editors may delete. It's simple and sufficient for many applications.
 
-**By attributes.** "May read if the department of the document is the same as the department of the user." It's more flexible, and you've already used it with the search filter in Topic 37.
+**By attributes.** "May read if the department of the document is the same as the department of the user." It's more flexible, and you've already used it with the search filter in [Topic 37: Enterprise RAG](37-enterprise-rag-architecture.md).
 
 **By relationship.** "May read, because Sam shared this document with Dana." This is how file storage services work.
 
@@ -137,7 +137,7 @@ That's why you divide the tests into two groups:
 
 **Normal tests** for everything that isn't a model: the token check, the filters, the tools, the error handling. They use a fake model, cost nothing and take seconds. They run with every change.
 
-**Evaluations** for the answers. You have a set of, for example, 100 questions with the expected contents (Topic 16). The pipeline lets the new version answer them, evaluates the answers and calculates rates: 91 percent correct, 96 percent supported by sources. Then it compares: is it above the limit? Is it noticeably worse than the previous version?
+**Evaluations** for the answers. You have a set of, for example, 100 questions with the expected contents ([Topic 16: Model evaluation](../level_2_aws_generative_ai_services/16-model-evaluation-finetuning.md)). The pipeline lets the new version answer them, evaluates the answers and calculates rates: 91 percent correct, 96 percent supported by sources. Then it compares: is it above the limit? Is it noticeably worse than the previous version?
 
 This comparison is called a **quality gate**. If it isn't passed, the change isn't released.
 
@@ -344,7 +344,7 @@ We'll go through it from top to bottom.
 
 **`key_client`** fetches the public keys of Cognito. Thanks to `lru_cache` and `cache_keys`, this happens only at the beginning and not with every request.
 
-**`check_token`** does what's on the list in Part B. `algorithms=["RS256"]` is fixed. `verify_aud` is switched off, because the access token from Cognito doesn't have this field. That's why we check `client_id` ourselves. Don't leave out this replacement, because otherwise, a token of a completely different application would also be accepted.
+**`check_token`** does what's on the list in [Part B](#part-b-important-concepts-explained-one-at-a-time). `algorithms=["RS256"]` is fixed. `verify_aud` is switched off, because the access token from Cognito doesn't have this field. That's why we check `client_id` ourselves. Don't leave out this replacement, because otherwise, a token of a completely different application would also be accepted.
 
 **`current_user`** makes a `User` out of it. If Cognito's keys can't be reached, it returns 503 and not 401. Otherwise, everybody would be sent to the login page during a network problem. The error message to the outside is always the same. We don't tell an attacker which check failed.
 
@@ -371,7 +371,7 @@ def delete_document(document_id: str, user: User = Depends(require_group("editor
     return {"deleted": document_id, "by": user.user_id}
 ```
 
-This is the good thing about `Depends`: anybody who writes a new endpoint only has to write `user: User = Depends(current_user)` and automatically has the complete check. In Topic 39, there was a placeholder called `current_tenant`. This is how you replace it.
+This is the good thing about `Depends`: anybody who writes a new endpoint only has to write `user: User = Depends(current_user)` and automatically has the complete check. In [Topic 39: Multi-tenancy and async work](39-multitenancy-async.md), there was a placeholder called `current_tenant`. This is how you replace it.
 
 ### Tests that try to break in
 
@@ -462,7 +462,7 @@ control.create_agent_runtime(
 )
 ```
 
-You can also require specific claims there, for example only certain departments. For access to other systems, AgentCore Identity fetches the matching token in one of the three ways from Part B.
+You can also require specific claims there, for example only certain departments. For access to other systems, AgentCore Identity fetches the matching token in one of the three ways from [Part B](#part-b-important-concepts-explained-one-at-a-time).
 
 ### LangGraph: stop before the dangerous step
 
@@ -483,7 +483,7 @@ def make_vacation_tool(user: User, hr_client):
     return request_vacation
 ```
 
-`interrupt` pauses the graph and saves its state (Topic 38). Your frontend shows a button. Only when the person clicks does it continue with `Command(resume="approved")`. The `user` is built in and doesn't come from the model.
+`interrupt` pauses the graph and saves its state ([Topic 38: Scalable LLM apps and agents](38-scalable-llm-agents.md)). Your frontend shows a button. Only when the person clicks does it continue with `Command(resume="approved")`. The `user` is built in and doesn't come from the model.
 
 ### The quality gate
 
@@ -566,7 +566,7 @@ def handler(event, context):
     return event
 ```
 
-Create this as the Lambda function `add-tenant` (Topic 21). Changing the access token requires the Essentials or Plus tier. Essentials is the default for new user pools.
+Create this as the Lambda function `add-tenant` ([Topic 21](../level_4_ai_application_development/21-lambda.md)). Changing the access token requires the Essentials or Plus tier. Essentials is the default for new user pools.
 
 ### Step 2: The user pool
 

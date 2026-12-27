@@ -1,6 +1,6 @@
 # Topic 11: Bedrock Model Access and APIs: Converse API and InvokeModel API
 
-**Level 2: AWS Generative AI Services** · Topic 11 of 42 · Previous: [Topic 10: Bedrock Architecture and Foundation Models](10-bedrock-architecture.md) · Next: [Topic 12: Titan Embeddings](12-bedrock-embeddings.md)
+**[Level 2: AWS Generative AI Services](../README.md#level-2-aws-generative-ai-services)** · Topic 11 of 42 · Previous: [Topic 10: Bedrock Architecture and Foundation Models](10-bedrock-architecture.md) · Next: [Topic 12: Titan Embeddings](12-bedrock-embeddings.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### How your code talks to a model
 
-In Topic 10, you saw what Bedrock is. Now we look at the actual conversation between your program and the model. How do you send a question? What does the answer look like? How do you get the text to appear word by word? And how can a model look up an order in your database, although it's only a program that writes text?
+In [Topic 10: Bedrock](10-bedrock-architecture.md), you saw what Bedrock is. Now we look at the actual conversation between your program and the model. How do you send a question? What does the answer look like? How do you get the text to appear word by word? And how can a model look up an order in your database, although it's only a program that writes text?
 
 All this goes through an **API**: a fixed format for requests and answers. Bedrock offers two important ones:
 
@@ -73,7 +73,7 @@ Why is the content a list again? Because a message can have several parts: a tex
 
 This surprises almost everyone: **the model has no memory.** After it has answered, it forgets everything. When a chatbot seems to remember, it's because your program sends the **entire conversation so far** again with each new message.
 
-There are two consequences. You have to store the conversation yourself, for example in DynamoDB (Topic 23). And the longer it gets, the more tokens you send. The twentieth message contains the 19 before it. This is why long chats become slow and expensive.
+There are two consequences. You have to store the conversation yourself, for example in DynamoDB ([Topic 23](../level_4_ai_application_development/23-dynamodb.md)). And the longer it gets, the more tokens you send. The twentieth message contains the 19 before it. This is why long chats become slow and expensive.
 
 So real applications keep only the last ten messages, for example, or let a small model write a summary of the older ones.
 
@@ -116,7 +116,7 @@ Besides the text, the response contains two pieces of information that you shoul
 - `end_turn`: the model was finished. Everything is fine.
 - `max_tokens`: the answer was **cut off**. If you're expecting JSON, it's now incomplete.
 - `tool_use`: the model wants to use a tool. There's no final answer yet.
-- `guardrail_intervened`: a guardrail has blocked something (Topic 15).
+- `guardrail_intervened`: a guardrail has blocked something ([Topic 15](15-bedrock-guardrails.md)).
 
 Good code checks `stopReason` before it uses the text.
 
@@ -480,7 +480,7 @@ Check model support and Region for the OpenAI-compatible endpoints before relyin
 
 ### 1. Prerequisites
 
-Topic 10 lab working; a chat model and its ID (or profile ID) that works in your Region; Titan Text Embeddings V2 available in your Region (or use another Region for the embedding exercise).
+[Topic 10: Bedrock](10-bedrock-architecture.md) lab working; a chat model and its ID (or profile ID) that works in your Region; Titan Text Embeddings V2 available in your Region (or use another Region for the embedding exercise).
 
 ### 2. Console
 
@@ -540,7 +540,7 @@ Converse is authorised by `bedrock:InvokeModel`; ConverseStream by `bedrock:Invo
 
 ### 7. Network
 
-Same as Topic 10: public endpoint from laptop; `bedrock-runtime` interface endpoint in VPCs.
+Same as [Topic 10: Bedrock](10-bedrock-architecture.md): public endpoint from laptop; `bedrock-runtime` interface endpoint in VPCs.
 
 ### 8. Security
 

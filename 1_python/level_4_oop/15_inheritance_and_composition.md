@@ -1,6 +1,6 @@
 # 15: Inheritance and composition
 
-**Topic 4:** Object-oriented programming · **Sub-topic 15 of 37** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Object-oriented programming](../README.md#topic-4-object-oriented-programming)** · **Sub-topic 15 of 37** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
 
 **Previous:** [14: Dataclasses](14_dataclasses.md) · **Next:** [16: Dunder methods](16_dunder_methods.md)
 

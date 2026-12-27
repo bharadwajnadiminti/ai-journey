@@ -1,6 +1,6 @@
 # 02: Numbers and strings
 
-**Topic 1:** Fundamentals · **Sub-topic 2 of 37** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 2 of 37** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
 
 **Previous:** [01: Setup and variables](01_setup_and_variables.md) · **Next:** [03: Lists and copies](03_lists_and_copies.md)
 
@@ -267,6 +267,8 @@ Output tokens    : 450
 Per request      : $0.000094
 Per month        : $4.12
 ```
+
+**Read more:** [04: Conditions and loops](04_conditions_and_loops.md)
 
 What to take from it:
 

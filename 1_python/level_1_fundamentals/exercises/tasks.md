@@ -6,22 +6,22 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | Model config card | 01 | [`ex1.py`](ex1.py) | solved and reviewed |
-| Exercise 2 | Token cost calculator | 02 | [`ex2.py`](ex2.py) | solved and reviewed |
-| Exercise 3 | Prompt builder | 02 | [`ex3.py`](ex3.py) | solved and reviewed |
-| Exercise 4 | Eval scores | 03 | [`ex4.py`](ex4.py) | solved and reviewed |
-| Exercise 5 | Model router | 04 | [`ex5.py`](ex5.py) | solved and reviewed |
-| Exercise 6 | Batch token report | 04 | [`ex6.py`](ex6.py) | solved and reviewed |
-| Exercise 7 | Word counter | 05 | [`ex7.py`](ex7.py) | solved and reviewed |
-| Exercise 8 | Mini eval harness | 05 | [`ex8.py`](ex8.py) | solved and reviewed |
-| Bonus 1 | Rough token estimator | 02 | [`bonus1.py`](bonus1.py) | solved and reviewed |
-| Bonus 2 | Chat history loop | 04 | [`bonus2.py`](bonus2.py) | solved and reviewed |
+| Exercise 1 | Model config card | [01](../01_setup_and_variables.md) | [`ex1.py`](ex1.py) | solved and reviewed |
+| Exercise 2 | Token cost calculator | [02](../02_numbers_and_strings.md) | [`ex2.py`](ex2.py) | solved and reviewed |
+| Exercise 3 | Prompt builder | [02](../02_numbers_and_strings.md) | [`ex3.py`](ex3.py) | solved and reviewed |
+| Exercise 4 | Eval scores | [03](../03_lists_and_copies.md) | [`ex4.py`](ex4.py) | solved and reviewed |
+| Exercise 5 | Model router | [04](../04_conditions_and_loops.md) | [`ex5.py`](ex5.py) | solved and reviewed |
+| Exercise 6 | Batch token report | [04](../04_conditions_and_loops.md) | [`ex6.py`](ex6.py) | solved and reviewed |
+| Exercise 7 | Word counter | [05](../05_dicts_tuples_sets.md) | [`ex7.py`](ex7.py) | solved and reviewed |
+| Exercise 8 | Mini eval harness | [05](../05_dicts_tuples_sets.md) | [`ex8.py`](ex8.py) | solved and reviewed |
+| Bonus 1 | Rough token estimator | [02](../02_numbers_and_strings.md) | [`bonus1.py`](bonus1.py) | solved and reviewed |
+| Bonus 2 | Chat history loop | [04](../04_conditions_and_loops.md) | [`bonus2.py`](bonus2.py) | solved and reviewed |
 
 ---
 
 ## Exercise 1: Model config card
 
-**File:** [`ex1.py`](ex1.py) · **Sub-topics:** 01
+**File:** [`ex1.py`](ex1.py) · **Sub-topics:** [01](../01_setup_and_variables.md)
 
 Store the settings of a model call in variables of the right type and print them as a tidy card.
 
@@ -54,7 +54,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 2: Token cost calculator
 
-**File:** [`ex2.py`](ex2.py) · **Sub-topics:** 02
+**File:** [`ex2.py`](ex2.py) · **Sub-topics:** [02](../02_numbers_and_strings.md)
 
 Calculate what one request, one day and one month cost, with separate prices for input and output.
 
@@ -93,7 +93,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 3: Prompt builder
 
-**File:** [`ex3.py`](ex3.py) · **Sub-topics:** 02
+**File:** [`ex3.py`](ex3.py) · **Sub-topics:** [02](../02_numbers_and_strings.md)
 
 Clean a role and a question, and put them together into one prompt with clear sections.
 
@@ -135,7 +135,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 4: Eval scores
 
-**File:** [`ex4.py`](ex4.py) · **Sub-topics:** 03
+**File:** [`ex4.py`](ex4.py) · **Sub-topics:** [03](../03_lists_and_copies.md)
 
 Work out the average, the best and the worst score of a list, and count how many are above a limit.
 
@@ -159,6 +159,8 @@ Hints:
     or leave this part and come back after sub-topic 04.
 ```
 
+**Read more:** [04: Conditions and loops](../04_conditions_and_loops.md)
+
 **Expected result**
 
 ```text
@@ -176,7 +178,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 5: Model router
 
-**File:** [`ex5.py`](ex5.py) · **Sub-topics:** 04
+**File:** [`ex5.py`](ex5.py) · **Sub-topics:** [04](../04_conditions_and_loops.md)
 
 Choose a model for a request, depending on its length and on whether it's urgent.
 
@@ -208,6 +210,8 @@ Hints:
     you'll learn how to write it once.
 ```
 
+**Read more:** [06: Functions and arguments](../../level_2_functions_and_modules/06_functions_and_arguments.md)
+
 **Expected result**
 
 ```text
@@ -222,7 +226,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 6: Batch token report
 
-**File:** [`ex6.py`](ex6.py) · **Sub-topics:** 04
+**File:** [`ex6.py`](ex6.py) · **Sub-topics:** [04](../04_conditions_and_loops.md)
 
 Go through the token counts of a batch with a loop. Report the heavy requests, the total and the average.
 
@@ -259,7 +263,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 7: Word counter
 
-**File:** [`ex7.py`](ex7.py) · **Sub-topics:** 05
+**File:** [`ex7.py`](ex7.py) · **Sub-topics:** [05](../05_dicts_tuples_sets.md)
 
 Count how often each word appears in a text, and print the most frequent ones.
 
@@ -306,7 +310,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 8: Mini eval harness
 
-**File:** [`ex8.py`](ex8.py) · **Sub-topics:** 05
+**File:** [`ex8.py`](ex8.py) · **Sub-topics:** [05](../05_dicts_tuples_sets.md)
 
 Compare predicted answers with expected ones and report the accuracy and the failures.
 
@@ -343,7 +347,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Bonus 1: Rough token estimator
 
-**File:** [`bonus1.py`](bonus1.py) · **Sub-topics:** 02
+**File:** [`bonus1.py`](bonus1.py) · **Sub-topics:** [02](../02_numbers_and_strings.md)
 
 Estimate the tokens of a prompt from its number of characters, and check whether it fits into a limit.
 
@@ -379,7 +383,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Bonus 2: Chat history loop
 
-**File:** [`bonus2.py`](bonus2.py) · **Sub-topics:** 04
+**File:** [`bonus2.py`](bonus2.py) · **Sub-topics:** [04](../04_conditions_and_loops.md)
 
 Write a chat in the terminal that remembers its messages and ends when the person types exit.
 

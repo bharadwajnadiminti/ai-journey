@@ -1,6 +1,6 @@
 # Topic 41: Infrastructure as Code, High Availability and Disaster Recovery
 
-**Level 8: Production AI Architecture** · Topic 41 of 42 · Previous: [Topic 40: Authentication, Authorisation and CI/CD for AI Applications](40-auth-cicd.md) · Next: [Topic 42: Enterprise AI System Design Capstone](42-enterprise-ai-capstone.md)
+**[Level 8: Production AI Architecture](../README.md#level-8-production-ai-architecture)** · Topic 41 of 42 · Previous: [Topic 40: Authentication, Authorisation and CI/CD for AI Applications](40-auth-cicd.md) · Next: [Topic 42: Enterprise AI System Design Capstone](42-enterprise-ai-capstone.md)
 
 ---
 
@@ -95,7 +95,7 @@ CloudFormation and Terraform can show drift. Have it checked once a day. And mak
 
 Go through your architecture and ask about every box: **what happens if this one is gone?** If the answer is "Then nothing works any more", you've found a **single point of failure**.
 
-The most important means against this on AWS are the **Availability Zones**. You know them from Topic 6. A region such as Mumbai consists of three of them, and each is made up of one or more data centres with their own power supply and network. If one fails, the others continue to run.
+The most important means against this on AWS are the **Availability Zones**. You know them from [Topic 6: Amazon VPC](../level_1_aws_core_fundamentals/06-amazon-vpc.md). A region such as Mumbai consists of three of them, and each is made up of one or more data centres with their own power supply and network. If one fails, the others continue to run.
 
 So distribute everything over at least two, better three zones: containers, load balancers, databases, and also the **NAT gateways**. The last one gets forgotten often. If all containers in three zones go to the internet through a single NAT gateway in zone A, then zone A is still a single point of failure.
 
@@ -155,7 +155,7 @@ An AI application has some parts that don't appear in classic instructions.
 
 **The search index.** Is it worth backing up? In principle, you can rebuild it from the original documents. But calculate the time: 2 million passages, each of which has to be turned into an embedding again. With a limited quota, this can take **days** and cost hundreds of dollars. So save the finished embeddings to S3 as well. Then a rebuild only takes hours. Also note the model used for it, because embeddings from a different model don't fit.
 
-**The model in the other region.** Not every model is available in every region. And your **quota** in the second region is at the default value as long as you haven't requested an increase. An emergency plan without a quota is worthless. Cross-region inference profiles (Topic 36) help here, because they distribute the calls over several regions.
+**The model in the other region.** Not every model is available in every region. And your **quota** in the second region is at the default value as long as you haven't requested an increase. An emergency plan without a quota is worthless. Cross-region inference profiles ([Topic 36: Cost and resilience](../level_7_monitoring_and_security/36-cost-resilience.md)) help here, because they distribute the calls over several regions.
 
 **Data protection.** Is the data allowed to leave the country? If not, the second region has to be in the same country. In India, that's Hyderabad in addition to Mumbai.
 
@@ -353,13 +353,13 @@ Let's go through the most important ideas:
 
 **`keep_data`** controls three protections at the same time: the stack can't be deleted (`termination_protection`), the table can't be deleted (`deletion_protection`), and even if a resource disappears from the code, it remains in AWS (`RETAIN`).
 
-**`ApplicationLoadBalancedFargateService`** is an example of the power of the CDK. This one building block creates the load balancer, target group, listener, security groups, the ECS service, task definition, log group and roles, and connects them with each other. You built all of this by hand in Topics 27 and 29. Now you know what's behind it, and that's exactly why you can use the shortcut.
+**`ApplicationLoadBalancedFargateService`** is an example of the power of the CDK. This one building block creates the load balancer, target group, listener, security groups, the ECS service, task definition, log group and roles, and connects them with each other. You built all of this by hand in [Topic 27: ECS and Fargate](../level_5_containerisation_and_deployment/27-ecs-fargate.md) and [Topic 29: Load balancing and scaling](../level_5_containerisation_and_deployment/29-load-balancing-scaling.md). Now you know what's behind it, and that's exactly why you can use the shortcut.
 
 **`documents.grant_read(role)`** creates a matching IAM policy with exactly the necessary permissions, only for this bucket. It's shorter than writing it by hand and more precise than most hand-written ones.
 
 **Bedrock** has no such shortcut here, so we write the permission ourselves. It's limited to the models that we pass in.
 
-What's missing for real production is HTTPS. For this, you add a domain and a certificate (Topic 29). Without it, the address can only be reached via unencrypted HTTP, and that's only acceptable for trying things out.
+What's missing for real production is HTTPS. For this, you add a domain and a certificate ([Topic 29: Load balancing and scaling](../level_5_containerisation_and_deployment/29-load-balancing-scaling.md)). Without it, the address can only be reached via unencrypted HTTP, and that's only acceptable for trying things out.
 
 The application itself is then very short:
 
@@ -530,7 +530,7 @@ The `finally` block deletes the copy even if the check fails. Otherwise, a forgo
 
 ### LangChain and LangGraph
 
-Both hold no state of their own if you've followed Topic 38: the checkpoints are in DynamoDB. If this table is a **global table**, conversations continue in the second region at the point where they stopped. Only the last second may be missing. This makes idempotent tools important once again: an agent that repeats its last step in the second region mustn't make a second booking.
+Both hold no state of their own if you've followed [Topic 38: Scalable LLM apps and agents](38-scalable-llm-agents.md): the checkpoints are in DynamoDB. If this table is a **global table**, conversations continue in the second region at the point where they stopped. Only the last second may be missing. This makes idempotent tools important once again: an agent that repeats its last step in the second region mustn't make a second booking.
 
 ---
 
@@ -574,7 +574,7 @@ At the first run, the CDK asks AWS which zones exist in your region and remember
 
 ### Step 3: Build
 
-The image `ask-docs:1.0.0` must already be in ECR (Topic 26).
+The image `ask-docs:1.0.0` must already be in ECR ([Topic 26](../level_5_containerisation_and_deployment/26-docker-ecr.md)).
 
 ```bash
 cdk deploy ask-docs-dev
@@ -791,7 +791,7 @@ The way back. New data has been created in the second region and has to be trans
 
 ### What about Kubernetes and SageMaker?
 
-The principle remains the same. For EKS, you describe the cluster with the CDK or Terraform, and what's running in it with Helm or a GitOps tool such as Argo CD (Topic 28). SageMaker endpoints and pipelines can also be described as code. There, also make sure that the endpoint runs on at least two instances. Only then does SageMaker distribute them over several zones.
+The principle remains the same. For EKS, you describe the cluster with the CDK or Terraform, and what's running in it with Helm or a GitOps tool such as Argo CD ([Topic 28: EKS](../level_5_containerisation_and_deployment/28-eks.md)). SageMaker endpoints and pipelines can also be described as code. There, also make sure that the endpoint runs on at least two instances. Only then does SageMaker distribute them over several zones.
 
 ### When something doesn't work
 

@@ -1,6 +1,6 @@
 # Topic 15: Amazon Bedrock Guardrails
 
-**Level 2: AWS Generative AI Services** · Topic 15 of 42 · Previous: [Topic 14: Bedrock Agents](14-bedrock-agents.md) · Next: [Topic 16: Model Evaluation and Fine-Tuning](16-model-evaluation-finetuning.md)
+**[Level 2: AWS Generative AI Services](../README.md#level-2-aws-generative-ai-services)** · Topic 15 of 42 · Previous: [Topic 14: Bedrock Agents](14-bedrock-agents.md) · Next: [Topic 16: Model Evaluation and Fine-Tuning](16-model-evaluation-finetuning.md)
 
 ---
 
@@ -24,7 +24,7 @@ There's a second advantage. If you change the model, your prompt may work differ
 
 ### What it checks
 
-There are six kinds of rules. Part B explains each of them:
+There are six kinds of rules. [Part B](#part-b-important-concepts-explained-one-at-a-time) explains each of them:
 
 1. Harmful content, such as hate or violence, and also attempts to trick the model.
 2. Topics that you don't want.
@@ -35,7 +35,7 @@ There are six kinds of rules. Part B explains each of them:
 
 ### What it can't do
 
-A guardrail isn't a complete security system. It checks **texts**. It doesn't know who may see which document. This belongs in permissions and filters (Topic 13). It doesn't know that refunds over 5,000 rupees have to be approved. This belongs in fixed rules for tools (Topic 14).
+A guardrail isn't a complete security system. It checks **texts**. It doesn't know who may see which document. This belongs in permissions and filters ([Topic 13: Knowledge Bases](13-bedrock-knowledge-bases.md)). It doesn't know that refunds over 5,000 rupees have to be approved. This belongs in fixed rules for tools ([Topic 14: Bedrock Agents](14-bedrock-agents.md)).
 
 It also makes mistakes in both directions. Sometimes, it stops a harmless question. Sometimes, something gets through. You must test and adjust it. So think of it as one of several layers of protection, never as the only one.
 
@@ -376,7 +376,7 @@ No extra infrastructure: just API calls from Lambda/ECS.
 
 ### 1. Prerequisites
 
-Topic 11 lab; permissions for `bedrock:CreateGuardrail`, `bedrock:CreateGuardrailVersion`, `bedrock:ApplyGuardrail`, `bedrock:GetGuardrail`.
+[Topic 11: Bedrock APIs](11-bedrock-apis.md) lab; permissions for `bedrock:CreateGuardrail`, `bedrock:CreateGuardrailVersion`, `bedrock:ApplyGuardrail`, `bedrock:GetGuardrail`.
 
 ### 2. Console steps
 

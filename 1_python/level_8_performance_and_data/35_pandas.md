@@ -1,6 +1,6 @@
 # 35: Pandas
 
-**Topic 8:** Performance and data · **Sub-topic 35 of 37** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md)
+**[Topic 8: Performance and data](../README.md#topic-8-performance-and-data)** · **Sub-topic 35 of 37** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md)
 
 **Previous:** [34: NumPy](34_numpy.md) · **Next:** [36: Mini project: an evaluation tool](../level_9_project_and_interviews/36_mini_project.md)
 

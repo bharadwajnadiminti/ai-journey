@@ -1,6 +1,6 @@
 # 25: Environments, uv and logging
 
-**Topic 7:** Professional Python · **Sub-topic 25 of 37** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
+**[Topic 7: Professional Python](../README.md#topic-7-professional-python)** · **Sub-topic 25 of 37** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
 
 **Previous:** [24: Dates and time zones](../level_6_standard_library/24_dates_and_time_zones.md) · **Next:** [26: Testing with pytest](26_pytest.md)
 

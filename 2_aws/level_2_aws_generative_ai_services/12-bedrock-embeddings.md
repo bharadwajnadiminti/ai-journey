@@ -1,6 +1,6 @@
 # Topic 12: Amazon Titan Embeddings
 
-**Level 2: AWS Generative AI Services** · Topic 12 of 42 · Previous: [Topic 11: Bedrock APIs](11-bedrock-apis.md) · Next: [Topic 13: Bedrock Knowledge Bases](13-bedrock-knowledge-bases.md)
+**[Level 2: AWS Generative AI Services](../README.md#level-2-aws-generative-ai-services)** · Topic 12 of 42 · Previous: [Topic 11: Bedrock APIs](11-bedrock-apis.md) · Next: [Topic 13: Bedrock Knowledge Bases](13-bedrock-knowledge-bases.md)
 
 ---
 
@@ -47,7 +47,7 @@ For all of these, you don't need an LLM, only a comparison of numbers.
 
 ### Where embeddings are weak
 
-They understand meaning but not exact characters. For the search "error E-4012", an embedding may return passages about other errors, because they mean something similar. For item numbers, names and codes, the classic keyword search is better. Good systems therefore use both together. This is called hybrid search (Topic 19).
+They understand meaning but not exact characters. For the search "error E-4012", an embedding may return passages about other errors, because they mean something similar. For item numbers, names and codes, the classic keyword search is better. Good systems therefore use both together. This is called hybrid search ([Topic 19](../level_3_vector_databases_and_rag/19-retrieval-techniques.md)).
 
 ---
 
@@ -130,7 +130,7 @@ With Titan V2, you use InvokeModel and send four fields at most:
 - `inputText`: the text. It must not be empty.
 - `dimensions`: 1024, 512 or 256.
 - `normalize`: `true`.
-- `embeddingTypes`: only if you want something special (see section 8).
+- `embeddingTypes`: only if you want something special (see [section 8](#8-binary-vectors-when-the-numbers-become-huge)).
 
 Back come the vector in `embedding`, and in `inputTextTokenCount` the number of tokens you pay for. There's no temperature, because nothing is invented here. The same text always gives practically the same vector.
 
@@ -146,7 +146,7 @@ Some precision is lost. That's why it's usually done in two steps: with the bina
 
 With 1,000 vectors, you can compare the question with each one. With ten million, that would take too long for each question.
 
-Vector databases therefore use a special index that looks only in promising areas. This is called **approximate search**, or ANN. "Approximate" means that it finds almost always, but not always, the very best matches. In return, it needs milliseconds instead of seconds. Topics 17 and 18 explain how it works.
+Vector databases therefore use a special index that looks only in promising areas. This is called **approximate search**, or ANN. "Approximate" means that it finds almost always, but not always, the very best matches. In return, it needs milliseconds instead of seconds. [Topic 17: OpenSearch](../level_3_vector_databases_and_rag/17-opensearch-vector-engine.md) and [Topic 18: Aurora and pgvector](../level_3_vector_databases_and_rag/18-aurora-pgvector.md) explain how it works.
 
 ### 10. Loading large amounts
 
@@ -369,7 +369,7 @@ Embedding calls need only boto3 and an IAM role. Bulk ingestion: Lambda fan-out 
 
 ### 1. Prerequisites
 
-Topic 11 setup; Titan Text Embeddings V2 available in your Region (check the model catalog; if not in `ap-south-1`, use a Region where it is, and note that in your config).
+[Topic 11: Bedrock APIs](11-bedrock-apis.md) setup; Titan Text Embeddings V2 available in your Region (check the model catalog; if not in `ap-south-1`, use a Region where it is, and note that in your config).
 
 ### 2. Console
 
@@ -401,7 +401,7 @@ embeddings-lab/
 1. Write 20 short policy sentences and 10 questions with the known correct sentence.
 2. Embed everything at 256, 512 and 1,024 dims.
 3. For each question, check if the correct sentence is the top-1 and in the top-3 (hit rate).
-4. Compare hit rates and storage. This is a miniature retrieval evaluation, the habit you'll use in Topic 19–20.
+4. Compare hit rates and storage. This is a miniature retrieval evaluation, the habit you'll use in [Topic 19: Hybrid search and reranking](../level_3_vector_databases_and_rag/19-retrieval-techniques.md) and [Topic 20: Production RAG](../level_3_vector_databases_and_rag/20-production-rag.md).
 
 ### 6. IAM
 
@@ -507,7 +507,7 @@ A team found half their index used an old model's vectors after a partial migrat
 What's a reranker?
 
 **Follow-up answer:**
-A cross-encoder model (for example Cohere Rerank or Amazon Rerank on Bedrock) that scores each query–chunk pair jointly. You retrieve, say, 50 candidates by vectors and rerank to the best 5, improving precision at modest cost. Covered in Topic 19.
+A cross-encoder model (for example Cohere Rerank or Amazon Rerank on Bedrock) that scores each query–chunk pair jointly. You retrieve, say, 50 candidates by vectors and rerank to the best 5, improving precision at modest cost. Covered in [Topic 19: Hybrid search and reranking](../level_3_vector_databases_and_rag/19-retrieval-techniques.md).
 
 ---
 

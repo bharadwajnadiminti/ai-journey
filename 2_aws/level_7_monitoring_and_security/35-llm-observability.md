@@ -1,6 +1,6 @@
 # Topic 35: LLM Observability, Logging and Monitoring
 
-**Level 7: Monitoring and Security** · Topic 35 of 42 · Previous: [Topic 34: IAM Security Best Practices, KMS Encryption and AWS WAF](34-security-hardening.md) · Next: [Topic 36: Cost Optimisation, Fault Tolerance and Resilience](36-cost-resilience.md)
+**[Level 7: Monitoring and Security](../README.md#level-7-monitoring-and-security)** · Topic 35 of 42 · Previous: [Topic 34: IAM Security Best Practices, KMS Encryption and AWS WAF](34-security-hardening.md) · Next: [Topic 36: Cost Optimisation, Fault Tolerance and Resilience](36-cost-resilience.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### Everything is green, and the answer is wrong
 
-It's Monday morning. The dashboard from Topic 33 is perfect: no errors, 2.4 seconds response time, all containers healthy. At the same time, an employee writes: "The assistant told me that I have 30 days of leave. It's 24. I've already booked my flights."
+It's Monday morning. The dashboard from [Topic 33: CloudWatch, CloudTrail and X-Ray](33-observability-aws.md) is perfect: no errors, 2.4 seconds response time, all containers healthy. At the same time, an employee writes: "The assistant told me that I have 30 days of leave. It's 24. I've already booked my flights."
 
 From the point of view of normal monitoring, this request was a success. It arrived, was processed, and returned status 200 with a well-written sentence. The sentence was just wrong.
 
@@ -27,7 +27,7 @@ Imagine you have to find out what happened with the 30 days of leave. You'd ask:
 
 If you can answer these questions, the problem is usually solved in ten minutes. If you can't, you can only try to reproduce it, and with a model that answers slightly differently each time, that often fails.
 
-**LLM observability** means recording exactly this information. It rests on the basics from Topic 33, logs, metrics and traces, and adds four things: the **content**, the **tokens and costs**, the **steps in between**, and the **quality**.
+**LLM observability** means recording exactly this information. It rests on the basics from [Topic 33: CloudWatch, CloudTrail and X-Ray](33-observability-aws.md), logs, metrics and traces, and adds four things: the **content**, the **tokens and costs**, the **steps in between**, and the **quality**.
 
 ### Four things you watch
 
@@ -104,7 +104,7 @@ An important surprise with agents: a single question can trigger ten model calls
 
 ### 6. Traces for LLM applications
 
-In Topic 33, you saw a trace as a tree of steps with durations. For LLM applications, you add the **content** to it. Then a span no longer only says "retrieve: 0.2 s" but also "query: leave days, 5 passages, best score 0.41".
+In [Topic 33: CloudWatch, CloudTrail and X-Ray](33-observability-aws.md), you saw a trace as a tree of steps with durations. For LLM applications, you add the **content** to it. Then a span no longer only says "retrieve: 0.2 s" but also "query: leave days, 5 passages, best score 0.41".
 
 Look at the case with the 30 days of leave:
 
@@ -141,11 +141,11 @@ Now to the difficult question. There are four ways, and good teams combine them.
 
 **People.** Experts look at perhaps 50 answers a week. This is slow and expensive but the most reliable. Above all, you use it to check whether your judge is right. If the judge and the expert agree in only 6 out of 10 cases, the judge's numbers are worthless.
 
-You know the values from Topic 16: **supported by the documents** (faithfulness), **relevant to the question**, and **found the right passages**. There, you measured them before publishing with a fixed test set. Here, you measure the same values in real operation with real questions. You need both. The test set shows whether a change makes things better or worse. Operation shows which questions you never thought of.
+You know the values from [Topic 16: Model evaluation](../level_2_aws_generative_ai_services/16-model-evaluation-finetuning.md): **supported by the documents** (faithfulness), **relevant to the question**, and **found the right passages**. There, you measured them before publishing with a fixed test set. Here, you measure the same values in real operation with real questions. You need both. The test set shows whether a change makes things better or worse. Operation shows which questions you never thought of.
 
 ### 9. Drift: the questions change
 
-In Topic 32, you learned that models become outdated because the world changes. For LLM applications, this shows up in the questions. After a reorganisation, everybody suddenly asks about new departments. The assistant knows nothing about them and answers with "I couldn't find anything", or worse, it makes something up.
+In [Topic 32: SageMaker monitoring and pipelines](../level_6_aws_machine_learning_services/32-sagemaker-operations.md), you learned that models become outdated because the world changes. For LLM applications, this shows up in the questions. After a reorganisation, everybody suddenly asks about new departments. The assistant knows nothing about them and answers with "I couldn't find anything", or worse, it makes something up.
 
 Three simple signals show this early:
 
@@ -159,7 +159,7 @@ Collect such questions and look at them once a week. This is the best list you c
 
 You don't have to build everything yourself. AWS has four building blocks:
 
-**Metrics from Bedrock.** Calls, tokens, latency, refused calls. Automatic and free. You know them from Topic 33.
+**Metrics from Bedrock.** Calls, tokens, latency, refused calls. Automatic and free. You know them from [Topic 33: CloudWatch, CloudTrail and X-Ray](33-observability-aws.md).
 
 **Model invocation logging.** One switch in Bedrock, and every call through `bedrock-runtime` is recorded with its complete input and output, in CloudWatch Logs or S3. No code needed. The switch applies to the **whole account in this region**, so also to all other teams. By default, it's off.
 
@@ -560,7 +560,7 @@ For both, there's a library that records every step automatically:
 pip install "aws-opentelemetry-distro" "opentelemetry-instrumentation-langchain>=0.55.0"
 ```
 
-You start the application, as in Topic 33, with `opentelemetry-instrument`. The distribution finds the additional library itself and activates it. Then you see each node in the graph, each model call and each tool as its own span.
+You start the application, as in [Topic 33: CloudWatch, CloudTrail and X-Ray](33-observability-aws.md), with `opentelemetry-instrument`. The distribution finds the additional library itself and activates it. Then you see each node in the graph, each model call and each tool as its own span.
 
 To group several questions of the same conversation, you add a session ID:
 
@@ -583,7 +583,7 @@ def run_with_session(graph, question: str, session_id: str):
 
 ### Tests in Docker and CI
 
-The questions rated as bad in operation become your best test cases. Store them in a file and run them in the pipeline before each change of the prompt. Topic 40 shows how to build this into CI/CD.
+The questions rated as bad in operation become your best test cases. Store them in a file and run them in the pipeline before each change of the prompt. [Topic 40: Login, permissions and CI/CD](../level_8_production_ai_architecture/40-auth-cicd.md) shows how to build this into CI/CD.
 
 ---
 
@@ -636,7 +636,7 @@ EOF
 aws s3api put-bucket-policy --bucket "$LOG_BUCKET" --policy file://bucket-policy.json
 ```
 
-The two conditions at the end protect you from the confused deputy that you know from Topic 34.
+The two conditions at the end protect you from the confused deputy that you know from [Topic 34: Security hardening and WAF](34-security-hardening.md).
 
 ### Step 3: Switch on model invocation logging
 
@@ -697,7 +697,7 @@ From now on, everyone sees only asterisks instead of email addresses. Only peopl
 
 ### Step 5: The questions you ask your data
 
-These queries work in Logs Insights with the records from Part E.
+These queries work in Logs Insights with the records from [Part E](#part-e-integration-with-ai-engineering-technologies).
 
 What does each feature cost per day?
 
@@ -742,7 +742,7 @@ The numbers in the last column are starting values. After two weeks, you know wh
 
 ### Step 7: Look at agents in CloudWatch
 
-If you've set up traces as in Topic 33 and switched on Transaction Search, open **CloudWatch → GenAI Observability**. Under **Model Invocations**, you see tokens, latency and the individual calls. Model invocation logging has to be switched on with CloudWatch Logs as the destination for the contents. Under **Bedrock AgentCore**, you see your agents with their sessions and the course of each conversation, also for agents that run outside AgentCore if they send their data as described in the documentation.
+If you've set up traces as in [Topic 33: CloudWatch, CloudTrail and X-Ray](33-observability-aws.md) and switched on Transaction Search, open **CloudWatch → GenAI Observability**. Under **Model Invocations**, you see tokens, latency and the individual calls. Model invocation logging has to be switched on with CloudWatch Logs as the destination for the contents. Under **Bedrock AgentCore**, you see your agents with their sessions and the course of each conversation, also for agents that run outside AgentCore if they send their data as described in the documentation.
 
 ### Step 8: IAM permissions
 

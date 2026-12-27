@@ -1,6 +1,6 @@
 # 34: NumPy
 
-**Topic 8:** Performance and data · **Sub-topic 34 of 37** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md)
+**[Topic 8: Performance and data](../README.md#topic-8-performance-and-data)** · **Sub-topic 34 of 37** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md)
 
 **Previous:** [33: Memory and speed](33_memory_and_speed.md) · **Next:** [35: Pandas](35_pandas.md)
 

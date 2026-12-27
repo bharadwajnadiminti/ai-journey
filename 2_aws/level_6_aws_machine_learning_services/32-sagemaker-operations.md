@@ -1,6 +1,6 @@
 # Topic 32: Model Monitoring and SageMaker Pipelines
 
-**Level 6: AWS Machine Learning Services** · Topic 32 of 42 · Previous: [Topic 31: Training Jobs, Processing Jobs, Model Deployment and Inference](31-sagemaker-workloads.md) · Next: [Topic 33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](../level_7_monitoring_and_security/33-observability-aws.md)
+**[Level 6: AWS Machine Learning Services](../README.md#level-6-aws-machine-learning-services)** · Topic 32 of 42 · Previous: [Topic 31: Training Jobs, Processing Jobs, Model Deployment and Inference](31-sagemaker-workloads.md) · Next: [Topic 33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](../level_7_monitoring_and_security/33-observability-aws.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### A model gets worse without anyone changing it
 
-In Topic 31, you deployed a classifier for customer messages. On the day of the launch, it's right in 93 percent of cases. You don't touch it. Half a year later, it's right in only 81 percent of cases. What happened?
+In [Topic 31: SageMaker training and inference](31-sagemaker-workloads.md), you deployed a classifier for customer messages. On the day of the launch, it's right in 93 percent of cases. You don't touch it. Half a year later, it's right in only 81 percent of cases. What happened?
 
 Nothing broke. The code is the same, the file is the same, and there's no error in any log. But the **world** has changed. The shop now sells furniture. Customers write about assembly instructions and missing screws. The model learned from old messages, in which these words never appeared.
 
@@ -32,7 +32,7 @@ You may be thinking: "I use Bedrock and don't train anything. Does this concern 
 
 An LLM application becomes outdated as well. Users ask about new topics. Documents change. The provider withdraws a model version, and you have to change to a new one. Someone improves the prompt, and three other things get worse.
 
-The principles from this topic apply in exactly the same way: record, compare with a fixed test set, decide automatically, and release only what has proved itself. A pipeline that evaluates a new prompt with 300 questions and stops it if it's worse is the same idea. Topic 35 deepens this for LLMs.
+The principles from this topic apply in exactly the same way: record, compare with a fixed test set, decide automatically, and release only what has proved itself. A pipeline that evaluates a new prompt with 300 questions and stops it if it's worse is the same idea. [Topic 35: LLM observability](../level_7_monitoring_and_security/35-llm-observability.md) deepens this for LLMs.
 
 ---
 
@@ -76,7 +76,7 @@ To see a change, you need something to compare with, a **baseline**. Usually, th
 
 A simple comparison: in the baseline, 40 percent of all messages were about delivery. This week, it's 22 percent. That's noticeable, and somebody should look at it.
 
-For a whole distribution, there's a widely used number, the **Population Stability Index (PSI)**. It summarises how different two distributions are. As a rule of thumb, below 0.1 hardly anything has changed, between 0.1 and 0.25 you should look, and above that the change is considerable. You'll calculate it yourself in Part E. It's ten lines of Python.
+For a whole distribution, there's a widely used number, the **Population Stability Index (PSI)**. It summarises how different two distributions are. As a rule of thumb, below 0.1 hardly anything has changed, between 0.1 and 0.25 you should look, and above that the change is considerable. You'll calculate it yourself in [Part E](#part-e-integration-with-ai-engineering-technologies). It's ten lines of Python.
 
 Don't treat such limits as laws of nature. In December, a shop has different messages from those in June, and that's no reason for concern. Limits must fit your business.
 
@@ -84,7 +84,7 @@ Don't treat such limits as laws of nature. In December, a shop has different mes
 
 For numbers and categories, this is simple. But how do you recognise that **texts** have changed?
 
-A good way uses something you already know: **embeddings** (Topic 12). You turn a random sample of the old and the new messages into vectors. If the new ones are in a different place, they're about different things.
+A good way uses something you already know: **embeddings** ([Topic 12](../level_2_aws_generative_ai_services/12-bedrock-embeddings.md)). You turn a random sample of the old and the new messages into vectors. If the new ones are in a different place, they're about different things.
 
 There are also simpler signals, and they're often enough: the average length, the language, the proportion of unknown words, and above all **how often the model is unsure**. If the proportion of predictions below 0.8 rises from 10 to 25 percent, you know enough.
 
@@ -111,9 +111,9 @@ You find this only if you calculate the measured values **separately for each gr
 
 Imagine that you train the model again, by hand. You download new data, clean it with a notebook, start the training, look at the result, copy the file and change the endpoint. It takes two days. The third time, you forget a step. And your colleague does it differently.
 
-A **pipeline** is this sequence, written down as a program. Each step is a job from Topic 31. SageMaker Pipelines takes care of the order, passes the results on, repeats failed steps and records everything.
+A **pipeline** is this sequence, written down as a program. Each step is a job from [Topic 31: SageMaker training and inference](31-sagemaker-workloads.md). SageMaker Pipelines takes care of the order, passes the results on, repeats failed steps and records everything.
 
-You already know the principle from Step Functions (Topic 25). The difference is that SageMaker Pipelines specialises in models. It knows training jobs, metrics and the model registry. For general processes in an application, take Step Functions. For the way to a model, take Pipelines. And Pipelines itself has no additional charge. You pay for the jobs it starts.
+You already know the principle from Step Functions ([Topic 25](../level_4_ai_application_development/25-step-functions-appconfig.md)). The difference is that SageMaker Pipelines specialises in models. It knows training jobs, metrics and the model registry. For general processes in an application, take Step Functions. For the way to a model, take Pipelines. And Pipelines itself has no additional charge. You pay for the jobs it starts.
 
 ### 9. The steps of a pipeline
 
@@ -210,7 +210,7 @@ Official reference: [Amazon SageMaker Model Monitor availability change (with th
 
 ### The business problem
 
-The shop from Topic 30 has been using its classifier for seven months. Now the support manager complains: "More and more messages end up in the wrong place." Nobody can say since when, how many or why. The team wants to know this in future **before** the support manager does. And a new model should take one day and not three weeks.
+The shop from [Topic 30: SageMaker AI](30-sagemaker-overview.md) has been using its classifier for seven months. Now the support manager complains: "More and more messages end up in the wrong place." Nobody can say since when, how many or why. The team wants to know this in future **before** the support manager does. And a new model should take one day and not three weeks.
 
 ### The design
 
@@ -465,7 +465,7 @@ You don't need SageMaker for this. A job in your CI system or a Step Functions w
 
 ### Step 1: Prerequisites
 
-The role, images and data from Topic 31. In addition, you need `prepare.py`:
+The role, images and data from [Topic 31: SageMaker training and inference](31-sagemaker-workloads.md). In addition, you need `prepare.py`:
 
 ```python
 # src/prepare.py
@@ -514,7 +514,7 @@ The person or role that starts it needs the rights to create pipelines and `iam:
 
 ### Step 4: Watch it
 
-In Studio, under **Pipelines**, you see the diagram from Part C, and each box changes its colour. From the command line:
+In Studio, under **Pipelines**, you see the diagram from [Part C](#part-c-visual-learning), and each box changes its colour. From the command line:
 
 ```powershell
 aws sagemaker list-pipeline-execution-steps --pipeline-execution-arn <arn> --profile learn --region ap-south-1 `
@@ -584,7 +584,7 @@ Pipeline jobs can run in your VPC, like all SageMaker jobs. If they load data fr
 | `JsonGet` finds nothing | The field name doesn't match | Compare `json_path` with the file |
 | `Model Package Group does not exist` | Step 2 is missing | Create the group |
 | The change has no effect | A cached step was used | Use a new path, or switch off caching |
-| `ImportError: sagemaker.workflow` | Old code for version 2 | In version 3, the modules have different names, as in Part E |
+| `ImportError: sagemaker.workflow` | Old code for version 2 | In version 3, the modules have different names, as in [Part E](#part-e-integration-with-ai-engineering-technologies) |
 | The alarm has the status `INSUFFICIENT_DATA` | Name or dimension is written differently | Compare them exactly with `put_metric_data` |
 
 ### Step 10: Cleanup
@@ -594,7 +594,7 @@ aws sagemaker delete-pipeline --pipeline-name ticket-classifier --client-request
 aws cloudwatch delete-alarms --alarm-names ticket-classifier-unsure --profile learn --region ap-south-1
 ```
 
-First delete all the versions in the model group and then the group itself. Also remove any timetables in EventBridge and endpoints from Topic 31.
+First delete all the versions in the model group and then the group itself. Also remove any timetables in EventBridge and endpoints from [Topic 31: SageMaker training and inference](31-sagemaker-workloads.md).
 
 ### Development versus production
 

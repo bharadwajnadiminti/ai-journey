@@ -1,6 +1,6 @@
 # Topic 36: Cost Optimisation, Fault Tolerance and Resilience
 
-**Level 7: Monitoring and Security** · Topic 36 of 42 · Previous: [Topic 35: LLM Observability, Logging and Monitoring](35-llm-observability.md) · Next: [Topic 37: Enterprise RAG Architecture](../level_8_production_ai_architecture/37-enterprise-rag-architecture.md)
+**[Level 7: Monitoring and Security](../README.md#level-7-monitoring-and-security)** · Topic 36 of 42 · Previous: [Topic 35: LLM Observability, Logging and Monitoring](35-llm-observability.md) · Next: [Topic 37: Enterprise RAG Architecture](../level_8_production_ai_architecture/37-enterprise-rag-architecture.md)
 
 ---
 
@@ -91,7 +91,7 @@ The price difference between the smallest and the largest model is often a facto
 
 For models of the same family, Bedrock has **Intelligent Prompt Routing**. It estimates for each question which of two models is sufficient. AWS speaks of savings of up to 30 percent. You can also do it yourself with a small classification step and then have full control.
 
-What matters is how you decide: measure it with your test set from Topic 16. Without measuring, you don't know whether you've saved money or quality.
+What matters is how you decide: measure it with your test set from [Topic 16: Model evaluation](../level_2_aws_generative_ai_services/16-model-evaluation-finetuning.md). Without measuring, you don't know whether you've saved money or quality.
 
 ### 5. Not everything has to be immediate
 
@@ -204,7 +204,7 @@ For users in India, there's something practical about level 1: for some models, 
 
 Large ships are divided into chambers. If water gets into one, the ship doesn't sink. In software, you do the same.
 
-If creating reports and the chat share the same application, a large report can paralyse the chat. So give them separate containers. If all functions use the same model quota, a nightly batch job can block the customers. So move it to batch processing, which has its own quota. If you serve many customers, one of them mustn't be able to use up everything. That's what Topic 39 is about.
+If creating reports and the chat share the same application, a large report can paralyse the chat. So give them separate containers. If all functions use the same model quota, a nightly batch job can block the customers. So move it to batch processing, which has its own quota. If you serve many customers, one of them mustn't be able to use up everything. That's what [Topic 39: Multi-tenancy and async work](../level_8_production_ai_architecture/39-multitenancy-async.md) is about.
 
 This applies to accounts too. The Bedrock quota applies per account and region. If tests and production run in the same account, a load test can bring down production.
 
@@ -416,7 +416,7 @@ Go through the important places:
 
 **`random.uniform(0, ...)`** is the jitter. The pause is random between zero and the upper limit, and the limit doubles each time.
 
-**The answer contains the name of the model.** Write it into your record from Topic 35. If the second model is suddenly answering 30 percent of the questions, you should know about it.
+**The answer contains the name of the model.** Write it into your record from [Topic 35: LLM observability](35-llm-observability.md). If the second model is suddenly answering 30 percent of the questions, you should know about it.
 
 For a simple application without a second model, one line is enough, and boto3 does the rest:
 
@@ -601,7 +601,7 @@ aws bedrock create-inference-profile \
 
 The answer contains an ARN that you use as `modelId`. Then activate the tags under **Billing → Cost allocation tags**. They appear in Cost Explorer after about a day and only for new costs. So do this at the beginning.
 
-As a simpler alternative, Bedrock can now assign costs to the **IAM role** that made the call. If each application has its own role, as Topic 34 recommends, you get this almost for free. For this, you tag the role and activate the tag for billing.
+As a simpler alternative, Bedrock can now assign costs to the **IAM role** that made the call. If each application has its own role, as [Topic 34: Security hardening and WAF](34-security-hardening.md) recommends, you get this almost for free. For this, you tag the role and activate the tag for billing.
 
 ### Step 3: Set budgets
 
@@ -703,7 +703,7 @@ TASK=$(aws ecs list-tasks --cluster test --service-name chat-api --query 'taskAr
 aws ecs stop-task --cluster test --task "$TASK" --reason "Resilience test"
 ```
 
-While it's running, send a request every second and count the errors. With two or more containers and a correct shutdown (Topic 29), the number should be 0. Then try the second thing: remove the permission for the main model from the test role. Does the second model take over? Does an alarm go off?
+While it's running, send a request every second and count the errors. With two or more containers and a correct shutdown ([Topic 29: Load balancing and scaling](../level_5_containerisation_and_deployment/29-load-balancing-scaling.md)), the number should be 0. Then try the second thing: remove the permission for the main model from the test role. Does the second model take over? Does an alarm go off?
 
 ### Step 8: Save on test environments
 
@@ -717,7 +717,7 @@ aws application-autoscaling put-scheduled-action \
   --scalable-target-action MinCapacity=0,MaxCapacity=0
 ```
 
-Create a second rule for the morning. For this, the service must already be registered as a scalable target (Topic 29).
+Create a second rule for the morning. For this, the service must already be registered as a scalable target ([Topic 29: Load balancing and scaling](../level_5_containerisation_and_deployment/29-load-balancing-scaling.md)).
 
 ### Step 9: IAM and network
 

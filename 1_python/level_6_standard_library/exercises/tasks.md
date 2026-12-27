@@ -6,17 +6,17 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | The last messages of every chat | 22 | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | A plan for experiments | 22 | [`ex2.py`](ex2.py) | to do |
-| Exercise 3 | Extend the redaction | 23 | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | Working hours | 24 | [`ex4.py`](ex4.py) | to do |
-| Bonus | From the raw log to a report per hour | 22 to 24 | [`bonus.py`](bonus.py) | to do |
+| Exercise 1 | The last messages of every chat | [22](../22_collections_itertools_functools.md) | [`ex1.py`](ex1.py) | to do |
+| Exercise 2 | A plan for experiments | [22](../22_collections_itertools_functools.md) | [`ex2.py`](ex2.py) | to do |
+| Exercise 3 | Extend the redaction | [23](../23_regular_expressions.md) | [`ex3.py`](ex3.py) | to do |
+| Exercise 4 | Working hours | [24](../24_dates_and_time_zones.md) | [`ex4.py`](ex4.py) | to do |
+| Bonus | From the raw log to a report per hour | [22](../22_collections_itertools_functools.md) to [24](../24_dates_and_time_zones.md) | [`bonus.py`](bonus.py) | to do |
 
 ---
 
 ## Exercise 1: The last messages of every chat
 
-**File:** [`ex1.py`](ex1.py) · **Sub-topics:** 22
+**File:** [`ex1.py`](ex1.py) · **Sub-topics:** [22](../22_collections_itertools_functools.md)
 
 1. Each message belongs to a chat. Keep only the last 3 messages per chat.
 2. Use a defaultdict in which every value is a deque with maxlen=3.
@@ -35,7 +35,7 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 ## Exercise 2: A plan for experiments
 
-**File:** [`ex2.py`](ex2.py) · **Sub-topics:** 22
+**File:** [`ex2.py`](ex2.py) · **Sub-topics:** [22](../22_collections_itertools_functools.md)
 
 1. Create all the combinations of the models, temperatures and prompts with product.
 2. Turn each one into a dict with the keys model, temperature and prompt.
@@ -56,7 +56,7 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 ## Exercise 3: Extend the redaction
 
-**File:** [`ex3.py`](ex3.py) · **Sub-topics:** 23
+**File:** [`ex3.py`](ex3.py) · **Sub-topics:** [23](../23_regular_expressions.md)
 
 1. Write redact(text), which replaces e-mail addresses with [EMAIL] and phone numbers with ten digits with [PHONE].
 2. Add Indian PAN numbers (5 letters, 4 digits, 1 letter) as [PAN], and dates such as 22/12/2026 as [DATE].
@@ -76,7 +76,7 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 ## Exercise 4: Working hours
 
-**File:** [`ex4.py`](ex4.py) · **Sub-topics:** 24
+**File:** [`ex4.py`](ex4.py) · **Sub-topics:** [24](../24_dates_and_time_zones.md)
 
 1. The times are in UTC. Count how many of them are between 9:00 (included) and 18:00 (not included) in India.
 2. Count how many are at a weekend in India.
@@ -95,7 +95,7 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 ## Bonus: From the raw log to a report per hour
 
-**File:** [`bonus.py`](bonus.py) · **Sub-topics:** 22 to 24
+**File:** [`bonus.py`](bonus.py) · **Sub-topics:** [22](../22_collections_itertools_functools.md) to [24](../24_dates_and_time_zones.md)
 
 1. Write ONE pattern with named groups for time, level, model and seconds. The seconds are missing in some lines.
 2. Collect the lines that don't fit in a list, and print them.

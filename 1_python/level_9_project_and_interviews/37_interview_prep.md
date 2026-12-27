@@ -1,6 +1,6 @@
 # 37: Interview preparation
 
-**Topic 9:** Project and interviews · **Sub-topic 37 of 37** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md)
+**[Topic 9: Project and interviews](../README.md#topic-9-project-and-interviews)** · **Sub-topic 37 of 37** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md)
 
 **Previous:** [36: Mini project: an evaluation tool](36_mini_project.md)
 

@@ -1,6 +1,6 @@
 # Topic 19: Embeddings, Semantic Search, Hybrid Search and Reranking
 
-**Level 3: Vector Databases and RAG on AWS** · Topic 19 of 42 · Previous: [Topic 18: Aurora PostgreSQL with pgvector](18-aurora-pgvector.md) · Next: [Topic 20: Production RAG](20-production-rag.md)
+**[Level 3: Vector Databases and RAG on AWS](../README.md#level-3-vector-databases-and-rag-on-aws)** · Topic 19 of 42 · Previous: [Topic 18: Aurora PostgreSQL with pgvector](18-aurora-pgvector.md) · Next: [Topic 20: Production RAG](20-production-rag.md)
 
 ---
 
@@ -12,7 +12,7 @@ You've built a RAG system. Someone asks a question, and the answer is wrong. Wha
 
 An LLM in a RAG system is like a colleague to whom you give five printed pages and say: "Answer with these." If the information isn't on these pages, even the smartest colleague can only guess or say "I don't know".
 
-This topic is about how you find the right pages. In Topics 12, 17 and 18, you got to know the individual tools: embeddings, OpenSearch and pgvector. Now you learn how to combine them, and in which order.
+This topic is about how you find the right pages. In [Topic 12: Embeddings](../level_2_aws_generative_ai_services/12-bedrock-embeddings.md), [Topic 17: OpenSearch](17-opensearch-vector-engine.md) and [Topic 18: Aurora and pgvector](18-aurora-pgvector.md), you got to know the individual tools: embeddings, OpenSearch and pgvector. Now you learn how to combine them, and in which order.
 
 ### The tools at a glance
 
@@ -72,13 +72,13 @@ You should know these weaknesses, because they show up in every company.
 
 ### 2. Searching by words
 
-The word search with BM25 (Topic 17) is exactly the opposite. It finds "PX-2041" without error but doesn't know that "salary" and "pay" mean the same.
+The word search with BM25 ([Topic 17: OpenSearch](17-opensearch-vector-engine.md)) is exactly the opposite. It finds "PX-2041" without error but doesn't know that "salary" and "pay" mean the same.
 
 Many beginners consider it old-fashioned. But with technical documentation, it's often **better** than the search for meaning. Always test it as a comparison.
 
 ### 3. Combining both with RRF
 
-How to make one list out of two was already explained in Topic 17. The easiest way is **Reciprocal Rank Fusion**. Only the place counts:
+How to make one list out of two was already explained in [Topic 17: OpenSearch](17-opensearch-vector-engine.md). The easiest way is **Reciprocal Rank Fusion**. Only the place counts:
 
 ```python
 def rrf(result_lists: list[list[str]], k: int = 60) -> list[str]:
@@ -109,7 +109,7 @@ You need to know the technical terms for interviews: the embedding model is call
 
 In Bedrock, there's the **Rerank API** with models from Amazon and Cohere. You send the question and the texts, and get back an order with scores.
 
-But look at the Region. At the time of writing, these models are available only in some Regions, and **Mumbai isn't one of them**. If your data has to stay in India, you can't simply call them. You then run an open reranking model yourself, for example on SageMaker (Topic 30). Such a model is small compared with an LLM.
+But look at the Region. At the time of writing, these models are available only in some Regions, and **Mumbai isn't one of them**. If your data has to stay in India, you can't simply call them. You then run an open reranking model yourself, for example on SageMaker ([Topic 30](../level_6_aws_machine_learning_services/30-sagemaker-overview.md)). Such a model is small compared with an LLM.
 
 You can also ask a small LLM: "Sort these ten texts by how well they answer the question." That works, but it's usually slower and more expensive than a specialised model.
 
@@ -401,7 +401,7 @@ Expose `/retrieve` returning chunks, scores and ranks per stage (debug mode) so 
 
 ## PART F: Practical Implementation
 
-> **Cost:** embeddings and a few rerank calls cost very little. Reranking is billed per query (and documents) on supported models; LLM rewriting costs tokens. Reuse the local pgvector (Topic 18) or a short-lived OpenSearch collection (Topic 17) to avoid idle costs.
+> **Cost:** embeddings and a few rerank calls cost very little. Reranking is billed per query (and documents) on supported models; LLM rewriting costs tokens. Reuse the local pgvector ([Topic 18](18-aurora-pgvector.md)) or a short-lived OpenSearch collection ([Topic 17](17-opensearch-vector-engine.md)) to avoid idle costs.
 
 ### 1. Prerequisites
 
@@ -446,7 +446,7 @@ retrieval-lab/
 
 ### 7. Network and data residency
 
-Cross-Region reranking sends query and chunk text to another Region. Get approval for the data classification, or self-host a reranker (SageMaker, Topic 31) in your Region.
+Cross-Region reranking sends query and chunk text to another Region. Get approval for the data classification, or self-host a reranker (SageMaker, [Topic 31: SageMaker training and inference](../level_6_aws_machine_learning_services/31-sagemaker-workloads.md)) in your Region.
 
 ### 8. Security best practices
 

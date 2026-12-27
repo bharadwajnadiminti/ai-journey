@@ -1,6 +1,6 @@
 # Topic 17: Amazon OpenSearch Vector Engine
 
-**Level 3: Vector Databases and RAG on AWS** · Topic 17 of 42 · Previous: [Topic 16: Model Evaluation and Fine-Tuning](../level_2_aws_generative_ai_services/16-model-evaluation-finetuning.md) · Next: [Topic 18: Aurora PostgreSQL with pgvector](18-aurora-pgvector.md)
+**[Level 3: Vector Databases and RAG on AWS](../README.md#level-3-vector-databases-and-rag-on-aws)** · Topic 17 of 42 · Previous: [Topic 16: Model Evaluation and Fine-Tuning](../level_2_aws_generative_ai_services/16-model-evaluation-finetuning.md) · Next: [Topic 18: Aurora PostgreSQL with pgvector](18-aurora-pgvector.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### What OpenSearch is, explained from scratch
 
-In Topic 12, you turned texts into vectors. Now you have a million of them, and with each question, you need the ten most similar ones, within a fraction of a second. You could compare the question with every single vector. With a million, this takes too long, and with 40 million, it's hopeless. You need a database that's built for it.
+In [Topic 12: Embeddings](../level_2_aws_generative_ai_services/12-bedrock-embeddings.md), you turned texts into vectors. Now you have a million of them, and with each question, you need the ten most similar ones, within a fraction of a second. You could compare the question with every single vector. With a million, this takes too long, and with 40 million, it's hopeless. You need a database that's built for it.
 
 **OpenSearch** is a search engine. Companies have used it for years to search through products, logs and documents. You enter words, and it finds the texts in which they appear, sorted by how well they fit. It's open source and was created from Elasticsearch. **Amazon OpenSearch Service** is the version that AWS runs for you.
 
@@ -41,7 +41,7 @@ Many tutorials on the internet still show Classic. If you follow one and forget 
 
 ### When something else is better
 
-OpenSearch is powerful, but it's another system that you have to understand, secure and pay for. If you already have a PostgreSQL database and a few million vectors, pgvector is usually simpler (Topic 18). If you have huge amounts of vectors but few questions, S3 Vectors is cheaper (Topic 4). For a first test with 1,000 texts, the memory of your program is enough.
+OpenSearch is powerful, but it's another system that you have to understand, secure and pay for. If you already have a PostgreSQL database and a few million vectors, pgvector is usually simpler ([Topic 18](18-aurora-pgvector.md)). If you have huge amounts of vectors but few questions, S3 Vectors is cheaper ([Topic 4](../level_1_aws_core_fundamentals/04-amazon-s3.md)). For a first test with 1,000 texts, the memory of your program is enough.
 
 Take OpenSearch when you need word search and meaning together, with many filters, large amounts and many users.
 
@@ -177,7 +177,7 @@ There are two solutions:
 
 **Counting by rank.** You ignore the scores and look only at the place. Whoever is near the top in both lists wins. This is called **Reciprocal Rank Fusion (RRF)**. It needs hardly any adjusting and is a good starting point.
 
-Topic 19 goes into this in more detail.
+[Topic 19: Hybrid search and reranking](19-retrieval-techniques.md) goes into this in more detail.
 
 ### 9. The memory: why vectors become expensive
 
@@ -211,7 +211,7 @@ For RAG, this doesn't matter. But if your test stores a document and searches fo
 
 You want to use a new embedding model or divide differently. For this, all vectors have to be calculated again. This takes hours. Should your application be offline during that time?
 
-No. With managed clusters, your application doesn't search in `docs-v1` directly but in an **alias**, a second name such as `docs-current`. In the background, you build `docs-v2`, test it, and then let the alias point to it. The change takes a moment. If something is wrong, you point it back. On Serverless, check whether your collection supports aliases. If not, you do the same with a setting in your application (Topic 25).
+No. With managed clusters, your application doesn't search in `docs-v1` directly but in an **alias**, a second name such as `docs-current`. In the background, you build `docs-v2`, test it, and then let the alias point to it. The change takes a moment. If something is wrong, you point it back. On Serverless, check whether your collection supports aliases. If not, you do the same with a setting in your application ([Topic 25: Step Functions and AppConfig](../level_4_ai_application_development/25-step-functions-appconfig.md)).
 
 ---
 
@@ -289,7 +289,7 @@ flowchart TB
 
 **Fourth: how do they make sure that nobody forgets the filter?** This is the most dangerous point in the whole design. A single place in the code without the filter, and customer data appears at a competitor. So there's exactly **one** function for searching. It requires the customer ID, takes it from the login and fails if it's missing. Nobody accesses OpenSearch directly. An automatic test stores a secret word for customer A and searches for it as customer B. It must find nothing.
 
-**Fifth: how do the results get better?** The search returns 30 candidates. A reranker (Topic 19) sorts them more precisely, and only five go to the LLM. This makes the answers better and the prompt shorter.
+**Fifth: how do the results get better?** The search returns 30 candidates. A reranker ([Topic 19](19-retrieval-techniques.md)) sorts them more precisely, and only five go to the LLM. This makes the answers better and the prompt shorter.
 
 ### What can go wrong
 

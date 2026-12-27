@@ -1,6 +1,6 @@
 # 08: Modules and packages
 
-**Topic 2:** Functions and modules · **Sub-topic 8 of 37** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Functions and modules](../README.md#topic-2-functions-and-modules)** · **Sub-topic 8 of 37** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
 
 **Previous:** [07: Scope, lambda and functions as values](07_scope_and_lambda.md) · **Next:** [09: Comprehensions](../level_3_data_and_errors/09_comprehensions.md)
 

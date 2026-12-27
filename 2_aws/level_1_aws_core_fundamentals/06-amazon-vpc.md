@@ -1,6 +1,6 @@
 # Topic 6: Amazon VPC
 
-**Level 1: AWS Core Fundamentals** · Topic 6 of 42 · Previous: [Topic 5: Amazon EC2](05-amazon-ec2.md) · Next: [Topic 7: Security Groups](07-security-groups.md)
+**[Level 1: AWS Core Fundamentals](../README.md#level-1-aws-core-fundamentals)** · Topic 6 of 42 · Previous: [Topic 5: Amazon EC2](05-amazon-ec2.md) · Next: [Topic 7: Security Groups](07-security-groups.md)
 
 ---
 
@@ -34,7 +34,7 @@ After this topic, you'll understand this problem and know two solutions. It's on
 
 ### What makes it difficult
 
-Networks punish small mistakes in an unpleasant way: you usually don't get a helpful error message, but only a timeout. There are also several places that can block a connection. That's why Part H contains a fixed order for searching.
+Networks punish small mistakes in an unpleasant way: you usually don't get a helpful error message, but only a timeout. There are also several places that can block a connection. That's why [Part H](#part-h-production-notes-and-troubleshooting) contains a fixed order for searching.
 
 And there are costs. The VPC itself is free. But two of its parts, the NAT gateway and the interface endpoints, cost money for every hour that they exist. In small projects, they can be more expensive than the LLM.
 
@@ -117,7 +117,7 @@ An endpoint can have its own policy. With it, you can say, for example: "Through
 
 ### 7. Why your Lambda function suddenly can't reach Bedrock
 
-Now you can solve the riddle from Part A.
+Now you can solve the riddle from [Part A](#part-a-topic-overview).
 
 **Without a VPC**, a Lambda function runs in a network that belongs to AWS. From there, it can reach the internet and all public AWS addresses. That's why Bedrock worked.
 
@@ -142,7 +142,7 @@ For this, three settings must be right: "DNS resolution" and "DNS hostnames" mus
 
 Even if there's a way, a connection can be forbidden. There are two controls:
 
-A **security group** sits directly on a server, a container or a database, and says who may connect. It remembers connections: if a request was allowed in, the answer may go out automatically. You'll work with it every day, and the whole of Topic 7 is about it.
+A **security group** sits directly on a server, a container or a database, and says who may connect. It remembers connections: if a request was allowed in, the answer may go out automatically. You'll work with it every day, and the whole of [Topic 7: Security groups](07-security-groups.md) is about it.
 
 A **network ACL** applies to an entire subnet. It can also forbid, for example a certain address range. But it doesn't remember anything, so you must allow the answers separately. By default, it allows everything, and most teams leave it that way.
 

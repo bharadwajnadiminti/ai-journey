@@ -1,6 +1,6 @@
 # Topic 4: Amazon S3
 
-**Level 1: AWS Core Fundamentals** · Topic 4 of 42 · Previous: [Topic 3: Global Infrastructure](03-global-infrastructure.md) · Next: [Topic 5: Amazon EC2](05-amazon-ec2.md)
+**[Level 1: AWS Core Fundamentals](../README.md#level-1-aws-core-fundamentals)** · Topic 4 of 42 · Previous: [Topic 3: Global Infrastructure](03-global-infrastructure.md) · Next: [Topic 5: Amazon EC2](05-amazon-ec2.md)
 
 ---
 
@@ -49,19 +49,19 @@ S3 solves all three problems. There's no size that you must choose in advance. Y
 
 **It's slower than a local disk.** A request usually takes some tens of milliseconds or more. That's nothing for a PDF, but it's too much for a database that reads thousands of small values per second.
 
-**You can't search in it.** S3 can give you the file with a particular name. It can't answer "Which documents did customer 17 upload last week?" For such questions, you keep a small table in DynamoDB (Topic 23).
+**You can't search in it.** S3 can give you the file with a particular name. It can't answer "Which documents did customer 17 upload last week?" For such questions, you keep a small table in DynamoDB ([Topic 23](../level_4_ai_application_development/23-dynamodb.md)).
 
 ### How it compares to other storage
 
 | What you need | What to use |
 |---|---|
 | Documents, datasets, model files, results | **S3** |
-| The disk of one server | **EBS** (Topic 5) |
+| The disk of one server | **EBS** ([Topic 5: Amazon EC2](05-amazon-ec2.md)) |
 | A folder that several servers use at the same time | **EFS** |
 | Small records that you find by a key, such as chat messages | **DynamoDB** |
 | Tables with relationships and SQL | **RDS or Aurora** |
 | Embeddings that you search, at a low price | **S3 Vectors** |
-| Embeddings with very fast or keyword-plus-meaning search | **OpenSearch** (Topic 17) |
+| Embeddings with very fast or keyword-plus-meaning search | **OpenSearch** ([Topic 17](../level_3_vector_databases_and_rag/17-opensearch-vector-engine.md)) |
 
 ---
 
@@ -141,7 +141,7 @@ When you create a bucket, it's private. Three protections are active from the be
 
 Leave all of this as it is. When a tutorial tells you to switch off Block Public Access so a website works, look for a newer tutorial. The modern way is CloudFront in front of a private bucket.
 
-You give access with an IAM policy on your role, or with a bucket policy for other accounts, as in Topic 2.
+You give access with an IAM policy on your role, or with a bucket policy for other accounts, as in [Topic 2: IAM policy types](02-iam-policy-types.md).
 
 ### 8. Encryption: which kind do you need?
 
@@ -149,11 +149,11 @@ By default, S3 encrypts with a key that S3 manages itself. This is called **SSE-
 
 The second option is **SSE-KMS**. Here, the key is in the KMS service, and you control who may use it. You gain two things: a record of who used the key, and the possibility to block access to all files by blocking the key. Companies with sensitive data require it.
 
-The price is a little more complexity. Your role needs a second permission, `kms:Decrypt`. Also, each use of the key costs a small amount. With millions of files, this adds up. The setting **S3 Bucket Key** reduces these costs strongly, so switch it on whenever you use KMS. Topic 9 explains how the encryption works.
+The price is a little more complexity. Your role needs a second permission, `kms:Decrypt`. Also, each use of the key costs a small amount. With millions of files, this adds up. The setting **S3 Bucket Key** reduces these costs strongly, so switch it on whenever you use KMS. [Topic 9: KMS](09-aws-kms.md) explains how the encryption works.
 
 ### 9. Presigned URLs: letting a browser upload directly
 
-A user wants to upload a contract of 80 MB on your web page. The simple idea is: the browser sends the file to your FastAPI application, and it sends the file on to S3. This has disadvantages. The file goes through your server, which needs memory and time for it. And API Gateway accepts at most 10 MB per request (Topic 22).
+A user wants to upload a contract of 80 MB on your web page. The simple idea is: the browser sends the file to your FastAPI application, and it sends the file on to S3. This has disadvantages. The file goes through your server, which needs memory and time for it. And API Gateway accepts at most 10 MB per request ([Topic 22](../level_4_ai_application_development/22-api-gateway.md)).
 
 The better way is a **presigned URL**. It works like this:
 
@@ -189,13 +189,13 @@ Since December 2025, S3 offers a special kind of bucket for embeddings: a **vect
 
 The special thing about it is the price model. A classic vector database runs around the clock, and you pay for it even when nobody asks anything. With S3 Vectors, you mainly pay for storage and for queries. For an internal chatbot with 200 questions a day, this is often much cheaper.
 
-In return, a query is slower than in a dedicated database: about 100 ms if you ask often, and below one second if you ask rarely. Compared with the seconds that an LLM needs to answer, that's often acceptable. If you need a combination of keyword search and meaning, or very many queries per second, use OpenSearch (Topic 17).
+In return, a query is slower than in a dedicated database: about 100 ms if you ask often, and below one second if you ask rarely. Compared with the seconds that an LLM needs to answer, that's often acceptable. If you need a combination of keyword search and meaning, or very many queries per second, use OpenSearch ([Topic 17](../level_3_vector_databases_and_rag/17-opensearch-vector-engine.md)).
 
 ### 13. What you pay for
 
 You pay for four things: the stored gigabytes per month, the number of requests, reading from the cheaper classes, and data that leaves AWS or goes to another Region.
 
-For a typical RAG project with a few gigabytes of PDFs, S3 is one of the cheapest parts of the system. When a bill is unexpectedly high, it's usually because of one of these: old versions that were never deleted, millions of tiny files, or traffic that goes through a NAT gateway instead of a free gateway endpoint (Topic 6).
+For a typical RAG project with a few gigabytes of PDFs, S3 is one of the cheapest parts of the system. When a bill is unexpectedly high, it's usually because of one of these: old versions that were never deleted, millions of tiny files, or traffic that goes through a NAT gateway instead of a free gateway endpoint ([Topic 6](06-amazon-vpc.md)).
 
 ---
 
@@ -362,6 +362,8 @@ def upload_url(tenant: str = Depends(current_tenant)):
     return {"key": key, "url": url}
 ```
 
+**Read more:** [Topic 40: Login, permissions and CI/CD](../level_8_production_ai_architecture/40-auth-cicd.md)
+
 The client must send the same `Content-Type` header on the PUT, or the signature won't match.
 
 ### LangChain
@@ -402,7 +404,7 @@ SSO profile `learn`, boto3, a couple of sample PDFs or text files.
 ### 2. Console steps
 
 1. S3 → **Create bucket** → General purpose → name `yourname-rag-lab-<random>` → Region Asia Pacific (Mumbai).
-2. Keep **ACLs disabled** and **Block all public access** on. Enable **Bucket Versioning**. Default encryption: SSE-S3 (or SSE-KMS with a key from Topic 9) → Create.
+2. Keep **ACLs disabled** and **Block all public access** on. Enable **Bucket Versioning**. Default encryption: SSE-S3 (or SSE-KMS with a key from [Topic 9](09-aws-kms.md)) → Create.
 3. Open the bucket → **Create folder** `raw/` (this creates a zero-byte key `raw/`) → **Upload** a file into it.
 4. Click the object: see key, ETag, storage class, encryption, version ID.
 5. **Management** tab → **Create lifecycle rule**: prefix `raw/`, transition to Standard-IA after 30 days.
@@ -493,7 +495,7 @@ Note the two resources: bucket ARN for listing, `/*` for objects.
 
 ### 7. Network setup
 
-From your laptop: public S3 endpoint over HTTPS. From private subnets in a VPC: add a **gateway VPC endpoint** for S3 (free) so traffic doesn't go through a NAT gateway (Topic 6).
+From your laptop: public S3 endpoint over HTTPS. From private subnets in a VPC: add a **gateway VPC endpoint** for S3 (free) so traffic doesn't go through a NAT gateway ([Topic 6](06-amazon-vpc.md)).
 
 ### 8. Security best practices
 

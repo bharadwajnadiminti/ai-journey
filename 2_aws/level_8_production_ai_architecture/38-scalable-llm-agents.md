@@ -1,6 +1,6 @@
 # Topic 38: Scalable LLM Applications and AI Agent Deployment
 
-**Level 8: Production AI Architecture** · Topic 38 of 42 · Previous: [Topic 37: Enterprise RAG Architecture](37-enterprise-rag-architecture.md) · Next: [Topic 39: Multi-Tenant AI Applications and Asynchronous Processing](39-multitenancy-async.md)
+**[Level 8: Production AI Architecture](../README.md#level-8-production-ai-architecture)** · Topic 38 of 42 · Previous: [Topic 37: Enterprise RAG Architecture](37-enterprise-rag-architecture.md) · Next: [Topic 39: Multi-Tenant AI Applications and Asynchronous Processing](39-multitenancy-async.md)
 
 ---
 
@@ -77,7 +77,7 @@ There's a quick test for this: stop any container in the middle of the day. If a
 
 Automatic scaling needs a measured value: "If X is above Y, start another container." Almost all instructions use the processor load. For LLM applications, that's the wrong value. With 100 waiting requests, the load is 6 percent, and the automatic system thinks that everything is fine.
 
-The better value is the **number of requests running at the same time** per container. You've already built this in Topic 29. If each container can handle 50, set the target at about 35. Then there's room left while the new one starts.
+The better value is the **number of requests running at the same time** per container. You've already built this in [Topic 29: Load balancing and scaling](../level_5_containerisation_and_deployment/29-load-balancing-scaling.md). If each container can handle 50, set the target at about 35. Then there's room left while the new one starts.
 
 ### 6. A controlled "no" is better than a chaotic "yes"
 
@@ -99,13 +99,13 @@ Streaming is the most effective means and changes nothing about the total durati
 
 In addition, much can be done **at the same time**. Many applications work through steps one after the other that don't depend on each other: load the user profile, search in documents, look at recent orders. If each takes 300 milliseconds, that's 900 one after the other and 300 at the same time.
 
-And some answers don't need to be generated at all. If 200 people ask the same thing on Monday morning, one stored answer is enough. But remember the rule from Topic 20: a stored answer may only go to people with the same rights.
+And some answers don't need to be generated at all. If 200 people ask the same thing on Monday morning, one stored answer is enough. But remember the rule from [Topic 20: Production RAG](../level_3_vector_databases_and_rag/20-production-rag.md): a stored answer may only go to people with the same rights.
 
 ### 8. What's different about agents
 
 A simple chat makes one call to the model. An agent makes many, and you don't know in advance how many. This changes several things:
 
-**Duration.** A task can take 3 minutes. A load balancer or an API Gateway might cut off the connection before that. So you need a way to work in the background (Topic 39).
+**Duration.** A task can take 3 minutes. A load balancer or an API Gateway might cut off the connection before that. So you need a way to work in the background ([Topic 39: Multi-tenancy and async work](39-multitenancy-async.md)).
 
 **Consumption.** One agent request can use as many tokens as 20 chat questions. So calculate with **model calls** and not with users.
 
@@ -123,17 +123,17 @@ For testing, there's `InMemorySaver`, which saves in the memory of the program. 
 
 This gives you three abilities at once. The conversation continues with the next message, even in a different container. After a crash, the agent carries on. And you can **pause** it: "Should I really cancel the contract?" The state is saved, the container is free for others, and when the person clicks tomorrow, it continues.
 
-One thing remains your job. If the program crashes **during** a step, this step is carried out again. So tools that change something have to be idempotent, as you know from Topic 36.
+One thing remains your job. If the program crashes **during** a step, this step is carried out again. So tools that change something have to be idempotent, as you know from [Topic 36: Cost and resilience](../level_7_monitoring_and_security/36-cost-resilience.md).
 
 ### 10. Where does an agent run?
 
 You have three sensible options on AWS.
 
-**ECS on Fargate.** Your agent is a normal container application. You know all of this from Topic 27. Many users share one container.
+**ECS on Fargate.** Your agent is a normal container application. You know all of this from [Topic 27: ECS and Fargate](../level_5_containerisation_and_deployment/27-ecs-fargate.md). Many users share one container.
 
 **AgentCore Runtime.** A runtime environment that AWS has built for agents. Each conversation gets its own small virtual machine, a **microVM**, with its own memory and its own files. After the end, it's destroyed. Your container needs exactly two endpoints, `/invocations` for the work and `/ping` for the health check. You don't have to take care of scaling, load balancers or servers.
 
-**Lambda.** For short agents with few steps that are triggered by events. Durable functions can also pause for longer (Topic 21).
+**Lambda.** For short agents with few steps that are triggered by events. Durable functions can also pause for longer ([Topic 21: Lambda](../level_4_ai_application_development/21-lambda.md)).
 
 | | ECS on Fargate | AgentCore Runtime |
 |---|---|---|
@@ -353,7 +353,7 @@ async def ask(question: Question, user_id: str):
     return {"answer": answer}
 ```
 
-There are three things in here from Part B:
+There are three things in here from [Part B](#part-b-important-concepts-explained-one-at-a-time):
 
 **`asyncio.gather`** starts the three queries at the same time. You only wait for the slowest.
 
@@ -454,7 +454,7 @@ def production_app() -> FastAPI:
 
 **`build_graph`** receives the model and the checkpointer from outside. So in a test, you can insert a fake model and `InMemorySaver`, and in production the real ones. This is a small step with a big effect: the logic of your agent can be tested without AWS.
 
-**The loop** goes from `think` to `tools` and back, until the model no longer wants to call a tool. You know it from Topic 14. `recursion_limit: 12` is the emergency brake.
+**The loop** goes from `think` to `tools` and back, until the model no longer wants to call a tool. You know it from [Topic 14: Bedrock Agents](../level_2_aws_generative_ai_services/14-bedrock-agents.md). `recursion_limit: 12` is the emergency brake.
 
 **`/ping` and `/invocations`** are the contract with AgentCore. The session ID arrives in a header. It becomes the `thread_id`, under which LangGraph saves the state. So each conversation finds its own past.
 
@@ -625,7 +625,7 @@ Two notes on security. The conversation ID must be long and random, so that nobo
 
 ### Step 8: Run it on ECS instead
 
-The same image also runs on ECS (built for the processor type that you state in the task definition). The health check goes to `/ping`. Your application or the load balancer has to send the session header, because AgentCore isn't there to do it. Everything else is as in Topics 27 and 29.
+The same image also runs on ECS (built for the processor type that you state in the task definition). The health check goes to `/ping`. Your application or the load balancer has to send the session header, because AgentCore isn't there to do it. Everything else is as in [Topic 27: ECS and Fargate](../level_5_containerisation_and_deployment/27-ecs-fargate.md) and [Topic 29: Load balancing and scaling](../level_5_containerisation_and_deployment/29-load-balancing-scaling.md).
 
 ### Step 9: The load test
 
@@ -799,7 +799,7 @@ In the simplest case, one main agent calls the others like tools. Across system 
 
 ### What to do in real projects
 
-- Do the calculation from Part B before every launch, and write down the result.
+- Do the calculation from [Part B](#part-b-important-concepts-explained-one-at-a-time) before every launch, and write down the result.
 - Request quotas weeks in advance.
 - Include neighbouring systems in the load test. Announce it to those responsible beforehand.
 - Measure for agents: steps per task, tools per task, success rate, costs per task.

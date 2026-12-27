@@ -1,6 +1,6 @@
 # Topic 1: IAM: Users, Roles, Policies and Permissions
 
-**Level 1: AWS Core Fundamentals** · Topic 1 of 42 · Next: [Topic 2: Identity-Based vs Resource-Based Policies](02-iam-policy-types.md)
+**[Level 1: AWS Core Fundamentals](../README.md#level-1-aws-core-fundamentals)** · Topic 1 of 42 · Next: [Topic 2: Identity-Based vs Resource-Based Policies](02-iam-policy-types.md)
 
 ---
 
@@ -51,7 +51,7 @@ You'll see four ways of giving access, and the right one depends on **who** need
 
 **You and your colleagues** sign in through **IAM Identity Center**. It gives you one login page, and after signing in you get access that expires after some hours. You've used this if you've ever typed `aws sso login`.
 
-**Your code running on AWS**, for example in Lambda or a container, uses an **IAM role**. This is the most important idea in this topic, and Part B explains it slowly.
+**Your code running on AWS**, for example in Lambda or a container, uses an **IAM role**. This is the most important idea in this topic, and [Part B](#part-b-important-concepts-explained-one-at-a-time) explains it slowly.
 
 **Code running outside AWS**, for example a GitHub Actions pipeline, can also use a role, by proving its identity with a token from GitHub.
 
@@ -176,7 +176,7 @@ When a request arrives, IAM collects all policies that apply and decides with th
 
 The third rule is what makes company-wide safety possible. The security team can write "deny everything outside the India Regions" once. After that, no developer can go around it by giving themselves more permissions.
 
-Remember the difference between "not allowed" and "denied". If a permission is simply missing, you add it. If there's an explicit Deny somewhere, adding another Allow does nothing. You have to find the Deny, and it's often in a place you can't change yourself (Topic 2).
+Remember the difference between "not allowed" and "denied". If a permission is simply missing, you add it. If there's an explicit Deny somewhere, adding another Allow does nothing. You have to find the Deny, and it's often in a place you can't change yourself ([Topic 2: IAM policy types](02-iam-policy-types.md)).
 
 ### 8. How your Python code finds its credentials
 
@@ -447,7 +447,7 @@ In AWS, the task/pod role provides credentials.
 
 ### CI/CD (GitHub Actions)
 
-Use **OIDC federation**: GitHub issues a signed token, AWS trusts GitHub's OIDC provider, and the workflow assumes a deploy role. The trust policy restricts it to your repo and branch with conditions on `token.actions.githubusercontent.com:sub`. No AWS keys stored in GitHub secrets (details in Topic 40).
+Use **OIDC federation**: GitHub issues a signed token, AWS trusts GitHub's OIDC provider, and the workflow assumes a deploy role. The trust policy restricts it to your repo and branch with conditions on `token.actions.githubusercontent.com:sub`. No AWS keys stored in GitHub secrets (details in [Topic 40: Login, permissions and CI/CD](../level_8_production_ai_architecture/40-auth-cicd.md)).
 
 ---
 
@@ -472,7 +472,7 @@ pip install boto3
 ### 3. Console: create a least-privilege role for a Lambda function
 
 1. IAM console → **Policies** → **Create policy** → **JSON** tab.
-2. Paste the permissions policy from Part B section 4 (change the bucket name). **Next**, name it `RagLambdaPermissions`, **Create policy**.
+2. Paste the permissions policy from [Part B section 4](#4-the-two-sides-of-a-role) (change the bucket name). **Next**, name it `RagLambdaPermissions`, **Create policy**.
 3. **Roles** → **Create role** → Trusted entity: **AWS service** → Use case: **Lambda** → **Next**.
 4. Attach `RagLambdaPermissions` and the AWS managed `AWSLambdaBasicExecutionRole` (for CloudWatch Logs). **Next**.
 5. Name it `rag-lambda-role` → **Create role**.
@@ -554,7 +554,7 @@ iam-lab/
 └── requirements.txt        # boto3
 ```
 
-Keep policies as JSON files in Git so they're reviewed like code (later you'll generate them with infrastructure as code, Topic 41).
+Keep policies as JSON files in Git so they're reviewed like code (later you'll generate them with infrastructure as code, [Topic 41](../level_8_production_ai_architecture/41-iac-ha-dr.md)).
 
 ### 7. IAM permissions needed for this lab
 
@@ -749,7 +749,7 @@ A tool called **IAM Access Analyzer** helps in two ways. It shows which permissi
 2. Read the whole error message. It names the action, and often the resource and the reason, for example "no identity-based policy allows" or "explicit deny in a service control policy".
 3. Compare the action in the message with the policy, letter by letter. Streaming answers from Bedrock need `bedrock:InvokeModelWithResponseStream`, which isn't the same as `bedrock:InvokeModel`.
 4. Compare the resource. Is the Region right? Is it the bucket or the files in it?
-5. If everything looks right, look for a Deny outside your role. Topic 2 shows where.
+5. If everything looks right, look for a Deny outside your role. [Topic 2: IAM policy types](02-iam-policy-types.md) shows where.
 
 | What you notice | The most likely reason |
 |---|---|

@@ -1,6 +1,6 @@
 # 24: Dates and time zones
 
-**Topic 6:** Standard library · **Sub-topic 24 of 37** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
+**[Topic 6: Standard library](../README.md#topic-6-standard-library)** · **Sub-topic 24 of 37** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
 
 **Previous:** [23: Regular expressions](23_regular_expressions.md) · **Next:** [25: Environments, uv and logging](../level_7_professional_python/25_environments_uv_logging.md)
 

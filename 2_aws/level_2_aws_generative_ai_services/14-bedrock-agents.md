@@ -1,6 +1,6 @@
 # Topic 14: Amazon Bedrock Agents
 
-**Level 2: AWS Generative AI Services** · Topic 14 of 42 · Previous: [Topic 13: Bedrock Knowledge Bases](13-bedrock-knowledge-bases.md) · Next: [Topic 15: Bedrock Guardrails](15-bedrock-guardrails.md)
+**[Level 2: AWS Generative AI Services](../README.md#level-2-aws-generative-ai-services)** · Topic 14 of 42 · Previous: [Topic 13: Bedrock Knowledge Bases](13-bedrock-knowledge-bases.md) · Next: [Topic 15: Bedrock Guardrails](15-bedrock-guardrails.md)
 
 ---
 
@@ -22,13 +22,13 @@ An **agent** is a program in which the **model decides on the next step**. You g
 4. It looks at the result and thinks again.
 5. This repeats until it has reached the goal, or until a limit stops it.
 
-You already know the basis for this: it's the tool use from Topic 11, in a loop.
+You already know the basis for this: it's the tool use from [Topic 11: Bedrock APIs](11-bedrock-apis.md), in a loop.
 
 ### When you do and don't need an agent
 
 Agents are a big topic at the moment, so many people want to solve everything with them. That's often a mistake. An agent is slower, more expensive and less predictable than a fixed process.
 
-Ask yourself: **can I write down the steps?** If so, write a normal program or a workflow (Topic 25). Reading an invoice, checking the amount and saving it in the database are always the same three steps. No agent is needed there.
+Ask yourself: **can I write down the steps?** If so, write a normal program or a workflow ([Topic 25: Step Functions and AppConfig](../level_4_ai_application_development/25-step-functions-appconfig.md)). Reading an invoice, checking the amount and saving it in the database are always the same three steps. No agent is needed there.
 
 If the path is different each time and depends on what's found, an agent makes sense. Typical examples: customer service with several systems, finding the cause of a technical problem, or research in many sources.
 

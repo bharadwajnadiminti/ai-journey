@@ -1,6 +1,6 @@
 # 28: HTTP with httpx
 
-**Topic 7:** Professional Python · **Sub-topic 28 of 37** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
+**[Topic 7: Professional Python](../README.md#topic-7-professional-python)** · **Sub-topic 28 of 37** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
 
 **Previous:** [27: Pydantic](27_pydantic.md) · **Next:** [29: Clean code and design patterns](29_clean_code_and_design_patterns.md)
 
@@ -141,7 +141,7 @@ with httpx.Client(transport=httpx.MockTransport(streaming_server)) as stream_cli
 print()    # RAG looks things up
 ```
 
-Here, two things from Topic 5 come together: a context manager that closes the connection, and a generator that delivers line by line.
+Here, two things from [Topic 5](../README.md#topic-5-advanced-python) come together: a context manager that closes the connection, and a generator that delivers line by line.
 
 ## 6. Trying again, but with growing pauses
 

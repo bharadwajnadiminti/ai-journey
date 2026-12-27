@@ -1,6 +1,6 @@
 # 32: Threads, processes and the GIL
 
-**Topic 8:** Performance and data · **Sub-topic 32 of 37** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md)
+**[Topic 8: Performance and data](../README.md#topic-8-performance-and-data)** · **Sub-topic 32 of 37** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md)
 
 **Previous:** [31: async and await](31_async.md) · **Next:** [33: Memory and speed](33_memory_and_speed.md)
 
@@ -46,6 +46,8 @@ flowchart TD
     W -->|"waiting"| A["async or threads<br/>(sub-topics 31 and 32)"]
     W -->|"calculating"| C["better algorithm, NumPy,<br/>or processes (sub-topics 32 to 34)"]
 ```
+
+**Read more:** [33: Memory and speed](33_memory_and_speed.md) · [31: async and await](31_async.md) · [34: NumPy](34_numpy.md)
 
 ## 1. Two words first
 

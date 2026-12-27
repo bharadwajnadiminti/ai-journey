@@ -1,6 +1,6 @@
 # Topic 25: AWS Step Functions and AWS AppConfig
 
-**Level 4: AI Application Development** · Topic 25 of 42 · Previous: [Topic 24: Amazon SQS, SNS and EventBridge](24-messaging-events.md) · Next: [Topic 26: Docker and Amazon ECR](../level_5_containerisation_and_deployment/26-docker-ecr.md)
+**[Level 4: AI Application Development](../README.md#level-4-ai-application-development)** · Topic 25 of 42 · Previous: [Topic 24: Amazon SQS, SNS and EventBridge](24-messaging-events.md) · Next: [Topic 26: Docker and Amazon ECR](../level_5_containerisation_and_deployment/26-docker-ecr.md)
 
 ---
 
@@ -19,7 +19,7 @@ You could write all of this in one Lambda function. Look at what happens then:
 - A customer asks "Where is my contract?". You search through log files to find out how far it got.
 - Someone adds retry logic, then status updates, then error handling. After a few months, most of your code is about managing the steps and only a little is about the AI.
 
-You could connect the steps with queues (Topic 24). This works for two or three steps. With eight steps, some decisions and a human in the middle, nobody can see the whole process any more, because it's hidden across eight queues and eight functions.
+You could connect the steps with queues ([Topic 24: SQS, SNS and EventBridge](24-messaging-events.md)). This works for two or three steps. With eight steps, some decisions and a human in the middle, nobody can see the whole process any more, because it's hidden across eight queues and eight functions.
 
 **AWS Step Functions** manages the steps for you. You describe the process as a **workflow**: do this, then that, retry three times if it fails, go left if the risk is high, wait here until a person answers. Step Functions runs it, remembers how far each contract got, and shows it as a diagram where every step is green or red.
 
@@ -160,7 +160,7 @@ All three can manage work with several steps, so it's a fair question which one 
 
 **Step Functions** is best when the steps use many AWS services, when people outside your team need to see the process, or when there are long waits. The path is fixed in advance.
 
-**Lambda durable functions** (Topic 21) are best when your team wants to write the whole process as normal Python in one function. Progress is saved after each step, and waiting is free.
+**Lambda durable functions** ([Topic 21](21-lambda.md)) are best when your team wants to write the whole process as normal Python in one function. Progress is saved after each step, and waiting is free.
 
 **LangGraph** is best when the **model** decides what to do next, as in an agent that chooses its tools. It manages the thinking inside a task and not the surrounding business process.
 
@@ -200,7 +200,7 @@ You choose how quickly a new version spreads. Among the ready-made strategies, A
 
 You connect a CloudWatch alarm to the environment, for example "more than 3% of answers are invalid JSON". If the alarm goes off during the rollout, AppConfig returns to the previous version without waiting for anyone.
 
-There's one thing to think about. An alarm sees errors and slow answers. It can't see that answers have become slightly worse. For prompts, run your evaluation set (Topic 16) **before** the deployment, and use the alarm as a second safety net.
+There's one thing to think about. An alarm sees errors and slow answers. It can't see that answers have become slightly worse. For prompts, run your evaluation set ([Topic 16](../level_2_aws_generative_ai_services/16-model-evaluation-finetuning.md)) **before** the deployment, and use the alarm as a second safety net.
 
 ---
 
@@ -448,7 +448,7 @@ def handler(event, context):
 
 The class names matter here. When a Python Lambda function raises `InvalidModelOutput`, Step Functions sees exactly that name and compares it with `ErrorEquals` in the workflow. This is how your code and the workflow agree on what should be retried. A different error, such as a missing file, isn't retried, because trying again wouldn't help.
 
-For stronger guarantees about the format, use the structured output option of the Converse API (Topic 11).
+For stronger guarantees about the format, use the structured output option of the Converse API ([Topic 11](../level_2_aws_generative_ai_services/11-bedrock-apis.md)).
 
 ### Answering the approval from FastAPI
 
@@ -565,7 +565,7 @@ First learn how it works, then add the model.
 1. In Workflow Studio, drag the action **AWS Lambda: Invoke** in front of `CheckAmount`.
 2. Connect it to a small function that asks a model to read the amount from a sentence such as "The repair cost me 32,000 rupees" and returns `{"amount": 32000}`.
 3. Set the state's output to `{% $states.result.Payload %}`, so that the next step gets the amount.
-4. Add the `Retry` block from Part B.
+4. Add the `Retry` block from [Part B](#part-b-important-concepts-explained-one-at-a-time).
 5. Make the function fail on purpose with `raise Exception("test")`, and watch the retries in the execution's event list. Then remove the line again.
 
 ### Step 3: The same from the command line
@@ -612,7 +612,7 @@ If the CLI doesn't know the type `AWS.AppConfig.AIPrompt`, update it, or create 
 
 1. In your Lambda function, choose **Layers → Add a layer → AWS layers** and pick the AWS AppConfig extension.
 2. Give the function's role the permissions `appconfig:StartConfigurationSession` and `appconfig:GetLatestConfiguration`.
-3. Use `read_config("system-prompt")` from Part E and run the function.
+3. Use `read_config("system-prompt")` from [Part E](#part-e-integration-with-ai-engineering-technologies) and run the function.
 4. Save a second version of the prompt, for example "Answer like a formal letter", and deploy version 2. Run the function again after a minute. The answer changes, and you didn't touch the code.
 
 ### Step 6: Permissions and network
@@ -743,7 +743,7 @@ The input and output of each step are visible in the execution history to anyone
 | No timeout on the approval step | Executions that stay open for months |
 | The default path of a Choice is the risky one | Unexpected model answers are approved automatically |
 | Everything is in AppConfig | Nobody knows which settings are used. Keep only values that you really change |
-| Passwords in AppConfig | They belong in Secrets Manager (Topic 8) |
+| Passwords in AppConfig | They belong in Secrets Manager ([Topic 8](../level_1_aws_core_fundamentals/08-secrets-manager.md)) |
 | Old feature flags are never removed | The code fills up with paths nobody uses or tests |
 
 ### Cost
@@ -766,7 +766,7 @@ In a Standard workflow, you pay for each transition, including each retry. A wor
 
 **What a real AI Engineer takes away:** the model is one step in a larger process. Reliable AI products come from what surrounds that step: retries, checks, approvals, and the ability to change a prompt safely.
 
-**You have now finished Level 4.** You can build a complete serverless AI backend: API Gateway receives the request, Lambda runs the code, DynamoDB remembers, SQS and EventBridge connect the parts, Step Functions manages long processes, and AppConfig lets you change its behaviour safely.
+**You have now finished [Level 4](../README.md#level-4-ai-application-development).** You can build a complete serverless AI backend: API Gateway receives the request, Lambda runs the code, DynamoDB remembers, SQS and EventBridge connect the parts, Step Functions manages long processes, and AppConfig lets you change its behaviour safely.
 
 **Next topic:** [Topic 26: Docker and Amazon ECR](../level_5_containerisation_and_deployment/26-docker-ecr.md) (Level 5: Containerisation and Deployment)
 

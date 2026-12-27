@@ -1,6 +1,6 @@
 # Topic 8: AWS Secrets Manager
 
-**Level 1: AWS Core Fundamentals** · Topic 8 of 42 · Previous: [Topic 7: Security Groups](07-security-groups.md) · Next: [Topic 9: AWS KMS](09-aws-kms.md)
+**[Level 1: AWS Core Fundamentals](../README.md#level-1-aws-core-fundamentals)** · Topic 8 of 42 · Previous: [Topic 7: Security Groups](07-security-groups.md) · Next: [Topic 9: AWS KMS](09-aws-kms.md)
 
 ---
 
@@ -25,7 +25,7 @@ The name isn't secret. You can put it on GitHub. Without permission, nobody can 
 
 This is a good question that many beginners ask. If my program needs a password to get the password, haven't I gained nothing?
 
-The answer is the IAM role from Topic 1. Your program doesn't need a password to ask Secrets Manager. AWS already knows who it is, because it's running with its role. The role says: "This program may read exactly this one secret." So the chain ends with an identity that AWS gives, not with another password that you have to hide somewhere.
+The answer is the IAM role from [Topic 1](01-iam-fundamentals.md). Your program doesn't need a password to ask Secrets Manager. AWS already knows who it is, because it's running with its role. The role says: "This program may read exactly this one secret." So the chain ends with an identity that AWS gives, not with another password that you have to hide somewhere.
 
 ### Why it's especially important for AI applications
 
@@ -33,7 +33,7 @@ An ordinary web application often has one secret, the database password. An AI a
 
 LLM keys are a particularly popular target. Whoever has yours can use expensive models at your cost, and stolen keys are resold. Database passwords open the way to all your company's documents.
 
-There's also a danger that ordinary applications don't have. **AI applications record a lot of text.** Prompts, tool calls and intermediate results are saved so that you can find mistakes. If a secret gets into a prompt or into the state of an agent, it's suddenly in the logs, in the monitoring tool and possibly in the chat history. Part H explains how to prevent this.
+There's also a danger that ordinary applications don't have. **AI applications record a lot of text.** Prompts, tool calls and intermediate results are saved so that you can find mistakes. If a secret gets into a prompt or into the state of an agent, it's suddenly in the logs, in the monitoring tool and possibly in the chat history. [Part H](#part-h-production-notes-and-troubleshooting) explains how to prevent this.
 
 ### What it does for you
 
@@ -47,7 +47,7 @@ There's also a danger that ordinary applications don't have. **AI applications r
 
 ### When you don't need it
 
-Not everything in a configuration is secret. The model ID, the temperature and the number of search results can be read by anyone. These belong in **Parameter Store** or **AppConfig** (Topic 25). Parameter Store can also save values in encrypted form, and in its simple version it costs nothing, but it can't change passwords by itself.
+Not everything in a configuration is secret. The model ID, the temperature and the number of search results can be read by anyone. These belong in **Parameter Store** or **AppConfig** ([Topic 25](../level_4_ai_application_development/25-step-functions-appconfig.md)). Parameter Store can also save values in encrypted form, and in its simple version it costs nothing, but it can't change passwords by itself.
 
 And the best secret is the one that doesn't exist. For Bedrock, S3 or DynamoDB, you need no key, because the IAM role is enough. If someone wants to store an AWS access key in Secrets Manager, ask first why the program doesn't have a role.
 
@@ -131,7 +131,7 @@ You rarely need to use them yourself. But if a wrong value was saved, you can us
 
 There's a critical moment in rotation. The database already accepts only the new password, but some of your containers still have the old one in memory. New connections fail for a short time.
 
-One solution is the "try again" rule from section 3. An even smoother one uses **two database users**, for example `rag_app` and `rag_app_clone`. They have the same rights. At each rotation, only the password of the one that's **not in use** is changed, and then the secret points to it. The other one still works with its old password. Programs with the old value in memory can continue until they ask again.
+One solution is the "try again" rule from [section 3](#3-dont-ask-each-time-caching). An even smoother one uses **two database users**, for example `rag_app` and `rag_app_clone`. They have the same rights. At each rotation, only the password of the one that's **not in use** is changed, and then the secret points to it. The other one still works with its old password. Programs with the old value in memory can continue until they ask again.
 
 This method is called **alternating users**. It's a popular interview answer to "How do you change a password without downtime?"
 
@@ -169,7 +169,7 @@ For new databases, this is the best choice. But don't use this main user in your
 
 A secret can have its own policy, just like a bucket. With it, a role from another account can read it. For this, the secret must be encrypted with your own KMS key, because the standard key of AWS can't be shared with other accounts.
 
-If your program runs in a private subnet without internet access, it needs an endpoint for Secrets Manager (Topic 6). Otherwise, it hangs at the very first step, when starting.
+If your program runs in a private subnet without internet access, it needs an endpoint for Secrets Manager ([Topic 6: Amazon VPC](06-amazon-vpc.md)). Otherwise, it hangs at the very first step, when starting.
 
 ### 11. Deleting, with a safety net
 
@@ -429,7 +429,7 @@ aws secretsmanager describe-secret --secret-id dev/rag-lab/llm-key --profile lea
 
 ### 4. Python/boto3
 
-Use the `get_secret` cache from Part E with `dev/rag-lab/llm-key`.
+Use the `get_secret` cache from [Part E](#part-e-integration-with-ai-engineering-technologies) with `dev/rag-lab/llm-key`.
 
 ### 5. Project structure
 

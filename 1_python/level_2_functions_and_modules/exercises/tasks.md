@@ -6,17 +6,17 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | Token helpers | 06 | [`ex1.py`](ex1.py) | solved and reviewed |
-| Exercise 2 | Model router as a function | 06 | [`ex2.py`](ex2.py) | solved and reviewed |
-| Exercise 3 | Prompt builder function | 06 | [`ex3.py`](ex3.py) | solved and reviewed |
-| Exercise 4 | Your own module | 08 | [`llm_utils.py`](llm_utils.py), [`ex4_main.py`](ex4_main.py) | solved and reviewed |
-| Bonus | Eval harness as functions | 06, 07 | [`bonus.py`](bonus.py) | solved and reviewed |
+| Exercise 1 | Token helpers | [06](../06_functions_and_arguments.md) | [`ex1.py`](ex1.py) | solved and reviewed |
+| Exercise 2 | Model router as a function | [06](../06_functions_and_arguments.md) | [`ex2.py`](ex2.py) | solved and reviewed |
+| Exercise 3 | Prompt builder function | [06](../06_functions_and_arguments.md) | [`ex3.py`](ex3.py) | solved and reviewed |
+| Exercise 4 | Your own module | [08](../08_modules_and_packages.md) | [`llm_utils.py`](llm_utils.py), [`ex4_main.py`](ex4_main.py) | solved and reviewed |
+| Bonus | Eval harness as functions | [06](../06_functions_and_arguments.md), [07](../07_scope_and_lambda.md) | [`bonus.py`](bonus.py) | solved and reviewed |
 
 ---
 
 ## Exercise 1: Token helpers
 
-**File:** [`ex1.py`](ex1.py) · **Sub-topics:** 06
+**File:** [`ex1.py`](ex1.py) · **Sub-topics:** [06](../06_functions_and_arguments.md)
 
 Write two small functions that estimate tokens and calculate costs, with docstrings.
 
@@ -62,9 +62,9 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 2: Model router as a function
 
-**File:** [`ex2.py`](ex2.py) · **Sub-topics:** 06
+**File:** [`ex2.py`](ex2.py) · **Sub-topics:** [06](../06_functions_and_arguments.md)
 
-Turn the model router from sub-topic 04 into a function that returns the model name.
+Turn the model router from sub-topic [04: Conditions and loops](../../level_1_fundamentals/04_conditions_and_loops.md) into a function that returns the model name.
 
 **The full task**
 
@@ -78,6 +78,8 @@ that RETURNS the model name, using the same rules as exercise 5 of Topic 1:
 
 Then run it on all these cases with ONE for loop (no copy-pasting!):
 ```
+
+**Read more:** [Exercise 5 of Topic 1](../../level_1_fundamentals/exercises/tasks.md#exercise-5-model-router)
 
 **Expected result**
 
@@ -95,7 +97,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 3: Prompt builder function
 
-**File:** [`ex3.py`](ex3.py) · **Sub-topics:** 06
+**File:** [`ex3.py`](ex3.py) · **Sub-topics:** [06](../06_functions_and_arguments.md)
 
 Write a function that builds a prompt from its parts, with defaults, and refuses bad input.
 
@@ -151,7 +153,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 4: Your own module
 
-**File:** [`llm_utils.py`](llm_utils.py), [`ex4_main.py`](ex4_main.py) · **Sub-topics:** 08
+**File:** [`llm_utils.py`](llm_utils.py), [`ex4_main.py`](ex4_main.py) · **Sub-topics:** [08](../08_modules_and_packages.md)
 
 Put two functions into their own module and use them from a second file. Look at when the self-test at the bottom of the module runs.
 
@@ -175,6 +177,8 @@ self-test (for example, check calculate_cost(3_500, 800, 0.15, 0.60) is about
 
 Then do part 2 in ex4_main.py.
 ```
+
+**Read more:** [Exercise 2 of Topic 1](../../level_1_fundamentals/exercises/tasks.md#exercise-2-token-cost-calculator)
 
 **`ex4_main.py`**
 
@@ -206,9 +210,9 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Bonus: Eval harness as functions
 
-**File:** [`bonus.py`](bonus.py) · **Sub-topics:** 06, 07
+**File:** [`bonus.py`](bonus.py) · **Sub-topics:** [06](../06_functions_and_arguments.md), [07](../07_scope_and_lambda.md)
 
-Turn the eval harness from sub-topic 05 into two functions that can be used for any dataset.
+Turn the eval harness from sub-topic [05: Dicts, tuples and sets](../../level_1_fundamentals/05_dicts_tuples_sets.md) into two functions that can be used for any dataset.
 
 **The full task**
 

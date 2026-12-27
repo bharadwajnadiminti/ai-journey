@@ -1,6 +1,6 @@
 # Topic 5: Amazon EC2
 
-**Level 1: AWS Core Fundamentals** · Topic 5 of 42 · Previous: [Topic 4: Amazon S3](04-amazon-s3.md) · Next: [Topic 6: Amazon VPC](06-amazon-vpc.md)
+**[Level 1: AWS Core Fundamentals](../README.md#level-1-aws-core-fundamentals)** · Topic 5 of 42 · Previous: [Topic 4: Amazon S3](04-amazon-s3.md) · Next: [Topic 6: Amazon VPC](06-amazon-vpc.md)
 
 ---
 
@@ -44,10 +44,10 @@ With Lambda, you do none of that. So the honest advice is: use EC2 when you need
 
 | Your task | Usually the better choice |
 |---|---|
-| A short Python function that reacts to an event | Lambda (Topic 21) |
-| A FastAPI application in a container | ECS with Fargate (Topic 27) |
-| Calling an LLM that Bedrock offers | Bedrock (Topic 10) |
-| Training or serving a model without managing servers | SageMaker AI (Topic 30) |
+| A short Python function that reacts to an event | Lambda ([Topic 21](../level_4_ai_application_development/21-lambda.md)) |
+| A FastAPI application in a container | ECS with Fargate ([Topic 27](../level_5_containerisation_and_deployment/27-ecs-fargate.md)) |
+| Calling an LLM that Bedrock offers | Bedrock ([Topic 10](../level_2_aws_generative_ai_services/10-bedrock-architecture.md)) |
+| Training or serving a model without managing servers | SageMaker AI ([Topic 30](../level_6_aws_machine_learning_services/30-sagemaker-overview.md)) |
 | Your own model on a GPU with full control over the software | **EC2** |
 
 ---
@@ -147,7 +147,7 @@ The same machine can have very different prices, depending on what you agree to.
 
 ### 9. Giving the server permissions
 
-Your program on the server should read files from S3. You already know from Topic 1 that you don't put an access key there. You give the instance an IAM role. For EC2, it's wrapped in an **instance profile**.
+Your program on the server should read files from S3. You already know from [Topic 1: IAM](01-iam-fundamentals.md) that you don't put an access key there. You give the instance an IAM role. For EC2, it's wrapped in an **instance profile**.
 
 Where does the program get the credentials? Every instance can ask a special address, `169.254.169.254`. It's available only from inside the instance and answers with information about it, including the temporary credentials of the role. This service is called **IMDS**, and boto3 uses it by itself.
 
@@ -354,7 +354,7 @@ Code on the instance uses `boto3.client("s3")` with no keys: the instance profil
 
 ### Docker on EC2
 
-Run containers directly (`docker run --gpus all ...` with the NVIDIA container toolkit on GPU AMIs), or let ECS/EKS schedule containers onto EC2 instances (Topics 27-28).
+Run containers directly (`docker run --gpus all ...` with the NVIDIA container toolkit on GPU AMIs), or let ECS/EKS schedule containers onto EC2 instances ([Topic 27: ECS and Fargate](../level_5_containerisation_and_deployment/27-ecs-fargate.md) and [Topic 28: EKS](../level_5_containerisation_and_deployment/28-eks.md)).
 
 ---
 
@@ -445,7 +445,7 @@ For you: `ec2:RunInstances`, `ec2:Describe*`, `ec2:StopInstances`, `ec2:Terminat
 
 ### 8. Network setup
 
-Default VPC public subnet for this lab. Production: private subnets + SSM VPC interface endpoints (`ssm`, `ssmmessages`, `ec2messages`) or NAT (Topic 6).
+Default VPC public subnet for this lab. Production: private subnets + SSM VPC interface endpoints (`ssm`, `ssmmessages`, `ec2messages`) or NAT ([Topic 6: Amazon VPC](06-amazon-vpc.md)).
 
 ### 9. Security best practices
 
@@ -572,7 +572,7 @@ They should be queued or rejected gracefully: apply backpressure (429 with retry
 
 **Treat servers as replaceable.** Don't log in to a server to repair something by hand. Nobody will know what you did, and the next new server won't have the change. Change the AMI or the template, and replace the server.
 
-**Place servers in private subnets** (Topic 6) with a load balancer in front.
+**Place servers in private subnets** ([Topic 6: Amazon VPC](06-amazon-vpc.md)) with a load balancer in front.
 
 **Encrypt all disks.** There's one setting for this for the whole account in each Region.
 

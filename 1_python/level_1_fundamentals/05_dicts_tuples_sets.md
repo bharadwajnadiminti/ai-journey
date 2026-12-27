@@ -1,6 +1,6 @@
 # 05: Dicts, tuples and sets
 
-**Topic 1:** Fundamentals · **Sub-topic 5 of 37** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 5 of 37** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
 
 **Previous:** [04: Conditions and loops](04_conditions_and_loops.md) · **Next:** [06: Functions and arguments](../level_2_functions_and_modules/06_functions_and_arguments.md)
 

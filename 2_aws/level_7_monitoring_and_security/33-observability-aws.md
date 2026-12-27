@@ -1,6 +1,6 @@
 # Topic 33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray
 
-**Level 7: Monitoring and Security** · Topic 33 of 42 · Previous: [Topic 32: Model Monitoring and SageMaker Pipelines](../level_6_aws_machine_learning_services/32-sagemaker-operations.md) · Next: [Topic 34: IAM Security Best Practices, KMS Encryption and AWS WAF](34-security-hardening.md)
+**[Level 7: Monitoring and Security](../README.md#level-7-monitoring-and-security)** · Topic 33 of 42 · Previous: [Topic 32: Model Monitoring and SageMaker Pipelines](../level_6_aws_machine_learning_services/32-sagemaker-operations.md) · Next: [Topic 34: IAM Security Best Practices, KMS Encryption and AWS WAF](34-security-hardening.md)
 
 ---
 
@@ -32,7 +32,7 @@ Now look at the message from your colleague again. CloudWatch tells you that ans
 
 A normal web application either works or shows an error. An AI application has a third state: it works, but slowly, expensively or badly. A model can answer with status 200 and still need 20 seconds. A changed prompt can double your costs without a single error. You only see such things if you measure them.
 
-This topic covers the basics that every application needs. Topic 35 builds on it and looks at what is special about LLMs: prompts, answers, tokens and quality.
+This topic covers the basics that every application needs. [Topic 35: LLM observability](35-llm-observability.md) builds on it and looks at what is special about LLMs: prompts, answers, tokens and quality.
 
 ---
 
@@ -42,7 +42,7 @@ This topic covers the basics that every application needs. Topic 35 builds on it
 
 A **log** is a line of text that your program writes when something happens. "Question received." "Search finished, 5 results." "Model call failed."
 
-In a container or a Lambda function, you don't write logs into a file. The container can disappear at any time, and the file would disappear with it. Instead, you simply print to the normal output. AWS picks up everything that's printed there and sends it to CloudWatch Logs. For Lambda, this happens automatically. For ECS, you switch it on in the task definition with the `awslogs` driver, as in Topic 27.
+In a container or a Lambda function, you don't write logs into a file. The container can disappear at any time, and the file would disappear with it. Instead, you simply print to the normal output. AWS picks up everything that's printed there and sends it to CloudWatch Logs. For Lambda, this happens automatically. For ECS, you switch it on in the task definition with the `awslogs` driver, as in [Topic 27: ECS and Fargate](../level_5_containerisation_and_deployment/27-ecs-fargate.md).
 
 In CloudWatch, the lines are sorted into two levels. A **log group** belongs to an application, for example `/ecs/handbook-api`. Inside it are **log streams**, usually one for each container. When you search, you almost always search the whole group, because you don't know which container handled the request.
 
@@ -164,7 +164,7 @@ It distinguishes between two kinds:
 
 If you want to keep events for longer than 90 days, you create a **trail**. It writes everything into an S3 bucket. The first copy of the management events is free. You only pay for the storage.
 
-For Bedrock, it's good to know that `Converse` and `InvokeModel` calls appear as management events. So without any setup, you can see **which role** called **which model** and when. What you **don't** see is the text of the question or the answer. There's a separate function for this, model invocation logging, which is covered in Topic 35. Calls to agents and Knowledge Bases, on the other hand, are data events that you first have to switch on.
+For Bedrock, it's good to know that `Converse` and `InvokeModel` calls appear as management events. So without any setup, you can see **which role** called **which model** and when. What you **don't** see is the text of the question or the answer. There's a separate function for this, model invocation logging, which is covered in [Topic 35: LLM observability](35-llm-observability.md). Calls to agents and Knowledge Bases, on the other hand, are data events that you first have to switch on.
 
 One more change: **CloudTrail Lake**, the built-in database for searching events, has been closed to new customers since 31 May 2026. AWS recommends CloudWatch instead. The normal CloudTrail with event history and trails isn't affected.
 
@@ -263,7 +263,7 @@ flowchart TD
 
 **Decision 2: What triggers an alarm?** Only things that users notice. High processor load isn't an alarm, because it doesn't tell you whether anybody is suffering. A slow answer is an alarm. The team chose three: more than 5 percent errors, p95 over 15 seconds, and no questions at all during office hours. The last one is easy to forget. If the login page is broken, no errors arrive. There's just silence.
 
-**Decision 3: What is written into the logs?** Request ID, duration, tokens, number of passages found and the reason the model stopped. The question itself is **not** written into the normal log, because contract questions contain names and policy numbers. Only its length is recorded. If you do need the texts, they go to a separate place with strict access rights. Topic 35 shows how.
+**Decision 3: What is written into the logs?** Request ID, duration, tokens, number of passages found and the reason the model stopped. The question itself is **not** written into the normal log, because contract questions contain names and policy numbers. Only its length is recorded. If you do need the texts, they go to a separate place with strict access rights. [Topic 35: LLM observability](35-llm-observability.md) shows how.
 
 **Decision 4: How long do we keep things?** Application logs for 30 days, because problems are normally investigated within days. CloudTrail events for 7 years, because this company's auditors require it. These are written to a bucket in a **separate AWS account** in which nobody from the project team can delete anything.
 
@@ -512,7 +512,7 @@ An **attribute** is a label on a span. Later, you can search for "all requests i
 
 ### LangChain and LangGraph
 
-Both work with OpenTelemetry as well. In a LangGraph application, each node is a natural span: "plan", "search", "answer". This is especially helpful for agents, because you can see which steps an agent took and how often it went in circles. Topic 35 shows this in detail.
+Both work with OpenTelemetry as well. In a LangGraph application, each node is a natural span: "plan", "search", "answer". This is especially helpful for agents, because you can see which steps an agent took and how often it went in circles. [Topic 35: LLM observability](35-llm-observability.md) shows this in detail.
 
 ### Lambda
 
@@ -537,7 +537,7 @@ aws logs put-retention-policy \
 
 ### Step 2: Permissions for the application
 
-Your container has two roles, as you know from Topic 27. The **execution role** starts the container and writes the logs. The **task role** belongs to your code. For traces, the task role needs one more permission. AWS has a ready-made policy for this:
+Your container has two roles, as you know from [Topic 27: ECS and Fargate](../level_5_containerisation_and_deployment/27-ecs-fargate.md). The **execution role** starts the container and writes the logs. The **task role** belongs to your code. For traces, the task role needs one more permission. AWS has a ready-made policy for this:
 
 ```bash
 aws iam attach-role-policy \
@@ -683,7 +683,7 @@ This works in every account without preparation. New events don't appear immedia
 
 ### Step 8: Network setup
 
-If your containers run in private subnets without internet access, they also need a way to the monitoring services. Without it, the application works but reports nothing, which is a nasty surprise. Create interface VPC endpoints for `logs`, `monitoring` and `xray`, as you did for other services in Topic 6. Each endpoint costs a small amount per hour and availability zone.
+If your containers run in private subnets without internet access, they also need a way to the monitoring services. Without it, the application works but reports nothing, which is a nasty surprise. Create interface VPC endpoints for `logs`, `monitoring` and `xray`, as you did for other services in [Topic 6: Amazon VPC](../level_1_aws_core_fundamentals/06-amazon-vpc.md). Each endpoint costs a small amount per hour and availability zone.
 
 ### Step 9: Errors you will see and what they mean
 

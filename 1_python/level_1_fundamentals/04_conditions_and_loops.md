@@ -1,6 +1,6 @@
 # 04: Conditions and loops
 
-**Topic 1:** Fundamentals · **Sub-topic 4 of 37** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 4 of 37** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
 
 **Previous:** [03: Lists and copies](03_lists_and_copies.md) · **Next:** [05: Dicts, tuples and sets](05_dicts_tuples_sets.md)
 
@@ -231,7 +231,9 @@ for start in range(0, len(texts), 10):
 # sending 3 texts
 ```
 
-`start` takes the values 0, 10 and 20. The last slice goes beyond the end, and as you know from sub-topic 02, a slice doesn't mind that.
+**Read more:** [09: Comprehensions](../level_3_data_and_errors/09_comprehensions.md)
+
+`start` takes the values 0, 10 and 20. The last slice goes beyond the end, and as you know from sub-topic [02: Numbers and strings](02_numbers_and_strings.md), a slice doesn't mind that.
 
 ## 9. Three patterns that you'll write again and again
 

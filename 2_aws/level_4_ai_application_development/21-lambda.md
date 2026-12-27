@@ -1,6 +1,6 @@
 # Topic 21: AWS Lambda
 
-**Level 4: AI Application Development** · Topic 21 of 42 · Previous: [Topic 20: Production RAG](../level_3_vector_databases_and_rag/20-production-rag.md) · Next: [Topic 22: Amazon API Gateway](22-api-gateway.md)
+**[Level 4: AI Application Development](../README.md#level-4-ai-application-development)** · Topic 21 of 42 · Previous: [Topic 20: Production RAG](../level_3_vector_databases_and_rag/20-production-rag.md) · Next: [Topic 22: Amazon API Gateway](22-api-gateway.md)
 
 ---
 
@@ -8,17 +8,17 @@
 
 ### What Lambda is, explained from scratch
 
-When you write a Python script on your laptop, you run it yourself: you open a terminal, type `python app.py`, and it runs until it finishes. If you want that script to run on a server so other people or other systems can use it, normally you would need a machine that is always switched on: an EC2 instance (Topic 5). You would install Python on it, copy your code, keep it patched, watch its CPU, and pay for it every hour, even at 3 AM when nobody is using it.
+When you write a Python script on your laptop, you run it yourself: you open a terminal, type `python app.py`, and it runs until it finishes. If you want that script to run on a server so other people or other systems can use it, normally you would need a machine that is always switched on: an EC2 instance ([Topic 5](../level_1_aws_core_fundamentals/05-amazon-ec2.md)). You would install Python on it, copy your code, keep it patched, watch its CPU, and pay for it every hour, even at 3 AM when nobody is using it.
 
 AWS Lambda removes all of that. You give AWS only your function (for example, a Python function called `handler`) and tell it **when** to run. AWS keeps your code stored, and the moment something happens that you care about, it starts a small, isolated environment, runs your function, and then stops. You pay only for the milliseconds your code actually ran and for the number of times it ran. If nothing happens all night, you pay nothing for the night.
 
 That "something happens" is called an **event**. An event is just a piece of JSON that describes what happened. Some real examples you will meet as an AI Engineer:
 
 - A user uploads a PDF to an S3 bucket. S3 sends an event that says "bucket `contracts-in`, file `acme-msa.pdf` was created". Lambda runs your code, which reads the PDF, splits it into chunks, creates embeddings with Bedrock Titan and stores them in your vector database.
-- A frontend sends an HTTP request `POST /ask` with a question. API Gateway (Topic 22) turns that request into an event and Lambda runs your RAG code to answer it.
-- A message lands in an SQS queue (Topic 24) saying "re-embed document 4512". Lambda picks it up and processes it.
+- A frontend sends an HTTP request `POST /ask` with a question. API Gateway ([Topic 22](22-api-gateway.md)) turns that request into an event and Lambda runs your RAG code to answer it.
+- A message lands in an SQS queue ([Topic 24](24-messaging-events.md)) saying "re-embed document 4512". Lambda picks it up and processes it.
 - A schedule fires every night at 1 AM. Lambda runs your evaluation script against your RAG system and writes the scores to S3.
-- An AI agent decides to call the tool `get_order_status`. That tool is a Lambda function behind AgentCore Gateway (Topic 14), and it runs only when the agent calls it.
+- An AI agent decides to call the tool `get_order_status`. That tool is a Lambda function behind AgentCore Gateway ([Topic 14](../level_2_aws_generative_ai_services/14-bedrock-agents.md)), and it runs only when the agent calls it.
 
 So the simplest definition is: **Lambda runs your code in response to events, scales automatically, and charges only while your code is running.**
 
@@ -32,7 +32,7 @@ In a typical AI team on AWS, you will write Lambda functions for:
 - **Embedding workers**: read batches of chunks, call Titan Embeddings, write vectors to OpenSearch or pgvector.
 - **Small APIs**: a lightweight `/ask` endpoint for an internal tool, or a webhook for a Slack bot.
 - **Agent tools**: each tool an agent can call (look up a customer, create a ticket) is usually one small Lambda function with tightly limited permissions.
-- **Workflow steps**: Step Functions (Topic 25) calls Lambda functions for each step of a longer pipeline.
+- **Workflow steps**: Step Functions ([Topic 25](25-step-functions-appconfig.md)) calls Lambda functions for each step of a longer pipeline.
 - **Scheduled jobs**: nightly re-indexing, evaluation runs, cost reports, cleaning up old data.
 
 ### What problem it solves for you
@@ -45,7 +45,7 @@ Lambda also comes pre-connected to most AWS services. You don't write code that 
 
 Lambda has limits you must design around. A single invocation can run for at most **30 minutes**. This limit was 15 minutes for many years, so older tutorials and interview answers still say 15. A function can have at most 10,240 MB of memory, and CPU power grows with the memory you choose. A normal (buffered) request or response can be at most 6 MB. Standard Lambda has no GPUs, so you don't run your own large models inside it; you call Bedrock or a SageMaker endpoint from it.
 
-There is also an important cost detail for AI work. When your function calls an LLM and waits 20 seconds for the answer, you are billed for those 20 seconds of memory even though your code is just waiting. For a few thousand requests that is nothing. For millions of chat requests a day, a container service like ECS Fargate (Topic 27) may be cheaper and simpler.
+There is also an important cost detail for AI work. When your function calls an LLM and waits 20 seconds for the answer, you are billed for those 20 seconds of memory even though your code is just waiting. For a few thousand requests that is nothing. For millions of chat requests a day, a container service like ECS Fargate ([Topic 27](../level_5_containerisation_and_deployment/27-ecs-fargate.md)) may be cheaper and simpler.
 
 A practical rule many AI teams follow:
 
@@ -62,7 +62,7 @@ AWS has added several capabilities recently, and the official docs now describe 
 
 - **Durable functions** (launched December 2025): you write a multi-step workflow as normal Python code using "steps" and "waits". Lambda saves progress after each step, can pause for up to a year without charging for compute while it waits (for example, waiting for a human to approve an AI-generated refund), and resumes after failures. It supports Python 3.13/3.14 and Node.js 22/24, and Region coverage is expanding.
 - **Lambda Managed Instances**: Lambda functions that run on EC2 capacity in your account, which AWS manages for you. One environment can handle many requests at once, asynchronous and queue-driven invocations can run up to 90 minutes, and GPU-backed functions are possible. You pay EC2-style prices and can use Savings Plans.
-- **Response streaming**: a function can send its response in pieces as it is produced (up to 200 MB). This is how you show LLM tokens to a user as they are generated. Natively it is supported on the Node.js runtimes; for Python you use the Lambda Web Adapter or a custom runtime (explained in Part E).
+- **Response streaming**: a function can send its response in pieces as it is produced (up to 200 MB). This is how you show LLM tokens to a user as they are generated. Natively it is supported on the Node.js runtimes; for Python you use the Lambda Web Adapter or a custom runtime (explained in [Part E](#part-e-integration-with-ai-engineering-technologies)).
 - **Web Functions and MicroVMs**: newer Lambda variants. Web Functions run web apps and API backends as serverless HTTP servers. The classic event-driven model this topic teaches is now called **Event Functions** in the documentation. You don't need the new variants to start, but you should recognise the names.
 
 ---
@@ -123,7 +123,7 @@ For AI work, unlimited scaling is often a problem rather than a benefit. Bedrock
 
 AWS services deliver events **at least once**. In rare cases your function receives the same event twice, and retries after failures definitely re-run your code. If your function inserts a row or charges a customer every time it runs, a duplicate run causes duplicate rows or double charges.
 
-Code is **idempotent** when running it twice with the same input has the same effect as running it once. In an ingestion pipeline you achieve this by giving every chunk a fixed ID like `doc-4512#chunk-7` and using "upsert" (insert or replace) in your vector store. Running the function again simply overwrites the same chunks. For actions like sending emails, you store a record of "already processed event X" (for example in DynamoDB) and skip duplicates. The Powertools library (Part E) has a ready-made idempotency helper.
+Code is **idempotent** when running it twice with the same input has the same effect as running it once. In an ingestion pipeline you achieve this by giving every chunk a fixed ID like `doc-4512#chunk-7` and using "upsert" (insert or replace) in your vector store. Running the function again simply overwrites the same chunks. For actions like sending emails, you store a record of "already processed event X" (for example in DynamoDB) and skip duplicates. The Powertools library ([Part E](#part-e-integration-with-ai-engineering-technologies)) has a ready-made idempotency helper.
 
 For SQS batches there's one more detail. If your function processes 5 messages and only message 3 fails, by default Lambda treats the whole batch as failed. All 5 messages return to the queue, so 4 successful messages run again. You avoid this with **partial batch responses**: your function returns the IDs of only the failed messages, and only those are retried. After a message fails several times (you choose how many), SQS moves it to a **dead-letter queue (DLQ)**. That way it stops blocking the pipeline and someone can investigate it.
 
@@ -144,11 +144,11 @@ These are the numbers that shape real designs:
 
 ### 7. Permissions: the execution role and the resource policy
 
-Every Lambda function runs with an **execution role**, an IAM role (Topic 1) that defines what the code is allowed to do. If your function reads from S3 and calls Bedrock, the role must allow `s3:GetObject` on that bucket and `bedrock:InvokeModel` on that specific model. If something is missing, your code gets `AccessDeniedException`. The role should allow only what this one function needs. An agent tool that looks up orders should be able to read the orders table and nothing else. Then, even if the agent is tricked by a prompt injection, the damage is limited.
+Every Lambda function runs with an **execution role**, an IAM role ([Topic 1](../level_1_aws_core_fundamentals/01-iam-fundamentals.md)) that defines what the code is allowed to do. If your function reads from S3 and calls Bedrock, the role must allow `s3:GetObject` on that bucket and `bedrock:InvokeModel` on that specific model. If something is missing, your code gets `AccessDeniedException`. The role should allow only what this one function needs. An agent tool that looks up orders should be able to read the orders table and nothing else. Then, even if the agent is tricked by a prompt injection, the damage is limited.
 
 There is a second, separate permission: **who is allowed to invoke the function**. That is controlled by the function's resource-based policy. When you add an S3 or API Gateway trigger in the console, AWS adds the right statement for you. When you build with infrastructure as code, you declare it yourself.
 
-Secrets such as database passwords or third-party API keys should never be written into code or plain environment variables. Store them in Secrets Manager (Topic 8) and read them at init time, ideally with caching so you don't call Secrets Manager on every invocation.
+Secrets such as database passwords or third-party API keys should never be written into code or plain environment variables. Store them in Secrets Manager ([Topic 8](../level_1_aws_core_fundamentals/08-secrets-manager.md)) and read them at init time, ideally with caching so you don't call Secrets Manager on every invocation.
 
 ### 8. Networking: when your function needs a VPC
 
@@ -170,7 +170,7 @@ Here is how this plays out in an AI pipeline. Embedding 10,000 chunks with a 512
 
 ### 10. Lambda compared with the other places you can run code
 
-| | Lambda | ECS Fargate (Topic 27) | EC2 (Topic 5) |
+| | Lambda | ECS Fargate ([Topic 27](../level_5_containerisation_and_deployment/27-ecs-fargate.md)) | EC2 ([Topic 5](../level_1_aws_core_fundamentals/05-amazon-ec2.md)) |
 |---|---|---|---|
 | What you deploy | A function | A container | A whole server |
 | Scaling | Automatic, per event | You configure service autoscaling | You configure Auto Scaling groups |
@@ -340,12 +340,14 @@ def handler(event, context):
     return {"batchItemFailures": failed}
 ```
 
+**Read more:** [Topic 12: Embeddings](../level_2_aws_generative_ai_services/12-bedrock-embeddings.md) · [Topic 17: OpenSearch](../level_3_vector_databases_and_rag/17-opensearch-vector-engine.md) · [Topic 18: Aurora and pgvector](../level_3_vector_databases_and_rag/18-aurora-pgvector.md)
+
 ### Streaming LLM answers to users
 
 Users expect chatbot answers to appear word by word. Lambda can stream a response of up to 200 MB through a **function URL**, or through the **API Gateway proxy integration** with streaming turned on. The Lambda documentation states that native streaming is supported on the Node.js runtimes. For Python, you have two practical routes:
 
 1. Run a FastAPI app inside Lambda using the **Lambda Web Adapter** (an AWS-maintained extension that forwards HTTP requests to a normal web server inside your function), and configure the function URL in `RESPONSE_STREAM` mode.
-2. Run the chat API on ECS Fargate instead (Topic 27), which is often simpler for long, steady streaming traffic.
+2. Run the chat API on ECS Fargate instead ([Topic 27](../level_5_containerisation_and_deployment/27-ecs-fargate.md)), which is often simpler for long, steady streaming traffic.
 
 Remember that a streamed response keeps running, and billing, even if the user closes the browser tab, so keep timeouts reasonable.
 
@@ -397,7 +399,7 @@ def handler(event, context):
 
 ### LangChain, LangGraph and agents
 
-You can use LangChain inside Lambda for short chains, for example a function that retrieves from a Knowledge Base and calls `ChatBedrockConverse`. Keep dependencies small (`langchain-core` and `langchain-aws` rather than the full `langchain` package) or package the function as a container image. Long-running agents with many steps belong in AgentCore Runtime (Topic 14) or on ECS, not in a single Lambda invocation.
+You can use LangChain inside Lambda for short chains, for example a function that retrieves from a Knowledge Base and calls `ChatBedrockConverse`. Keep dependencies small (`langchain-core` and `langchain-aws` rather than the full `langchain` package) or package the function as a container image. Long-running agents with many steps belong in AgentCore Runtime ([Topic 14](../level_2_aws_generative_ai_services/14-bedrock-agents.md)) or on ECS, not in a single Lambda invocation.
 
 Lambda's most common role in agent systems is as a **tool**. Each tool the agent can call (look up an order, create a ticket, check a policy) is a small function with a tight role. AgentCore Gateway exposes those functions to the agent as MCP tools.
 
@@ -413,7 +415,7 @@ COPY app.py ${LAMBDA_TASK_ROOT}
 CMD ["app.handler"]
 ```
 
-You push this image to Amazon ECR (Topic 26) and create the function from it.
+You push this image to Amazon ECR ([Topic 26](../level_5_containerisation_and_deployment/26-docker-ecr.md)) and create the function from it.
 
 ---
 
@@ -423,13 +425,13 @@ You push this image to Amazon ECR (Topic 26) and create the function from it.
 
 ### Step 1: Prerequisites
 
-You need the SSO profile `learn` from Level 1, an S3 bucket (Topic 4) and access to Titan Text Embeddings V2 in your Region.
+You need the SSO profile `learn` from [Level 1](../README.md#level-1-aws-core-fundamentals), an S3 bucket ([Topic 4](../level_1_aws_core_fundamentals/04-amazon-s3.md)) and access to Titan Text Embeddings V2 in your Region.
 
 ### Step 2: Create the function in the console
 
 1. Open **Lambda → Create function → Author from scratch**.
 2. Name it `rag-ingest-lab`, choose runtime **Python 3.13** and architecture **arm64**. Let the console create a new execution role.
-3. Paste the worker code from Part E into `lambda_function.py` and set the handler to `lambda_function.handler`. Click **Deploy**.
+3. Paste the worker code from [Part E](#part-e-integration-with-ai-engineering-technologies) into `lambda_function.py` and set the handler to `lambda_function.handler`. Click **Deploy**.
 4. Under **Configuration → General configuration**, set memory to 512 MB and timeout to 60 seconds. The default timeout is only 3 seconds, which is too short for any Bedrock call.
 5. Under **Configuration → Environment variables**, add `EMBED_MODEL_ID = amazon.titan-embed-text-v2:0`.
 6. Under **Configuration → Permissions**, open the role. Attach the AWS managed policy `AWSLambdaSQSQueueExecutionRole`, which lets Lambda read and delete messages from your queue. Then add an inline policy allowing `s3:GetObject` on `arn:aws:s3:::<your-bucket>/uploads/*` and `bedrock:InvokeModel` on `arn:aws:bedrock:ap-south-1::foundation-model/amazon.titan-embed-text-v2:0`.

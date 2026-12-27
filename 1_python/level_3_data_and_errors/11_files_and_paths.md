@@ -1,6 +1,6 @@
 # 11: Files and paths
 
-**Topic 3:** Data and errors · **Sub-topic 11 of 37** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Data and errors](../README.md#topic-3-data-and-errors)** · **Sub-topic 11 of 37** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
 **Previous:** [10: Exceptions](10_exceptions.md) · **Next:** [12: JSON and JSONL](12_json_and_jsonl.md)
 

@@ -1,6 +1,6 @@
 # Topic 26: Docker and Amazon ECR
 
-**Level 5: Containerisation and Deployment** · Topic 26 of 42 · Previous: [Topic 25: AWS Step Functions and AWS AppConfig](../level_4_ai_application_development/25-step-functions-appconfig.md) · Next: [Topic 27: Amazon ECS and AWS Fargate](27-ecs-fargate.md)
+**[Level 5: Containerisation and Deployment](../README.md#level-5-containerisation-and-deployment)** · Topic 26 of 42 · Previous: [Topic 25: AWS Step Functions and AWS AppConfig](../level_4_ai_application_development/25-step-functions-appconfig.md) · Next: [Topic 27: Amazon ECS and AWS Fargate](27-ecs-fargate.md)
 
 ---
 
@@ -20,7 +20,7 @@ This pair of words confuses many beginners, so compare it with Python. An image 
 
 ### How a container differs from a virtual machine
 
-An EC2 instance (Topic 5) is a complete virtual computer with its own operating system. It takes a minute or more to start, and its disk is many gigabytes. A container uses the Linux kernel of the machine it runs on and brings only its own files. That's why it starts in seconds and why many containers can share one machine.
+An EC2 instance ([Topic 5](../level_1_aws_core_fundamentals/05-amazon-ec2.md)) is a complete virtual computer with its own operating system. It takes a minute or more to start, and its disk is many gigabytes. A container uses the Linux kernel of the machine it runs on and brings only its own files. That's why it starts in seconds and why many containers can share one machine.
 
 ### What Amazon ECR is
 
@@ -34,12 +34,12 @@ AI applications have more complicated dependencies than most other software. A t
 
 You'll build containers for:
 
-- The chat or RAG API, running on ECS (Topic 27)
-- Workers that read a queue and process documents (Topic 24)
-- Lambda functions with packages above 250 MB (Topic 21)
-- Agents on AgentCore Runtime (Topic 14)
-- Training and inference containers for SageMaker (Topic 31)
-- Your own open-source model with a server such as vLLM, on GPUs (Topic 28)
+- The chat or RAG API, running on ECS ([Topic 27](27-ecs-fargate.md))
+- Workers that read a queue and process documents ([Topic 24: SQS, SNS and EventBridge](../level_4_ai_application_development/24-messaging-events.md))
+- Lambda functions with packages above 250 MB ([Topic 21](../level_4_ai_application_development/21-lambda.md))
+- Agents on AgentCore Runtime ([Topic 14](../level_2_aws_generative_ai_services/14-bedrock-agents.md))
+- Training and inference containers for SageMaker ([Topic 31: SageMaker training and inference](../level_6_aws_machine_learning_services/31-sagemaker-workloads.md))
+- Your own open-source model with a server such as vLLM, on GPUs ([Topic 28: EKS](28-eks.md))
 
 ---
 
@@ -139,7 +139,7 @@ Create this file before you build your first image.
 
 An image should be the same for test and production. What's different is the configuration: table names, model IDs, the log level. You pass these as **environment variables** when the container starts.
 
-Secrets such as database passwords come from Secrets Manager (Topic 8) when the container starts. Access to AWS services comes from an IAM role. There should never be an access key in an image, in a Dockerfile or in an environment variable that you typed by hand.
+Secrets such as database passwords come from Secrets Manager ([Topic 8](../level_1_aws_core_fundamentals/08-secrets-manager.md)) when the container starts. Access to AWS services comes from an IAM role. There should never be an access key in an image, in a Dockerfile or in an environment variable that you typed by hand.
 
 ### 8. Processor types: amd64 and arm64
 
@@ -313,6 +313,8 @@ def ask(question: Question):
     return {"answer": "".join(b["text"] for b in blocks if "text" in b)}
 ```
 
+**Read more:** [Topic 29: Load balancing and scaling](29-load-balancing-scaling.md)
+
 The Dockerfile:
 
 ```dockerfile
@@ -373,13 +375,13 @@ Inside Compose, containers find each other by name. That's why the address of th
 
 ### LangChain and LangGraph
 
-Install the small packages, such as `langchain-core`, `langchain-aws` and `langgraph`, and not everything. These libraries change quickly, so exact versions in a lock file matter even more here. A LangGraph service in a container shouldn't keep conversation state in memory, because the next request may reach another container. Store it in DynamoDB or PostgreSQL (Topic 23).
+Install the small packages, such as `langchain-core`, `langchain-aws` and `langgraph`, and not everything. These libraries change quickly, so exact versions in a lock file matter even more here. A LangGraph service in a container shouldn't keep conversation state in memory, because the next request may reach another container. Store it in DynamoDB or PostgreSQL ([Topic 23](../level_4_ai_application_development/23-dynamodb.md)).
 
 ### Other AWS services that use your image
 
-- **Lambda** needs an image that follows its rules. Start from `public.ecr.aws/lambda/python:3.13` (Topic 21). A normal web image doesn't work there without the Lambda Web Adapter.
+- **Lambda** needs an image that follows its rules. Start from `public.ecr.aws/lambda/python:3.13` ([Topic 21](../level_4_ai_application_development/21-lambda.md)). A normal web image doesn't work there without the Lambda Web Adapter.
 - **AgentCore Runtime** expects an arm64 image with certain endpoints. The AgentCore tools create the Dockerfile for you.
-- **SageMaker** expects a server on port 8080 with `/ping` and `/invocations` (Topic 31).
+- **SageMaker** expects a server on port 8080 with `/ping` and `/invocations` ([Topic 31: SageMaker training and inference](../level_6_aws_machine_learning_services/31-sagemaker-workloads.md)).
 
 ---
 
@@ -389,7 +391,7 @@ Install the small packages, such as `langchain-core`, `langchain-aws` and `langg
 
 ### Step 1: Build and run on your laptop
 
-Install Docker Desktop and create the files from Part E. In `requirements.txt`, put `fastapi`, `uvicorn` and `boto3` with the exact versions that you've tested. `pip freeze` in a clean virtual environment shows you these versions.
+Install Docker Desktop and create the files from [Part E](#part-e-integration-with-ai-engineering-technologies). In `requirements.txt`, put `fastapi`, `uvicorn` and `boto3` with the exact versions that you've tested. `pip freeze` in a clean virtual environment shows you these versions.
 
 ```powershell
 docker build -t rag-api:dev .
@@ -496,7 +498,7 @@ aws ecr delete-repository --repository-name rag-api --force --profile learn --re
 docker system prune
 ```
 
-`--force` also deletes the images in the repository. `docker system prune` removes unused data on your laptop, and it asks before it does so. Keep the repository if you want to continue with Topic 27.
+`--force` also deletes the images in the repository. `docker system prune` removes unused data on your laptop, and it asks before it does so. Keep the repository if you want to continue with [Topic 27: ECS and Fargate](27-ecs-fargate.md).
 
 ### Development versus production
 

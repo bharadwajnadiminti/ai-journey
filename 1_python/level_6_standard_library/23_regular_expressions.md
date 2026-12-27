@@ -1,6 +1,6 @@
 # 23: Regular expressions
 
-**Topic 6:** Standard library · **Sub-topic 23 of 37** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
+**[Topic 6: Standard library](../README.md#topic-6-standard-library)** · **Sub-topic 23 of 37** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
 
 **Previous:** [22: collections, itertools and functools](22_collections_itertools_functools.md) · **Next:** [24: Dates and time zones](24_dates_and_time_zones.md)
 

@@ -1,6 +1,6 @@
 # Topic 29: Application Load Balancer and Auto Scaling
 
-**Level 5: Containerisation and Deployment** · Topic 29 of 42 · Previous: [Topic 28: Amazon EKS](28-eks.md) · Next: [Topic 30: Amazon SageMaker AI and SageMaker Studio](../level_6_aws_machine_learning_services/30-sagemaker-overview.md)
+**[Level 5: Containerisation and Deployment](../README.md#level-5-containerisation-and-deployment)** · Topic 29 of 42 · Previous: [Topic 28: Amazon EKS](28-eks.md) · Next: [Topic 30: Amazon SageMaker AI and SageMaker Studio](../level_6_aws_machine_learning_services/30-sagemaker-overview.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### Two questions that belong together
 
-In Topics 27 and 28, you started several copies of your RAG API. This raises two questions:
+In [Topic 27: ECS and Fargate](27-ecs-fargate.md) and [Topic 28: EKS](28-eks.md), you started several copies of your RAG API. This raises two questions:
 
 1. A user sends a request. **Which** of the copies should answer it?
 2. **How many** copies do you need right now?
@@ -77,7 +77,7 @@ The default is one check every 30 seconds, and two failures in a row make a targ
 
 **What should `/health` check?** Many think: as much as possible. That's a dangerous mistake. Suppose `/health` also calls Bedrock, and Bedrock is unavailable for a minute. Then **all** your containers report "unhealthy" at the same time. ECS begins to replace them all. A small external disruption has become a complete failure.
 
-So `/health` only answers the question "Is this process alive and able to accept requests?" You monitor the state of Bedrock and the database separately, with metrics and alarms (Topic 33).
+So `/health` only answers the question "Is this process alive and able to accept requests?" You monitor the state of Bedrock and the database separately, with metrics and alarms ([Topic 33: CloudWatch, CloudTrail and X-Ray](../level_7_monitoring_and_security/33-observability-aws.md)).
 
 By the way, if **all** targets are unhealthy, the ALB sends requests to all of them anyway. This is called "fail open". The idea is that a small chance is better than none.
 
@@ -107,7 +107,7 @@ There's a second, less well-known trap. Your own server also has a timeout for c
 
 If a container is to be removed, the ALB sends it no **new** requests. Running ones may finish. How long it waits for this is called the **deregistration delay**, by default 300 seconds.
 
-This value and the stop timeout of the container (Topic 27) belong together. ECS first deregisters the task from the load balancer and then sends the stop signal. If your answers take 60 seconds at most, a deregistration delay of 90 to 120 seconds is suitable. If you leave it at 300, updates take longer than necessary, but nothing breaks.
+This value and the stop timeout of the container ([Topic 27: ECS and Fargate](27-ecs-fargate.md)) belong together. ECS first deregisters the task from the load balancer and then sends the stop signal. If your answers take 60 seconds at most, a deregistration delay of 90 to 120 seconds is suitable. If you leave it at 300, updates take longer than necessary, but nothing breaks.
 
 ### 7. Sticky sessions: always to the same container?
 
@@ -117,7 +117,7 @@ This is a patch, not a solution. If the container is replaced, the conversation 
 
 ### 8. ALB or something else?
 
-**API Gateway** (Topic 22) also accepts HTTP requests. It offers much for APIs: limits per customer, API keys and checking requests. You pay per request. But it has limits on duration. It's a good choice in front of Lambda and for APIs that you offer to others.
+**API Gateway** ([Topic 22](../level_4_ai_application_development/22-api-gateway.md)) also accepts HTTP requests. It offers much for APIs: limits per customer, API keys and checking requests. You pay per request. But it has limits on duration. It's a good choice in front of Lambda and for APIs that you offer to others.
 
 **An ALB** has a fixed price per hour plus usage. It's good for containers with constant traffic and long streams.
 
@@ -153,7 +153,7 @@ Which value shows that **your** application is busy?
 
 **Requests per container** (`ALBRequestCountPerTarget`) is offered ready-made. It counts how many requests **arrive** per minute. That's good if they all take about the same time. If the answers suddenly take twice as long, the number of arriving requests stays the same, although twice as many are open at the same time.
 
-**Open requests per container** is the best value for LLM APIs. It shows how many answers are being created at this moment. You have to measure it yourself and send it to CloudWatch, which is only a few lines (Part E).
+**Open requests per container** is the best value for LLM APIs. It shows how many answers are being created at this moment. You have to measure it yourself and send it to CloudWatch, which is only a few lines ([Part E](#part-e-integration-with-ai-engineering-technologies)).
 
 **Queue length per worker** is the right value for workers. There's an example in the next section.
 
@@ -187,7 +187,7 @@ From the rise in load to the finished container, several things have to happen: 
 
 So auto scaling doesn't help against a sudden rush within seconds. Against that, only three things help: a reserve that's always running, starting beforehand according to a schedule, or a queue that catches the rush.
 
-This is why small images matter (Topic 26) and why the target value shouldn't be at the limit. If a container can handle 50 requests, choose 30 as the target. The rest is your reserve until new containers are ready.
+This is why small images matter ([Topic 26: Docker and ECR](26-docker-ecr.md)) and why the target value shouldn't be at the limit. If a container can handle 50 requests, choose 30 as the target. The rest is your reserve until new containers are ready.
 
 ### 15. The limit that you can't scale away
 
@@ -195,7 +195,7 @@ You have 40 containers, everything is green, and users still see errors. The rea
 
 More containers now make it **worse**. They all send more requests, get rejected, try again and create even more load.
 
-What helps here is different: waiting a little longer after each failed attempt (with a random part), a limit per user, a smaller model for simple questions, prompt caching, cross-Region inference or a higher quota (Topic 10).
+What helps here is different: waiting a little longer after each failed attempt (with a random part), a limit per user, a smaller model for simple questions, prompt caching, cross-Region inference or a higher quota ([Topic 10: Bedrock](../level_2_aws_generative_ai_services/10-bedrock-architecture.md)).
 
 The general lesson is that a system is only as strong as its narrowest part. Before you raise the maximum, ask where that part is.
 
@@ -443,13 +443,13 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--timeou
 
 ## PART F: Practical Implementation
 
-> **⚠️ This costs money per hour.** An ALB costs from about 17 US dollars per month even without traffic, and each Fargate task is charged separately. Carry out this lab together with the one from Topic 27, and delete everything on the same day.
+> **⚠️ This costs money per hour.** An ALB costs from about 17 US dollars per month even without traffic, and each Fargate task is charged separately. Carry out this lab together with the one from [Topic 27: ECS and Fargate](27-ecs-fargate.md), and delete everything on the same day.
 
 ### Step 1: Prerequisites
 
-The service from Topic 27 is running. Express Mode has already created a load balancer, a target group and scaling for you. So you can look at a working example and change it.
+The service from [Topic 27: ECS and Fargate](27-ecs-fargate.md) is running. Express Mode has already created a load balancer, a target group and scaling for you. So you can look at a working example and change it.
 
-Here's something you should notice right away: by default, Express Mode scales between 1 and 20 tasks **by processor load, with a target of 60 percent**. You know from Part B, section 11 why this doesn't fit an API that waits for Bedrock. In Express Mode, you can choose the number of requests per target instead. For your own measured value, you set up the scaling yourself, as in Step 5.
+Here's something you should notice right away: by default, Express Mode scales between 1 and 20 tasks **by processor load, with a target of 60 percent**. You know from [Part B, section 11](#11-the-right-measured-value-the-most-important-decision) why this doesn't fit an API that waits for Bedrock. In Express Mode, you can choose the number of requests per target instead. For your own measured value, you set up the scaling yourself, as in Step 5.
 
 ### Step 2: Find your target group
 
@@ -506,7 +506,7 @@ aws application-autoscaling put-scaling-policy --policy-name open-requests --pol
   --target-tracking-scaling-policy-configuration file://scaling.json --profile learn --region ap-south-1
 ```
 
-After adding, it waits one minute before adding more. After removing, it waits five. That's the "fast up, slowly down" from Part B.
+After adding, it waits one minute before adding more. After removing, it waits five. That's the "fast up, slowly down" from [Part B](#part-b-important-concepts-explained-one-at-a-time).
 
 ### Step 6: Add a schedule
 
@@ -559,7 +559,7 @@ Install a small tool such as `hey` or `k6`, or write a Python script with `httpx
 
 - The task role needs `cloudwatch:PutMetricData` to send your own metric.
 - The load balancer is in **public** subnets in at least two zones, and the tasks are in private ones.
-- The security group of the load balancer allows port 443 from the internet. The security group of the tasks allows port 8080 **only from the security group of the load balancer** (Topic 7).
+- The security group of the load balancer allows port 443 from the internet. The security group of the tasks allows port 8080 **only from the security group of the load balancer** ([Topic 7](../level_1_aws_core_fundamentals/07-security-groups.md)).
 
 ### Step 10: Errors you will see and what they mean
 
@@ -574,7 +574,7 @@ Install a small tool such as `hey` or `k6`, or write a Python script with `httpx
 
 ### Step 11: Cleanup
 
-Delete the service first and then the load balancer and target groups. With Express Mode, the delete command from Topic 27 does this. Also remove the scaling settings of your own services:
+Delete the service first and then the load balancer and target groups. With Express Mode, the delete command from [Topic 27: ECS and Fargate](27-ecs-fargate.md) does this. Also remove the scaling settings of your own services:
 
 ```powershell
 aws application-autoscaling deregister-scalable-target --service-namespace ecs `
@@ -588,7 +588,7 @@ aws application-autoscaling deregister-scalable-target --service-namespace ecs `
 | One container, no scaling | At least two in different zones |
 | Default settings | Values from a load test |
 | HTTP is fine for a short time | HTTPS only, with a certificate from ACM |
-| No firewall | AWS WAF in front of the ALB (Topic 34) |
+| No firewall | AWS WAF in front of the ALB ([Topic 34](../level_7_monitoring_and_security/34-security-hardening.md)) |
 | No logs of the load balancer | Access logs in S3 |
 
 ---
@@ -721,7 +721,7 @@ The load balancer provides metrics that lead you to the right place:
 | `HTTPCode_Target_5XX_Count` rises | Your application reports errors. Read its logs |
 | `HTTPCode_ELB_5XX_Count` rises, but the target count doesn't | The load balancer can't reach the containers, or the connection breaks off |
 | `UnHealthyHostCount` above 0 | At least one container fails the health check |
-| Everything normal, but users complain | Look at the time until the first word. The load balancer doesn't measure it for you (Topic 35) |
+| Everything normal, but users complain | Look at the time until the first word. The load balancer doesn't measure it for you ([Topic 35: LLM observability](../level_7_monitoring_and_security/35-llm-observability.md)) |
 
 ### When something doesn't work
 

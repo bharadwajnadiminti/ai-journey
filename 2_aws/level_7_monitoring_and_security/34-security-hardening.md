@@ -1,6 +1,6 @@
 # Topic 34: IAM Security Best Practices, KMS Encryption and AWS WAF
 
-**Level 7: Monitoring and Security** · Topic 34 of 42 · Previous: [Topic 33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](33-observability-aws.md) · Next: [Topic 35: LLM Observability, Logging and Monitoring](35-llm-observability.md)
+**[Level 7: Monitoring and Security](../README.md#level-7-monitoring-and-security)** · Topic 34 of 42 · Previous: [Topic 33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](33-observability-aws.md) · Next: [Topic 35: LLM Observability, Logging and Monitoring](35-llm-observability.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### From "it works" to "it's safe"
 
-In Topics 1 and 2, you learned how permissions work. In Topic 9, you learned how encryption works. You can write a policy and create a key. So why is there another topic on security?
+In [Topic 1: IAM](../level_1_aws_core_fundamentals/01-iam-fundamentals.md) and [Topic 2: IAM policy types](../level_1_aws_core_fundamentals/02-iam-policy-types.md), you learned how permissions work. In [Topic 9: KMS](../level_1_aws_core_fundamentals/09-aws-kms.md), you learned how encryption works. You can write a policy and create a key. So why is there another topic on security?
 
 Because there's a big difference between knowing the individual parts and protecting a complete application. A real application has many small doors: the internet address, the login, the roles, the network, the data, the logs, the people in the team, the build pipeline. An attacker doesn't need to open all of them. One is enough.
 
@@ -48,14 +48,14 @@ An access key has two properties that make it dangerous: it's valid **forever**,
 
 - **Your code on AWS** uses a role. ECS, Lambda and EC2 receive temporary credentials automatically, and these expire after some hours.
 - **You on your laptop** use IAM Identity Center with `aws sso login`, or `aws login`, which signs you in through the browser with your console login. Both give you temporary credentials.
-- **GitHub Actions** uses OpenID Connect. GitHub proves who it is and receives a role for a short time. You know this from Topic 1.
+- **GitHub Actions** uses OpenID Connect. GitHub proves who it is and receives a role for a short time. You know this from [Topic 1: IAM](../level_1_aws_core_fundamentals/01-iam-fundamentals.md).
 - **Servers outside AWS** can use IAM Roles Anywhere with a certificate.
 
 If someone says to you "I just need an access key for this", the correct answer is almost always: "No, you need a role."
 
 ### 2. Least privilege in real life
 
-Topic 1 introduced the principle: give only the permissions that are really needed. Everybody agrees with it. And yet most real projects contain `"Action": "bedrock:*"` and `"Resource": "*"`. Why?
+[Topic 1: IAM](../level_1_aws_core_fundamentals/01-iam-fundamentals.md) introduced the principle: give only the permissions that are really needed. Everybody agrees with it. And yet most real projects contain `"Action": "bedrock:*"` and `"Resource": "*"`. Why?
 
 Because nobody knows at the beginning exactly which permissions an application needs. You add something, get an error, add more, and at some point you write a star so that it finally works. That's human. What matters is what you do afterwards.
 
@@ -97,7 +97,7 @@ Other useful conditions for AI applications are:
 
 ### 5. Making a guardrail mandatory
 
-In Topic 15, you built a guardrail that filters dangerous content. But there's a gap. The guardrail only works if the code sends it along with each call. If a colleague forgets the parameter in a new function, the model answers without protection. Nobody notices, because no error appears.
+In [Topic 15: Guardrails](../level_2_aws_generative_ai_services/15-bedrock-guardrails.md), you built a guardrail that filters dangerous content. But there's a gap. The guardrail only works if the code sends it along with each call. If a colleague forgets the parameter in a new function, the model answers without protection. Nobody notices, because no error appears.
 
 With the condition key `bedrock:GuardrailIdentifier`, you can close this gap. The policy says: "Any call to a model without exactly this guardrail is denied." Now the forgetful colleague gets an error immediately, during development, and not a security problem in production.
 
@@ -138,7 +138,7 @@ There are two situations in which data needs protection.
 
 **At rest.** Data on disks is encrypted by most AWS services automatically. S3 has encrypted all new objects by default since 2023. DynamoDB always encrypts. So the question today is rarely "Is it encrypted?" but **"With whose key?"**
 
-There are three levels, as you know from Topic 9:
+There are three levels, as you know from [Topic 9: KMS](../level_1_aws_core_fundamentals/09-aws-kms.md):
 
 | Whose key | What you get | When it's right |
 |---|---|---|
@@ -164,7 +164,7 @@ It doesn't help much if the document is protected with your own key and the comp
 
 ### 10. AWS WAF: the check at the entrance
 
-**WAF** stands for web application firewall. A security group (Topic 7) decides by address and port: "Port 443 is open to everyone." It doesn't look at what's inside the request. The WAF does. It reads every web request and compares it with rules before passing it on.
+**WAF** stands for web application firewall. A security group ([Topic 7](../level_1_aws_core_fundamentals/07-security-groups.md)) decides by address and port: "Port 443 is open to everyone." It doesn't look at what's inside the request. The WAF does. It reads every web request and compares it with rules before passing it on.
 
 You can place it in front of an Application Load Balancer, CloudFront, API Gateway, Cognito and others. The rules are collected in a **web ACL**. In the newer console, it's called a "protection pack". Both mean the same.
 
@@ -544,7 +544,7 @@ This finds spelling mistakes in actions, missing resources and dangerously wide 
 
 ### Step 3: Create a policy from real use
 
-In the console: **IAM → Roles → your role → Permissions → Generate policy based on CloudTrail events**. Choose a period in which all functions were used, for example 14 days. You need a CloudTrail trail for this (Topic 33).
+In the console: **IAM → Roles → your role → Permissions → Generate policy based on CloudTrail events**. Choose a period in which all functions were used, for example 14 days. You need a CloudTrail trail for this ([Topic 33](33-observability-aws.md)).
 
 The result is a **suggestion** and not a finished policy. Things that happen rarely, such as a monthly report, may be missing. And for some services, it lists only the actions and not the individual files. So read it through and replace placeholders with real ARNs.
 
@@ -722,7 +722,7 @@ The best door is the one that isn't there. Check these points:
 
 - Only the load balancer is in a public subnet. Containers and databases are in private ones.
 - The security group of the container accepts requests only from the security group of the load balancer.
-- Access to Bedrock, S3, KMS and Secrets Manager goes through VPC endpoints (Topic 6).
+- Access to Bedrock, S3, KMS and Secrets Manager goes through VPC endpoints ([Topic 6](../level_1_aws_core_fundamentals/06-amazon-vpc.md)).
 - Nobody can go around the WAF. If your load balancer sits behind CloudFront, it mustn't be reachable directly.
 
 ### Step 10: Errors you will see and what they mean

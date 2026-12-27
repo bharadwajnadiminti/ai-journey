@@ -1,6 +1,6 @@
 # Topic 23: Amazon DynamoDB
 
-**Level 4: AI Application Development** · Topic 23 of 42 · Previous: [Topic 22: Amazon API Gateway](22-api-gateway.md) · Next: [Topic 24: Amazon SQS, SNS and EventBridge](24-messaging-events.md)
+**[Level 4: AI Application Development](../README.md#level-4-ai-application-development)** · Topic 23 of 42 · Previous: [Topic 22: Amazon API Gateway](22-api-gateway.md) · Next: [Topic 24: Amazon SQS, SNS and EventBridge](24-messaging-events.md)
 
 ---
 
@@ -12,7 +12,7 @@ By now you have a RAG application with a model, a vector store and an API. Open 
 
 That happens because **a language model remembers nothing between calls**. Each time you call Bedrock, the model sees only the text you send in that call. If you want it to understand "And for contractors?", your code must send the earlier question and answer again, together with the new question. So your code has to store them somewhere.
 
-You can't store them in a Python variable. Your Lambda function may run in a different environment for each request (Topic 21), so the variable would be empty the next time. You need storage outside your code that every copy of your function can reach, and that answers in a few milliseconds because the user is waiting.
+You can't store them in a Python variable. Your Lambda function may run in a different environment for each request ([Topic 21: Lambda](21-lambda.md)), so the variable would be empty the next time. You need storage outside your code that every copy of your function can reach, and that answers in a few milliseconds because the user is waiting.
 
 Amazon DynamoDB is that storage. It's a managed database that keeps small pieces of data and returns them very quickly when you ask by key.
 
@@ -29,17 +29,17 @@ This suits AI applications because most of their questions are known in advance:
 ### What an AI Engineer stores in it
 
 - **Chat history**: every user message and model answer, so the next call has the context.
-- **Job status**: `PENDING`, `RUNNING`, `DONE` or `FAILED` for work that runs in the background (Topic 22).
+- **Job status**: `PENDING`, `RUNNING`, `DONE` or `FAILED` for work that runs in the background ([Topic 22: API Gateway](22-api-gateway.md)).
 - **Token usage and budgets**: how many tokens each customer used today, checked before each model call.
 - **Document tracking**: which files were indexed, when, with which embedding model, and whether they failed.
 - **Agent state**: which step an agent reached, so it can continue after a crash. LangGraph calls these checkpoints.
 - **Answer cache**: a stored answer for a question that was already asked, so you don't pay for the same tokens twice.
 - **Duplicate protection**: a record that says "event 123 was already processed", which makes retries safe.
-- **Embeddings**: since August 2026, DynamoDB can also search vectors. Part B explains when that's a good choice.
+- **Embeddings**: since August 2026, DynamoDB can also search vectors. [Part B](#part-b-important-concepts-explained-one-at-a-time) explains when that's a good choice.
 
 ### When to use something else
 
-If your analysts want to ask new questions every day, use a SQL database or a data warehouse. If your data has many relationships and needs joins, use Aurora PostgreSQL (Topic 18). If you need to store large files, use S3 and keep only the file's location in DynamoDB, because one item can be at most 400 KB. If you need full-text search with ranking, use OpenSearch (Topic 17).
+If your analysts want to ask new questions every day, use a SQL database or a data warehouse. If your data has many relationships and needs joins, use Aurora PostgreSQL ([Topic 18](../level_3_vector_databases_and_rag/18-aurora-pgvector.md)). If you need to store large files, use S3 and keep only the file's location in DynamoDB, because one item can be at most 400 KB. If you need full-text search with ranking, use OpenSearch ([Topic 17](../level_3_vector_databases_and_rag/17-opensearch-vector-engine.md)).
 
 ---
 
@@ -129,7 +129,7 @@ table.put_item(
 )
 ```
 
-The first copy succeeds. The second gets a `ConditionalCheckFailedException` and knows it must stop. You'll use this for idempotency (Topic 21), for making sure a job is taken by only one worker, and for budget checks.
+The first copy succeeds. The second gets a `ConditionalCheckFailedException` and knows it must stop. You'll use this for idempotency ([Topic 21: Lambda](21-lambda.md)), for making sure a job is taken by only one worker, and for budget checks.
 
 ### 8. Atomic counters: counting tokens correctly
 
@@ -172,7 +172,7 @@ Here's what to know before you choose it:
 - The index updates shortly after the item is written, so a new item isn't searchable at once.
 - You can filter during the search on attributes you listed when creating the index.
 - You can't change an index's settings later. You create a new index and switch to it.
-- It finds similar meaning. It doesn't do keyword search with ranking, so it isn't a full replacement for hybrid search (Topic 19).
+- It finds similar meaning. It doesn't do keyword search with ranking, so it isn't a full replacement for hybrid search ([Topic 19](../level_3_vector_databases_and_rag/19-retrieval-techniques.md)).
 
 How would you decide? If you're giving an agent long-term memory, and each memory is an item with a user ID, a date and an embedding, DynamoDB is a natural fit, because you need the item and the vector together. If you're building document search where exact words, product codes and hybrid ranking matter, OpenSearch is still the stronger choice. If your documents are already in PostgreSQL, use pgvector.
 
@@ -421,7 +421,7 @@ LangChain also has a DynamoDB chat history class in its community package. Many 
 
 ### Powertools idempotency
 
-Powertools for AWS Lambda (Topic 21) uses a DynamoDB table to remember which events were already processed. You add a decorator to your function and it does the conditional writes from Part B for you. Prefer it to writing your own.
+Powertools for AWS Lambda ([Topic 21](21-lambda.md)) uses a DynamoDB table to remember which events were already processed. You add a decorator to your function and it does the conditional writes from [Part B](#part-b-important-concepts-explained-one-at-a-time) for you. Prefer it to writing your own.
 
 ---
 
@@ -454,7 +454,7 @@ aws dynamodb update-time-to-live --table-name assistant-lab `
 
 ### Step 3: Have a conversation that remembers
 
-Save `history.py` and `chat.py` from Part E in one folder, and run this:
+Save `history.py` and `chat.py` from [Part E](#part-e-integration-with-ai-engineering-technologies) in one folder, and run this:
 
 ```python
 # try_chat.py
@@ -626,7 +626,7 @@ Chat history often contains names, addresses and health or money problems. Decid
 
 ### Resilience
 
-Data is copied across three Availability Zones automatically. If your application must continue when a whole Region has problems, **global tables** keep copies in several Regions. This costs more, so use it only when the business really needs it (Topic 41).
+Data is copied across three Availability Zones automatically. If your application must continue when a whole Region has problems, **global tables** keep copies in several Regions. This costs more, so use it only when the business really needs it ([Topic 41: Infrastructure as code and DR](../level_8_production_ai_architecture/41-iac-ha-dr.md)).
 
 ---
 

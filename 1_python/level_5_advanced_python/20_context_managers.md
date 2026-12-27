@@ -1,6 +1,6 @@
 # 20: Context managers
 
-**Topic 5:** Advanced Python · **Sub-topic 20 of 37** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
+**[Topic 5: Advanced Python](../README.md#topic-5-advanced-python)** · **Sub-topic 20 of 37** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
 
 **Previous:** [19: Decorators](19_decorators.md) · **Next:** [21: Type hints](21_type_hints.md)
 

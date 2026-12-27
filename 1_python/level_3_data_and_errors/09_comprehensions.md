@@ -1,6 +1,6 @@
 # 09: Comprehensions
 
-**Topic 3:** Data and errors · **Sub-topic 9 of 37** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Data and errors](../README.md#topic-3-data-and-errors)** · **Sub-topic 9 of 37** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
 **Previous:** [08: Modules and packages](../level_2_functions_and_modules/08_modules_and_packages.md) · **Next:** [10: Exceptions](10_exceptions.md)
 
@@ -47,6 +47,8 @@ flowchart LR
     C --> S["report.json<br/>(sub-topic 12)"]
     L --> S
 ```
+
+**Read more:** [11: Files and paths](11_files_and_paths.md) · [12: JSON and JSONL](12_json_and_jsonl.md) · [10: Exceptions](10_exceptions.md)
 
 You'll build exactly this pipeline in the worked example of [12: JSON and JSONL](12_json_and_jsonl.md). Most programs for preparing data for a RAG system or for an evaluation have the same shape.
 
@@ -128,7 +130,7 @@ for s in scores:
         high.append(s)
 ```
 
-**Counting with a comprehension** (this is what part 4 of exercise 4 in Topic 1 needed):
+**Counting with a comprehension** (this is what part 4 of [exercise 4 in Topic 1](../level_1_fundamentals/exercises/tasks.md#exercise-4-eval-scores) needed):
 ```python
 count = len([s for s in scores if s > 0.75])   # 2
 ```

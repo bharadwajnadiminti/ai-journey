@@ -1,6 +1,6 @@
 # Topic 28: Amazon EKS
 
-**Level 5: Containerisation and Deployment** · Topic 28 of 42 · Previous: [Topic 27: Amazon ECS and AWS Fargate](27-ecs-fargate.md) · Next: [Topic 29: Application Load Balancer and Auto Scaling](29-load-balancing-scaling.md)
+**[Level 5: Containerisation and Deployment](../README.md#level-5-containerisation-and-deployment)** · Topic 28 of 42 · Previous: [Topic 27: Amazon ECS and AWS Fargate](27-ecs-fargate.md) · Next: [Topic 29: Application Load Balancer and Auto Scaling](29-load-balancing-scaling.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### Another way to run containers
 
-In Topic 27, ECS kept your containers running, replaced crashed ones and organised updates. There's another system that does the same and more. It's called **Kubernetes**, and you'll meet it in a great many job advertisements for AI Engineers.
+In [Topic 27: ECS and Fargate](27-ecs-fargate.md), ECS kept your containers running, replaced crashed ones and organised updates. There's another system that does the same and more. It's called **Kubernetes**, and you'll meet it in a great many job advertisements for AI Engineers.
 
 Kubernetes was started at Google and is open source. It doesn't belong to any cloud provider. It runs on AWS, on Azure, on Google Cloud, in a company's own data centre and even on your laptop. If you can use it in one place, you can use it everywhere, because the commands and files are the same.
 
@@ -38,7 +38,7 @@ The price is complexity. There's much more to learn, the cluster has to be updat
 
 You probably won't build clusters. There are platform engineers for that. But you'll have to bring **your** application into an existing cluster. For this, you must understand what a pod, a deployment and a service are, write a few YAML files, look at logs and find out why something isn't running. That's exactly what this topic aims at.
 
-If you've understood Topic 27, you already know most of the ideas. Only the names are different.
+If you've understood [Topic 27: ECS and Fargate](27-ecs-fargate.md), you already know most of the ideas. Only the names are different.
 
 ---
 
@@ -62,7 +62,7 @@ Who takes care of the nodes? There are several options in EKS, and they differ i
 
 - **EKS Auto Mode:** AWS chooses suitable machines, starts them when needed, updates them and removes them. You practically only deal with your application. For new clusters, this is a good starting point.
 - **Managed node groups:** you choose the type and number of machines, and AWS helps with starting and updating them.
-- **Fargate:** each pod gets its own small environment without a visible machine, as in Topic 27. There are no GPUs here either.
+- **Fargate:** each pod gets its own small environment without a visible machine, as in [Topic 27: ECS and Fargate](27-ecs-fargate.md). There are no GPUs here either.
 
 ### 3. The pod: the smallest unit
 
@@ -98,7 +98,7 @@ You may also come across the newer **Gateway API**, which does the same in a mor
 
 ### 7. ConfigMap and Secret: settings from outside
 
-You know the principle from Topic 25: settings don't belong in the image. A **ConfigMap** contains harmless ones, such as the model ID. A **Secret** contains confidential ones.
+You know the principle from [Topic 25: Step Functions and AppConfig](../level_4_ai_application_development/25-step-functions-appconfig.md): settings don't belong in the image. A **ConfigMap** contains harmless ones, such as the model ID. A **Secret** contains confidential ones.
 
 There's something important to know about Secrets. If you look at one, you see unreadable text such as `cGFzc3dvcmQ=`. It looks encrypted but isn't. It's only written differently (Base64), and anyone can convert it back. So never put a Secret file in Git.
 
@@ -249,7 +249,7 @@ flowchart LR
 
 ### Building it, decision by decision
 
-**First: is EKS right here?** Two reasons from Part A apply. The company already has clusters and a platform team, and it runs its own model on GPUs. A single reason would be worth discussing, but together the decision is clear. If the company had no Kubernetes, the team would look at SageMaker endpoints first (Topic 31).
+**First: is EKS right here?** Two reasons from [Part A](#part-a-topic-overview) apply. The company already has clusters and a platform team, and it runs its own model on GPUs. A single reason would be worth discussing, but together the decision is clear. If the company had no Kubernetes, the team would look at SageMaker endpoints first ([Topic 31](../level_6_aws_machine_learning_services/31-sagemaker-workloads.md)).
 
 **Second: how is the model provided?** The team doesn't write its own server for this. It uses vLLM, an open-source program that loads a model and processes many requests on one GPU at the same time. It offers an interface like the one from OpenAI, so LangChain can use it directly. It runs in its own deployment. The chat API knows only the address `http://llm:8000`.
 
@@ -275,7 +275,7 @@ flowchart LR
 
 ### The RAG API as a deployment
 
-You take the same image as in Topic 27. Only the description is different:
+You take the same image as in [Topic 27: ECS and Fargate](27-ecs-fargate.md). Only the description is different:
 
 ```yaml
 apiVersion: apps/v1
@@ -315,7 +315,7 @@ spec:
             failureThreshold: 3
 ```
 
-Compare it with the task definition in Topic 27. You'll find almost everything again: image, port, settings, role, size and stop time. `500m` means 500 thousandths of a processor, so half of one.
+Compare it with the task definition in [Topic 27: ECS and Fargate](27-ecs-fargate.md). You'll find almost everything again: image, port, settings, role, size and stop time. `500m` means 500 thousandths of a processor, so half of one.
 
 The label `app: rag-api` appears twice, and both must be the same. The deployment uses it to recognise its own pods.
 
@@ -478,7 +478,7 @@ kubectl get pods -n ai-dev
 
 There are two again. The deployment has replaced the missing one. If you understand this experiment, you've understood the heart of Kubernetes.
 
-Then try your own image from Topic 26. Replace the image name in the deployment file by `rag-api:dev`, remove the lines `serviceAccountName`, and apply it:
+Then try your own image from [Topic 26: Docker and ECR](26-docker-ecr.md). Replace the image name in the deployment file by `rag-api:dev`, remove the lines `serviceAccountName`, and apply it:
 
 ```powershell
 kubectl apply -f k8s/ -n ai-dev
@@ -513,7 +513,7 @@ This takes around 15 minutes. `update-kubeconfig` tells `kubectl` where your clu
 
 ### Give the pod access to Bedrock
 
-First, create an IAM role `rag-api-pod` with the Bedrock permission from Topic 27. The trust document looks like this:
+First, create an IAM role `rag-api-pod` with the Bedrock permission from [Topic 27: ECS and Fargate](27-ecs-fargate.md). The trust document looks like this:
 
 ```json
 {
@@ -708,7 +708,7 @@ A machine has to be started, the large image loaded, the model files read and br
 
 ### Agents and code from outside
 
-If your AI application runs code that a **model** has written, for example for data analysis, you need special protection. Containers on the same machine share the core of the operating system and aren't a complete border. Run such code in a strongly isolated environment, for example in the AgentCore Code Interpreter (Topic 14) or in pods with sandbox isolation, without access to the internet or to AWS permissions.
+If your AI application runs code that a **model** has written, for example for data analysis, you need special protection. Containers on the same machine share the core of the operating system and aren't a complete border. Run such code in a strongly isolated environment, for example in the AgentCore Code Interpreter ([Topic 14](../level_2_aws_generative_ai_services/14-bedrock-agents.md)) or in pods with sandbox isolation, without access to the internet or to AWS permissions.
 
 ### When something doesn't work
 

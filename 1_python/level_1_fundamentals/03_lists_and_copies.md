@@ -1,6 +1,6 @@
 # 03: Lists and copies
 
-**Topic 1:** Fundamentals · **Sub-topic 3 of 37** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 3 of 37** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
 
 **Previous:** [02: Numbers and strings](02_numbers_and_strings.md) · **Next:** [04: Conditions and loops](04_conditions_and_loops.md)
 

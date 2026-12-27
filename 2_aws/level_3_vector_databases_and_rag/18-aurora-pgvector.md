@@ -1,6 +1,6 @@
 # Topic 18: Amazon Aurora PostgreSQL with pgvector
 
-**Level 3: Vector Databases and RAG on AWS** · Topic 18 of 42 · Previous: [Topic 17: OpenSearch Vector Engine](17-opensearch-vector-engine.md) · Next: [Topic 19: Retrieval Techniques](19-retrieval-techniques.md)
+**[Level 3: Vector Databases and RAG on AWS](../README.md#level-3-vector-databases-and-rag-on-aws)** · Topic 18 of 42 · Previous: [Topic 17: OpenSearch Vector Engine](17-opensearch-vector-engine.md) · Next: [Topic 19: Retrieval Techniques](19-retrieval-techniques.md)
 
 ---
 
@@ -48,7 +48,7 @@ There are other advantages. Your team already knows PostgreSQL. Backups, permiss
 
 pgvector works very well with up to several million vectors. With tens of millions, you need experience to keep it fast. With hundreds of millions and very many queries, a specialised system is usually better.
 
-The word search in PostgreSQL is all right but not as good as in OpenSearch. And there's something else: the search for vectors needs a lot of memory and computing power. If it runs on the same server as your orders, both can get in each other's way. There are solutions for this (Part B, section 9).
+The word search in PostgreSQL is all right but not as good as in OpenSearch. And there's something else: the search for vectors needs a lot of memory and computing power. If it runs on the same server as your orders, both can get in each other's way. There are solutions for this ([Part B, section 9](#9-aurora-writing-and-reading-separately)).
 
 A simple rule: **if your data is already in PostgreSQL, start with pgvector.** Change only when you've measured that it isn't enough.
 
@@ -116,7 +116,7 @@ The default is 40. A higher value finds more and takes longer. Note that with th
 
 ### 5. The filter problem, again
 
-You know this from Topic 17. You search with `WHERE tenant_id = 'acme' LIMIT 10`. The index finds the 40 most similar vectors among all customers. Perhaps only three of them belong to acme. So you get three results instead of ten.
+You know this from [Topic 17: OpenSearch](17-opensearch-vector-engine.md). You search with `WHERE tenant_id = 'acme' LIMIT 10`. The index finds the 40 most similar vectors among all customers. Perhaps only three of them belong to acme. So you get three results instead of ten.
 
 Since version 0.8.0, pgvector has a solution for this, called **iterative scan**:
 
@@ -130,7 +130,7 @@ There are two more ways. For a large customer, you can create an **own index onl
 
 ### 6. Combining words and meaning in SQL
 
-PostgreSQL has had a word search for a long time. You add a column that contains the text broken down into words, with its own index. You then write two queries, one for words and one for meaning, and combine the lists by rank (RRF from Topic 17):
+PostgreSQL has had a word search for a long time. You add a column that contains the text broken down into words, with its own index. You then write two queries, one for words and one for meaning, and combine the lists by rank (RRF from [Topic 17: OpenSearch](17-opensearch-vector-engine.md)):
 
 ```sql
 WITH semantic AS (
@@ -175,7 +175,7 @@ If it gets too large, there's `halfvec`. It stores each number with half the pre
 
 An Aurora database has one server that writes (**writer**), and up to 15 that only read (**readers**). All use the same storage.
 
-That's how you solve the problem from Part A. Your orders run on the writer. The vector search runs on a reader. If many people search, the orders don't get slower. In your code, these are simply two different addresses.
+That's how you solve the problem from [Part A](#part-a-topic-overview). Your orders run on the writer. The vector search runs on a reader. If many people search, the orders don't get slower. In your code, these are simply two different addresses.
 
 ### 10. Aurora Serverless: paying for what you use
 
@@ -197,7 +197,7 @@ One detail matters: the owner of a table and administrators normally get around 
 
 ### 13. Using it with a Knowledge Base
 
-If you don't want to write the pipeline yourself, Bedrock Knowledge Bases can use your Aurora database as storage (Topic 13). You prepare a table with columns for the ID, vector, text and metadata, and store a database user in Secrets Manager. The Knowledge Base does the rest. The advantage: you can also query the same table with SQL.
+If you don't want to write the pipeline yourself, Bedrock Knowledge Bases can use your Aurora database as storage ([Topic 13](../level_2_aws_generative_ai_services/13-bedrock-knowledge-bases.md)). You prepare a table with columns for the ID, vector, text and metadata, and store a database user in Secrets Manager. The Knowledge Base does the rest. The advantage: you can also query the same table with SQL.
 
 ---
 
@@ -269,7 +269,7 @@ flowchart TB
 
 **Third: how does the vector stay up to date?** When a description changes, the vector has to be calculated again. The application writes the change and, in the same transaction, an entry in a small table: "Product 4711 has changed." A Lambda function works through this list. In this way, no change can be lost. This pattern is called **outbox**. If only the price changes, nothing has to be calculated, because the price isn't in the vector.
 
-**Fourth: how does the query look?** It's the one from Part A: sort by similarity, `JOIN` with the stock, limit by price. The team switches on the iterative scan. Without it, a search for "laptop under 25,000" returned only two results, because the most similar ones were all more expensive.
+**Fourth: how does the query look?** It's the one from [Part A](#part-a-topic-overview): sort by similarity, `JOIN` with the stock, limit by price. The team switches on the iterative scan. Without it, a search for "laptop under 25,000" returned only two results, because the most similar ones were all more expensive.
 
 **Fifth: what about "cheap"?** The word "cheap" is a meaning that a vector captures only vaguely. A small model reads the question and turns it into a filter: `max_price: 40000`. The rest, "laptop for video editing", is searched by meaning. This division, **hard facts into the `WHERE`, soft wishes into the vector**, is the most important idea in this design.
 
@@ -440,7 +440,7 @@ Develop locally, then point to Aurora via config.
 
 ### 1. Prerequisites
 
-Docker Desktop (local lab), Python packages `psycopg[binary]`, `pgvector`, `numpy`; for Aurora: a VPC with private subnets (Topic 6), Secrets Manager (Topic 8).
+Docker Desktop (local lab), Python packages `psycopg[binary]`, `pgvector`, `numpy`; for Aurora: a VPC with private subnets ([Topic 6](../level_1_aws_core_fundamentals/06-amazon-vpc.md)), Secrets Manager ([Topic 8](../level_1_aws_core_fundamentals/08-secrets-manager.md)).
 
 ### 2. Local lab (free)
 

@@ -1,6 +1,6 @@
 # 16: Dunder methods
 
-**Topic 4:** Object-oriented programming · **Sub-topic 16 of 37** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Object-oriented programming](../README.md#topic-4-object-oriented-programming)** · **Sub-topic 16 of 37** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
 
 **Previous:** [15: Inheritance and composition](15_inheritance_and_composition.md) · **Next:** [17: Class methods, static methods and the MRO](17_class_static_methods_mro.md)
 

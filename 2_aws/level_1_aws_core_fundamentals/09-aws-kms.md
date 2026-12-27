@@ -1,6 +1,6 @@
 # Topic 9: AWS KMS
 
-**Level 1: AWS Core Fundamentals** · Topic 9 of 42 · Previous: [Topic 8: AWS Secrets Manager](08-secrets-manager.md) · Next: [Topic 10: Bedrock Architecture and Foundation Models](../level_2_aws_generative_ai_services/10-bedrock-architecture.md)
+**[Level 1: AWS Core Fundamentals](../README.md#level-1-aws-core-fundamentals)** · Topic 9 of 42 · Previous: [Topic 8: AWS Secrets Manager](08-secrets-manager.md) · Next: [Topic 10: Bedrock Architecture and Foundation Models](../level_2_aws_generative_ai_services/10-bedrock-architecture.md)
 
 ---
 
@@ -16,7 +16,7 @@ If someone steals the encrypted file but not the key, they've stolen nothing use
 
 ### Where you've already met it
 
-You've used KMS without noticing. S3 can encrypt your documents with it (Topic 4). Secrets Manager protects your passwords with it (Topic 8). Disks, databases, DynamoDB tables, SQS queues and logs can do the same. In most cases, it's a setting when you create something, and the service does the rest.
+You've used KMS without noticing. S3 can encrypt your documents with it ([Topic 4](04-amazon-s3.md)). Secrets Manager protects your passwords with it ([Topic 8](08-secrets-manager.md)). Disks, databases, DynamoDB tables, SQS queues and logs can do the same. In most cases, it's a setting when you create something, and the service does the rest.
 
 So why a whole topic? For two reasons.
 
@@ -34,7 +34,7 @@ Whoever encrypts only the PDF files, but not the rest, has locked the front door
 
 Encryption at rest protects if someone gets hold of the stored data without permission. And your own key gives you control: a list of who may use it, a record of each use, and a switch that makes everything unreadable at once.
 
-It does **not** protect you if your application itself is attacked. Your application is allowed to decrypt, because it has to work. An attacker who controls it can therefore also read. That's why small permissions (Topic 1) remain just as important.
+It does **not** protect you if your application itself is attacked. Your application is allowed to decrypt, because it has to work. An attacker who controls it can therefore also read. That's why small permissions ([Topic 1: IAM](01-iam-fundamentals.md)) remain just as important.
 
 You don't need KMS to store passwords. That's what Secrets Manager is for, and it uses KMS in the background.
 
@@ -144,7 +144,7 @@ Sometimes, this is exactly what you want. If each customer has their own key and
 
 ### 10. Keys belong to a Region
 
-A key in Mumbai doesn't exist in Hyderabad. If you copy encrypted data to a second Region (Topic 3), it needs a key there as well. When S3 copies files between Regions, it can encrypt them there with another key.
+A key in Mumbai doesn't exist in Hyderabad. If you copy encrypted data to a second Region ([Topic 3](03-global-infrastructure.md)), it needs a key there as well. When S3 copies files between Regions, it can encrypt them there with another key.
 
 If your own application encrypts data in one Region and must decrypt it in another, there are **multi-Region keys**. They're related keys with the same content in several Regions. Use them only if you really need this.
 
@@ -388,7 +388,7 @@ aws kms list-grants --key-id $KEY --profile learn --region ap-south-1
 
 ### 4. Python
 
-Use the Part E snippets: direct encrypt/decrypt with context, then envelope encryption of a 1 MB file.
+Use the [Part E](#part-e-integration-with-ai-engineering-technologies) snippets: direct encrypt/decrypt with context, then envelope encryption of a 1 MB file.
 
 ### 5. Project structure
 

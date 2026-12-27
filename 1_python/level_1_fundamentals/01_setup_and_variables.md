@@ -1,6 +1,6 @@
 # 01: Setup and variables
 
-**Topic 1:** Fundamentals · **Sub-topic 1 of 37** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 1 of 37** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
 
 **Next:** [02: Numbers and strings](02_numbers_and_strings.md)
 
@@ -219,7 +219,7 @@ print(f"Calling {MODEL_NAME} (temperature={TEMPERATURE}, max_tokens={MAX_TOKENS}
 # Calling small-model (temperature=0.2, max_tokens=500)
 ```
 
-The names are in capital letters because these values don't change while the program runs. When you want to test another model, you change exactly one line. In sub-topic 25, these settings move out of the code into environment variables, but the idea stays the same.
+The names are in capital letters because these values don't change while the program runs. When you want to test another model, you change exactly one line. In sub-topic [25: Environments, uv and logging](../level_7_professional_python/25_environments_uv_logging.md), these settings move out of the code into environment variables, but the idea stays the same.
 
 Types matter here as well. Settings that come from a file or from the environment are always **text**. `"0.2"` isn't `0.2`, and `bool("False")` is `True`. So the first thing a program does with such values is convert them.
 

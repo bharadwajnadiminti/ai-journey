@@ -1,6 +1,6 @@
 # 19: Decorators
 
-**Topic 5:** Advanced Python · **Sub-topic 19 of 37** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
+**[Topic 5: Advanced Python](../README.md#topic-5-advanced-python)** · **Sub-topic 19 of 37** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
 
 **Previous:** [18: Iterators and generators](18_iterators_and_generators.md) · **Next:** [20: Context managers](20_context_managers.md)
 
@@ -184,7 +184,7 @@ Employees get 24 day
 What happened in `summarise = timed(summarise)`?
 
 1. The original function goes into `timed`.
-2. `timed` creates `wrapper`. It remembers the original as `function` (that's the closure from section 3).
+2. `timed` creates `wrapper`. It remembers the original as `function` (that's the closure from [section 3](#3-a-function-can-be-created-inside-another-function)).
 3. `wrapper` comes back and is stored under the old name `summarise`.
 
 From now on, anybody who calls `summarise(...)` is really calling `wrapper(...)`. It starts the clock, runs the original, stops the clock and passes the result on. The original function has no idea that it's being measured.

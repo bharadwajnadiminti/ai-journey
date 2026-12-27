@@ -1,6 +1,6 @@
 # 06: Functions and arguments
 
-**Topic 2:** Functions and modules · **Sub-topic 6 of 37** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Functions and modules](../README.md#topic-2-functions-and-modules)** · **Sub-topic 6 of 37** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
 
 **Previous:** [05: Dicts, tuples and sets](../level_1_fundamentals/05_dicts_tuples_sets.md) · **Next:** [07: Scope, lambda and functions as values](07_scope_and_lambda.md)
 

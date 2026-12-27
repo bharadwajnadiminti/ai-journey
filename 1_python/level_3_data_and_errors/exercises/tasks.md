@@ -6,17 +6,17 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | Cleaning retrieved chunks | 09 | [`ex1.py`](ex1.py) | solved and reviewed |
-| Exercise 2 | Surviving bad data | 10 | [`ex2.py`](ex2.py) | solved and reviewed |
-| Exercise 3 | Prompt library on disk | 11 | [`ex3.py`](ex3.py) | solved and reviewed |
-| Exercise 4 | Parsing LLM JSON replies | 10, 12 | [`ex4.py`](ex4.py) | solved and reviewed |
-| Bonus | Eval pipeline with JSONL | 09 to 12 | [`bonus.py`](bonus.py) | solved and reviewed |
+| Exercise 1 | Cleaning retrieved chunks | [09](../09_comprehensions.md) | [`ex1.py`](ex1.py) | solved and reviewed |
+| Exercise 2 | Surviving bad data | [10](../10_exceptions.md) | [`ex2.py`](ex2.py) | solved and reviewed |
+| Exercise 3 | Prompt library on disk | [11](../11_files_and_paths.md) | [`ex3.py`](ex3.py) | solved and reviewed |
+| Exercise 4 | Parsing LLM JSON replies | [10](../10_exceptions.md), [12](../12_json_and_jsonl.md) | [`ex4.py`](ex4.py) | solved and reviewed |
+| Bonus | Eval pipeline with JSONL | [09](../09_comprehensions.md) to [12](../12_json_and_jsonl.md) | [`bonus.py`](bonus.py) | solved and reviewed |
 
 ---
 
 ## Exercise 1: Cleaning retrieved chunks
 
-**File:** [`ex1.py`](ex1.py) · **Sub-topics:** 09
+**File:** [`ex1.py`](ex1.py) · **Sub-topics:** [09](../09_comprehensions.md)
 
 Clean, filter and label the results of a vector search, with one comprehension per task.
 
@@ -64,7 +64,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 2: Surviving bad data
 
-**File:** [`ex2.py`](ex2.py) · **Sub-topics:** 10
+**File:** [`ex2.py`](ex2.py) · **Sub-topics:** [10](../10_exceptions.md)
 
 Convert a list of messy values, react to each kind of error in the right way, and calculate the sum of the good ones.
 
@@ -119,7 +119,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 3: Prompt library on disk
 
-**File:** [`ex3.py`](ex3.py) · **Sub-topics:** 11
+**File:** [`ex3.py`](ex3.py) · **Sub-topics:** [11](../11_files_and_paths.md)
 
 Save prompts to a text file, add one, load them again and print statistics.
 
@@ -164,7 +164,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Exercise 4: Parsing LLM JSON replies
 
-**File:** [`ex4.py`](ex4.py) · **Sub-topics:** 10, 12
+**File:** [`ex4.py`](ex4.py) · **Sub-topics:** [10](../10_exceptions.md), [12](../12_json_and_jsonl.md)
 
 Read the replies of a model, some of which are broken, and save a summary as a JSON file.
 
@@ -209,7 +209,7 @@ The file contains the finished solution with comments. Cover it, write your own 
 
 ## Bonus: Eval pipeline with JSONL
 
-**File:** [`bonus.py`](bonus.py) · **Sub-topics:** 09 to 12
+**File:** [`bonus.py`](bonus.py) · **Sub-topics:** [09](../09_comprehensions.md) to [12](../12_json_and_jsonl.md)
 
 Read a dataset as JSONL, score the answers, survive broken lines, and write a report.
 

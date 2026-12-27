@@ -1,6 +1,6 @@
 # 14: Dataclasses
 
-**Topic 4:** Object-oriented programming · **Sub-topic 14 of 37** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Object-oriented programming](../README.md#topic-4-object-oriented-programming)** · **Sub-topic 14 of 37** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
 
 **Previous:** [13: Classes and objects](13_classes_and_objects.md) · **Next:** [15: Inheritance and composition](15_inheritance_and_composition.md)
 

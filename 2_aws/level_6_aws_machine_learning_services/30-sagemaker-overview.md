@@ -1,6 +1,6 @@
 # Topic 30: Amazon SageMaker AI and SageMaker Studio
 
-**Level 6: AWS Machine Learning Services** · Topic 30 of 42 · Previous: [Topic 29: Application Load Balancer and Auto Scaling](../level_5_containerisation_and_deployment/29-load-balancing-scaling.md) · Next: [Topic 31: Training Jobs, Processing Jobs, Model Deployment and Inference](31-sagemaker-workloads.md)
+**[Level 6: AWS Machine Learning Services](../README.md#level-6-aws-machine-learning-services)** · Topic 30 of 42 · Previous: [Topic 29: Application Load Balancer and Auto Scaling](../level_5_containerisation_and_deployment/29-load-balancing-scaling.md) · Next: [Topic 31: Training Jobs, Processing Jobs, Model Deployment and Inference](31-sagemaker-workloads.md)
 
 ---
 
@@ -14,7 +14,7 @@ But sometimes it isn't enough. Here are three situations from real projects:
 
 **A small model of your own is better.** Your support system receives 200,000 tickets a day. Each has to be sorted into one of 12 categories. You could ask an LLM each time. But a small classification model, trained with your old tickets, does it in 10 milliseconds and for a fraction of the cost. For this, somebody has to train it.
 
-**You need a model that Bedrock doesn't have in your Region.** In Topic 19, you saw that no reranker is available in Mumbai. An open one exists on Hugging Face. But it has to run somewhere, on a machine that you control.
+**You need a model that Bedrock doesn't have in your Region.** In [Topic 19: Hybrid search and reranking](../level_3_vector_databases_and_rag/19-retrieval-techniques.md), you saw that no reranker is available in Mumbai. An open one exists on Hugging Face. But it has to run somewhere, on a machine that you control.
 
 **You already have data scientists.** They build models that predict which customers will cancel or which payments are fraudulent. These models have nothing to do with LLMs, and they need a place where they can be trained and used.
 
@@ -94,7 +94,7 @@ There's another typical stumbling block: the person who starts a job needs the r
 
 ### 5. Everything runs in containers
 
-SageMaker AI starts a container for every job and every model. That's why Docker came first (Topic 26).
+SageMaker AI starts a container for every job and every model. That's why Docker came first ([Topic 26](../level_5_containerisation_and_deployment/26-docker-ecr.md)).
 
 You don't have to build an image each time. AWS offers ready-made ones for PyTorch, Hugging Face, scikit-learn and others, the **Deep Learning Containers**. You just bring your script, and it's put into the container when it starts. For many projects, that's enough.
 
@@ -126,7 +126,7 @@ When training a model, you try many things: 50 variants with different settings.
 
 **MLflow** is a widely used open-source tool that records exactly this. For each attempt, it stores the settings, the results and the finished model. You can then compare them side by side. SageMaker AI offers it as a managed service.
 
-What's interesting for you as an AI Engineer is that MLflow can also record **LLM applications**: which prompt, which found passages, which answer and how long each step took. You'll meet this again in Topic 35.
+What's interesting for you as an AI Engineer is that MLflow can also record **LLM applications**: which prompt, which found passages, which answer and how long each step took. You'll meet this again in [Topic 35: LLM observability](../level_7_monitoring_and_security/35-llm-observability.md).
 
 ### 9. The model registry: from file to version
 
@@ -134,7 +134,7 @@ After training, there's a file in S3 called `model.tar.gz`. Which one is current
 
 The **model registry** brings order to this. Each finished model is entered as a new version in a group, together with its results, its origin and a status: waiting, approved or rejected. Only approved versions go into production. If a new one causes problems, you know immediately which one was there before.
 
-It's the same idea as ECR for images. Topic 32 shows how it works in an automated process.
+It's the same idea as ECR for images. [Topic 32: SageMaker monitoring and pipelines](32-sagemaker-operations.md) shows how it works in an automated process.
 
 ### 10. Canvas: without code
 
@@ -148,7 +148,7 @@ If a company trains its own foundation model, hundreds of GPUs work together for
 
 In many courses and older interview guides, you'll read about two tools that AWS **no longer offers to new customers**: **SageMaker Model Monitor**, which watched models in production, and **SageMaker Clarify**, which examined fairness and explained decisions. Existing customers can still use them, but there are no new functions.
 
-You should know what the names mean, because older projects use them. For new projects, AWS recommends a combination of open-source tools, MLflow and CloudWatch, and for language models the evaluations and guardrails in Bedrock. Topic 32 explains how to do this.
+You should know what the names mean, because older projects use them. For new projects, AWS recommends a combination of open-source tools, MLflow and CloudWatch, and for language models the evaluations and guardrails in Bedrock. [Topic 32: SageMaker monitoring and pipelines](32-sagemaker-operations.md) explains how to do this.
 
 ### 13. Bedrock or SageMaker AI?
 
@@ -254,7 +254,7 @@ flowchart TB
 
 ### What can go wrong
 
-**A new product is launched,** and customers write about topics that the model has never seen. The number of unsure cases rises from 10 to 25 percent. That's the signal to train again with new examples. Topic 32 shows how to make this automatic.
+**A new product is launched,** and customers write about topics that the model has never seen. The number of unsure cases rises from 10 to 25 percent. That's the signal to train again with new examples. [Topic 32: SageMaker monitoring and pipelines](32-sagemaker-operations.md) shows how to make this automatic.
 
 **The data scientist forgets her space with a GPU over the holidays.** After ten days, there's a bill of several hundred dollars. Since then, automatic switching off is mandatory for everyone, and GPUs are allowed only in jobs.
 
@@ -345,7 +345,7 @@ An agent can now use your own model as a tool. It doesn't know that SageMaker AI
 
 ### FastAPI and Docker
 
-Your FastAPI service on ECS calls the endpoint with `classify`, as shown above. Its task role needs the right `sagemaker:InvokeEndpoint` for exactly this endpoint. The other direction is also interesting: you can put FastAPI **into** the container that runs on SageMaker AI as the model server. You'll do that in Topic 31.
+Your FastAPI service on ECS calls the endpoint with `classify`, as shown above. Its task role needs the right `sagemaker:InvokeEndpoint` for exactly this endpoint. The other direction is also interesting: you can put FastAPI **into** the container that runs on SageMaker AI as the model server. You'll do that in [Topic 31: SageMaker training and inference](31-sagemaker-workloads.md).
 
 ---
 
@@ -387,7 +387,7 @@ print("training jobs:", [j["TrainingJobName"] for j in sm.list_training_jobs(Max
 print("endpoints:", [e["EndpointName"] for e in sm.list_endpoints()["Endpoints"]])
 ```
 
-The first line shows the execution role and not your own user. This proves what Part B, section 4 says: the code runs with the rights of the role.
+The first line shows the execution role and not your own user. This proves what [Part B, section 4](#4-the-execution-role-with-which-rights-does-the-code-run) says: the code runs with the rights of the role.
 
 ### Step 6: Train a small model in the notebook
 
@@ -408,7 +408,7 @@ question = "my parcel is late"
 print(model.predict([question])[0], model.predict_proba([question]).max().round(2))
 ```
 
-This is a complete classifier in a few lines. `TfidfVectorizer` turns the texts into numbers according to which words occur in them, and `LogisticRegression` learns which words point to which department. In Topic 31, you'll take exactly this model out of the notebook, train it in a job and make it available as an endpoint.
+This is a complete classifier in a few lines. `TfidfVectorizer` turns the texts into numbers according to which words occur in them, and `LogisticRegression` learns which words point to which department. In [Topic 31: SageMaker training and inference](31-sagemaker-workloads.md), you'll take exactly this model out of the notebook, train it in a job and make it available as an endpoint.
 
 ### Step 7: The same view from the command line
 
@@ -439,7 +439,7 @@ It can use the model but not change or delete it, and it can't start any expensi
 
 ### Step 9: Network setup
 
-By default, notebooks can reach the internet. In companies, this is often forbidden, because people work there with real customer data. The domain is then set to "VPC only", and all traffic goes through your VPC. You then need endpoints for S3, SageMaker AI and other services, as in Topic 6. If `pip install` suddenly stops working, that's the reason. Such companies provide the packages through an internal address, such as AWS CodeArtifact.
+By default, notebooks can reach the internet. In companies, this is often forbidden, because people work there with real customer data. The domain is then set to "VPC only", and all traffic goes through your VPC. You then need endpoints for S3, SageMaker AI and other services, as in [Topic 6: Amazon VPC](../level_1_aws_core_fundamentals/06-amazon-vpc.md). If `pip install` suddenly stops working, that's the reason. Such companies provide the packages through an internal address, such as AWS CodeArtifact.
 
 ### Step 10: Errors you will see and what they mean
 
@@ -463,7 +463,7 @@ By default, notebooks can reach the internet. In companies, this is often forbid
 
 | In development | In production |
 |---|---|
-| Training in the notebook | Training jobs that a pipeline starts (Topic 32) |
+| Training in the notebook | Training jobs that a pipeline starts ([Topic 32: SageMaker monitoring and pipelines](32-sagemaker-operations.md)) |
 | Data as a file in the space | Data in S3 with versions |
 | Broad managed policy | An own role with few rights for each project |
 | Internet access | VPC only |
@@ -556,7 +556,7 @@ CloudWatch counts the number of calls for each endpoint. If the metric `Invocati
 - Begin with the simplest thing that works, and write down its result. Without this comparison, you don't know whether the complicated model is worth it.
 - Separate accounts or at least roles for development and production.
 - Limit through IAM which machine types may be started. There's a condition for this, `sagemaker:InstanceTypes`.
-- Encrypt data and models with KMS if they contain sensitive information (Topic 9).
+- Encrypt data and models with KMS if they contain sensitive information ([Topic 9](../level_1_aws_core_fundamentals/09-aws-kms.md)).
 - Use "VPC only" as soon as real customer data is involved.
 - Note the licence and the exact version of each open model.
 

@@ -1,6 +1,6 @@
 # 12: JSON and JSONL
 
-**Topic 3:** Data and errors · **Sub-topic 12 of 37** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Data and errors](../README.md#topic-3-data-and-errors)** · **Sub-topic 12 of 37** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
 **Previous:** [11: Files and paths](11_files_and_paths.md) · **Next:** [13: Classes and objects](../level_4_oop/13_classes_and_objects.md)
 

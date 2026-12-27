@@ -1,6 +1,6 @@
 # Topic 39: Multi-Tenant AI Applications and Asynchronous Processing
 
-**Level 8: Production AI Architecture** · Topic 39 of 42 · Previous: [Topic 38: Scalable LLM Applications and AI Agent Deployment](38-scalable-llm-agents.md) · Next: [Topic 40: Authentication, Authorisation and CI/CD for AI Applications](40-auth-cicd.md)
+**[Level 8: Production AI Architecture](../README.md#level-8-production-ai-architecture)** · Topic 39 of 42 · Previous: [Topic 38: Scalable LLM Applications and AI Agent Deployment](38-scalable-llm-agents.md) · Next: [Topic 40: Authentication, Authorisation and CI/CD for AI Applications](40-auth-cicd.md)
 
 ---
 
@@ -34,7 +34,7 @@ You'll know the three ways of separating customers from each other, and what eac
 
 A **tenant** is a company, for example "Acme". A **user** is a person at this company. Each user belongs to a tenant, and sometimes even to several, for example a consultant who works for three companies.
 
-This means that there are always **two** checks. The first: does this document belong to the tenant? The second: may this person within the tenant see it? In Topic 37, you built the second. Here it's about the first.
+This means that there are always **two** checks. The first: does this document belong to the tenant? The second: may this person within the tenant see it? In [Topic 37: Enterprise RAG](37-enterprise-rag-architecture.md), you built the second. Here it's about the first.
 
 The first is stricter. If a colleague from the wrong department sees a document, it's embarrassing. If a **competitor** sees it, you have a legal problem, and you'll probably lose both customers.
 
@@ -78,7 +78,7 @@ The first lock is your code. The second is the infrastructure. If one fails, the
 
 ### 5. How the second lock works with IAM
 
-You know from Topic 1 that a program can assume a role and receives temporary credentials. When doing so, it can attach a label to the session, such as `TenantID = acme`. This is called a **session tag**.
+You know from [Topic 1: IAM](../level_1_aws_core_fundamentals/01-iam-fundamentals.md) that a program can assume a role and receives temporary credentials. When doing so, it can attach a label to the session, such as `TenantID = acme`. This is called a **session tag**.
 
 The policy of the role then says: "You may only read entries whose partition key is the same as your label." The label is a variable in the policy. So you need just **one** role and **one** policy for thousands of tenants, and not one for each.
 
@@ -108,7 +108,7 @@ This is called the **noisy neighbour** problem. The model quota makes it especia
 
 The remedies are:
 
-- **Limits per tenant.** For example, a maximum of 20 calls at the same time and 5 million tokens per day. You built such a counter in Topic 36.
+- **Limits per tenant.** For example, a maximum of 20 calls at the same time and 5 million tokens per day. You built such a counter in [Topic 36: Cost and resilience](../level_7_monitoring_and_security/36-cost-resilience.md).
 - **Separate paths.** Chat and large imports don't share places.
 - **Fair distribution** in the queue. More about this in a moment.
 - **A quota of their own** for the largest customers, for example through a separate AWS account.
@@ -133,7 +133,7 @@ The process always consists of the same steps:
 4. It stores the result and sets the status to `done`.
 5. The user finds out, by asking or through a notification.
 
-You know the queue from Topic 24. What's new is how you put it all together so that it's reliable.
+You know the queue from [Topic 24: SQS, SNS and EventBridge](../level_4_ai_application_development/24-messaging-events.md). What's new is how you put it all together so that it's reliable.
 
 ### 10. The message can come twice
 
@@ -177,7 +177,7 @@ Start with polling. Add an email for tasks that take longer than a few minutes.
 
 ### 14. When a queue isn't enough
 
-One queue and one worker fit when **one** step is to be done. If there are several steps, with branches, waiting for a person, or the parallel processing of parts, then Step Functions is the better choice (Topic 25). For thousands of model calls that have time until tomorrow, there's Bedrock Batch at half price (Topic 36).
+One queue and one worker fit when **one** step is to be done. If there are several steps, with branches, waiting for a person, or the parallel processing of parts, then Step Functions is the better choice ([Topic 25](../level_4_ai_application_development/25-step-functions-appconfig.md)). For thousands of model calls that have time until tomorrow, there's Bedrock Batch at half price ([Topic 36: Cost and resilience](../level_7_monitoring_and_security/36-cost-resilience.md)).
 
 A good architecture uses both: the queue accepts the tasks and distributes them fairly, and the worker then starts a workflow for the big ones.
 
@@ -320,7 +320,7 @@ def table_for(tenant: Tenant):
     return session.resource("dynamodb").Table(os.environ["JOBS_TABLE"])
 ```
 
-**`tenant_from_claims`** gets the contents of a token that has **already been checked**. How you check it comes in Topic 40. The function is strict about the format, because the value will be used in paths and names later. `../globex` should never get through.
+**`tenant_from_claims`** gets the contents of a token that has **already been checked**. How you check it comes in [Topic 40: Login, permissions and CI/CD](40-auth-cicd.md). The function is strict about the format, because the value will be used in paths and names later. `../globex` should never get through.
 
 **`table_for`** is the second lock. It assumes a role and attaches the label `TenantID`. The table object that it returns can see only the data of this tenant, whatever the code does with it afterwards.
 
@@ -426,6 +426,8 @@ def get_report(job_id: str, tenant: Tenant = Depends(current_tenant)):
     return {"status": job["status"], "result": job.get("result")}
 ```
 
+**Read more:** [Topic 40: Login, permissions and CI/CD](40-auth-cicd.md)
+
 Let's go through the important places:
 
 **`request_id` comes from the browser**, as a random number for each click. If the user clicks twice, or the network repeats the request, the same number arrives. `attribute_not_exists` prevents a second entry. The message is nevertheless sent again, and that's intentional: perhaps the first attempt crashed after saving but before sending. A double message does no harm, because the worker recognises it.
@@ -438,7 +440,7 @@ Let's go through the important places:
 
 **`MessageGroupId=tenant.tenant_id`** switches on the fair distribution.
 
-Two notes for the real world. The limit check and the saving are two steps, so with many simultaneous requests, a customer could get slightly above the limit. That's acceptable here. If it has to be exact, use a counter with a condition as in Topic 36. And the query reads all of the tenant's jobs from the last 30 days. If there are many thousands, use an index on the status.
+Two notes for the real world. The limit check and the saving are two steps, so with many simultaneous requests, a customer could get slightly above the limit. That's acceptable here. If it has to be exact, use a counter with a condition as in [Topic 36: Cost and resilience](../level_7_monitoring_and_security/36-cost-resilience.md). And the query reads all of the tenant's jobs from the last 30 days. If there are many thousands, use an index on the status.
 
 ### The worker as a Lambda function
 
@@ -570,7 +572,7 @@ response = bedrock.converse(
 )
 ```
 
-`requestMetadata` appears in the invocation log if you've switched on model invocation logging (Topic 35). Use only IDs in it and no names or email addresses.
+`requestMetadata` appears in the invocation log if you've switched on model invocation logging ([Topic 35: LLM observability](../level_7_monitoring_and_security/35-llm-observability.md)). Use only IDs in it and no names or email addresses.
 
 ---
 

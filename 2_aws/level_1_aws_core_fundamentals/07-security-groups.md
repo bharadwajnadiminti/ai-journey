@@ -1,6 +1,6 @@
 # Topic 7: AWS Security Groups
 
-**Level 1: AWS Core Fundamentals** · Topic 7 of 42 · Previous: [Topic 6: Amazon VPC](06-amazon-vpc.md) · Next: [Topic 8: AWS Secrets Manager](08-secrets-manager.md)
+**[Level 1: AWS Core Fundamentals](../README.md#level-1-aws-core-fundamentals)** · Topic 7 of 42 · Previous: [Topic 6: Amazon VPC](06-amazon-vpc.md) · Next: [Topic 8: AWS Secrets Manager](08-secrets-manager.md)
 
 ---
 
@@ -18,7 +18,7 @@ You attach a security group to a server, a container, a database, a load balance
 
 ### Why you'll need it every week
 
-Remember the network from Topic 6. A subnet decides whether there's **a way**. A security group decides **who may use this way**. Even in a private subnet, all servers in the VPC can reach each other as far as the routes are concerned. Without security groups, a small test server could open a connection to the production database.
+Remember the network from [Topic 6: Amazon VPC](06-amazon-vpc.md). A subnet decides whether there's **a way**. A security group decides **who may use this way**. Even in a private subnet, all servers in the VPC can reach each other as far as the routes are concerned. Without security groups, a small test server could open a connection to the production database.
 
 In an AI system, there are many such connections. The load balancer talks to the API. The API talks to the vector database, the cache, a model server and the Bedrock endpoint. Each of them needs one rule. If one is missing, your application hangs until a timeout. If one is too wide, someone else can get in.
 
@@ -34,7 +34,7 @@ One wrong line in a security group can therefore make the difference between a p
 
 ### What it can't do
 
-A security group sees addresses and ports. It doesn't look into the content. It can't recognise a malicious prompt or distinguish a normal user from an attacker if both come over port 443. For that, there are other tools: a login (Topic 40), AWS WAF (Topic 34) and Guardrails (Topic 15).
+A security group sees addresses and ports. It doesn't look into the content. It can't recognise a malicious prompt or distinguish a normal user from an attacker if both come over port 443. For that, there are other tools: a login ([Topic 40: Login, permissions and CI/CD](../level_8_production_ai_architecture/40-auth-cicd.md)), AWS WAF ([Topic 34](../level_7_monitoring_and_security/34-security-hardening.md)) and Guardrails ([Topic 15](../level_2_aws_generative_ai_services/15-bedrock-guardrails.md)).
 
 And it can only allow, not forbid. You can't write "everyone except this address". For this, you need a network ACL or WAF.
 
@@ -351,7 +351,7 @@ aws ec2 describe-security-group-rules --filters Name=group-id,Values=$DB --profi
 
 ### 4. Python/boto3
 
-See Part E (create, reference, audit).
+See [Part E](#part-e-integration-with-ai-engineering-technologies) (create, reference, audit).
 
 ### 5. Project structure
 
