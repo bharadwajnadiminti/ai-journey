@@ -244,6 +244,16 @@ True True False
 
 Compared with [13: Graphs](13_graphs.md): there, "visited" stays marked, because one wants to see every field once. Here, it's given back, because another way may use the same field.
 
+```text
+looking for ABCCED
+
+A  B  C  E          [A][B][C] E             A at (0,0), B to the right, C to the right
+S  F  C  S           S  F [C] S             C below it
+A  D  E  E           A [D][E] E             E below it, D to the left: found
+
+A used field becomes "#", so that nobody goes back to it. On the way back, the letter returns.
+```
+
 ## 8. How expensive is it?
 
 | | Number | For n = 20 |

@@ -119,6 +119,17 @@ print(to_list(remove_nth_from_end(build([1, 2, 3, 4, 5]), 2)), to_list(remove_nt
 
 The rule: **as soon as the head could change, take a dummy node.** The second example shows why: when removing the only node, there'd otherwise be a special case.
 
+```text
+a: 1 -> 4 -> 6           b: 2 -> 3
+
+dummy                                         tail stands at dummy
+dummy -> 1                                    1 is smaller, from a
+dummy -> 1 -> 2 -> 3                          twice from b, b is empty
+dummy -> 1 -> 2 -> 3 -> 4 -> 6                append the rest of a in one go
+         ^
+         the result begins here: dummy.next
+```
+
 ## 4. Slow and fast
 
 One pointer takes one step, the other two.
@@ -167,6 +178,16 @@ Compare nodes with `is` and not with `==`: it's about the same node and not the 
 Why do they meet at the entrance? If the way to the entrance is `a` and the fast one has gone exactly one round more, then the way from the meeting point to the entrance is also `a` (plus whole rounds). That's worth proving once with paper.
 
 The same trick finds the **duplicate number** in a list of n + 1 numbers from 1 to n, without additional memory: read each number as "next position".
+
+```text
+the middle                          a cycle
+
+1 -> 2 -> 3 -> 4 -> 5               1 -> 2 -> 3 -> 4 -> 5
+SF                                            ^         |
+     S    F                                   +---------+
+          S         F               in the circle, F comes one step closer
+          ^ middle                  to S each time, until they meet
+```
 
 ## 5. The LRU cache
 

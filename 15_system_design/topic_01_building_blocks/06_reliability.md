@@ -101,6 +101,11 @@ The rules:
 - **Only one layer** repeats.
 - A **budget**: at most 10% of the calls may be repetitions.
 
+```mermaid
+flowchart LR
+    B["1 click"] --> A["app<br/>3 attempts"] --> S["service<br/>3 attempts each: 9"] --> M["model<br/>3 attempts each: 27 calls"]
+```
+
 ## 4. Circuit breaker
 
 If a dependency keeps failing, you stop asking for a while. This spares the dependency and saves your users the timeout.
@@ -154,6 +159,13 @@ A ship has separate chambers, so that one leak doesn't sink it. In software: sep
 - At most N simultaneous calls per dependency (semaphore).
 - Separate limits with the provider for production, tests and evals. A test run that uses up the token limit is a very common reason for an outage.
 - At the largest scale: groups of customers on separate copies of the system (**cells**).
+
+```text
+one pool for everything          [ job job job job job job job job job job ]    chat gets nothing
+
+separate pools         chat      [ chat chat .    .    .    ]                   goes on working
+                       jobs      [ job  job  job  job  job  ]  full, jobs wait
+```
 
 ## 6. Graceful degradation
 

@@ -65,6 +65,18 @@ for t in ("{[()]}", "([)]", "((", ")", "", 'f(a[0], {"k": 1})'): print(repr(t), 
 
 Three mistakes, three places in the code: wrong kind, closing without opening, and something left over. The last one is forgotten the most often.
 
+```text
+{ [ ( ) ] }                                   ( [ ) ]
+
+read    stack                                 read    stack
+ {      {                                      (      (
+ [      { [                                    [      ( [
+ (      { [ (                                  )      top is [, doesn't fit: wrong
+ )      { [       fits (
+ ]      {         fits [
+ }      empty     fits {  -> right
+```
+
 ## 3. Evaluating an expression
 
 *`["2", "1", "+", "3", "*"]` is (2 + 1) x 3.* In this notation (reverse Polish), the operator stands behind its numbers. Numbers go on the stack, an operator takes the top two:
@@ -110,6 +122,17 @@ print(s.minimum(), s.pop(), s.minimum(), s.pop(), s.pop(), s.minimum())
 ```
 
 A thought that helps in many tasks: **store the answer along with it, instead of looking for it later.**
+
+```text
+push 5        push 2        push 7        push 2        pop           pop
+
+                                          2 | min 2
+                            7 | min 2     7 | min 2     7 | min 2
+              2 | min 2     2 | min 2     2 | min 2     2 | min 2     2 | min 2
+5 | min 5     5 | min 5     5 | min 5     5 | min 5     5 | min 5     5 | min 5
+
+The minimum is always next to the top value. Nobody has to search.
+```
 
 ## 5. The monotonic stack
 
@@ -183,6 +206,18 @@ print(largest_rectangle([2, 1, 5, 6, 2, 3]), largest_rectangle([2, 4]), largest_
 ```
 
 The line with `start` is the core: if a higher bar is taken off, the lower one can also use its place.
+
+```text
+heights 2 1 5 6 2 3
+
+          #
+       [#  #]
+       [#  #]                  height 5, 2 wide = 10
+       [#  #]     #
+ #     [#  #]  #  #
+ #  #  [#  #]  #  #
+ 2  1   5  6   2  3
+```
 
 ## 7. Practice problems
 

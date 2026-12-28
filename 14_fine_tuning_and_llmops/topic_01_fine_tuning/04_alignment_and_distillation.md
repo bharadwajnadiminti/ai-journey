@@ -45,6 +45,13 @@ flowchart LR
 
 This works, but is laborious: three models at the same time, and unstable. And **reward hacking** occurs: the model finds answers that please the reward model, but not people. For example longer and longer, politer and politer, with more and more lists.
 
+```mermaid
+flowchart LR
+    P["people compare<br/>pairs of answers"] --> R["reward model learns<br/>to give a number"]
+    M["your model"] -->|"answers"| R
+    R -->|"reward"| M
+```
+
 ## 3. DPO: the same aim, simpler
 
 **Direct preference optimization** does without the reward model. You have triples of `prompt`, `chosen` (better) and `rejected` (worse). The training makes the better one more probable and the worse one less probable, **in comparison with the original model**:
@@ -111,6 +118,12 @@ trainer.train()
 **Where do pairs come from?** From people who choose between two answers. From corrections: the suggestion of the assistant is `rejected`, the version that the employee sent is `chosen`. That's a treasure that many products already have without knowing it. Or from a judge ([LLM as a judge](../../08_evals_and_observability/topic_01_measuring_quality/04_llm_as_judge.md)).
 
 **When?** First SFT, then DPO, if tone, length or caution aren't right yet. A few hundred to a few thousand pairs are enough.
+
+```mermaid
+flowchart LR
+    T["prompt"] --> C["chosen: the better answer"] -->|"make it more probable"| M["your model"]
+    T --> J["rejected: the worse one"] -->|"make it less probable"| M
+```
 
 ## 4. GRPO: learning from checking
 
@@ -217,6 +230,14 @@ small, taught 0.932
 The same small model, the same size. Thanks to the teacher, it reaches the large one, because it saw 10,000 examples instead of 150. With real tasks, a small gap usually remains.
 
 **Legal matters:** many providers forbid using their answers for training competing models. Some offer distillation themselves within their platform, for example Bedrock. With open models with a free licence, it's allowed. Read the terms and write down what you checked.
+
+```mermaid
+flowchart LR
+    I["real inputs"] --> T["teacher<br/>large, expensive,<br/>long prompt"] --> F{"checks passed?<br/>do three agree?"}
+    F -->|"yes"| D["training data"] --> S["student<br/>small, cheap,<br/>short prompt"]
+    F -->|"no"| X["leave it out"]
+    S --> E["compare with the teacher<br/>on data labelled by hand"]
+```
 
 ## 6. Overview
 

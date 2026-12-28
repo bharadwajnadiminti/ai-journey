@@ -218,6 +218,15 @@ The first test case is practically in the training. It would be counted as a suc
 
 Your **eval dataset from operation** ([Building evaluation datasets](../../08_evals_and_observability/topic_01_measuring_quality/02_eval_datasets.md)) must never get into the training. Compare them automatically, before each training.
 
+```text
+wrong: divided by rows                          right: divided by customers
+
+training   customer 7, message 1                training   customers 1, 2, 3, 5, 6, 8 ...
+test       customer 7, message 2                test       customers 4, 7 ...
+           nearly the same text:                           nobody is on both sides
+           the model has seen the answer
+```
+
 ## 7. Versions and origin
 
 A dataset is a product, with a version, a date and a description:

@@ -48,6 +48,17 @@ Request 1 lands on server A, request 2 on server B. If A has remembered somethin
 
 In your programs, watch out for global dictionaries like `sessions = {}`. They work in development with one process, and fail as soon as there are two workers.
 
+```mermaid
+flowchart LR
+    subgraph X["with state"]
+        R1["request 2"] --> B1["server B<br/>doesn't know you"]
+        A1["server A<br/>has your login"]
+    end
+    subgraph Y["stateless"]
+        R2["request 2"] --> B2["any server"] --> S[("Redis, database:<br/>the state")]
+    end
+```
+
 ## 3. The load balancer
 
 ```mermaid
@@ -134,6 +145,19 @@ utilisation     50%     70%     80%     90%     95%     99%
 
 From 80% on, the curve goes up. That's why one plans for around 60 to 70% at the peak. And: a **large** common pool is much better than many small ones. 32 common places at 90% have less waiting than 4 at 80%.
 
+```text
+waiting time
+  |                                            |
+  |                                           /
+  |                                          /
+  |                                       _/
+  |                                 ___--'
+  |  _____________________-------'''
+  +------------------|--------|------|-----|--> utilisation
+                    50%      70%    90%   99%
+         plan for this area  |      | one small peak is enough
+```
+
 ## 5. How many do I need?
 
 **Little's law**: simultaneous requests = arrivals per second x duration in seconds.
@@ -181,6 +205,15 @@ For AI answers, it hardly helps: they're individual and are streamed. What does 
 Without a limit, one customer with a loop brings everything to a standstill. So: a limit per customer ([API security and OWASP](../../10_auth_and_ai_security/topic_03_api_and_ai_security/09_api_security.md)), and an upper limit for the whole service. If it's full, a quick `503` with `Retry-After` is better than 60 seconds of waiting and then a timeout.
 
 Whose request is refused first? Think about it beforehand: nightly jobs before free users before paying customers.
+
+```mermaid
+flowchart LR
+    R["request"] --> A{"customer over<br/>their own limit?"}
+    A -->|"yes"| X["429"]
+    A -->|"no"| B{"whole service<br/>full?"}
+    B -->|"no"| Y["process it"]
+    B -->|"yes"| Z["503 with Retry-After<br/>1. nightly jobs, 2. free users,<br/>last: paying customers"]
+```
 
 ## How an AI Engineer uses this
 

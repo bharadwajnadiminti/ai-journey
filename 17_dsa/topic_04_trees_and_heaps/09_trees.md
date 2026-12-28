@@ -93,6 +93,19 @@ Everything O(n): each node is visited once. (`contains`: O(n x m).) Memory: the 
 
 **The most important decision** is the first line: what does an empty tree return? Depth 0, sum 0, "balanced" True, minimum infinite.
 
+```mermaid
+flowchart BT
+    D(("1")) -->|"1"| B(("2"))
+    E(("3")) -->|"1"| B
+    F(("6")) -->|"1"| C(("7"))
+    G(("9")) -->|"1"| C
+    B -->|"1 + max(1, 1) = 2"| A(("4"))
+    C -->|"2"| A
+    A -->|"1 + max(2, 2) = 3"| R["depth 3"]
+```
+
+Every node only looks at what its two children report, and passes on one number.
+
 ## 3. When the answer isn't what goes up
 
 *The diameter: the longest way between any two nodes.* It doesn't have to go through the root! At each node, two things are different:
@@ -185,6 +198,14 @@ print(levels(root), "| seen from the right:", [row[-1] for row in levels(root)])
 
 `for _ in range(len(queue))` is the trick: the length is recorded **before** the children of the next level are added.
 
+```text
+queue at the beginning of each round        row
+[4]                                         4
+[2, 7]                                      2 7
+[1, 3, 6, 9]                                1 3 6 9
+[]                                          finished
+```
+
 ## 6. Search trees
 
 In a **binary search tree** (BST), everything on the left is smaller and everything on the right is larger. It follows that:
@@ -223,6 +244,16 @@ print(inorder(root), is_search_tree(root), is_search_tree(build([5, 1, 7, None, 
 The usual mistake with `is_search_tree`: only comparing with the direct children. In the second example, 3 is smaller than its parent 7 (right!), but lies in the right part of 5 (wrong!). That's why the permitted range goes along.
 
 If one inserts sorted data, the tree becomes a crooked list with O(n). Databases use **B-trees**, which stay balanced, and whose nodes have hundreds of children, so that three levels are enough for many millions of rows ([Indexes and query plans](../../04_sql_and_data/topic_02_postgres_for_applications/04_indexes_and_query_plans.md)).
+
+```text
+searching for 6
+
+        4            6 > 4: to the right, the whole left side is out
+      /   \
+     2     7         6 < 7: to the left
+    / \   / \
+   1   3 6   9       found after 3 steps instead of 7
+```
 
 ## 7. Storing and restoring
 

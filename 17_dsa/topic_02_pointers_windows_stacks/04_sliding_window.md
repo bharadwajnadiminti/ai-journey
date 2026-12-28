@@ -42,6 +42,14 @@ print(best_window([5, 1, 9, 7, 2, 8, 3], 3), best_window([1], 3))
 
 O(n) instead of O(n x k).
 
+```text
+[5  1  9] 7  2  8  3       5 + 1 + 9        = 15
+ 5 [1  9  7] 2  8  3       15 - 5 + 7       = 17
+ 5  1 [9  7  2] 8  3       17 - 1 + 2       = 18   the best
+ 5  1  9 [7  2  8] 3       18 - 9 + 8       = 17
+ 5  1  9  7 [2  8  3]      17 - 7 + 3       = 13
+```
+
 ## 2. Flexible window: the longest
 
 *The longest part of a text without a repeated character.*
@@ -96,6 +104,17 @@ print([longest_without_repeat(t) for t in ("abcabcbb", "bbbb", "pwwkew", "")], l
 
 **Why O(n), although there's a loop in a loop?** `left` only moves forward, in total at most n steps. Both pointers together: 2n.
 
+```text
+"pwwkew", step by step
+
+[p] w  w  k  e  w      1
+[p  w] w  k  e  w      2
+ p  w [w] k  e  w      w is there twice: take out p and w on the left
+ p  w [w  k] e  w      2
+ p  w [w  k  e] w      3   the longest
+ p  w  w [k  e  w]     w twice again: take out one w, 3
+```
+
 ## 3. Flexible window: the shortest
 
 *The shortest part that contains all the wanted words.* Here, the other way round: as long as the window is **valid**, make it smaller.
@@ -131,6 +150,17 @@ days of leave | leave and extra days for parents | ''
 ```
 
 `need` counts what's still missing. Negative values mean: more than enough. And `missing` saves checking all the counters each time. This task ("Minimum Window Substring") is considered hard, and it's the best practice for the pattern. Search engines find the excerpt that they show under a result in this way.
+
+```text
+wanted: days, leave
+
+our leave policy grants thirty days of leave and ...
+[our leave policy grants thirty days]                       everything there: make it smaller
+    [leave policy grants thirty days]                       still everything there: 5 words
+          [policy grants thirty days] of leave              leave is missing: let it grow again
+          [policy grants thirty days of leave]              everything there again: make it smaller
+                               [days of leave]              3 words, the shortest
+```
 
 ## 4. Replacing with a budget
 
@@ -195,6 +225,15 @@ print(window_max([1, 3, -1, -3, 5, 3, 6, 7], 3))
 A flexible window needs a direction: **making it larger only makes it "worse" in one direction**. With positive numbers, the sum only rises when adding. With **negative** numbers, that no longer applies: the window doesn't know whether it should get larger or smaller. Then prefix sums with hashing ([2](../topic_01_arrays_and_hashing/02_arrays_and_hashing.md#6-prefix-sums)).
 
 And if it isn't about a continuous part, but about any selection, it's dynamic programming or a heap.
+
+```mermaid
+flowchart LR
+    A["right end takes in<br/>one element"] --> B{"looking for the<br/>longest or the shortest?"}
+    B -->|"longest"| C["while INVALID:<br/>take out on the left"] --> D["now valid:<br/>note the length"]
+    B -->|"shortest"| E["while VALID:<br/>note the length,<br/>then take out on the left"]
+    D --> A
+    E --> A
+```
 
 ## 7. Practice problems
 

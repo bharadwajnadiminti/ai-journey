@@ -111,6 +111,18 @@ schedule: train 0.305  val 0.425  right 0.819
 
 Nearly every LLM is trained with warmup and a cosine or linear fall.
 
+```text
+learning rate
+ 1.0 |     /-----___
+     |    /         --__
+ 0.5 |   /              --_
+     |  /                  --__
+ 0.0 | /                       ---___
+     +-----|---------------------------> step
+     warmup  falling: smaller and smaller steps
+     (10%)
+```
+
 ## 4. Optimisers
 
 - **SGD**: a step against the gradient. Simple.
@@ -178,6 +190,17 @@ Other patterns:
 - **Sudden jumps**: a broken batch. Look at the examples in it.
 - **Validation better than training**: usually dropout (only active in training). Or leakage.
 - **Loss falls, but the task doesn't get better**: the loss isn't your goal. Also measure the real metric.
+
+```text
+underfitting               good                       overfitting
+
+|\__________ val           |\                         |\      ___/ val
+| \_________ train         | \__                      | \____/
+|                          |  \ \______ val          |  \__
+|                          |   \________ train        |     \______ train
++-------------             +-------------             +-------------
+both remain high           both fall, close together  val rises again: stop at its lowest point
+```
 
 ## 6. Regularisation
 

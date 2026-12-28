@@ -192,6 +192,14 @@ print(product_except_self([1, 2, 3, 4]), product_except_self([0, 4, 5]))
 [24, 12, 8, 6] [20, 0, 0]
 ```
 
+```text
+chunk           0     1     2     3     4     5
+tokens         120    80   200    50    90   160
+prefix      0    120   200   400   450   540   700
+                  |                 |
+                  +--- 450 - 120 ---+    =  330 tokens in chunks 1 to 3
+```
+
 ## 7. When not?
 
 - If it's about **order** (the next larger number, everything between 5 and 9), a dictionary doesn't help. Then sorting, binary search or a heap.

@@ -104,6 +104,13 @@ In the past, a server reserved the maximum length for each conversation, and mos
 
 **Prefix caching:** if 100 users have the same system prompt of 3,000 tokens, it's calculated once and stored once. So, as with the API providers: the fixed part at the front, the variable one at the back.
 
+```text
+card with 24 GB, 10% kept free, conversations of 2,000 tokens each
+
+16 bit    [ model 16 GB ################################ | 5.6 GB: 18 conversations | free ]
+FP8       [ model 8 GB  ################ | 13.6 GB: 46 conversations              | free ]
+```
+
 ## 3. Starting it
 
 ```bash

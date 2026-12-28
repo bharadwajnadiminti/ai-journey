@@ -128,6 +128,14 @@ DROP TABLE messages_2025_12;          -- deleting a month takes milliseconds ins
 
 Queries with a time limit only look into the suitable part. It's a cheap step with a great effect for everything that's sorted by time: messages, traces, logs.
 
+```text
+table messages, one database
+  [ 2026_10 ][ 2026_11 ][ 2026_12 ]
+
+"messages since 5 December"      only looks into [ 2026_12 ]
+"delete everything from October" throws away     [ 2026_10 ] as a whole
+```
+
 ## 5. Sharding
 
 If one server is no longer enough for **writing**, the data are distributed across several. The question is by which key.
@@ -187,6 +195,20 @@ ring    8 -> 9: 12% have to move
 
 The price of sharding: joins across shards, transactions across shards, unique numbers, moving, backups. That's why it's the last step. And that's why one takes ready-made solutions (Citus, Aurora Limitless, DynamoDB), if it's really necessary.
 
+```mermaid
+flowchart TB
+    subgraph A["key: company"]
+        K1["large company"] --> S1["shard 1: overloaded"]
+        K2["ten small ones"] --> S2["shard 2: bored"]
+    end
+    subgraph B["key: conversation"]
+        L1["every company"] --> T1["shard 1: half full"]
+        L1 --> T2["shard 2: half full"]
+        Q["all conversations of one company?"] -.->|"ask every shard"| T1
+        Q -.-> T2
+    end
+```
+
 ## 6. CAP and consistency
 
 Two data centres, and the connection between them breaks. A user writes in A, another reads in B. There are only two possibilities:
@@ -207,6 +229,15 @@ The right choice depends on the data, not on the whole system:
 | Search index | Eventually | A new document may appear after a minute |
 
 **Eventual consistency**: if nobody writes any more, all copies will be the same at some point. Ask how long "at some point" is, and whether anybody notices.
+
+```mermaid
+flowchart LR
+    U1["Asha writes<br/>new value"] --> A[("data centre A<br/>new")]
+    A -. "connection broken" .- B[("data centre B<br/>old")]
+    U2["Ben reads"] --> B
+    B -->|"consistent"| X["no answer:<br/>might be out of date"]
+    B -->|"available"| Y["the old value"]
+```
 
 ## 7. Several databases without contradictions
 
@@ -245,6 +276,16 @@ after the second run: [1, 2, 3]
 ```
 
 PostgreSQL is the **truth**, the vector database is derived from it and can be rebuilt at any time. For each piece of information, clarify which system decides.
+
+```mermaid
+flowchart LR
+    S["save a document"] --> T
+    subgraph T["one transaction in PostgreSQL"]
+        D["document"]
+        O["outbox: update the index"]
+    end
+    O --> W["worker, repeats<br/>until it works"] --> V[("vector database")]
+```
 
 ## How an AI Engineer uses this
 

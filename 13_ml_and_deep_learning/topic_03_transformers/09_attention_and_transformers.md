@@ -86,6 +86,19 @@ d=  64  largest share without the root 0.95, with 0.25
 d=1024  largest share without the root 1.00, with 0.63
 ```
 
+```text
+"it" asks: which machine is meant?
+
+server       0.92  ##############################################
+rejected     0.01
+request      0.03  #
+it           0.01
+overloaded   0.03  #
+                   the shares add up to 1
+
+new vector of "it"  =  0.92 x value(server)  +  0.03 x value(request)  +  ...
+```
+
 ## 3. No looking into the future
 
 A language model predicts the next word. In training, it sees whole texts, and it mustn't look at the solution. So all later positions get minus infinity before the softmax (**causal mask**):
@@ -137,6 +150,17 @@ print(Attention(64, 4)(x).shape)                                            # to
 Input and output have the same shape. That's why you can stack as many as you like.
 
 `scaled_dot_product_attention` is the formula from above in quick (**FlashAttention**). The result is the same, only the memory is used more cleverly.
+
+```mermaid
+flowchart LR
+    X["vector of<br/>each token"] --> H1["head 1:<br/>what does it refer to?"]
+    X --> H2["head 2:<br/>which verb belongs to it?"]
+    X --> H3["head 3:<br/>what tone?"]
+    H1 --> C["put side by side,<br/>one more matrix"]
+    H2 --> C
+    H3 --> C
+    C --> Y["new vector"]
+```
 
 ## 5. The block
 

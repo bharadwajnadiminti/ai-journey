@@ -39,6 +39,17 @@ This is called an **adjacency list**: for each node, its neighbours. V is the nu
 
 **Three questions for each task:** What's a node? What's a connection? Is it directed or not, with or without weights?
 
+```mermaid
+flowchart LR
+    a((a)) --- b((b))
+    a --- c((c))
+    b --- d((d))
+    c --- d
+    e((e)) --- f((f))
+```
+
+`e` and `f` can't be reached from `a`: the graph has two connected parts.
+
 ## 2. DFS and BFS
 
 ```mermaid
@@ -168,6 +179,15 @@ None
 
 Everything that's `ready` at the same time could also run **in parallel**. Build tools, Airflow and LangGraph work in this way. In Python, there's `graphlib.TopologicalSorter`.
 
+```text
+still open        load   chunk   embed   index   eval
+at the start       0       1       1       1      1        ready: load
+load done          -       0       1       1      1        ready: chunk
+chunk done         -       -       0       1      1        ready: embed
+...
+with a cycle a, b, c: everyone has 1 open, nobody ever becomes ready
+```
+
 ## 5. Union-find
 
 *Connections come one after the other. Which ones belong together, and which connection closes a cycle?* Each group has a representative. Two operations: find the representative, and unite two groups.
@@ -198,6 +218,16 @@ print(redundant([(1, 2), (1, 3), (2, 3)]), redundant([(1, 2), (2, 3), (3, 4), (1
 ```
 
 Practically O(1) per operation. With this, one also gets the **cheapest network that connects everything** (minimum spanning tree, by Kruskal): sort edges by price, and take each one that unites two groups.
+
+```text
+edges (1,2), (2,3), (3,4), (1,4)
+
+start          1    2    3    4            four groups
+(1,2)          1-2       3    4            put together
+(2,3)          1-2-3          4            put together
+(3,4)          1-2-3-4                     put together
+(1,4)          both in the same group already: this edge closes a cycle
+```
 
 ## 6. Dijkstra: the cheapest way
 
@@ -251,6 +281,17 @@ print(cheapest_with_stops(flights, "DEL", "BLR", 1), cheapest_with_stops(flights
 200 500
 ```
 
+```mermaid
+flowchart LR
+    a(("a<br/>0")) -->|"4"| b(("b<br/>3"))
+    a ==>|"1"| c(("c<br/>1"))
+    c ==>|"2"| b
+    c -->|"7"| d(("d<br/>4"))
+    b ==>|"1"| d
+```
+
+Thick arrows are the cheapest ways. The number in the circle is the final cost.
+
 ## 7. Hidden graphs
 
 *From "hit" to "cog", one letter each time, only via words in the list. How many steps?* Node: word. Edge: one letter different. "Fewest steps": BFS.
@@ -287,6 +328,17 @@ The neighbours aren't in a list, but are generated. That's the case with many ha
 | Cheapest way, weights >= 0 | Dijkstra |
 | Limited number of steps, negative weights | Bellman-Ford |
 | Connect everything as cheaply as possible | Kruskal or Prim |
+
+```mermaid
+flowchart TB
+    A{"Do the edges have weights?"} -->|"no"| B{"What's wanted?"}
+    B -->|"fewest steps"| C["BFS"]
+    B -->|"reachable, groups"| D["DFS or BFS"]
+    B -->|"an order"| E["topological sorting"]
+    A -->|"yes"| F{"negative ones?"}
+    F -->|"no"| G["Dijkstra"]
+    F -->|"yes"| H["Bellman-Ford"]
+```
 
 ## 9. Practice problems
 

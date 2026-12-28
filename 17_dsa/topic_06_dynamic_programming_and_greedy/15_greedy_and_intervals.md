@@ -53,6 +53,14 @@ print(largest_sum([-2, 1, -3, 4, -1, 2, 1, -5, 4]), largest_sum([-3, -1, -2]))
 
 The second example is the edge case at which many versions fail: only negative numbers. The answer is -1 and not 0.
 
+```text
+number         -2    1   -3    4   -1    2    1   -5    4
+current sum    -2    1   -2    4    3    5    6    1    5
+                     ^         ^
+                     begin anew, because what was there before is negative
+best           -2    1    1    4    4    5    6    6    6
+```
+
 ## 3. Jumping
 
 *Each number says how far you may jump at most. Do you reach the end? And with how few jumps?*
@@ -93,6 +101,14 @@ True False 2 3
 `fewest_jumps` is BFS in disguise: all the places that can be reached with one jump are a level.
 
 With `start_station`: if you run dry between A and B, then you also run dry from every station in between, because you arrived there with at least 0. So all of them are ruled out at once. That's the kind of reason they want to hear.
+
+```text
+[2, 3, 1, 1, 4]                              [3, 2, 1, 0, 4]
+
+position 0: get as far as 2                  position 0: get as far as 3
+position 1: get as far as 4 = the end        position 1: 3    position 2: 3    position 3: 3
+                                             position 4: 4 > 3, a gap: not reachable
+```
 
 ## 4. Dividing up
 
@@ -163,6 +179,20 @@ print(merge([[1, 3], [8, 10], [2, 6], [15, 18], [3, 4]]), insert([[1, 3], [6, 9]
 
 `max` when merging is important: `[1, 10]` and `[2, 3]` become `[1, 10]`, not `[1, 3]`.
 
+```text
+merge([[1, 3], [8, 10], [2, 6], [15, 18], [3, 4]]), sorted by start
+
+      1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18
+      |-----|
+         |-----------|
+            |--|
+                           |-----|
+                                                |--------|
+result
+      |--------------|     |-----|              |--------|
+      [1, 6]               [8, 10]              [15, 18]
+```
+
 ## 6. Fitting in as many as possible: sort by the end
 
 *As many meetings as possible in one room.* Which one first? The earliest beginning? No: it could last all day. The shortest? No: it could lie across two others. **The one that ends first**, because it leaves the most time.
@@ -183,6 +213,15 @@ print(most_meetings(meetings), "fit, so", len(meetings) - most_meetings(meetings
 ```
 
 **The exchange argument:** if a better plan began with another meeting, I could replace that by the one ending earlier. It would still fit with all the following ones. So the plan doesn't get worse.
+
+```text
+       9    10    11    12    13    14
+       |----|                                taken, ends first
+            |-----|                          taken
+       |----------------|                    begins at 9, but the room is taken until 11: no
+                  |-----------------|        taken
+                              |-----|        no
+```
 
 ## 7. How many at the same time?
 

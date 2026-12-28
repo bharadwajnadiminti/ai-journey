@@ -111,6 +111,15 @@ print(kth_largest([3, 2, 1, 5, 6, 4], 2), kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6
 
 NumPy's `argpartition` is exactly that, and it's the right tool for the top k among a million similarity values.
 
+```text
+the 3 largest of 5, 1, 9, 7, 3, 8        the weakest of the best is in front
+
+5, 1, 9      [1, 5, 9]
+7            [5, 7, 9]      7 > 1: 1 has to go
+3            [5, 7, 9]      3 < 5: not even looked at any further
+8            [7, 8, 9]      8 > 5: 5 has to go
+```
+
 ## 3. Merging sorted streams
 
 *Three shards each deliver their hits, sorted. The best five overall?* The next best one is always at the front of one of the lists. So a heap with only the front ones:
@@ -193,6 +202,17 @@ print(seen)
 ```
 
 First over there and back again: this way, you don't have to distinguish cases, and nevertheless everything in `low` is at most as large as everything in `high`.
+
+```text
+after 5, 2, 8, 1, 9
+
+   low (smaller half)          high (larger half)
+      1   2   [5]                 [8]   9
+               ^                   ^
+               largest on top      smallest on top
+
+median = 5, because low has one more. With equal sizes: the average of the two tops.
+```
 
 ## 6. Heap, sorting or something else?
 

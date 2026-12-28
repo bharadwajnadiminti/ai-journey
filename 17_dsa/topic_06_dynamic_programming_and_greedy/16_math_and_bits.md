@@ -93,6 +93,12 @@ print(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]]), spiral([[1, 2, 3], [4, 5, 6], [
 
 `zip(*m)` swaps rows and columns: a Python idiom that you should know. With `zero_rows_and_columns`: first **find** all the zeros, then write. Whoever does both at once meets their own zeros.
 
+```text
+1 2 3                          1 4 7                       7 4 1
+4 5 6    mirror along the      2 5 8    turn each row      8 5 2
+7 8 9    diagonal              3 6 9    round              9 6 3
+```
+
 ## 3. Bits: the basics
 
 Numbers consist of bits. 13 is `1101`: 8 + 4 + 1.
@@ -147,6 +153,13 @@ print(single([4, 1, 2, 1, 2]), missing([3, 0, 1]), "| or with Gauss:", 3 * 4 // 
 ```
 
 O(n) time and O(1) memory, where a set would need O(n).
+
+```text
+4 ^ 1 ^ 2 ^ 1 ^ 2
+4 ^ (1 ^ 1) ^ (2 ^ 2)        change the order, put the pairs together
+4 ^    0    ^    0           every pair becomes 0
+4                            what's left is the single one
+```
 
 ## 5. Counting and turning round
 

@@ -135,6 +135,15 @@ input tokens for a conversation with
 
 With prompt caching, the balance shifts: an unchanged history costs only a tenth. A **sliding window** changes the beginning with each message and thereby **destroys** the cache. So better: let the history grow, and only shorten it rarely and by a lot, for example at 20,000 tokens down to 3,000 with a summary. In between, everything is cached.
 
+```text
+turn 1     [system][1]
+turn 2     [system][1][2]
+turn 20    [system][1][2][3] ... [18][19][20]                everything, every time
+
+sliding    [system]                  [15][16][17][18][19][20]     the beginning is forgotten
+summary    [system][summary of 1-14] [15][16][17][18][19][20]     the important things remain
+```
+
 ## 7. Going deeper: the connection breaks off
 
 In the underground, the mobile connection breaks off after 200 tokens. Does the user start from the beginning? Does the model carry on calculating?
@@ -180,6 +189,19 @@ carried on: ['of', 'leave', 'this', 'year', '.']
 ```
 
 In operation, the buffer is a Redis stream with an expiry of one hour, because the new connection may land on another server. **Stop** sets a flag that the generating process looks at. Then it really ends the call with the provider, which saves money.
+
+```mermaid
+sequenceDiagram
+    participant M as model
+    participant P as buffer
+    participant B as browser
+    M->>P: pieces 1 to 200
+    P-->>B: pieces 1 to 200
+    Note over B: connection breaks off
+    M->>P: pieces 201 to 350, the model carries on
+    B->>P: I'm back, I've got as far as 200
+    P-->>B: 201 to 350, and then live
+```
 
 ## 8. Going deeper: safety and quality
 

@@ -162,6 +162,12 @@ min_p 0.2        {'Mumbai': 0.53, 'Delhi': 0.35, 'Pune': 0.12, 'Chennai': 0.0, '
 
 **With the newest Claude models, you can't set these values any more**: sending them is an error. They're controlled through the effort and the prompt ([Calling LLM APIs](../../06_llm_engineering/topic_01_llm_foundations/02_calling_llm_apis.md)). With open models, you do set them. Take the values from the model page, and not from memory: they were chosen together with the training.
 
+```mermaid
+flowchart LR
+    A["logits<br/>one number per token"] --> B["divide by the<br/>temperature"] --> C["cut off:<br/>top k, top p, min p"] --> D["softmax:<br/>probabilities"] --> E["throw the dice"] --> F["one token"]
+    F -->|"attach it,<br/>next round"| A
+```
+
 ## 5. Generating: prefill and decode
 
 ```mermaid

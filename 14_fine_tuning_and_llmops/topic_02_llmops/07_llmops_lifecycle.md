@@ -132,6 +132,14 @@ refused: somebody else has to approve it
 
 Three rules are built in: no production without evals, nobody approves their own, no step backwards without noticing. Ready-made: Langfuse, LangSmith, MLflow, Bedrock Prompt Management. The program loads the prompt with a short cache, and has a built-in copy in case the register can't be reached.
 
+```mermaid
+flowchart LR
+    A["new version 8<br/>somebody has written it"] --> E{"evals<br/>passed?"}
+    E -->|"yes"| P["the label production<br/>moves from 7 to 8"]
+    E -->|"no"| X["stays a draft"]
+    P -->|"problems"| R["move the label back to 7,<br/>no deployment"]
+```
+
 ## 4. A register for models
 
 If you customise models ([3: LoRA and QLoRA](../topic_01_fine_tuning/03_lora_and_qlora.md)), you need the same thing for them:
@@ -175,6 +183,13 @@ print(due(date(2026, 12, 28)))
 When changing, remember: **the prompt belongs to the model**. A prompt that was optimised for the old one is often too detailed for the new one. Don't only exchange the name, but also try the prompt again.
 
 And if the **judge** changes, all the old values are no longer comparable. So first measure the old and new judge on the same answers ([LLM as a judge](../../08_evals_and_observability/topic_01_measuring_quality/04_llm_as_judge.md)).
+
+```mermaid
+flowchart LR
+    C["calendar: model-a<br/>ends in March"] --> N["try the new<br/>model"] --> E["run the evals"] --> D{"as good?"}
+    D -->|"yes"| S["change it in ONE place,<br/>first for a few users"]
+    D -->|"no"| P["adapt the prompt"] --> E
+```
 
 ## 6. Drift: it changes without you doing anything
 

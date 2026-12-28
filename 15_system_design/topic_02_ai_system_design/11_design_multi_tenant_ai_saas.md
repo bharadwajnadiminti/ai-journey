@@ -163,6 +163,13 @@ fair                 the small ones are finished after     5 jobs
 - **Expensive single queries**: maximum number of steps for agents, maximum length of documents.
 - **The largest** in their own copy, if necessary.
 
+```text
+in order of arrival     big big big big big big big ... (1,000) ... small-1 small-2 small-1
+in turn by tenant       big small-1 small-2 big small-1 big big big ...
+
+The small ones are finished straight away, and the big one hardly notices.
+```
+
 ## 6. Going deeper: usage and price
 
 Every model call creates a **usage event**: tenant, function, model, tokens, costs, time, unique ID. These go through a queue into a column store. Never add directly to a counter: then you can't correct or explain anything.
@@ -213,6 +220,14 @@ Upper limits protect both sides: a loop in an agent mustn't cost 4,000 dollars o
 - **Move** from the pool to an own database: copy, follow up changes, switch over in the directory, check, delete the old. Practise this before the first large customer demands it.
 - **Export**: the customer gets their data in a common format.
 - **Deletion**: database, vectors, files, caches, traces, usage data (as far as the law permits), and at subcontractors. As a job with a protocol, not as a list in a wiki.
+
+```mermaid
+flowchart LR
+    A["registration"] --> B["shared pool"] -->|"becomes large"| C["own database:<br/>copy, follow up, switch,<br/>check, delete the old"]
+    B --> D["export"]
+    C --> D
+    D --> E["deletion everywhere,<br/>with a protocol"]
+```
 
 ## 9. Weak points
 

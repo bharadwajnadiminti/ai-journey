@@ -171,6 +171,14 @@ prefix and load       17% of the prompt tokens calculated, longest queue     6,4
 
 The first two calculate the same system prompts again and again. The GPUs can't keep up, and the queue grows without end. With "always the same GPU" it works, but the largest team fills up one of them. Considering both wins: little calculating **and** the shortest queue. Ready-made routers do precisely this (the inference extension of the Kubernetes gateway, llm-d, NVIDIA Dynamo, and the router from vLLM's production stack).
 
+```mermaid
+flowchart LR
+    R["request of team A"] --> C{"which GPU has<br/>its prompt in the cache?"}
+    C --> G{"GPU 3: is there<br/>still room?"}
+    G -->|"yes"| Y["GPU 3: a tenth of<br/>the prefill time"]
+    G -->|"no"| N["the emptiest GPU:<br/>calculate again"]
+```
+
 ## 7. Going deeper: scaling
 
 A new copy needs: a free GPU (minutes to never), the image, loading the weights, warming up. Together 3 to 15 minutes. So:

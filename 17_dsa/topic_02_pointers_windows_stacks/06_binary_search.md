@@ -133,6 +133,14 @@ print(rotation([4, 5, 6, 7, 0, 1, 2]), rotation([1, 2, 3]), search_rotated([4, 5
 
 Two simple searches instead of one with six case distinctions. Both are O(log n).
 
+```text
+position      0   1   2   3   4   5   6
+value         4   5   6   7   0   1   2
+<= 2 ?        no  no  no  no  yes yes yes
+                              ^
+                              first yes = the minimum, at position 4
+```
+
 ## 5. Searching for an answer
 
 *Koko eats bananas. Piles of `[3, 6, 7, 11]`, 8 hours of time. Per hour, she eats at most k from one pile. What's the smallest k with which she manages it?*
@@ -159,6 +167,14 @@ The recipe for this kind:
 3. Does it stay enough when I go further in one direction?
 
 Then: O(n log(range)). You'll recognise the signal: **"the smallest ... with which ...", "the largest ... so that still ..."**.
+
+```text
+speed k          1    2    3    4    5    6  ...
+hours needed    27   15   10    8    8    6
+at most 8?      no   no   no   yes  yes  yes
+                               ^
+                               first yes = the answer
+```
 
 ## 6. The median of two sorted lists
 

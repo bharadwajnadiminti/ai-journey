@@ -72,6 +72,16 @@ with torch.inference_mode():
     print((w * 2).requires_grad)            # False
 ```
 
+```mermaid
+flowchart LR
+    W["w = 3"] -->|"x 2"| A["6"] -->|"- 10"| B["-4"] -->|"squared"| L["loss = 16"]
+    L -.->|"2 x -4 = -8"| B
+    B -.->|"-8 x 1 = -8"| A
+    A -.->|"-8 x 2 = -16"| W
+```
+
+Solid arrows are the calculation, dotted ones are `backward()`: from the loss back to `w`, multiplying at every step.
+
 ## 3. The model
 
 ```python

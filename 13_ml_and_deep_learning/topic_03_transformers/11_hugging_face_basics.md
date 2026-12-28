@@ -105,6 +105,11 @@ Qwen3ForCausalLM 111,232 parameters [286, 288, 272, 33]
 
 `Auto...` reads `config.json` and picks the right class. For large models, there's `device_map="auto"` (distributes across the available GPUs) and `dtype="auto"`.
 
+```mermaid
+flowchart LR
+    T["messages"] -->|"chat template"| S["one long text"] -->|"tokenizer"| I["numbers"] -->|"generate"| N["more numbers"] -->|"decode"| A["answer as text"]
+```
+
 ## 5. The chat template
 
 A model has seen conversations in a very specific form in training. The template produces it:
@@ -202,6 +207,11 @@ The stages, by effort:
 4. **Fine-tuning a small encoder** (for example ModernBERT): from about 1,000 examples, with a GPU. The most accurate and quickest solution for many millions of calls.
 
 Always begin at the top, and only go down when the numbers demand it.
+
+```mermaid
+flowchart LR
+    T["your texts"] --> E["embedding model<br/>trained already, unchanged"] --> V["vectors"] --> C["small classifier<br/>learns in seconds"] --> L["label"]
+```
 
 ## 8. Security
 

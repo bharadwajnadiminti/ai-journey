@@ -119,6 +119,12 @@ print(len(X_train), len(X_val), len(X_test), "|", y_train.mean().round(3), y_val
 - **Time matters:** train on January to October, test on November and December. In operation, you also predict the future with the past.
 - **Several rows per person:** all rows of one customer belong in the same part (`GroupShuffleSplit`). Otherwise, the model recognises the customer again instead of learning the pattern.
 
+```text
+all the data     [ training 60%                      | validation 20% | test 20%  ]
+                   the model learns from these          compare 50       open it
+                                                        versions         ONCE, at the end
+```
+
 ## 5. The baseline first
 
 What does the simplest solution achieve? Without this number, you don't know whether your model is good:
@@ -197,6 +203,18 @@ None   1.000  0.593
 - **Too complex** (no limit): perfect on the training data, much worse on new ones. That's **overfitting**.
 
 Against overfitting: more data, a simpler model, regularisation ([2: Linear and logistic regression](02_linear_models.md)), fewer features, stopping earlier.
+
+```text
+quality
+  |                         ________----------    training: knows everything by heart
+  |               ____-----'
+  |          __---'___________
+  |       _--'---'            ---____             validation: new data
+  |     _-'                          ---____
+  |    '
+  +------------------|--------------------------> power of the model (depth of the tree)
+     too simple      best         too powerful
+```
 
 ## 8. Data leakage: too good to be true
 

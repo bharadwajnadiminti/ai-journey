@@ -171,6 +171,15 @@ first token of the answer                900 ms    1425 ms
 - **Ranking signals** in addition to similarity: up-to-dateness, how often it's opened, official source before personal notes. In companies, the biggest problem is often **five versions of the same document**.
 - **Answer**: only from the sources, with numbers, with a refusal. If the best score is too low, show the list without an answer.
 
+```mermaid
+flowchart LR
+    A["rights"] --> B["rewrite the<br/>question"] --> C["embedding"] --> V["vector search"]
+    C --> W["word search"]
+    V --> M["merge"]
+    W --> M
+    M --> R["rerank 50"] --> K["context"] --> L["answer with<br/>sources"]
+```
+
 ## 8. Quality
 
 Without measurement, it's a matter of taste. So from the beginning:

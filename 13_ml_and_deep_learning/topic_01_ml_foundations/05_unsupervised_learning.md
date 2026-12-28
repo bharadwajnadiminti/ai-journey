@@ -117,6 +117,18 @@ The data are two crescents that interlock. k-means cuts them through the middle,
 | Difficult setting | k | `eps`, a distance | Only the smallest group size |
 | For text topics | Good for a first look | Seldom | Often the best choice |
 
+```text
+k-means: which centre is nearest?          DBSCAN: who has close neighbours?
+
+   a a a a | b b                              a a a a a a
+  a        |    b                            a           a
+  a    b b | b  b   b                        a    b      a    b
+       b   |        b                             b           b
+        b  | b b b b                               b b b b b b      x  <- alone: noise, label -1
+
+cuts straight through both shapes          follows the shapes
+```
+
 ## 4. Reducing dimensions: PCA
 
 Embeddings have hundreds of dimensions. In them, distances become less meaningful, and nobody can draw them. **PCA** looks for the directions in which the data vary most, and only keeps those:
@@ -138,6 +150,17 @@ explained by the first 1, 3, 5, 10: [0.29  0.73  0.984 0.986]
 Five directions explain nearly everything, although there are 100 columns. Uses: less memory for vectors, quicker computing, less noise before grouping.
 
 For **drawing** in two dimensions, there are **UMAP** and **t-SNE**. They show groups beautifully, but beware: the distance **between** groups and their size mean hardly anything. So use the picture to look and not as proof.
+
+```text
+two columns that say nearly the same        one new direction is enough
+
+  |            . .                                       . .
+  |         . . .                                     . . .   /
+  |       . . .                                     . . . /        direction 1: a lot of variation, keep it
+  |     . . .                                     . ./.
+  |   . .                                        / .               direction 2, across: hardly any, leave it out
+  +----------------
+```
 
 ## 5. Grouping support tickets
 

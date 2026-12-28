@@ -99,6 +99,16 @@ for n in (10, 1_000, 1_000_000):
 | O(n^2) | Two nested loops | All pairs |
 | O(2^n) | All subsets | Trying everything out |
 
+```text
+steps when n doubles from 1,000 to 2,000
+
+O(1)          1          ->  1              stays the same
+O(log n)      10         ->  11             one more
+O(n)          1,000      ->  2,000          x 2
+O(n log n)    9,966      ->  21,932         a little more than x 2
+O(n^2)        1,000,000  ->  4,000,000      x 4
+```
+
 ## 3. Reading it off from code
 
 - **One after the other**: add, the larger one wins. O(n) + O(n log n) = O(n log n).
@@ -179,6 +189,18 @@ With recursion, the depth of the call stack counts too ([8: Recursion](../topic_
 | Dependencies, connections, shortest way | [13: Graphs](../topic_05_backtracking_and_graphs/13_graphs.md) |
 | Number of ways, best value with choices | [14: Dynamic programming](../topic_06_dynamic_programming_and_greedy/14_dynamic_programming.md) |
 | Appointments, ranges | [15: Greedy and intervals](../topic_06_dynamic_programming_and_greedy/15_greedy_and_intervals.md) |
+
+```mermaid
+flowchart TB
+    A{"What does the task want?"} -->|"find, count, pair"| B{"sorted?"}
+    B -->|"no"| B1["dictionary or set"]
+    B -->|"yes"| B2["two pointers,<br/>binary search"]
+    A -->|"continuous part"| C["sliding window"]
+    A -->|"connections, ways"| D["graph: BFS, DFS"]
+    A -->|"all possibilities"| E["backtracking"]
+    A -->|"only the number or<br/>the best value"| F["dynamic programming"]
+    A -->|"the k best"| G["heap"]
+```
 
 ## 9. How to practise
 

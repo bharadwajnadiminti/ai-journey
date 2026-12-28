@@ -194,6 +194,14 @@ The cheapest point lies where an additional check costs as much as the avoided m
 
 **In addition, a random sample**: 1 to 2% of the automatic ones go to a person nevertheless. Otherwise, you never find out which mistakes get through.
 
+```mermaid
+flowchart LR
+    D["document"] --> S["signals: rules, two runs,<br/>quote is on the page, amount fits"] --> P{"score above<br/>the threshold?"}
+    P -->|"yes"| A["processed<br/>automatically"]
+    P -->|"no"| H["a person looks at it"] --> L["a new labelled case"]
+    A -->|"a random sample"| H
+```
+
 ## 8. The people in the process
 
 - Show the original beside the fields, with the position marked. Only the unsure fields have to be looked at. That's the difference between 3 minutes and 20 seconds.

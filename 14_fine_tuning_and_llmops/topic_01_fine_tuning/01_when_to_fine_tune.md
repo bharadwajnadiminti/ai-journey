@@ -36,6 +36,12 @@ What it learns badly is **knowledge**: "Our leave policy grants 30 days." A sing
 
 > Prompt and RAG change what the model **sees**. Fine-tuning changes how it **behaves**.
 
+```mermaid
+flowchart LR
+    Q["What's wrong with the answers?"] --> A["it doesn't KNOW something"] --> R["RAG: show it the text"]
+    Q --> B["it doesn't BEHAVE as it should:<br/>format, tone, narrow task"] --> P["better prompt first"] -->|"still not enough"| F["fine-tuning"]
+```
+
 ## 2. The order
 
 ```mermaid

@@ -54,6 +54,21 @@ A **command** ("process document 42") has one addressee. An **event** ("document
 
 Begin with a queue. PostgreSQL with `FOR UPDATE SKIP LOCKED` is also one, and is enough for thousands of jobs a minute.
 
+```mermaid
+flowchart LR
+    subgraph Q["queue"]
+        M1["message"] --> W1["one of the<br/>workers"]
+    end
+    subgraph P["publish/subscribe"]
+        M2["message"] --> A2["billing"]
+        M2 --> B2["search index"]
+    end
+    subgraph S["stream"]
+        L["1 2 3 4 5 6 7"] -->|"has got to 7"| A3["reader A"]
+        L -->|"still at 3"| B3["reader B"]
+    end
+```
+
 ## 3. Once, at least once, at most once
 
 A worker takes a message, does the work, and crashes **before** confirming it. The queue doesn't know whether the work was done. Two possibilities:
@@ -127,6 +142,15 @@ dead letter queue: [('damaged.pdf', 'no text')]
 ```
 
 An alarm on "DLQ isn't empty" is one of the most useful of all. Without one, documents disappear quietly.
+
+```mermaid
+flowchart LR
+    Q["queue"] --> W["worker: message<br/>is invisible"]
+    W -->|"confirmed"| D["deleted"]
+    W -->|"no confirmation"| N{"attempts?"}
+    N -->|"fewer than 5"| Q
+    N -->|"5"| X["dead letter queue:<br/>a person looks at it"]
+```
 
 ## 5. Back pressure
 

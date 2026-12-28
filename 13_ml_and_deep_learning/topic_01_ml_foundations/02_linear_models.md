@@ -84,6 +84,20 @@ tried  : [-3.0172, -3.3698]
 
 Negative for `w`: if `w` gets larger, the loss gets smaller. So `w` has to go up. That's why you **subtract** the gradient.
 
+```text
+loss
+  |  \                               /
+  |   \                             /
+  |    o  gradient negative        o   gradient positive
+  |     \  -> make w larger       /    -> make w smaller
+  |      \__                   __/
+  |         \____         ____/
+  |              \___o___/          gradient 0: the valley
+  +-------------------------------------------> w
+
+always the opposite direction: w = w - learning rate * gradient
+```
+
 ## 4. Learning
 
 ```python
@@ -171,6 +185,19 @@ def softmax(z):
 print(softmax(np.array([2.0, 1.0, -1.0])).round(3))         # [0.705 0.259 0.035]
 ```
 
+```text
+probability
+  1.0 |                              ______-------
+      |                         __---            z =  4   ->  0.98
+      |                       _-                 z =  1   ->  0.73
+  0.5 |                     _/                   z =  0   ->  0.5
+      |                   _-                     z = -1   ->  0.27
+      |            ___---                        z = -4   ->  0.02
+  0.0 |  -------'
+      +---------------------|----------------------> z, the sum (logit)
+                            0
+```
+
 ## 6. A text classifier in twenty lines
 
 Texts become numbers, and then logistic regression. Here with the simple TF-IDF, in practice with embeddings ([Embeddings](../../07_rag/topic_01_retrieval_basics/02_embeddings.md)):
@@ -223,6 +250,13 @@ if a false alarm costs 100: 0.36
 ```
 
 A missed fraud costs 200 euros, a check 5. So it's worthwhile to check much more often. Choose the threshold on the validation data, not on the test data.
+
+```text
+probability of fraud    0.1   0.2   0.3   0.4   0.5   0.6   0.7   0.8   0.9
+
+missing one is expensive        | act from here on: more false alarms, little is missed
+false alarms are expensive                              | act from here on: few false alarms, more is missed
+```
 
 ## 8. Reading weights
 

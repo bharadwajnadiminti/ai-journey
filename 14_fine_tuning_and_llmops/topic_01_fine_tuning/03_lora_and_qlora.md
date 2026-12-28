@@ -170,6 +170,12 @@ for size in (4, 8, 27, 70):
 - **Tight**: QLoRA.
 - **Very much data**, and the model is to learn something fundamentally new: train all the weights.
 
+```text
+                     base model                          addition          8B in total
+LoRA                 16 bit  ################  frozen     16 bit, trained   ~ 21 GB
+QLoRA                 4 bit  ####              frozen     16 bit, trained   ~ 9 GB
+```
+
 ## 6. A real run
 
 This is what a complete training with TRL looks like. You need a GPU with 16 GB, for example in the free offers of Colab or Kaggle:

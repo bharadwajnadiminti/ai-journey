@@ -55,6 +55,14 @@ doing nothing has an accuracy of 0.99
 
 So the accuracy of this guardrail is **worse than none at all**. Whether it's useful nevertheless depends on what a missed attack costs.
 
+```text
+100 attacks                [ recognised 90                                   | missed 10 ]
+                             recall: 90 of 100 attacks       = 0.90
+
+390 were blocked           [ attacks 90 | honest questions 300                           ]
+                             precision: 90 of 390 blocked    = 0.23
+```
+
 ## 2. Precision or recall?
 
 ```mermaid
@@ -214,6 +222,15 @@ The same model, between the worst and the best part several points of difference
 - **Time series**: `TimeSeriesSplit`, always train on the past.
 - **Groups** (several rows per customer): `GroupKFold`.
 - With lots of data, one split is enough.
+
+```text
+round 1    [ TEST  ][ train ][ train ][ train ][ train ]     0.797
+round 2    [ train ][ TEST  ][ train ][ train ][ train ]     0.774
+round 3    [ train ][ train ][ TEST  ][ train ][ train ]     0.804
+round 4    [ train ][ train ][ train ][ TEST  ][ train ]     0.795
+round 5    [ train ][ train ][ train ][ train ][ TEST  ]     0.745
+                                                    mean     0.783
+```
 
 ## 8. Imbalanced data
 

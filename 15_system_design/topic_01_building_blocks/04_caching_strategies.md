@@ -102,6 +102,19 @@ Note: the **p95** doesn't improve as long as the hit rate is below 95%. The slow
 | **Write-behind** | Into the cache first, to the database later | Counters. Danger of loss |
 | **Refresh-ahead** | Renew before it expires | A few very popular entries |
 
+```mermaid
+sequenceDiagram
+    participant A as application
+    participant C as cache
+    participant D as database
+    A->>C: is it there?
+    C-->>A: no
+    A->>D: load
+    D-->>A: value
+    A->>C: store it, with an expiry time
+    Note over A,D: Cache-aside. The next request ends at the cache.
+```
+
 ## 4. Invalidation: when is it no longer true?
 
 Three ways, often combined:
@@ -186,6 +199,13 @@ Three remedies:
 - **Spread the times**: not exactly 3,600 seconds, but 3,300 to 3,900. Otherwise everything that was filled together expires together.
 
 The same happens when the cache is empty after a **restart**: suddenly, everything hits the database. Can your system survive that? Test it. If not, warm it up beforehand and limit the load.
+
+```text
+the entry expires, 500 requests arrive
+
+naive            500 requests  ->  500 calculations  ->  the database collapses
+one works        500 requests  ->    1 calculation   ->  the other 499 wait for its result
+```
 
 ## 7. What fails with caches?
 

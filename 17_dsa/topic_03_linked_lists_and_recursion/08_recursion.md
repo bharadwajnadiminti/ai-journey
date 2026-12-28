@@ -75,6 +75,17 @@ So `total` is a nice exercise but a bad function: with 10,000 numbers, it crashe
 
 **When recursion?** If the data themselves are nested (trees, folders, JSON) or if one branches (backtracking). There, the depth is small. **When a loop?** For everything that simply runs along.
 
+```text
+depth(3)
+
+calling                                              returning
+depth(3)   depth(3)   depth(3)   depth(3)            depth(3)   depth(3)   depth(3)   3
+           depth(2)   depth(2)   depth(2)            depth(2)   depth(2)
+                      depth(1)   depth(1)            depth(1)
+                                 depth(0) = 0
+                                 ^ here, 4 calls are open at the same time
+```
+
 ## 3. Nested data
 
 *Find all the texts in any JSON.* How deep it is, nobody knows beforehand. For recursion, no problem:
@@ -130,6 +141,20 @@ fib(90) with memory: 2880067194370816120 | 91 calculations
 
 `fib(3)` is calculated thousands of times. One line of `@cache` remembers the results, and O(2^n) becomes O(n). That's already **dynamic programming** ([14: Dynamic programming](../topic_06_dynamic_programming_and_greedy/14_dynamic_programming.md)). The condition: the function depends only on its arguments and changes nothing outside.
 
+```mermaid
+flowchart TD
+    A["fib(5)"] --> B["fib(4)"]
+    A --> C["fib(3)<br/>AGAIN"]
+    B --> D["fib(3)"]
+    B --> E["fib(2)<br/>AGAIN"]
+    D --> F["fib(2)"]
+    D --> G["fib(1)"]
+    C --> H["fib(2)<br/>AGAIN"]
+    C --> I["fib(1)"]
+```
+
+With a memory, everything marked AGAIN is only looked up. Each number is calculated once.
+
 ## 5. Divide and conquer
 
 *Power: x to the power of n.* Instead of multiplying n times: halve.
@@ -161,6 +186,20 @@ print(power(2, 10), power(2, -2), power(3, 5), merge_sort([5, 2, 9, 1, 5, 6]))
 `power(2, 1_000_000)` needs 20 calls instead of a million. Whoever writes `power(x, n // 2) * power(x, n // 2)` has lost everything: two calls, each halved, so O(n) again.
 
 **Calculating the effort:** draw the tree of calls. Levels times work per level. Merge sort: log n levels, each with n: O(n log n). Fibonacci: two branches per call, n levels: O(2^n).
+
+```text
+merge_sort([5, 2, 9, 1])
+
+            [5 2 9 1]
+           /         \
+       [5 2]         [9 1]          divide
+       /   \         /   \
+     [5]   [2]     [9]   [1]        one element: already sorted
+       \   /         \   /
+       [2 5]         [1 9]          put together: always take the smaller front one
+           \         /
+            [1 2 5 9]
+```
 
 ## 6. Recursion into a loop
 

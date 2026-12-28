@@ -97,6 +97,14 @@ print(rob([2, 7, 9, 3, 1]), rob_circle([2, 3, 2]), rob([]))
 
 With the circle: either the first or the last isn't in. So solve it twice without a circle. **Reducing a new task to one that's been solved** is half of all the tricks.
 
+```text
+money              2     7     9     3     1
+
+leave it           0     2     7     11    11       what the house before had
+take it            2     7     11    10    12       two houses back + this money
+best so far        2     7     11    11    12       the larger one
+```
+
 ## 4. Coins
 
 *Fewest coins for an amount.* `need(a)` = fewest coins for a. The last coin was one of the kinds:
@@ -148,6 +156,17 @@ True False 223
 ```
 
 That's the context packing from [12: Backtracking](../topic_05_backtracking_and_graphs/12_backtracking.md), now also quick for 1,000 sections (sizes in units of 100 tokens).
+
+```text
+coins 1, 3, 4
+
+amount     0   1   2   3   4   5   6
+need       0   1   2   1   1   2   ?
+                   |   |       |
+                   |   |       +--  last coin 1: need(5) + 1 = 3
+                   |   +----------  last coin 3: need(3) + 1 = 2   the best
+                   +--------------  last coin 4: need(2) + 1 = 3
+```
 
 ## 5. Sequences and strings
 
@@ -243,6 +262,18 @@ t   3  2  1  1  1
 Each cell only needs its neighbours above, to the left, and diagonally. So the previous row is enough: O(n x m) time, O(m) memory. Draw this table for two short words by hand once. After that, most two-string tasks are easy.
 
 *Ways in a grid:* `ways(r, c) = ways(r - 1, c) + ways(r, c - 1)`. The same table.
+
+```text
+one field and its three neighbours
+
+      d(i-1, j-1)      d(i-1, j)
+           \              |
+     replace, or          delete: + 1
+     equal: + 0            |
+             \            v
+      d(i, j-1)  ---->  d(i, j)  =  the smallest of the three
+            insert: + 1
+```
 
 ## 7. When there's more state
 

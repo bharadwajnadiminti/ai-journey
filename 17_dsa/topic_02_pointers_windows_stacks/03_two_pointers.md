@@ -96,6 +96,16 @@ print(three_sum([-1, 0, 1, 2, -1, -4]), three_sum([0, 0, 0, 0]), three_sum([1, 2
 
 Skipping equal ones is where most people stumble. Try it with `[0, 0, 0, 0]`.
 
+```text
+sorted: [-4, -1, -1, 0, 1, 2]
+
+          -4  -1  -1   0   1   2
+     i =   *   L               R      -4 - 1 + 2 = -3, too small, L goes on ... nothing fits
+     i =       *   L           R      -1 - 1 + 2 =  0, found
+     i =       *       L   R          -1 + 0 + 1 =  0, found
+     i =           *                  -1 again: skip it, otherwise the same triples come twice
+```
+
 ## 3. The largest container
 
 *Lines of different heights. Between which two does the most water fit?* The area is the width times the **smaller** height.
@@ -165,6 +175,18 @@ print(remove_duplicates([1, 1, 2, 3, 3, 3, 4]), move_zeros_to_end([0, 1, 0, 3, 1
 O(1) additional memory. `list(dict.fromkeys(nums))` would be shorter, and at work the right thing. "In place" in the task means: this pattern.
 
 A special case is **slow and fast**: one pointer takes one step, the other two. With this, one finds the middle and cycles ([7: Linked lists](../topic_03_linked_lists_and_recursion/07_linked_lists.md)).
+
+```text
+remove_duplicates([1, 1, 2, 3, 3, 3, 4])      r = read, w = where the next good one goes
+
+[1, 1, 2, 3, 3, 3, 4]      1 is new, 1 again: skip
+    w  r                   2 is new: write it to w
+[1, 2, 2, 3, 3, 3, 4]
+       w  r                3 is new: write it to w
+[1, 2, 3, 3, 3, 3, 4]
+          w        r       4 is new: write it to w
+[1, 2, 3, 4 | 3, 3, 4]     everything behind w is cut off
+```
 
 ## 5. Through two lists
 

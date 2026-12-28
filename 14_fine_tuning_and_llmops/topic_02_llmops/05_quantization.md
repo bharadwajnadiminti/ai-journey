@@ -86,6 +86,12 @@ With 8 bits, practically nothing is lost. With 4, it's noticeable, and in this s
 
 Why does the model survive an error of several percent in each weight? Because each output is the sum of thousands of weights, and the small errors up and down largely cancel each other out.
 
+```mermaid
+flowchart LR
+    A["weight, 16 bit<br/>0.0128"] -->|"divide by the step 0.0135,<br/>round"| B["stored, 4 bit<br/>1"] -->|"times the step 0.0135"| C["back<br/>0.0135"]
+    A -.->|"small difference:<br/>the loss of quality"| C
+```
+
 ## 3. Outliers are the problem
 
 The largest value determines the step size. A single outlier, and nearly nothing is left for all the others:
@@ -126,6 +132,20 @@ The better known ones go further:
 - **NF4** (in QLoRA): steps that aren't evenly distributed, but like the weights themselves.
 
 These use a few hundred example texts (**calibration**). Take texts that resemble your use, also in the right language.
+
+```text
+without an outlier       the 15 steps cover the range in which the weights lie
+
+   -0.08 |--|--|--|--|--|--|--|--|--|--|--|--|--|--| 0.08
+                    . .:.::::::.:. .                          many different steps are used
+
+with one outlier of 1.0  the same 15 steps now have to reach as far as 1.0
+
+   -1.0  |--------|--------|--------|--------|--------|  1.0
+                               :::                        o   all the others land on step 0
+
+in groups of 32          each group has its own step, the outlier only spoils its own group
+```
 
 ## 4. What do you gain?
 

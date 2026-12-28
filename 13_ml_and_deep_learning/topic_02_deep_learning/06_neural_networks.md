@@ -51,6 +51,14 @@ x, A, B = rng.normal(size=(4, 3)), rng.normal(size=(3, 5)), rng.normal(size=(5, 
 print(np.allclose((x @ A) @ B, x @ (A @ B)), np.allclose(relu(x @ A) @ B, relu(x @ (A @ B))))      # True False
 ```
 
+```mermaid
+flowchart LR
+    A["2.0"] -->|"x 0.4"| S["sum + 0.1<br/>= 0.2"]
+    B["-1.0"] -->|"x 0.3"| S
+    C["0.5"] -->|"x -0.8"| S
+    S --> R["ReLU: negative<br/>becomes 0"] --> O["0.2"]
+```
+
 ## 2. A layer is a matrix
 
 Many neurons side by side form a **layer**. All the weights together are a matrix, and the whole layer is one multiplication:
@@ -127,6 +135,14 @@ shapes: [(400, 16), (400, 16), (400, 1)] loss at the start: 1.44
 ```
 
 Look at the line `d1`: the error is sent back through the **same** weights through which the signal came. That's why it's called backpropagation. And that the derivative of log loss and sigmoid together is simply `p - y` is no coincidence: that's why one combines them.
+
+```mermaid
+flowchart LR
+    X["input"] --> L1["layer 1"] --> L2["layer 2"] --> P["prediction"] --> E["loss"]
+    E -.->|"whose fault?"| L2
+    L2 -.->|"and before that?"| L1
+    L1 -.-> U["change all the<br/>weights a little"]
+```
 
 ## 5. Check whether it's right
 

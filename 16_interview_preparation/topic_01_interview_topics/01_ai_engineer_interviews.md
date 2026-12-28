@@ -95,6 +95,11 @@ What the interviewer writes down: asked about the empty question, sets instead o
 
 **If you're stuck**: say what you're thinking about. "I'm looking for a way to avoid the second loop. Sorted, I could use two pointers." Then a hint often comes, and taking one is no failure. Silence is.
 
+```mermaid
+flowchart LR
+    A["repeat the task,<br/>ask"] --> B["example<br/>by hand"] --> C["simple solution<br/>+ complexity"] --> D["improve it"] --> E["shall I<br/>write it?"] --> F["write<br/>and talk"] --> G["test,<br/>edge case"] --> H["name the<br/>complexity"]
+```
+
 ## 4. Knowledge questions: 90 seconds
 
 A good answer has four parts:
