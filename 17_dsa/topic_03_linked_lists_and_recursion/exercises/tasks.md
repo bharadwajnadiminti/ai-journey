@@ -122,7 +122,7 @@ The step from slow recursion to dynamic programming, seen with your own numbers.
 
 **Expected result**
 
-- From tens of thousands of calls to a few dozen. Pow needs around 20 to 40 multiplications instead of a million.
+- From more than 200,000 calls for Fibonacci of 25 to around 50, and in the grid to roughly two per field. Pow needs around 20 to 40 multiplications instead of a million.
 
 ---
 
