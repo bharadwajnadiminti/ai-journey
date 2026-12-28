@@ -94,6 +94,11 @@ print(settings["temperature"])               # 0.7
 
 You can use this, for example, to run an evaluation with temperature 0 and then automatically have the old setting back.
 
+```mermaid
+flowchart LR
+    A["before yield<br/>prepare"] --> B["yield<br/>the value goes to 'as'"] --> C["your with block<br/>runs"] --> D["finally, after yield<br/>tidy up"]
+```
+
 ## 3. The long form as a class
 
 Underneath, a context manager is an object with two special methods:
@@ -159,6 +164,14 @@ except ValueError:
 1. **Pass it on.** This is the normal case: tidy up, and let the error continue. With `try` and `finally`, it happens by itself.
 2. **Note it and pass it on**, as above with a single `raise`.
 3. **Swallow it.** Leave out the `raise`, or return `True` in `__exit__`. Do this only for errors that are really unimportant.
+
+```mermaid
+flowchart TB
+    A["error inside the with block"] --> B["your code after yield runs<br/>and tidies up"] --> C{"what do you decide?"}
+    C -->|"normal case"| D["pass it on<br/>the caller sees it"]
+    C -->|"own error type"| E["raise a clearer one<br/>with 'from error'"]
+    C -->|"rarely"| F["swallow it<br/>the program goes on"]
+```
 
 ## 5. Ready-made ones from the standard library
 

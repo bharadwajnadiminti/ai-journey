@@ -140,6 +140,19 @@ while order.is_active():
 
 Nevertheless, your program should be able to handle a database that's briefly gone. In production, there's no Compose that waits. Repeat the connection a few times with pauses ([Reliability and errors](../../06_llm_engineering/topic_03_llm_applications/08_reliability_and_errors.md)).
 
+```mermaid
+sequenceDiagram
+    participant C as Compose
+    participant D as db
+    participant A as api
+    C->>D: start
+    C->>D: healthy? no
+    C->>D: healthy? no
+    C->>D: healthy? yes
+    C->>A: now start
+    A->>D: connect, works at once
+```
+
 ## 4. The commands for every day
 
 ```bash

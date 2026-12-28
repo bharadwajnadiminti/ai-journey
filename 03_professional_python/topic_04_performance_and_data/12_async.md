@@ -268,6 +268,15 @@ A **semaphore** is a counter with a fixed number of places. Whoever wants to wor
 
 This is the pattern you'll need most often: **gather plus semaphore**. You use it for creating embeddings, for evaluations, and for processing documents.
 
+**A semaphore with 3 places:**
+
+```text
+waiting outside           inside (3 places)          done
+q7 q6 q5 q4       ->      [ q1 ] [ q2 ] [ q3 ]
+q7 q6 q5          ->      [ q4 ] [ q2 ] [ q3 ]       q1        one comes out, the next goes in
+q7 q6             ->      [ q4 ] [ q5 ] [ q3 ]       q1 q2
+```
+
 ## 7. When one of them fails
 
 By default, a single error ends the whole `gather`, and you lose the other results. With 500 questions, that would be annoying. So you can have the errors returned instead:
@@ -386,6 +395,18 @@ The expensive call to the model was stopped after 0.02 seconds instead of runnin
 |---|---|---|
 | If one fails | The others go on | The others are stopped |
 | Good for | 1,000 independent questions | Steps that only make sense together |
+
+```mermaid
+flowchart TB
+    subgraph G["gather with return_exceptions=True"]
+        A1["task 1 ok"] --> R1["you get: result, error, result"]
+        A2["task 2 fails"] --> R1
+        A3["task 3 ok"] --> R1
+    end
+    subgraph T["TaskGroup"]
+        B2["task 2 fails"] --> S["the others are cancelled"] --> R2["you get: one ExceptionGroup"]
+    end
+```
 
 ## How an AI Engineer uses this
 

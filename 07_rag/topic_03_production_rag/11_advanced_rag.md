@@ -70,6 +70,15 @@ The whole document is sent with each passage. That sounds expensive, but with pr
 
 If your documents have good headings, the title and the section in the chunk are often enough, and cost nothing.
 
+```text
+chunk alone            "Revenue rose by 3 percent compared with the previous quarter."
+                        which company? which quarter?
+
+chunk with context     "From the report of Acme for the 2nd quarter of 2026: "
+                       "Revenue rose by 3 percent compared with the previous quarter."
+                        |--- both parts are embedded and searched ---|
+```
+
 ## 3. GraphRAG
 
 Some questions concern **relationships**, or **everything at once**:

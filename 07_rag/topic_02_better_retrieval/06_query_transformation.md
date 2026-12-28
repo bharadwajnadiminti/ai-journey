@@ -129,6 +129,17 @@ The partial questions can be searched at the same time. The fixed number per que
 
 If the second question depends on the answer to the first ("Who's the manager of the department that wrote the travel policy?"), it only works one after the other. This is called **multi-hop**. There, an agent that searches several times by itself is better suited ([11: Advanced RAG](../topic_03_production_rag/11_advanced_rag.md)).
 
+```mermaid
+flowchart LR
+    Q["More leave in India than in Germany,<br/>and how much can be carried over?"] --> A["leave in India"]
+    Q --> B["leave in Germany"]
+    Q --> C["carrying over leave"]
+    A --> S["search each one,<br/>at the same time"]
+    B --> S
+    C --> S
+    S --> R["one answer from<br/>all the passages"]
+```
+
 ## 4. HyDE: searching with an invented answer
 
 Questions and answers are worded differently. **HyDE** (hypothetical document embeddings) has the model write an invented answer and searches with it, because it looks more like the document you're looking for:
@@ -141,6 +152,13 @@ Invented:  After an update, the system may be slow for a while, because files ar
 ```
 
 The facts in it may be wrong. It's only used for searching, and thrown away afterwards. It helps with short questions about long, explanatory texts. It does harm when the model invents a wrong direction, for example for internal abbreviations. Since good embedding models are trained for questions and passages, HyDE is needed less often.
+
+```mermaid
+flowchart LR
+    Q["question"] --> M["model invents<br/>an answer"] --> E["embed the<br/>invented answer"] --> S["search"] --> D["real passages"] --> A["answer from the<br/>real passages only"]
+```
+
+The invented text is only the bait. It never appears in the answer.
 
 ## 5. Extracting filters
 
@@ -210,6 +228,15 @@ documents | Who approves travel?
 ```
 
 Rules take you surprisingly far. If they're no longer enough, a small model decides, with a fixed list of targets. Or you give the model the sources as tools and let it choose ([Tool calling](../../06_llm_engineering/topic_02_prompts_and_context/07_tool_calling.md)).
+
+```mermaid
+flowchart TB
+    Q["question"] --> R{"router"}
+    R -->|"my own data"| T["tool"]
+    R -->|"rules, how-to"| D["document search"]
+    R -->|"numbers, how many"| S["SQL"]
+    R -->|"small talk"| M["answer directly"]
+```
 
 ## 7. Which is worth it?
 

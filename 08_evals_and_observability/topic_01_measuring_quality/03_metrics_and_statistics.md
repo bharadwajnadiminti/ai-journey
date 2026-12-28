@@ -83,6 +83,18 @@ for limit in (0.9, 0.7, 0.5):
 # 0.5 precision 0.71, recall 1.00
 ```
 
+```text
+                        really a complaint       really not one
+
+model says "yes"        hit (TP)                 false alarm (FP)      --> precision: how many of the
+                                                                           alarms are right? TP / (TP + FP)
+model says "no"         missed (FN)              right, quiet (TN)
+
+                          |
+                          v
+        recall: how many of the real ones were found? TP / (TP + FN)
+```
+
 ## 2. More than two classes
 
 When sorting into 12 departments, you calculate precision and recall for each one. Then there are two ways of taking an average. **Macro** gives each class the same weight, so small classes count fully. **Micro** counts each case the same, so large classes dominate. Report macro if small classes are important, and always look at the table of confusions:
@@ -150,6 +162,16 @@ With 50 cases, "82 percent" honestly means "somewhere between 69 and 90". For fo
 How to explain it to your manager: "In the test, it was 82 percent. The true value is probably between 69 and 90. If we want to know it more exactly, we need 200 cases."
 
 And if there were 0 mistakes in 100 cases? Then the rate isn't 0. As a rule of thumb, the upper limit is 3 divided by the number, here 3 percent (**rule of three**). For "it never reveals another customer's data", 100 successful tests are therefore not enough. You need a barrier in the code.
+
+```text
+82 percent right, but how certain is that?
+
+  50 cases     |----------------[ 82 ]---------------|
+ 200 cases             |--------[ 82 ]-------|
+1000 cases                  |---[ 82 ]--|
+
+Four times as many cases make the range half as wide.
+```
 
 ## 5. How many cases do you need?
 

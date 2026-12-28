@@ -119,6 +119,18 @@ You need these in everyday work:
 
 **403 or 404?** If somebody asks for a document that they may not see, `403` tells them that it exists. For confidential things, answer with `404`.
 
+```mermaid
+flowchart TB
+    A["Something goes wrong"] --> B{"Whose turn is it?"}
+    B -->|"the client's"| C{"what's the matter?"}
+    B -->|"the server's"| G["5xx"]
+    C -->|"doesn't fit the rules"| D["400 or 422"]
+    C -->|"who are you?"| E["401"]
+    C -->|"I know you,<br/>but you may not"| F["403"]
+    C -->|"doesn't exist"| H["404"]
+    C -->|"too often"| I["429"]
+```
+
 ## 4. The most common mistake: 200 for everything
 
 Some APIs always answer with 200 and hide the error in the body:

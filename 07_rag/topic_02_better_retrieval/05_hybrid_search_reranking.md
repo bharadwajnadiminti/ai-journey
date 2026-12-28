@@ -160,6 +160,20 @@ As a service, there are rerankers from Cohere, Voyage and others, also through A
 
 You can also have a language model rate the passages. That's flexible, but slower and more expensive than a specialised reranker.
 
+```mermaid
+flowchart LR
+    subgraph S["search: separately and fast"]
+        Q1["question"] --> V1["vector"]
+        D1["document"] --> V2["vector"]
+        V1 --> C["compare"]
+        V2 --> C
+    end
+    subgraph R["reranker: together and slower"]
+        QD["question + document"] --> M["model reads both"] --> P["score"]
+    end
+    C -->|"only the best 50"| QD
+```
+
 ## 5. A score as a limit
 
 The numbers of a reranker say more than cosine values: they measure whether the passage **answers** the question. So they're suitable for a limit: "if no passage is above 0.3, the answer is: I can't find anything about this."
@@ -195,6 +209,13 @@ print(at_most_per_document(ranked, per_document=2, total=3))       # ['7#1', '7#
 ```
 
 A related method is called **MMR** (maximal marginal relevance). It chooses the next passage so that it fits and at the same time brings something new.
+
+**A funnel:** at the beginning, nothing may be missing. At the end, nothing unnecessary may be left.
+
+```mermaid
+flowchart LR
+    A["100,000 chunks"] -->|"vectors and words"| B["50 to 100 candidates"] -->|"reranker"| C["3 to 8 passages"] --> D["prompt"]
+```
 
 ## 7. Measuring each step
 

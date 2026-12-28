@@ -141,6 +141,14 @@ print(get_or_compute("faq:hours", lambda: "Mon to Fri, 9 to 17", ttl=3600))   # 
 
 A simpler measure is often enough: give the TTL a random part, so that not all entries expire at the same moment.
 
+```text
+without a lock                         with a lock
+
+entry expires                          entry expires
+200 requests -> 200 calls              request 1        -> takes the lock, 1 call
+                to the model           requests 2 - 200 -> wait a moment, read the new entry
+```
+
 ## 6. Limits per user
 
 Redis counts very quickly, and all of your servers see the same number. This makes it ideal for limits:
@@ -163,6 +171,15 @@ print(allow("asha", now=1060.0))        # True   a new minute has begun
 This is a **fixed window**. It has a small weakness: somebody can send 5 requests in the last second of a minute and 5 more in the first second of the next one. If that matters, use a **sliding window** or a **token bucket**. A bucket holds, for example, 10 tokens and gets one new token every 6 seconds. Each request takes one. Short peaks are allowed, and on average, the limit holds.
 
 For AI applications, count not only requests but also tokens. One question with 100,000 tokens costs as much as 200 normal ones.
+
+```text
+limit: 5 per minute, fixed window
+
+            minute 1                      minute 2
+|.........................xxxxx|xxxxx.........................|
+                          5 allowed
+                                5 allowed          = 10 requests within a few seconds
+```
 
 ## 7. What else Redis can do
 

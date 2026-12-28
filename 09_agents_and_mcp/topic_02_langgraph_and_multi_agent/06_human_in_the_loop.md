@@ -65,6 +65,16 @@ drop_table  ask unknown tool
 
 Two properties are important. The rule is **ordinary code**, not a prompt: the model can't talk its way out of it. And the last line is the most careful one: what nobody has thought of has to be asked about.
 
+```mermaid
+flowchart TB
+    A{"Can it be undone?"} -->|"yes"| B{"large effect?"}
+    A -->|"no"| C{"large effect?"}
+    B -->|"no"| D["do it, record it"]
+    B -->|"yes"| E["do it, tell somebody,<br/>offer a way back"]
+    C -->|"no"| F["ask briefly"]
+    C -->|"yes"| G["approval by a person,<br/>always"]
+```
+
 ## 2. Interrupting and continuing
 
 Imagine the agent wants to refund 80 euros, and the team leader only answers in three hours. The program can't wait for three hours. So: save the state, stop, and continue when the answer arrives. With LangGraph ([5: LangGraph basics](05_langgraph_basics.md)):

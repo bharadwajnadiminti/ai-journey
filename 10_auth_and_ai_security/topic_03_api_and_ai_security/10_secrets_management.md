@@ -240,6 +240,14 @@ Exchange secrets regularly, for example every 90 days, and also when somebody le
 
 Whoever has never practised it will do it for the first time in an emergency. So exchange each secret once on purpose, on a quiet Tuesday. You'll find out which programs you'd forgotten.
 
+```text
+              day 1          day 2             day 3          day 4
+key 1         in use         still valid       still valid    deleted
+key 2                        created           in use         in use
+
+There's always at least one valid key, so nothing stops working.
+```
+
 ## How an AI Engineer uses this
 
 A colleague pushes a notebook. In the output of a cell is the complete configuration, with the model key. 14 minutes later, an email comes from the provider: "Your key was found in a public repository."

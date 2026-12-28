@@ -168,6 +168,13 @@ OAuth alone gives you only the first. **OpenID Connect** adds the second, when t
 
 OIDC services publish everything important at a fixed address: `/.well-known/openid-configuration`. From this, a library gets all further addresses and keys.
 
+```mermaid
+flowchart LR
+    P["provider"] -->|"ID token:<br/>this is Asha"| A["your application<br/>knows who logged in"]
+    P -->|"access token:<br/>may read the calendar"| A
+    A -->|"only the access token"| C["calendar API"]
+```
+
 ## 4. Without a person: client credentials
 
 A nightly job calls an API. Nobody's sitting there who could log in. The program proves itself with its own ID and secret, and gets a token that's valid for a short time:
@@ -200,6 +207,17 @@ print(machine.get(), machine.get())             # t1 t1    (only one request to 
 For devices without a keyboard and for command line programs, there's also the **device flow**: "Open `example.com/device` and enter the code ABCD-1234."
 
 Two older ways that you still find in articles, and that you shouldn't use any more: the **implicit flow** (tokens in the address) and the **password grant** (the application gets the password). OAuth 2.1 removes both.
+
+```mermaid
+sequenceDiagram
+    participant J as nightly job
+    participant L as login service
+    participant A as API
+    J->>L: my ID and my secret
+    L-->>J: access token, valid for an hour
+    J->>A: request with the token
+    A-->>J: data
+```
 
 ## 5. In companies: SSO
 

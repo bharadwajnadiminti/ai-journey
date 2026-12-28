@@ -120,6 +120,15 @@ print(per_day(stored, "Asia/Kolkata"))     # {'2026-03-01': 1, '2026-03-02': 2}
 
 The same three questions, and two different reports. Both are right, but only the second one answers what the office in India wanted to know.
 
+```text
+one moment:     28 Feb, 20:00 UTC   =   1 March, 01:30 in India   =   28 Feb, 15:00 in New York
+
+UTC             ......28 Feb.........X....|....1 March..........
+India           ..28 Feb..|..........X.........1 March..........
+
+The moment X is the same. The day it belongs to isn't.
+```
+
 ## 4. Formats: reading and writing
 
 | Code | Meaning | Example |
@@ -278,6 +287,11 @@ print(seconds_until_reset(now, "UTC"))                       # 23400
 | Measure | `time.perf_counter()` |
 
 The rule: convert to UTC at the entrance, calculate in UTC, and convert to local time only for display.
+
+```mermaid
+flowchart LR
+    A["time from outside"] --> B["give it its time zone"] --> C["convert to UTC"] --> D["store and calculate<br/>in UTC"] --> E["convert to the user's zone<br/>only for showing"]
+```
 
 ## Quick self-check
 

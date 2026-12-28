@@ -69,6 +69,16 @@ With embeddings, a table of `(1000, 1024)` means: 1,000 texts, and 1,024 numbers
         shape (3,)
 ```
 
+```text
+shape (2, 3)          axis=0: down the columns       axis=1: along the rows
+
+[[1, 2, 3],           [[1, 2, 3],                    [[1, 2, 3],   ->  6
+ [4, 5, 6]]            [4, 5, 6]]                     [4, 5, 6]]   -> 15
+                        |  |  |
+                        v  v  v
+                        5  7  9     shape (3,)        shape (2,)
+```
+
 ## 3. Creating and selecting
 
 ```python
@@ -136,6 +146,17 @@ The rule: compare the shapes from the **right**. Two sizes fit if they're the sa
 | `(3, 2)` and `(3,)` | **no** | error |
 
 The last case is the most common error message for beginners: `operands could not be broadcast together`. Usually, `keepdims=True` is missing. It keeps the size 1 in the shape.
+
+```text
+(3, 1)       (1, 4)  ->  (3, 4)            each size of 1 is stretched
+
+[1]          [10 20 30 40]                 [11 21 31 41]
+[2]     +                            =     [12 22 32 42]
+[3]                                        [13 23 33 43]
+
+(3, 4) + (4,)   fits: 4 and 4 are the same
+(3, 4) + (3,)   error: 4 and 3 are different, and neither is 1
+```
 
 ## 5. Similarity: the heart of every vector search
 

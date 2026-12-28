@@ -145,6 +145,14 @@ print(forbidden_promise("You'll get your money within 24 hours."))              
 
 Yes, such a pattern misses "Your subscription is now cancelled". A check doesn't have to find everything. It has to be right when it raises an alarm, and you extend it when you find a new form.
 
+```mermaid
+flowchart TB
+    A{"Is there a clear rule?"} -->|"yes"| B["code<br/>free and always the same"]
+    A -->|"no"| C{"can you describe what's right<br/>in a few sentences?"}
+    C -->|"yes"| D["a model as judge,<br/>checked against people"]
+    C -->|"no"| E["people with knowledge"]
+```
+
 ## 6. Yes or no instead of 1 to 5
 
 Beginners like to give points from 1 to 5. The trouble: what's the difference between 3 and 4? Two people give different numbers, and the average of 3.7 tells nobody what to do.

@@ -113,6 +113,14 @@ Git makes working with an agent safe, because you can see every change and take 
 
 If several agents work at the same time, each needs its own folder, or they'll overwrite each other's files. `git worktree add ../support-bot-2 -b feat/upload` creates a second working folder with another branch of the same repository.
 
+```mermaid
+flowchart LR
+    A["clean state<br/>git status"] --> B["own branch"] --> C["agent works"] --> D["git diff:<br/>do I understand<br/>every line?"]
+    D -->|"yes, tests pass"| E["commit"]
+    D -->|"no"| F["ask, correct,<br/>or throw it away"]
+    F --> C
+```
+
 ## 5. What you have to look at closely
 
 Code written by agents looks clean. The mistakes are in the content. These are the ones you'll meet most often:

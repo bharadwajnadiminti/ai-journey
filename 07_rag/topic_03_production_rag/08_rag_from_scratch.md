@@ -194,6 +194,16 @@ print(index.update(chunks))            # {'embedded': 0, 'removed': 0, 'total': 
 
 The second run costs nothing. That's what the fingerprint is for.
 
+**What happens when the index is updated:**
+
+```text
+file          fingerprint now     fingerprint stored     what to do
+leave.md      a1                  a1                     nothing
+travel.md     c7                  b2                     delete the old chunks, embed again
+new.md        d4                  (none)                 embed
+old.md        (gone)              e9                     delete its chunks
+```
+
 ## 6. Searching
 
 Both searches, combined with RRF ([5: Hybrid search and reranking](../topic_02_better_retrieval/05_hybrid_search_reranking.md)). In addition, we need a signal for "nothing fits". Here: neither a clear similarity nor a rare word in common.

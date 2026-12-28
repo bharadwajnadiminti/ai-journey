@@ -157,6 +157,13 @@ print(match[1].strip())
 
 `(?:...)` is a group that isn't kept. Structured output is the better way to get JSON ([09: Pydantic](../topic_03_testing_and_design/09_pydantic.md)), but you'll still see this pattern in many projects.
 
+```text
+text:       <a>one</a> and <a>two</a>
+
+<a>.*</a>   |-----------------------|       greedy: up to the LAST </a>
+<a>.*?</a>  |--------|     |--------|       with ?: up to the NEXT </a>
+```
+
 ## 6. Building a pattern in small steps
 
 Nobody writes a long pattern correctly at the first attempt. Start with one part, test it, and add the next one. Suppose you want to read lines like this:

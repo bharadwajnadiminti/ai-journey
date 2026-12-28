@@ -121,6 +121,14 @@ print(list(scores))             # []     already used up by max
 
 If you need the values more than once, turn them into a list first: `scores = list(map(...))`.
 
+```text
+list [a, b, c]     every "for" gets a new pointer          ^ a  b  c      starts at the front again
+
+iterator           there's only one pointer
+                   first loop:    a  b  c ^                it's at the end now
+                   second loop:            ^               nothing left
+```
+
 ## 3. Writing your own iterator
 
 Suppose an API returns documents page by page. You want to write `for document in ...` without thinking about pages:
@@ -342,6 +350,16 @@ Each document travels through all the steps before the next one is even read. Yo
 
 A file opened with `open(...)` already works like this. `for line in file:` reads one line at a time.
 
+```mermaid
+flowchart LR
+    F["file"] -->|"one line"| A["read"] -->|"one document"| B["clean"] -->|"one document"| C["filter"] -->|"one document"| D["store"]
+    D -.->|"next one, please"| C
+    C -.-> B
+    B -.-> A
+```
+
+The last step pulls. Only when it asks for the next document do the others start working.
+
 ## 11. Batches
 
 Many embedding services accept, for example, 96 texts in one call. That's much faster than 96 separate calls. So you need a function that cuts a stream into groups:
@@ -367,6 +385,13 @@ for batch in batched(["a", "b", "c", "d", "e"], size=2):
 The last two lines get forgotten very often. Then the last few documents are missing from the index, and nobody notices, because there's no error message. If you ever write a batch function, always test it with a number that **doesn't** divide evenly.
 
 Python has had this built in since version 3.12: `itertools.batched(items, 2)`. It returns tuples instead of lists. Still, write it yourself once. It's a popular interview question.
+
+```text
+stream:    d1  d2  d3  d4  d5  d6  d7        batch size 3
+
+           [d1 d2 d3]   [d4 d5 d6]   [d7]
+            1 call       1 call       1 call, the rest must not be forgotten
+```
 
 ## 12. Streaming: why an answer appears word by word
 

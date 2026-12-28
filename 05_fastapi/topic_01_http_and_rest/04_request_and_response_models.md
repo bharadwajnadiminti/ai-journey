@@ -62,6 +62,13 @@ Go through the decisions:
 - `extra="forbid"` refuses unknown fields. Otherwise, a typing mistake such as `topk` would be ignored silently, and the client would wonder why the setting has no effect.
 - The validator removes spaces and checks again afterwards.
 
+```mermaid
+flowchart LR
+    R["request"] --> V{"does the input model<br/>accept it?"}
+    V -->|"no"| E["422<br/>your function never runs,<br/>the model isn't called"]
+    V -->|"yes"| F["your function"] --> O["output model<br/>lets only the listed<br/>fields through"] --> A["answer"]
+```
+
 ## 2. What the error looks like
 
 ```python

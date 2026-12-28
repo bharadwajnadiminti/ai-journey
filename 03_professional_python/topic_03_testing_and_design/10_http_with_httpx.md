@@ -128,6 +128,19 @@ print(ask(bad_client, "hi"))     # The service answered with 401.
 
 There are three different kinds of failure: too slow, an answer with an error code, and no connection at all. The order matters: `TimeoutException` is a special kind of `RequestError`, so it has to come first.
 
+```mermaid
+flowchart TB
+    A["send the request"] --> B{"did an answer come?"}
+    B -->|"no connection"| C["ConnectError"]
+    B -->|"too slow"| D["TimeoutException"]
+    B -->|"yes"| E{"status?"}
+    E -->|"4xx: my mistake"| F["repair the request,<br/>don't repeat it<br/>(except 429)"]
+    E -->|"5xx: their problem"| G["wait and repeat"]
+    E -->|"2xx"| H["use the answer"]
+    C --> G
+    D --> G
+```
+
 ## 5. Receiving a stream
 
 ```python
@@ -195,6 +208,18 @@ Three details that are often asked about in interviews:
 - **A maximum.** After four attempts, it's over. Otherwise, the user waits forever.
 - **The header `Retry-After`.** With 429, many services tell you how long you should wait. If it's there, use this value instead of your own.
 - **Only repeat what's safe.** Reading twice does no harm. Paying twice does. For such requests, many services accept an `Idempotency-Key`, by which they recognise the second attempt.
+
+```text
+attempt 1   x
+wait        |-| 1 s + a bit of chance
+attempt 2      x
+wait           |--| 2 s + a bit of chance
+attempt 3          x
+wait               |----| 4 s + a bit of chance
+attempt 4                 ok
+
+Without the bit of chance, all the programs would come back at exactly the same moment.
+```
 
 ## 7. The status codes that you'll really meet
 

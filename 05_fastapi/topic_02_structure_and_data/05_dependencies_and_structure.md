@@ -106,6 +106,19 @@ print(log)      # ['borrow connection', 'query', 'give connection back']
 
 Careful with calls to a model: the connection is lent out for the whole duration of the endpoint. If the endpoint waits 15 seconds for a model, the connection is occupied for 15 seconds. In such endpoints, hand in the **pool** and borrow a connection only for the short moments ([Transactions and locks](../../04_sql_and_data/topic_02_postgres_for_applications/05_transactions_and_locks.md)).
 
+```mermaid
+sequenceDiagram
+    participant F as FastAPI
+    participant D as get_session
+    participant E as your endpoint
+    F->>D: start, up to yield
+    D-->>E: hands over the session
+    E->>E: works with it
+    E-->>F: result or error
+    F->>D: continue after yield
+    D->>D: close the session, in both cases
+```
+
 ## 4. Once for the whole application: lifespan
 
 Some things are expensive to create and should be shared: the connection pool, the HTTP client, a loaded embedding model. They're created at the start and closed at the end:
@@ -256,6 +269,14 @@ For a streamed answer, this time only says how long it took until the stream **b
 
 The order: a middleware runs around everything, and a dependency only for the endpoints that ask for it. Use a middleware for technical things, and a dependency if the endpoint needs the result or if it only concerns some endpoints.
 
+```text
+request  ->  | request ID | time | log |  ->  your endpoint
+                                                   |
+answer   <-  | request ID | time | log |  <--------+
+
+Every request goes through all layers twice: once on the way in, once on the way out.
+```
+
 ## 8. Errors in one place
 
 The logic shouldn't know anything about HTTP. So it raises its own exceptions, and one handler translates them:
@@ -288,6 +309,14 @@ print(response.status_code, response.json()["error"]["code"])     # 429 budget_e
 ```
 
 The endpoints stay short, without `try` and `except`, and all errors look the same.
+
+```mermaid
+flowchart LR
+    A["logic raises<br/>BudgetExceeded"] --> H["one handler<br/>translates"]
+    B["logic raises<br/>ModelUnavailable"] --> H
+    H --> C["429 with your<br/>error format"]
+    H --> D["503 with your<br/>error format"]
+```
 
 ## How an AI Engineer uses this
 

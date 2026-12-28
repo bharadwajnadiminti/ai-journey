@@ -162,6 +162,14 @@ One trap: if almost the same question is in dev and in test, the separation is w
 
 And never use cases from the eval as examples in the prompt. The model would have seen the solution.
 
+```mermaid
+flowchart LR
+    A["all cases"] --> D["dev, about 70 percent<br/>look at them, improve,<br/>as often as you like"]
+    A --> T["test, about 30 percent<br/>don't look, only run<br/>before a release"]
+    D -->|"dev good, test bad"| W["learned by heart:<br/>more varied cases"]
+    T --> W
+```
+
 ## 6. Letting a model produce cases
 
 Useful at the beginning, and for filling gaps. The naive way, "write 50 questions about our product", brings 50 similar, polite, perfectly written questions.

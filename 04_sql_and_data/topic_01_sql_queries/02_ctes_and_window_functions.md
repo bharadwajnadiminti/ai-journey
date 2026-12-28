@@ -57,6 +57,14 @@ This has a practical advantage when you search for mistakes. If the result is wr
 
 `per_user` also solves the problem of duplicated rows. It has exactly one row per user, so the join with `users` can't multiply anything.
 
+```mermaid
+flowchart LR
+    T["table of calls"] --> A["per_user<br/>cost of each user"]
+    A --> B["total<br/>sum of all"]
+    A --> C["result<br/>share = per_user / total"]
+    B --> C
+```
+
 ## 2. Window functions: keep the rows
 
 `GROUP BY` turns many rows into one. Often you want to keep the rows **and** see a value for the group next to them. `OVER` does that:
@@ -170,6 +178,16 @@ PostgreSQL has a short form for exactly one row per group:
 SELECT DISTINCT ON (conversation_id) conversation_id, id, model
 FROM llm_calls
 ORDER BY conversation_id, called_at DESC, id DESC;
+```
+
+```text
+partition by conversation, newest first        keep n = 1
+
+conversation 1   10:05   n = 1                 conversation 1   10:05
+conversation 1   10:02   n = 2
+conversation 2   11:30   n = 1                 conversation 2   11:30
+conversation 2   11:10   n = 2
+conversation 2   11:00   n = 3
 ```
 
 ## 5. Running totals, and looking at the previous row

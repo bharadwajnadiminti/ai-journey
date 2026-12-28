@@ -195,6 +195,13 @@ print(word_error_rate("the order number is four seven one", "the order number is
 
 Recordings of people need their consent. Clarify this before you build something.
 
+```mermaid
+flowchart LR
+    M["microphone"] --> S["speech to text"] --> L["language model"] --> T["text to speech"] --> O["loudspeaker"]
+```
+
+With this chain, you can read and test the text between the steps. Each step costs time, though, and the pauses add up.
+
 ### Voice assistants
 
 An assistant you can talk to is either a chain (speech to text, language model, text to speech) or a model that processes sound directly. The chain is easier to control and to test. The direct way is faster and hears the tone of voice. Here, every tenth of a second counts: from about one second of silence, a conversation feels unnatural.

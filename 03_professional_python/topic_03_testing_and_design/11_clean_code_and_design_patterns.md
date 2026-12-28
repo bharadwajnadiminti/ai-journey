@@ -311,6 +311,14 @@ print(index_document(text, by_sentences))    # 2
 
 You already know this pattern: `sorted(items, key=...)` is a strategy as well.
 
+```mermaid
+flowchart LR
+    A["your program<br/>split(text)"] --> B{"chosen strategy"}
+    B --> C["by words"]
+    B --> D["by sentences"]
+    B --> E["by headings"]
+```
+
 ## 10. Factory: one place that creates the right thing
 
 Which model is used is decided by a setting. Somebody has to turn the word `"fake"` into the right object. If you do this in ten places, you'll have to change ten places. A **factory** does it in one:
@@ -345,6 +353,14 @@ except ValueError as error:
 ```
 
 Notice the error message: it says what was wrong **and** what would be allowed.
+
+```mermaid
+flowchart LR
+    S["setting: 'fake'"] --> F["create_model(name)<br/>the only place that decides"]
+    F --> A["FakeModel"]
+    F --> B["small cloud model"]
+    F --> C["large cloud model"]
+```
 
 ## 11. Adapter: making foreign things fit
 

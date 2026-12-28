@@ -66,6 +66,15 @@ If the recommended settings become stronger later, you renew the hash at the nex
 
 **Rules for passwords** today (NIST): at least 8, better 15 characters, up to 64 and more allowed, all characters allowed, no forced mixture of special characters, no regular change without a reason. Instead, compare with lists of leaked passwords. "Summer2026!" fulfils all the old rules and is one of the first to be tried.
 
+```text
+register:   "sunshine" + salt x7f2  ->  slow hash  ->  stored: x7f2 + 91be...
+log in:     "sunshine" + salt x7f2  ->  slow hash  ->  91be...  same?  ->  let in
+
+two users with the same password:
+asha        "sunshine" + salt x7f2  ->  91be...
+ben         "sunshine" + salt k03d  ->  c4a8...      nobody can see that they're the same
+```
+
 ## 2. The login
 
 ```mermaid
@@ -187,6 +196,18 @@ print(html.escape(answer)[:60])        # See &lt;img src=x onerror=&quot;fetch(&
 - Never change anything with GET. `Lax` lets GET through when somebody clicks on a link.
 - For important actions, in addition a **CSRF token**: a random value in the form that the foreign page doesn't know. Or check the header `Origin`.
 - APIs with a token in the `Authorization` header aren't affected, because the browser doesn't attach this by itself.
+
+```mermaid
+flowchart TB
+    subgraph X["XSS: foreign script in YOUR page"]
+        A["text with a hidden script"] --> B["your page shows it unchecked"] --> C["the script acts as the user"]
+    end
+    subgraph Y["CSRF: a foreign page uses the cookie"]
+        D["user is logged in"] --> E["visits evil.com"] --> F["it sends a form to your site,<br/>the browser adds the cookie"]
+    end
+    C --> G["against it: escape output,<br/>HttpOnly cookie"]
+    F --> H["against it: SameSite cookie,<br/>CSRF token"]
+```
 
 ## 5. The second factor
 

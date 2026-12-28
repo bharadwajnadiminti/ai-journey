@@ -145,6 +145,18 @@ Without the limit, two agents could pass the user back and forth endlessly, exac
 
 Is it worth it compared with a single agent with all tools? Only if the areas are really different and large: own rules over several pages, own tools, own rights. Otherwise, a router or a single agent is better ([1: Agents and workflows](../topic_01_agent_foundations/01_what_agents_are.md)).
 
+```mermaid
+flowchart LR
+    subgraph O["orchestrator: stays in charge"]
+        U1["user"] --- A1["orchestrator"] -->|"task"| W1["worker"]
+        W1 -->|"result"| A1
+    end
+    subgraph H["handover: the conversation moves"]
+        U2["user"] --> R["reception"] -->|"hands over"| I["invoices"]
+        I -->|"answers directly"| U2
+    end
+```
+
 ## 5. Other structures
 
 - **One writes, another checks.** The checker has a fresh view, because it doesn't know the way there. Very useful for code and texts.

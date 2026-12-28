@@ -159,6 +159,15 @@ Plans should be allowed to change. A plan made at the beginning is a guess. Tell
 
 The second kind is **notes in files**. For research over an hour, the agent writes every finding with its source into `notes.md`. When the context gets full, the old results of the tools can go, and the notes remain. After a crash, a new run reads the file and continues.
 
+```text
+plan (always at the end of the context, so the model never loses sight of it)
+
+[x] 1. read the three reports
+[x] 2. collect the numbers in a table
+[>] 3. check the numbers from report 2        <- the current step
+[ ] 4. write the summary
+```
+
 ## 4. Long-term memory
 
 Four operations: **save, find, correct, forget.** Many systems can only do the first two, and that's where the problems come from.
@@ -218,6 +227,15 @@ In both cases, the prompt needs clear rules: only things that will still be true
 For finding, the words are enough here. For real, you use embeddings with a filter by user ([Vector databases](../../07_rag/topic_01_retrieval_basics/04_vector_databases.md)). Up to about 50 facts per user, you can simply put all of them into the prompt. That's often better than any search.
 
 There are finished libraries such as **Mem0**, **Letta** and **Zep**, and stores in LangGraph ([5: LangGraph basics](../topic_02_langgraph_and_multi_agent/05_langgraph_basics.md)). First build the simple version to know what you need.
+
+```mermaid
+flowchart LR
+    C["conversation"] -->|"important and lasting?"| S["save<br/>key, fact, source, date"]
+    S --> M[("memory<br/>per user")]
+    M -->|"find what fits<br/>the question"| P["prompt"]
+    N["newer fact,<br/>same key"] -->|"correct"| M
+    U["user says:<br/>forget that"] -->|"delete"| M
+```
 
 ## 5. The risks
 

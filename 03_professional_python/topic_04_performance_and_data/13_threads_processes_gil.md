@@ -262,6 +262,18 @@ Doesn't the GIL protect you from this? No. It only makes sure that Python's own 
 
 If two threads each hold a lock and wait for the other's, neither goes on. That's a **deadlock**. You avoid it by always taking several locks in the same order. It's even better to share as little as possible.
 
+```mermaid
+sequenceDiagram
+    participant A as thread A
+    participant B as budget (100)
+    participant C as thread B
+    A->>B: is 80 still possible? yes
+    C->>B: is 80 still possible? yes
+    A->>B: subtract 80, now 20
+    C->>B: subtract 80, now -60
+    Note over A,C: With a lock, check and subtract belong together, and thread B has to wait
+```
+
 ## 7. A queue instead of a lock
 
 The safest way is not to share anything in the first place. Each thread does its work and gives the result back, and only one place puts the results together:

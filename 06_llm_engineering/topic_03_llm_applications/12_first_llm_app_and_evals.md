@@ -258,6 +258,13 @@ With 30 cases, a difference of one or two is chance. 24 against 27 is a hint, no
 
 A person in between isn't a weakness of your system. It lets you begin although it's only right in 85 percent of the cases.
 
+```mermaid
+flowchart LR
+    A["test set<br/>30 cases"] --> B["in the shadows<br/>nobody sees it"] --> C["five people<br/>may edit it"] --> D["everybody"]
+    B -->|"new mistakes"| A
+    C -->|"new mistakes"| A
+```
+
 ## How an AI Engineer uses this
 
 After four weeks, you report to the head of support:

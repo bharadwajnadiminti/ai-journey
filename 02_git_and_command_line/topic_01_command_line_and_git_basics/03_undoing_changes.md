@@ -101,6 +101,15 @@ git commit -m "Limit answers to one sentence"
 
 With `--hard`, you should stop for a moment. It also deletes changes that you've never committed, and those really are gone. Before a `--hard`, run `git status`. If anything is listed there that you may still need, use `git stash` first.
 
+```text
+                              the commit     staging area     your files
+git reset --soft  HEAD~1        gone           kept             kept
+git reset         HEAD~1        gone           emptied          kept
+git reset --hard  HEAD~1        gone           emptied          thrown away
+
+                         the further down, the more is thrown away
+```
+
 ## 5. revert: taking back something that others have
 
 `git revert` creates a **new** commit that does the opposite of an old one. The history stays as it was, and everyone can see that something was taken back and why.
@@ -230,6 +239,15 @@ The value stays the same, and the cost falls. In the commit message, you note th
 | Take back a commit that's been pushed | `git revert ID` |
 | Find lost commits | `git reflog` |
 | Put work aside | `git stash`, `git stash pop` |
+
+```mermaid
+flowchart TB
+    A{"What do you want to undo?"} -->|"a change in a file"| B["git restore"]
+    A -->|"something in the staging area"| C["git restore --staged"]
+    A -->|"the last commit,<br/>not pushed"| D["git commit --amend<br/>or git reset"]
+    A -->|"a commit that others have"| E["git revert"]
+    A -->|"I've lost a commit"| F["git reflog"]
+```
 
 ## Quick self-check
 

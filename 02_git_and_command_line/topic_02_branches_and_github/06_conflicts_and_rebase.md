@@ -132,6 +132,20 @@ git push --force-with-lease
 
 This overwrites the branch on GitHub, but only if nobody else has pushed there in the meantime. The plain `--force` doesn't check that.
 
+**Merge and rebase next to each other:**
+
+```text
+start             A --- B --- D          main
+                         \
+                          C1 --- C2      your branch
+
+merge             A --- B --- D --- M    M has two parents, nothing else changes
+                         \         /
+                          C1 --- C2
+
+rebase            A --- B --- D --- C1' --- C2'    a straight line, but C1' and C2' are new commits
+```
+
 ## 5. Conflicts during a rebase
 
 A rebase applies your commits one after the other, and can stop at each of them:
@@ -185,6 +199,14 @@ git cherry-pick 528873e
 ```
 
 Git creates a copy of this commit on the current branch. It gets a new ID. Use it for exceptions. If you need it every week, the branches live too long.
+
+```text
+experiment:   B --- X --- FIX --- Y          the branch isn't finished
+                           |
+                           | git cherry-pick
+                           v
+main:         B --- D --- FIX'               only the correction, with a new ID
+```
 
 ## How an AI Engineer uses this
 

@@ -138,6 +138,14 @@ The most common misunderstanding: "We'll train the model with our documents." Fi
 
 Windows with a million tokens don't make RAG superfluous either. 10,000 documents don't fit in, every question would be expensive and slow, and everybody would see everything. But for a manual of 60 pages, leaving out the search is often the better decision.
 
+```mermaid
+flowchart TB
+    A{"What does the model lack?"} -->|"facts from many documents"| R["RAG"]
+    A -->|"facts from one or a few"| L["long context, with caching"]
+    A -->|"a current value"| T["a tool"]
+    A -->|"a style or a fixed way<br/>of answering"| F["prompt with examples,<br/>later perhaps fine-tuning"]
+```
+
 ## 4. Where it goes wrong
 
 If an answer is wrong, the cause is in one of these places:
@@ -246,6 +254,17 @@ Query:     question -> vector -> top-k -> prompt -> answer with sources
 - Not for sums, current values or style.
 - For wrong answers: was the passage in the prompt?
 - First collect 30 real questions with answers.
+
+```mermaid
+flowchart LR
+    subgraph I["once per document"]
+        D["read"] --> C["divide"] --> E["embed"] --> X[("index")]
+    end
+    subgraph Q["with every question"]
+        A["question"] --> S["search"] --> R["rerank"] --> P["prompt with<br/>3 to 8 passages"] --> M["answer<br/>with sources"]
+    end
+    X --> S
+```
 
 ## Quick self-check
 

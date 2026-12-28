@@ -111,6 +111,11 @@ def test_chunks_have_the_right_size():
 
 And think about **which** cases you test. The normal case is the least interesting. Mistakes hide at the edges: an empty text, exactly one element, a size that doesn't divide evenly, a value of 0, strange characters.
 
+```mermaid
+flowchart LR
+    A["Arrange<br/>prepare the input"] --> B["Act<br/>call the one function"] --> C["Assert<br/>compare with what's expected"]
+```
+
 ## 5. Many cases in one test
 
 ```python
@@ -154,6 +159,18 @@ A test asks for a fixture by using its name as a parameter. pytest sees `eval_fi
 `tmp_path` is a finished fixture from pytest: a fresh, empty folder for each test. So your tests never leave files lying around.
 
 If something has to be tidied up afterwards, use `yield` instead of `return`. Everything after `yield` runs at the end. You know the principle from the context managers.
+
+```mermaid
+sequenceDiagram
+    participant P as pytest
+    participant F as fixture eval_file
+    participant T as your test
+    P->>P: sees the parameter eval_file
+    P->>F: run up to yield or return
+    F-->>T: hands over the prepared file
+    T->>T: runs and checks
+    P->>F: the part after yield tidies up
+```
 
 ## 7. Testing code that calls a model
 
@@ -203,6 +220,13 @@ import os
 def test_reads_the_model_from_the_environment(monkeypatch):
     monkeypatch.setenv("LLM_MODEL", "large")
     assert os.environ["LLM_MODEL"] == "large"
+```
+
+```mermaid
+flowchart LR
+    C["your function"] --> Q{"which client<br/>was passed in?"}
+    Q -->|"in production"| R["real model<br/>slow, costs money,<br/>varies"]
+    Q -->|"in the test"| F["fake client<br/>fast, free,<br/>always the same"]
 ```
 
 ## 8. Commands you need

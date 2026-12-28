@@ -95,6 +95,13 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 By the way: `-p 5432:5432` opens the port to your whole network. For databases in development, `-p 127.0.0.1:5432:5432` is better.
 
+```mermaid
+flowchart LR
+    U["you<br/>localhost:8080"] -->|"-p 8080:8000"| P["container<br/>port 8000"]
+    P --> A["program listens on 0.0.0.0<br/>gets the request"]
+    P -.->|"program listens on 127.0.0.1"| X["nobody answers"]
+```
+
 ## 4. Volumes: what remains
 
 If you remove a container, everything that it has written is gone. That's intended: a container should be replaceable at any time. Data that should remain belong outside:
@@ -106,6 +113,13 @@ If you remove a container, everything that it has written is gone. That's intend
 | **Nothing** | | Everything that may be lost |
 
 In production, containers preferably keep nothing at all: data are in the database, files in S3, sessions in Redis. Then you can replace or multiply each container at any time.
+
+```mermaid
+flowchart LR
+    A["container 1"] -->|"writes"| V[("volume<br/>stays")]
+    A -->|"writes"| F["its own files<br/>gone with the container"]
+    B["container 2<br/>the new version"] -->|"finds the data again"| V
+```
 
 ## 5. Variables and settings
 
@@ -130,6 +144,14 @@ docker run --rm --network chat -e DATABASE_URL=postgresql://postgres:dev@db:5432
 Look at the address: `@db:5432`, not `@localhost:5432`. **In a container, `localhost` is the container itself.** That's the second most frequent mistake. For several containers, take Compose, which does all this for you ([3: Docker Compose](03_docker_compose.md)).
 
 If the container is supposed to reach something on your computer itself (for example a local model with Ollama), the address is `host.docker.internal`.
+
+```mermaid
+flowchart LR
+    subgraph N["one network"]
+        A["api"] -->|"db:5432 works"| D["db"]
+        A -->|"localhost:5432"| S["api itself:<br/>no database here"]
+    end
+```
 
 ## 7. Limits for memory and CPU
 

@@ -141,6 +141,16 @@ git bisect reset                # back to the normal state
 
 If there's a program that tests the state by itself, Git does it all alone: `git bisect run python check_dates.py`. Here the exit code decides: 0 means good, anything else means bad ([exit codes](../topic_01_command_line_and_git_basics/01_command_line_basics.md#7-did-it-work-exit-codes)). With LLMs, use a test that gives stable results, for example three runs with the same questions, or this search will send you in the wrong direction.
 
+```text
+60 commits, one of them is guilty
+
+good [ . . . . . . . . . . . . . . . ? . . . . . . . . . . . . . . ] bad      test the one in the middle
+                                     [ . . . . . . . ? . . . . . . ] bad      it was good: only the right half is left
+                                                     [ . . . ? . . ] bad      and so on
+
+60 -> 30 -> 15 -> 8 -> 4 -> 2 -> 1        about 6 tests instead of 60
+```
+
 ## How an AI Engineer uses this
 
 A pull request says "Switch to the smaller model for summaries. Saves 70%". The tests are green. In the review, you write:

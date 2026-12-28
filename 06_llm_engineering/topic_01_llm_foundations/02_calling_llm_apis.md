@@ -159,6 +159,15 @@ We put `response.content` into the history unchanged and not only the text. It m
 
 If a user has 50 messages, all 50 are sent each time. Limiting this is part of [5: Context engineering](../topic_02_prompts_and_context/05_context_engineering.md).
 
+**The history is sent again and again, and it grows:**
+
+```text
+call 1    [system] [user 1]
+call 2    [system] [user 1] [answer 1] [user 2]
+call 3    [system] [user 1] [answer 1] [user 2] [answer 2] [user 3]
+          |---------- paid for again with every call ----------|
+```
+
 ## 5. The most important parameters
 
 | Parameter | Meaning | Advice |
@@ -276,6 +285,14 @@ for llm in (ClaudeLLM(), OpenAILLM(), FakeLLM("Employees get 24 days.")):
 `summarise` doesn't know who answers. With this, you can change the provider in one line, run tests without costs, and compare two models with the same function.
 
 Don't hide too much, though. If you only offer what all providers have in common, you lose their best functions, such as caching or strict formats. Keep the layer thin, and extend it when you need something. Ready-made layers exist as well, such as **LiteLLM** and the chat models of **LangChain**. They're convenient for many providers. In return, you depend on how quickly they follow new models.
+
+```mermaid
+flowchart LR
+    A["your application<br/>summarise(...)"] --> C["your interface<br/>LLM.generate(...)"]
+    C --> P1["Anthropic client"]
+    C --> P2["OpenAI client"]
+    C --> P3["fake for tests"]
+```
 
 ## 8. Which model?
 

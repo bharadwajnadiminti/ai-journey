@@ -86,6 +86,16 @@ answer_question {'user': 'u-17'}
 
 `contextvars` remembers which span is open at the moment, also with `async` ([async and await](../../03_professional_python/topic_04_performance_and_data/12_async.md)). So the functions don't have to pass the trace on to each other. The large libraries work in exactly the same way.
 
+**The same trace as a time line.** You see at a glance where the time goes:
+
+```text
+0 s          1 s          2 s          3 s
+|------------ answer question -----------|      the whole trace
+|-- search --|                                  span
+             |-| rerank                         span
+               |------- model call ------|      span: the longest one, begin here
+```
+
 ## 2. OpenTelemetry, the common standard
 
 **OpenTelemetry** (OTel) is the standard for this, with libraries for all languages. The advantage: you record once, and can send it to nearly every system: Grafana, Datadog, AWS X-Ray, Langfuse.

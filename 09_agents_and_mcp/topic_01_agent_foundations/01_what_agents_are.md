@@ -128,6 +128,14 @@ This pays off if there are clear criteria, and if the feedback really makes the 
 
 Most real systems combine these: a router, behind it two chains and one agent.
 
+```text
+1. chain                  A -> B -> C
+2. routing                question -> router -> A, or B, or C
+3. in parallel            question -> A + B + C at the same time -> put together
+4. orchestrator           a model divides the task -> workers -> a model puts it together
+5. writer and checker     write -> check -> not good enough: back to write
+```
+
 ## 4. What an agent costs
 
 Every round sends the whole history again. So the costs grow faster than the number of steps:
@@ -169,6 +177,16 @@ Ask four questions:
 | Research over many sources | Daily report from the same numbers |
 | Support with very different concerns | Sorting emails |
 | Migration of 200 similar files, each a bit different | Translating texts |
+
+```mermaid
+flowchart TB
+    A{"Can you draw the steps<br/>beforehand?"} -->|"yes"| W["a workflow in code"]
+    A -->|"no"| B{"is it worth<br/>the costs?"}
+    B -->|"no"| W
+    B -->|"yes"| C{"are mistakes noticed<br/>and can be undone?"}
+    C -->|"no"| H["an agent that only suggests,<br/>a person decides"]
+    C -->|"yes"| G["an agent, with limits"]
+```
 
 ## 6. The limits every agent needs
 

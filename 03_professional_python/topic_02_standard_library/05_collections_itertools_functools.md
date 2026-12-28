@@ -145,6 +145,15 @@ deque.popleft()      only the first one is taken: O(1)
                [m2] [m3] [m4] [m5] [m6]
 ```
 
+```text
+deque(maxlen=3)
+
+add m1      [ m1 ]
+add m2      [ m1, m2 ]
+add m3      [ m1, m2, m3 ]
+add m4      [ m2, m3, m4 ]        m1 falls out on the left by itself
+```
+
 ## 4. namedtuple and dataclass
 
 ```python

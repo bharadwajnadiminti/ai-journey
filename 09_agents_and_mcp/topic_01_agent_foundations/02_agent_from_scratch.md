@@ -132,6 +132,16 @@ print(execute(tools, "find_order", {"id": "A-1"}))
 
 The limit for the length is important too. A tool that returns 2 MB would fill the whole context at once.
 
+```mermaid
+flowchart TB
+    A["model asks for a tool"] --> B{"arguments right?"}
+    B -->|"no"| E1["say what's wrong<br/>the model corrects itself"]
+    B -->|"yes"| C["run it"]
+    C -->|"expected error"| E2["give the message<br/>to the model"]
+    C -->|"unexpected error"| E3["log the details,<br/>tell the model only<br/>that it didn't work"]
+    C -->|"ok"| R["result"]
+```
+
 ## 4. The loop
 
 ```python
@@ -264,6 +274,13 @@ print([m["content"][0]["content"][:13] for m in clear_old_results(history) if is
 ```
 
 Two things to be careful about. Never remove a `tool_use` without its `tool_result`; they belong together. And every change at the front makes the cache invalid, so clear rarely and a lot at once, not a little in each step. Current Claude models also check that their thinking blocks are only sent back in an unchanged history. So with these, don't rewrite the history yourself, but use the functions of the API for this (**context editing** and **compaction**).
+
+```text
+before     [task] [result 1: 8,000] [result 2: 9,000] ... [result 29] [result 30]
+
+after      [task] [result 1: removed] [result 2: removed] ... [result 29] [result 30]
+                  |---- can be fetched again if needed ----|  |-- word for word --|
+```
 
 ## 7. Tests
 

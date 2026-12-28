@@ -34,6 +34,16 @@ Each step that you put into code is a step where the model can't make a mistake,
 
 As a guide: up to about 10 to 20 tools at once work well. Above that, similar ones are confused, and every description costs tokens with every request. With more, group them, or let the agent search for tools (**tool search**): it only gets a search function at first, and loads the descriptions it needs.
 
+```mermaid
+flowchart LR
+    subgraph A["one tool per endpoint: 4 rounds"]
+        A1["get_user"] --> A2["get_calendar"] --> A3["get_rooms"] --> A4["create_event"]
+    end
+    subgraph B["one tool per task: 1 round"]
+        B1["book_meeting(people, day, minutes)"]
+    end
+```
+
 ## 2. Names and descriptions
 
 Write the description as if for a new colleague who knows nothing about your company. Compare:

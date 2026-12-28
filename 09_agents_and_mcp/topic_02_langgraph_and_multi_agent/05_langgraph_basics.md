@@ -107,6 +107,13 @@ print(b.compile().invoke({"messages": [HumanMessage("Hi")]})["messages"][-1].tex
 
 Keep the state small and simple: texts, numbers, lists, IDs. No open connections and no clients, because the state is saved. A document of 5 MB belongs in a storage, and only its address in the state.
 
+```text
+state before              node returns                      state after
+
+answer: "old"             {"answer": "new"}                 answer: "new"            replaced
+log: ["start"]            {"log": ["searched"]}             log: ["start", "searched"]   added, because of the reducer
+```
+
 ## 3. The agent loop as a graph
 
 ```python
@@ -181,6 +188,13 @@ print(b.compile().invoke({"chapters": ["market", "costs", "risks"], "summaries":
 
 `combine` waits until all have finished. The reducer `add` collects the results. Without it, there would be an error here, because three nodes want to write into the same field at once.
 
+```mermaid
+flowchart LR
+    A["split"] --> B1["part 1"] --> C["combine<br/>waits for all of them"]
+    A --> B2["part 2"] --> C
+    A --> B3["part 3"] --> C
+```
+
 ## 5. Checkpoints: saving and continuing
 
 This is the main reason for LangGraph. With a **checkpointer**, the state is saved after every step. Each course has a `thread_id`:
@@ -212,6 +226,13 @@ What this gives you:
 For memories across several conversations, there's a **store** in addition (`InMemoryStore`, `PostgresStore`), with entries per user ([4](../topic_01_agent_foundations/04_memory_and_planning.md#4-long-term-memory)).
 
 One thing you have to know: when continuing, the interrupted node is executed **from its beginning** again. So steps with effects (sending an email) belong in nodes of their own and must be able to cope with a repetition.
+
+```mermaid
+flowchart LR
+    A["step 1"] -->|"saved"| B["step 2"] -->|"saved"| C["step 3"]
+    C --> X["crash, or waiting<br/>for a person"]
+    X -->|"same thread_id:<br/>load the last state"| D["step 3 again,<br/>not from the beginning"]
+```
 
 ## 6. Watching it work
 

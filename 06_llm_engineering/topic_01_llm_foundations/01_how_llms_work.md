@@ -139,6 +139,18 @@ Two things you should know about it:
 - **Even at 0, the answers aren't guaranteed to be identical.** The calculations run in parallel on many processors, and tiny rounding differences can change the choice. So never build anything that relies on getting exactly the same text.
 - **Many of the newest models no longer accept this setting.** The current Claude models, for example, return an error if you send `temperature`, and models that "think" before answering often ignore or refuse it. There, you control the behaviour through the instructions and through how much effort the model should make. For older and for open models, it still matters.
 
+**The same three words with a different temperature:**
+
+```text
+           temperature 0.5           temperature 1          temperature 2
+
+days       ##################        ##############         ##########
+weeks      #                         ####                   ######
+bananas                              ##                     ####
+
+           nearly always "days"      as learned             bananas get a real chance
+```
+
 ## 4. How a model learns
 
 ```mermaid
@@ -169,6 +181,16 @@ A model has no memory between two requests. It's like a program that's started a
 - When the window is full, something has to be left out. Your application decides what ([5: Context engineering](../topic_02_prompts_and_context/05_context_engineering.md)).
 
 A large window isn't an invitation to send everything. With many documents, models overlook details more easily, it costs more, and it takes longer.
+
+```text
++----------------------- context window ------------------------+
+| instructions | documents | history | question | answer        |
++---------------------------------------------------------------+
+                                                  ^
+                                 the answer needs room here too
+
+What isn't in the window doesn't exist for the model.
+```
 
 ## 6. Why models invent things
 

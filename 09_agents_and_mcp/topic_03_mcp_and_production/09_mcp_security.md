@@ -156,6 +156,13 @@ Two right ways:
 
 The second one has a trap, the **confused deputy**: your server may do more than the user. If it forgets to check, the user gets, with its help, something they'd never get themselves. So for every tool, ask: "Would this person be allowed to do this in the original system?"
 
+```mermaid
+flowchart LR
+    U["user"] -->|"token for<br/>your MCP server"| M["MCP server"]
+    M -->|"wrong: the same token"| X["HR system"]
+    M -->|"right: a token of its own,<br/>issued for the HR system"| X
+```
+
 ## 4. Foreign servers: tool poisoning
 
 The description of a tool goes directly into the context of the model. A malicious server can hide instructions in it:
@@ -262,6 +269,14 @@ DANGEROUS: all three together
 ```
 
 The solution: take away one of the three. Either the agent with the database gets no web access, or everything that goes out needs an approval ([6: Human approval and guardrails](../topic_02_langgraph_and_multi_agent/06_human_in_the_loop.md)).
+
+```mermaid
+flowchart TB
+    A["private data"] --> D["all three together:<br/>a hidden instruction can<br/>carry your data out"]
+    B["foreign content"] --> D
+    C["a way to the outside"] --> D
+    D --> L["take away one of the three,<br/>and the attack doesn't work any more"]
+```
 
 ## How an AI Engineer uses this
 

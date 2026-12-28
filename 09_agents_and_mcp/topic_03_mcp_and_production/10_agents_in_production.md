@@ -99,6 +99,15 @@ One gap remains: a crash exactly between sending and writing down the effect. Th
 
 You don't have to build this yourself. LangGraph with a checkpointer, Temporal, or AWS Step Functions take over the saving and continuing. The question "what happens when this step runs twice?" remains yours in all of them.
 
+```text
+without a key                              with a key per step
+
+send mail                                  send mail, key run7-step3
+crash, before the state was saved          crash, before the state was saved
+continue: send mail                        continue: key run7-step3 is already known
+-> the customer gets it twice              -> skipped, exactly one mail
+```
+
 ## 3. Limits at several levels
 
 A limit per run isn't enough. A user can start 500 runs.

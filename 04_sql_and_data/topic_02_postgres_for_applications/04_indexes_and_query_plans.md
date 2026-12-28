@@ -100,6 +100,18 @@ The rule of thumb: **first the columns that are compared with `=`, then the one 
 
 In our test, the query with only `created_at` read the whole table in spite of the index, and took 38 milliseconds. PostgreSQL 18 and newer can sometimes skip over the first column if it has only a few different values. Don't rely on it.
 
+```text
+index on (user_id, created_at)
+
+user_id   created_at
+1         02 May
+1         05 May
+2         01 May      <- WHERE user_id = 2                      one block, found at once
+2         03 May      <- WHERE user_id = 2 AND created_at > ... one part of the block
+2         06 May
+3         01 May      <- WHERE created_at = 01 May              spread over the whole index: no help
+```
+
 ## 4. Why an index isn't used
 
 **A calculation on the column.** The index contains `created_at` and not `created_at::date`:

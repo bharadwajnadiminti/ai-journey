@@ -131,6 +131,14 @@ print(compare("How many days?", short, long, likes_first), compare("How many day
 
 The first judge is unmasked: its two answers contradict each other, so it's a tie. The second isn't. Swapping doesn't help against a preference for length.
 
+```mermaid
+flowchart LR
+    A["round 1: A first, B second"] --> R{"same winner<br/>both times?"}
+    B["round 2: B first, A second"] --> R
+    R -->|"yes"| W["a real winner"]
+    R -->|"no"| U["a draw: only the<br/>position decided"]
+```
+
 ## 4. The typical distortions
 
 | Distortion | How it shows | What helps |

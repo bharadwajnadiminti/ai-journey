@@ -103,6 +103,17 @@ ORDER BY u.name, c.id;
 
 The last row is more useful than it looks. For an evaluation of 3 models with 200 questions, `CROSS JOIN` creates the 600 combinations that have to be run.
 
+**Which rows stay?**
+
+```text
+users      conversations        INNER JOIN         LEFT JOIN
+
+asha  ---- 2 conversations      2 rows             2 rows
+ben   ---- 1                    1 row              1 row
+chen  ---- 1                    1 row              1 row
+dana       none                 missing            1 row, with NULL next to it
+```
+
 ## 3. The most expensive mistake: duplicated rows
 
 How many conversations does each user have? For some other column, you also need the calls, so you join all three tables:
@@ -210,6 +221,15 @@ ORDER BY u.department;
 ```
 
 Notice the `100.0`. In PostgreSQL, dividing two whole numbers gives a whole number: `3 / 5` is `0`. With `100.0`, the calculation uses decimals.
+
+**In which order does the database work?** Not in the order in which you write it:
+
+```mermaid
+flowchart LR
+    A["FROM, JOIN<br/>get the rows"] --> B["WHERE<br/>filter rows"] --> C["GROUP BY<br/>form groups"] --> D["HAVING<br/>filter groups"] --> E["SELECT<br/>calculate columns"] --> F["ORDER BY<br/>sort"] --> G["LIMIT<br/>cut off"]
+```
+
+This explains two things: `WHERE` can't use a `sum`, because the groups don't exist yet, and it doesn't know the new names from `SELECT` either.
 
 ## 5. NULL means "unknown"
 

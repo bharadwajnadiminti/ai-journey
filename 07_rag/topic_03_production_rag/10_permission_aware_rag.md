@@ -121,6 +121,14 @@ print([c.document for c in verified(meera, search(meera), lambda u, d: (u, d) no
 
 `except TimeoutError: ok = False` is an important decision: if the check fails, the answer is no. This is called **fail closed**.
 
+```text
+09:00   Asha loses the right to "salaries"
+
+copied into the index       old right still counts  |---------- until the next copy ---------|   fast
+asked at the source         right is gone at once   |                                            slower
+both together               index filters roughly, the source checks the few hits again
+```
+
 ## 4. The leaks that are forgotten
 
 The search is secure. But the content gets out in other ways:

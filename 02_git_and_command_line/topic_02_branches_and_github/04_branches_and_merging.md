@@ -83,6 +83,14 @@ Deleted branch shorter-prompt (was 9bc5e29).
 
 Only the name is deleted. The commits are part of `main` now. If the branch hadn't been merged yet, `-d` would refuse, and that protects you from losing work.
 
+**Fast-forward: only the name moves.**
+
+```text
+before:   A --- B  main                 after:   A --- B --- C  main, shorter-prompt
+                 \
+                  C  shorter-prompt
+```
+
 ## 4. Merging: both sides have moved on
 
 If there are new commits on `main` as well, Git has to combine two different states. It looks for the last commit that both have in common, and works out what each side has changed since then. If the changes are in different places, Git joins them and creates a **merge commit**. It has two parents:
@@ -101,6 +109,19 @@ This is the output of `git log --oneline --graph`. Read it from the bottom: afte
 If both sides have changed the **same line**, Git can't know which version you want. It stops and asks you. This is called a conflict, and it's neither dangerous nor a sign of a mistake. [6: Merge conflicts and rebase](06_conflicts_and_rebase.md) is about exactly that.
 
 One thing Git can't see: two changes in different files may fit together as text and still not work together. You rename a function on one branch, and somebody uses the old name on the other. The merge goes through, and the program breaks. That's why the tests run again **after** every merge.
+
+```mermaid
+gitGraph
+    commit id: "A"
+    commit id: "B"
+    branch shorter-prompt
+    commit id: "C"
+    checkout main
+    commit id: "D"
+    merge shorter-prompt id: "merge"
+```
+
+`B` is the last commit that both have in common. The merge commit at the end has two parents, `D` and `C`.
 
 ## 5. How teams use branches
 
@@ -131,6 +152,16 @@ git reset --hard HEAD~1          # 3. move main back by one commit
 ```
 
 This works because a branch is only a name. In step 1, a second name is put on the same commit. In step 3, `main` moves back, and the commit stays reachable through the new name. Check with `git status` before step 3 that nothing uncommitted is lying around, because `--hard` would delete it.
+
+```text
+1. now             A --- B --- C  main
+
+2. new name        A --- B --- C  main, my-feature
+
+3. move main back  A --- B  main
+                          \
+                           C  my-feature
+```
 
 ## How an AI Engineer uses this
 

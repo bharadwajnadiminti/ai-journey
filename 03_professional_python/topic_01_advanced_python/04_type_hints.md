@@ -135,6 +135,16 @@ print(ask(EchoModel(), "hi"))   # echo: hi
 
 `Protocol` says: "I'll accept any object that has a method `generate` of this form." This is practical if the class comes from a library that you can't change. The capstone of the [AWS track](../../12_aws/topic_09_production_architecture/42_enterprise_ai_capstone.md) is built entirely in this way.
 
+```mermaid
+flowchart LR
+    subgraph I["Base class: you have to belong to the family"]
+        A["class MyModel(LLMClient)"] --> B["accepted"]
+    end
+    subgraph P["Protocol: you only have to be able to do it"]
+        C["any class with<br/>generate(prompt) -> str"] --> D["accepted"]
+    end
+```
+
 ## 4. Checking with mypy
 
 ```powershell

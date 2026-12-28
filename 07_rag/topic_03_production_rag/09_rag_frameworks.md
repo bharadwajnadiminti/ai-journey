@@ -152,6 +152,18 @@ With a real model, you write `create_agent("anthropic:claude-opus-5-6", tools=[.
 
 Begin with the fixed sequence. Change to an agent if your evaluation shows many questions that need several searches.
 
+```mermaid
+flowchart LR
+    subgraph F["fixed sequence"]
+        A["question"] --> B["search"] --> C["answer"]
+    end
+    subgraph G["agent"]
+        D["question"] --> E{"model"}
+        E -->|"search (again)"| H["results"] --> E
+        E -->|"enough"| I["answer"]
+    end
+```
+
 ## 4. With LlamaIndex
 
 ```python

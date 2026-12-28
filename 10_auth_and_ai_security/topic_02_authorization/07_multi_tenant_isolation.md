@@ -166,6 +166,11 @@ Write `WHERE tenant_id = ...` nevertheless. It helps the index, and it's the fir
 
 Put `tenant_id` at the front of your indexes: `(tenant_id, created_at)`. Nearly every query filters by it.
 
+```mermaid
+flowchart LR
+    A["SELECT * FROM documents<br/>the WHERE was forgotten"] --> B["PostgreSQL adds the rule:<br/>tenant_id = current tenant"] --> C["only rows of Acme"]
+```
+
 ## 4. All the other places
 
 | Place | How it's separated |

@@ -108,6 +108,15 @@ Each of these lines is an attack that has really worked somewhere. What matters:
 
 `jwt.decode(..., options={"verify_signature": False})` is for looking at it when searching for mistakes, and never for real use.
 
+```mermaid
+flowchart LR
+    A["token"] --> B{"signature right,<br/>with MY algorithm?"} -->|"yes"| C{"still valid?<br/>exp"} -->|"yes"| D{"from my issuer?<br/>iss"} -->|"yes"| E{"meant for me?<br/>aud"} -->|"yes"| F["accept"]
+    B -->|"no"| X["401"]
+    C -->|"no"| X
+    D -->|"no"| X
+    E -->|"no"| X
+```
+
 ## 3. One secret or a key pair?
 
 With **HS256**, issuer and checker use the **same** secret. Whoever can check can also issue. That's fine if both are the same program.
@@ -140,6 +149,16 @@ def verify_external(token: str) -> dict:
 ```
 
 This is the code you need for Cognito, Entra ID or Auth0. Only the addresses differ. With Amazon Cognito, note that its access tokens have no `aud`, but a `client_id` that you check instead.
+
+```mermaid
+flowchart LR
+    subgraph H["HS256: one secret"]
+        A["login service<br/>secret"] -->|"token"| B["service<br/>the same secret:<br/>could issue tokens too"]
+    end
+    subgraph R["RS256: a key pair"]
+        C["login service<br/>private key"] -->|"token"| D["service<br/>public key:<br/>can only check"]
+    end
+```
 
 ## 4. Access and refresh tokens
 

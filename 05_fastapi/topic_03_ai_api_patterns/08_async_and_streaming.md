@@ -215,6 +215,20 @@ async def stream_answer(messages):
 
 Still store in `finally` what was written up to then, with the status `cancelled`. The tokens were charged after all ([the status in the table of calls](../../04_sql_and_data/topic_02_postgres_for_applications/03_tables_keys_constraints.md#7-the-tables-for-a-chat-application)).
 
+```mermaid
+sequenceDiagram
+    participant B as browser
+    participant S as your server
+    participant M as model
+    B->>S: question
+    S->>M: start the stream
+    M-->>S: text
+    S-->>B: text
+    B--xS: window closed
+    S->>S: generator is cancelled, finally runs
+    S--xM: close the connection, no more tokens are paid for
+```
+
 ## 6. What can hold up a stream
 
 It works on your laptop, and in production everything arrives at once at the end. In between, there's something that collects:

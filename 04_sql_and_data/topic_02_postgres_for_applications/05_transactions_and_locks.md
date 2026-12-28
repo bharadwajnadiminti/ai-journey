@@ -130,6 +130,14 @@ Transaction A locks row 1 and wants row 2. Transaction B has locked row 2 and wa
 
 The solution is simple: **always lock in the same order**, for example by ascending ID. Then there can't be a circle.
 
+```mermaid
+flowchart LR
+    A["transaction A<br/>holds row 1"] -->|"waits for row 2"| B["transaction B<br/>holds row 2"]
+    B -->|"waits for row 1"| A
+```
+
+The arrows form a circle, so nobody can go on. If everybody locks the rows in the same order, for example by ID, no circle can arise.
+
 ## 6. Idempotency: safe even when it runs twice
 
 An agent calls the tool "refund". The answer takes too long, and the program tries again. But the first call had worked. The customer gets the money twice.
@@ -151,6 +159,18 @@ RETURNING request_id;
 The first time, `r-1` comes back, and the program carries out the refund in the same transaction. The second time, no row comes back, so it was already done, and the program returns the stored result.
 
 The key has to be created **before** the first attempt and stay the same for all repetitions. If a new one were created every time, it wouldn't help.
+
+```mermaid
+sequenceDiagram
+    participant A as agent
+    participant S as refund service
+    A->>S: refund, key abc
+    S->>S: carries it out, stores abc
+    S--xA: the answer gets lost
+    A->>S: refund, key abc (again)
+    S->>S: abc is already there
+    S-->>A: the stored result, no second payment
+```
 
 ## 7. No call to a model inside a transaction
 
@@ -193,6 +213,15 @@ RETURNING id, document_id;
 ```
 
 `SKIP LOCKED` means "if somebody else is already working on a row, take the next one". This works well up to some hundreds of jobs per second. After that, a real queue makes sense ([Background jobs and queues](../../05_fastapi/topic_03_ai_api_patterns/09_background_jobs_and_queues.md)).
+
+```text
+jobs                 worker A             worker B
+1  waiting           takes 1, locked
+2  waiting                                1 is locked: skip it, take 2
+3  waiting           done with 1, takes 3
+
+Without SKIP LOCKED, worker B would stand and wait for job 1.
+```
 
 ## How an AI Engineer uses this
 

@@ -85,6 +85,16 @@ for piece in fixed_size(TEXT):
 
 A fixed number of characters cuts through sentences and words. The **overlap** softens this a little: the end of one chunk is repeated at the beginning of the next. It's a makeshift solution that's good enough for running text without structure. As soon as documents have headings, there's something better.
 
+**With and without overlap:**
+
+```text
+without    [ Employees get 24 da ][ ys of leave per year ]        the fact is torn apart
+
+with       [ Employees get 24 days of ]
+                       [ 24 days of leave per year ]               complete in the second chunk
+                         |--overlap--|
+```
+
 ## 4. Dividing by structure
 
 Authors have already divided their documents: into sections. Use this:

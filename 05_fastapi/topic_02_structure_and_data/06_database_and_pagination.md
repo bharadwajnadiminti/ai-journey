@@ -119,6 +119,13 @@ print(client.get("/conversations/1", headers=ben).status_code)                  
 
 Ben gets 404 and not 403, so Ben doesn't even learn that the conversation exists.
 
+```mermaid
+flowchart TB
+    A["GET /conversations/42<br/>from user ben"] --> B["search: id = 42<br/>AND owner = ben"] --> C{"found?"}
+    C -->|"yes"| D["200 with the conversation"]
+    C -->|"no: doesn't exist,<br/>or belongs to somebody else"| E["404 in both cases<br/>reveals nothing"]
+```
+
 ## 3. Change and delete
 
 ```python
@@ -167,6 +174,16 @@ It has two weaknesses:
 **It gives wrong results when something changes.** You see entries 1 to 20. While you're reading, a new one arrives at the top. All others move down by one. The next page begins with entry 21, which is now the one that was number 20 before. You see it twice. If something was deleted instead, you miss one entry completely.
 
 For an admin page with a few hundred entries, that's acceptable. For chat histories or for exporting data, it isn't.
+
+**What goes wrong when something new arrives between two pages:**
+
+```text
+page 1 (offset 0):    [ E  D  C ]  B  A
+
+a new entry F arrives
+
+page 2 (offset 3):    F  E  D  [ C  B  A ]        C appears for the second time
+```
 
 ## 5. Pages with a cursor
 
@@ -240,6 +257,14 @@ With an index on `(owner_id, created_at DESC, id DESC)`, page 5,000 is just as f
 | Fast at the end of a long list | No | Yes |
 | Right when the data changes | No | Yes |
 | Suitable for | Small admin lists | Histories, feeds, exports |
+
+```text
+page 1:               [ E  D  C ]  B  A           cursor = "after C"
+
+a new entry F arrives
+
+page 2 (after C):     F  E  D  C  [ B  A ]        nothing twice, nothing missing
+```
 
 ## 6. How many are there altogether?
 

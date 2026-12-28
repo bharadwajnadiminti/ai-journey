@@ -180,6 +180,17 @@ print(breaker.call(lambda: "back again"))     # back again
 
 After three failures in a row, it's open: calls fail at once, and the fallback takes over without waiting. After 30 seconds, one attempt is let through. If it works, everything's normal again.
 
+```mermaid
+stateDiagram-v2
+    Closed: Closed, calls go through
+    Open: Open, refuse at once
+    Half: Half open, let one call try
+    Closed --> Open: too many failures in a row
+    Open --> Half: after a waiting time
+    Half --> Closed: it worked
+    Half --> Open: it failed again
+```
+
 ## 5. Limits of the provider
 
 Providers limit requests per minute (RPM) and tokens per minute (TPM), separately for input and output. With many calls, you don't want to run into the limit and then repeat, but stay below it from the start:
@@ -303,6 +314,11 @@ You can try this out. Set an environment variable that lets the main model fail 
 - Fallback: tested, counted, last level without a model.
 - Circuit breaker: after N failures, don't try for a while.
 - Many calls: limit how many run at once, one error doesn't end everything.
+
+```mermaid
+flowchart LR
+    A["call with<br/>a timeout"] -->|"fails"| B["repeat with<br/>growing pauses"] -->|"still fails"| C["second model"] -->|"fails too"| D["honest message<br/>to the user"]
+```
 
 ## Quick self-check
 

@@ -195,6 +195,13 @@ An agent with 80 percent per attempt sounds decent, and only works five times in
 
 And the interesting observation about `careless`: in the case `allowed`, it always passes, although it forgets the check in every fifth run there too. The result was right by luck. Only the rule for the steps, or the case `too_late`, uncovers this.
 
+```text
+the agent succeeds in 80 percent of the runs, 3 runs
+
+pass@3    at least one works     1 - 0.2 * 0.2 * 0.2  =  99 percent     somebody picks the best one
+pass^3    all of them work       0.8 * 0.8 * 0.8      =  51 percent     customers expect it every time
+```
+
 ## 5. Costs per solved task
 
 An agent that's cheaper per run can be more expensive per **success**, because failures cost too:

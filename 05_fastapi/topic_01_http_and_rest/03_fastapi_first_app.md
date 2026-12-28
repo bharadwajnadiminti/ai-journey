@@ -175,6 +175,16 @@ print(response.status_code, response.json())
 | Pydantic model | Body |
 | `Header()`, `Cookie()`, `File()` | What it says |
 
+**Where does each value come from?**
+
+```text
+POST /conversations/42/messages?stream=true          body: {"text": "Hi"}
+                    |              |                        |
+@app.post("/conversations/{conversation_id}/messages")      |
+def add(conversation_id: int,      stream: bool = False,    message: MessageIn)
+        name is in the path        not in the path: query   Pydantic model: body
+```
+
 ## 6. The automatic documentation
 
 Open `http://127.0.0.1:8000/docs`. FastAPI has built a page from your types. Every endpoint is listed there, with its parameters and rules, and with **Try it out**, you can send real requests.

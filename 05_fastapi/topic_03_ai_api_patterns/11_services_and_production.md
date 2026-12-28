@@ -123,6 +123,18 @@ With every new version, old servers are stopped. The platform first sends the si
 
 If your answers stream for up to 60 seconds, 30 seconds aren't enough. Then raise both values: `--timeout-graceful-shutdown 90` for Uvicorn, and the waiting time of the platform to a bit more.
 
+```mermaid
+sequenceDiagram
+    participant P as platform
+    participant S as old server
+    participant U as users
+    P->>S: SIGTERM, please stop
+    S->>S: accepts no new requests
+    S-->>U: finishes the running answers
+    S->>P: closed, before the 30 seconds are over
+    Note over P,S: Anything still running after that is cut off by force
+```
+
 ## 5. Protection against overload
 
 What happens if 5,000 requests arrive at the same time? Without a limit, the server accepts all of them, the memory fills up, and it crashes. Then nobody gets an answer. It's better to refuse some at once:
@@ -163,6 +175,13 @@ print(asyncio.run(rush()))        # ['0: answered', '1: answered', '2: 503', '3:
 ```
 
 This is called **load shedding**. A quick, honest "please in 5 seconds" is better than 60 seconds of waiting with an error at the end.
+
+```mermaid
+flowchart LR
+    R["5,000 requests"] --> G{"free place?<br/>at most 100"}
+    G -->|"yes"| W["is answered"]
+    G -->|"no"| X["503 at once,<br/>with Retry-After"]
+```
 
 ## 6. Monolith or microservices?
 

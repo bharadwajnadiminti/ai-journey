@@ -181,6 +181,13 @@ jobs:
 
 The image is passed on with its **digest** (`@sha256:...`). So it's guaranteed to be the same. An **environment** in GitHub can demand an approval, and has its own secrets and rules. In the jobs that deploy, a login to AWS with the role of the respective environment is still missing: the same step as in `build`, with another role.
 
+```mermaid
+flowchart LR
+    C["commit"] --> B["build the image<br/>once"] --> R[("registry<br/>sha256:4f1c...")]
+    R --> T["test"] --> S["staging"] --> P["production"]
+    R -.->|"the same digest everywhere"| P
+```
+
 ## 5. OIDC: no key in GitHub
 
 In the past, one stored an AWS key as a GitHub secret. It never expired, and whoever got into the workflow had it. With OIDC ([OAuth 2.0, OpenID Connect and SSO](../../10_auth_and_ai_security/topic_01_authentication/05_oauth_and_oidc.md)), it works like this:

@@ -126,6 +126,16 @@ With many requests, you keep the result in memory or in Redis for a short time, 
 
 The key goes into the header, **never into the address**: `?api_key=...` ends up in the logs of every server on the way, and in the browser's history.
 
+```mermaid
+flowchart LR
+    A["create a key"] --> B["show it once<br/>to the owner"]
+    A --> C[("database:<br/>prefix and hash")]
+    D["request with a key"] --> E["calculate its hash"] --> F{"is this hash<br/>in the database?"}
+    C --> F
+    F -->|"yes"| G["owner and scopes"]
+    F -->|"no"| H["401"]
+```
+
 ## 3. What belongs to a key
 
 - **An owner.** A key without an owner is never deleted, because nobody dares to.

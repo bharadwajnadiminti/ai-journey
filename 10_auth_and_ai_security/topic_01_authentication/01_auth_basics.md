@@ -156,6 +156,14 @@ except HTTPError as error:
 
 Asha is properly logged in. She only changes a number in the address. This hole has a name (**broken object level authorization**) and has been number 1 in the list of the most frequent API holes for years ([9: API security and OWASP](../topic_03_api_and_ai_security/09_api_security.md)).
 
+```mermaid
+flowchart LR
+    B["browser<br/>hides the button<br/>friendly, no protection"] --> S["your server<br/>checks EVERY request"]
+    X["attacker with a script<br/>doesn't use your page at all"] --> S
+    S -->|"allowed"| D[("data")]
+    S -->|"not allowed"| N["401, 403 or 404"]
+```
+
 ## 6. Three principles
 
 - **Least privilege:** everybody and everything gets only what's necessary. This also applies to your program: the database user of the chat needs no `DROP TABLE`.

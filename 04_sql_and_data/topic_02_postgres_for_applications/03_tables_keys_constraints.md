@@ -95,6 +95,14 @@ If a user demands that their data be deleted, these rules decide whether really 
 
 One thing PostgreSQL does **not** do: it doesn't create an index for the column with the foreign key. Without one, the whole table `messages` is searched for every deleted conversation. [4: Indexes and query plans](04_indexes_and_query_plans.md) shows how to add it.
 
+```text
+conversations                       messages
+id   user                           id   conversation_id
+1    asha      <------------------  11   1        fine
+2    ben       <------------------  12   2        fine
+                     refused  <---  13   99       conversation 99 doesn't exist
+```
+
 ## 4. Data types that prevent mistakes
 
 | Data | Type | Why not something else |
@@ -159,6 +167,17 @@ The three normal forms can be remembered like this:
 And now the exception, which is important for AI applications. In the table of calls, you **should** store the cost at the time of the call, although it could be calculated from the tokens and the price. Prices change. If you calculated it later, old bills would suddenly be different. This isn't a duplicate. It's a different fact: "what did this call cost **then**?"
 
 Storing something twice on purpose for speed is called **denormalising**. Only do it when you've measured that you need it, because from then on, you're responsible for keeping both places the same.
+
+```mermaid
+flowchart LR
+    subgraph A["before: the department stands in every row"]
+        X["asha, HR, question 1<br/>ben, IT, question 2<br/>asha, Finance, question 3"]
+    end
+    subgraph B["after: every fact once"]
+        U["users<br/>asha: HR<br/>ben: IT"] --- Q["questions<br/>1: asha<br/>2: ben<br/>3: asha"]
+    end
+    A --> B
+```
 
 ## 7. The tables for a chat application
 

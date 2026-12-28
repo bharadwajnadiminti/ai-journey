@@ -137,6 +137,18 @@ Now you see the actual insight: the small model is only bad at **billing**. For 
 
 One more warning: with 3 questions per group, this proves nothing at all. Always print the **number** next to the rate.
 
+**Split, calculate, put together:**
+
+```mermaid
+flowchart LR
+    T["all rows"] -->|"split by model"| A["rows of small"]
+    T --> B["rows of large"]
+    A -->|"mean"| A1["small: one number"]
+    B -->|"mean"| B1["large: one number"]
+    A1 --> R["new table,<br/>one row per model"]
+    B1 --> R
+```
+
 ## 5. Combining tables
 
 ```python
@@ -177,6 +189,16 @@ response time     requests
       3 s                                          0
      ...
      12 s         ###                             10     <-- p95: 12 s
+```
+
+```text
+10 answers, sorted by time:
+
+1 s  1 s  1 s  1 s  1 s  1 s  1 s  1 s  1 s  12 s
+                    ^                    ^    ^
+                    p50 = 1 s                 the one that complains
+
+average: 2.1 s, a time that nobody ever saw
 ```
 
 ## 7. From Pandas to JSON and JSONL

@@ -131,6 +131,15 @@ Two details are important:
 
 In a real project, you don't write this yourself. You use a library.
 
+```mermaid
+flowchart LR
+    A["API"] -->|"enqueue"| W["waiting list"]
+    W -->|"lmove"| I["processing"]
+    I -->|"worked"| F["finished"]
+    I -->|"failed, attempts left"| W
+    I -->|"failed 3 times"| D["dead<br/>a person looks at it"]
+```
+
 ## 4. Which tool?
 
 | Tool | Character |

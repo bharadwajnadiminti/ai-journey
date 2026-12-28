@@ -135,6 +135,15 @@ But pay attention to both directions. An assistant that refuses too often is jus
 
 Questions without an answer are valuable: collect them. They show which documents are missing.
 
+```mermaid
+flowchart TB
+    Q["question"] --> S["search and rerank"] --> A{"passage above<br/>the limit?"}
+    A -->|"no"| N["I can't find anything about this<br/>+ who can help"]
+    A -->|"yes"| M["model answers<br/>with sources"] --> B{"do the named<br/>sources exist?"}
+    B -->|"no"| N
+    B -->|"yes"| O["answer with links"]
+```
+
 ## 4. Contradictions
 
 In every larger collection of documents, there are contradictions: old versions, different countries, drafts. The best place to solve them is **before** the model:
@@ -159,6 +168,13 @@ for p, score in ((PASSAGES[0], 0.80), (PASSAGES[1], 0.82)):
 The old one had the better similarity, but it moves behind. Be careful with this: for a law or a basic manual, "old" isn't a disadvantage.
 
 What remains, the model should name openly: "According to the policy from 2026, it's 24 days [1]. An older version says 21 [2]." It shouldn't choose silently, and certainly not calculate the average.
+
+```mermaid
+flowchart TB
+    A{"Two passages say<br/>different things"} -->|"old and new version"| B["take the valid one<br/>best sorted out in the index"]
+    A -->|"different countries<br/>or groups"| C["take the one that<br/>fits the user"]
+    A -->|"can't be decided"| D["name both, with source and date"]
+```
 
 ## 5. Documents can contain instructions
 

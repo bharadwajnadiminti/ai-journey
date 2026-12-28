@@ -176,6 +176,14 @@ print(extract_review("It came late.", model=lambda prompt: next(replies)))
 
 This pattern, "describe, ask, check, let it correct", is in almost every AI application.
 
+```mermaid
+flowchart LR
+    A["your class<br/>Review"] -->|"becomes a JSON schema"| B["model"]
+    B -->|"JSON text"| C{"Pydantic<br/>checks it"}
+    C -->|"fits"| D["a Review object<br/>with the right types"]
+    C -->|"doesn't fit"| E["ValidationError<br/>try again, or report it"]
+```
+
 ## 7. Settings from environment variables
 
 For configuration, there's an additional package, `pydantic-settings` (`uv add pydantic-settings`):

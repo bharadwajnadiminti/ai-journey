@@ -46,6 +46,14 @@ print(reconcile({"api": 5, "worker": 0}, {"api": 3, "worker": 2}))       # you c
 
 This loop is the whole idea. If a machine fails at night, nobody wakes up, because the difference is corrected automatically.
 
+```mermaid
+flowchart LR
+    A["desired: 3 copies"] --> C{"compare,<br/>again and again"}
+    B["actual: 2 copies,<br/>one has crashed"] --> C
+    C -->|"different"| D["start one more"] --> B
+    C -->|"the same"| E["nothing to do"]
+```
+
 ## 2. The most important objects
 
 ```mermaid
@@ -170,6 +178,17 @@ The pods really use 400 MB. Somebody wrote 4 GB "to be on the safe side", and pa
 - **livenessProbe**: if it fails, the pod is restarted.
 
 Without a startupProbe, the livenessProbe kills the pod before the model is loaded, again and again. In the display: `CrashLoopBackOff`, and nothing about it in your log.
+
+```mermaid
+flowchart LR
+    A["pod starts"] --> S{"startupProbe<br/>finished loading?"}
+    S -->|"yes"| R{"readinessProbe<br/>can it work now?"}
+    S -->|"never"| K["restart"]
+    R -->|"yes"| T["gets requests"]
+    R -->|"no"| W["gets none,<br/>but lives on"]
+    T --> L{"livenessProbe<br/>still alive?"}
+    L -->|"no"| K
+```
 
 ## 6. Scaling
 

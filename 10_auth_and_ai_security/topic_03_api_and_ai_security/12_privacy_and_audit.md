@@ -111,6 +111,13 @@ Patterns find numbers and addresses, but not names or "my daughter has diabetes"
 
 **Removed** means gone. **Pseudonymised** means replaced, with a table for returning. For the GDPR, pseudonymised data are still personal data. **Anonymous** is only what can't be traced back at all, and with free texts, that's hard to achieve.
 
+```mermaid
+flowchart LR
+    A["Priya, priya@example.com"] -->|"replace"| B["[NAME_1], [EMAIL_1]"] --> C["model"] --> D["answer with<br/>[NAME_1]"] -->|"put back"| E["answer with Priya"]
+    T[("table: NAME_1 = Priya<br/>stays with you")] --- B
+    T --- D
+```
+
 ## 4. The model provider
 
 Before you send anything there, clarify in writing:

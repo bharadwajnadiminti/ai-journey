@@ -88,6 +88,14 @@ error: failed to push some refs to 'https://github.com/user/support-bot.git'
 
 It means that there are commits on GitHub that you don't have. If Git accepted your push now, they'd be overwritten. So get them first with `git pull`, solve a conflict if there is one, run the tests, and push again. Never answer this message with `git push --force`, because that would delete the work of your colleague from the branch.
 
+```mermaid
+flowchart LR
+    G["GitHub"] -->|"git fetch"| O["origin/main<br/>on your computer"]
+    O -->|"git merge"| M["your branch<br/>and your files"]
+    G -->|"git pull = both steps"| M
+    M -->|"git push"| G
+```
+
 ## 4. A pull request from start to finish
 
 ```mermaid
@@ -170,6 +178,14 @@ Automatic checks are the subject of [CI with GitHub Actions](../../11_docker_and
 ## 6. Fork: contributing to other projects
 
 You can't push to a project that isn't yours. So you create your own copy on GitHub, a **fork**, push your branch there, and open a pull request to the original. A correction in the documentation of a library you use is a good first contribution. Read the file `CONTRIBUTING.md` of the project first. It explains what the maintainers expect.
+
+```mermaid
+flowchart LR
+    U["original project"] -->|"1. fork"| F["your copy on GitHub"]
+    F -->|"2. clone"| L["your computer"]
+    L -->|"3. push a branch"| F
+    F -->|"4. pull request"| U
+```
 
 ## How an AI Engineer uses this
 

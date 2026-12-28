@@ -131,6 +131,16 @@ Look at the last statement. The judge claimed "supported", with a quotation that
 
 Instead of a large model, there are also small ones that were trained for exactly this decision (**natural language inference**, NLI). They're quick enough to check every answer in production.
 
+```mermaid
+flowchart LR
+    A["answer"] --> S1["statement 1"] --> C1["supported"]
+    A --> S2["statement 2"] --> C2["supported"]
+    A --> S3["statement 3"] --> C3["not in the passages"]
+    C1 --> F["2 of 3<br/>= 0.67"]
+    C2 --> F
+    C3 --> F
+```
+
 ## 4. Is the answer right?
 
 You compare with facts that have to be in it ([2: Building evaluation datasets](../topic_01_measuring_quality/02_eval_datasets.md)). For numbers, names and dates, code is enough. For everything else, a judge with a clear rule:
@@ -190,6 +200,16 @@ for name, n in Counter(DIAGNOSIS[r] for r in rows).most_common():
 Now it's clear: 23 of 39 problems (search, search and refusal, lucky guess) begin with the search. A better prompt would have been wasted time.
 
 One line deserves attention: `(False, True, True)`, not found, but faithful and right. Then the answer was probably in another passage that you hadn't marked as relevant. That's a mistake in your dataset, and happens often.
+
+```mermaid
+flowchart TB
+    A{"right passage found?"} -->|"no"| S["repair the search first"]
+    A -->|"yes"| B{"answer supported<br/>by the passages?"}
+    B -->|"no"| P["the model invents:<br/>prompt, model, check of sources"]
+    B -->|"yes"| C{"answer right?"}
+    C -->|"no"| D["the document is wrong<br/>or outdated"]
+    C -->|"yes"| E["fine"]
+```
 
 ## 6. Ragas and other tools
 

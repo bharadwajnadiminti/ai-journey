@@ -133,6 +133,13 @@ print(len(filter_after(scores, allowed, 10)), "against", len(filter_before(score
 
 Good databases do the second. Test it: search with a very strict filter, and count the results. With pgvector, you need `hnsw.iterative_scan` for this (from version 0.8 on), or it can also return too few.
 
+```text
+Asked for: the 3 most similar documents that Asha may see
+
+filter afterwards     10 most similar  ->  9 are forbidden  ->  only 1 is left
+filter beforehand     only permitted ones  ->  3 most similar  ->  3
+```
+
 ## 4. pgvector: in the PostgreSQL you already have
 
 ```sql

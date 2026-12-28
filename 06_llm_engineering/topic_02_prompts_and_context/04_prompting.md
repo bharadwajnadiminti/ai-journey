@@ -188,6 +188,12 @@ The list of mistakes told us exactly which two rules were missing. This is the k
 
 You can also let a model help: give it the prompt, the mistakes and the right results, and ask for suggestions. You then test these like your own.
 
+```mermaid
+flowchart LR
+    A["20 to 50<br/>real cases"] --> B["run all of them"] --> C["read the<br/>mistakes"] --> D["change<br/>one thing"] --> B
+    C -->|"good enough"| E["ship it, and keep<br/>the cases as a test"]
+```
+
 ## 8. Prompts are code
 
 Changing one word in a prompt can change the behaviour of a whole product. So treat it like code:
@@ -229,6 +235,14 @@ There are also tools for managing prompts, such as Langfuse ([Tracing and monito
 | Thousands of examples of a special style | Perhaps fine-tuning ([Fine-tuning, RAG or a better prompt](../../14_fine_tuning_and_llmops/topic_01_fine_tuning/01_when_to_fine_tune.md)) |
 
 A prompt with 80 rules in which one contradicts the other is a sign that it's covering up a problem from this table.
+
+```mermaid
+flowchart TB
+    A{"What's wrong with the answer?"} -->|"a fact is missing"| B["give it the document: RAG"]
+    A -->|"it calculates or looks up wrongly"| C["a tool"]
+    A -->|"the format is broken"| D["structured output"]
+    A -->|"it misunderstood the task"| E["now improve the prompt"]
+```
 
 ## How an AI Engineer uses this
 

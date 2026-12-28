@@ -158,6 +158,18 @@ Since the version of July 2026, the protocol is **stateless**: each request cont
 
 The Python SDK also understands clients with the older version, so you don't have to deal with this yourself.
 
+```mermaid
+sequenceDiagram
+    participant H as host with the model
+    participant S as MCP server
+    H->>S: initialize (who are you, what can you do?)
+    H->>S: tools/list
+    S-->>H: names, descriptions, schemas
+    Note over H: the model chooses a tool
+    H->>S: tools/call with arguments
+    S-->>H: result as text
+```
+
 ## 5. Connecting it
 
 **With a finished application.** In Claude Code, for example:

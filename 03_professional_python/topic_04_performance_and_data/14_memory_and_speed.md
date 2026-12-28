@@ -49,6 +49,13 @@ print(watcher() is None)          # True    now it's gone
 
 `del` doesn't delete the object. It only removes the **name**. The object disappears when the last name is gone.
 
+```text
+a = [1, 2]        a ---> [1, 2]                    1 reference
+b = a             a ---> [1, 2] <--- b             2 references
+del a                    [1, 2] <--- b             1 reference: still needed
+b = None                 [1, 2]                    0 references: Python frees the memory
+```
+
 ## 2. When counting isn't enough
 
 ```python
@@ -191,6 +198,17 @@ print(missing_slow == missing_fast, slow > fast * 20)      # True True
 It looks like one loop, but `not in known` hides a second one. One extra line, and the program is many times faster. With 200,000 documents, it's the difference between hours and a second.
 
 A second classic is gluing texts together in a loop with `+=`. Collect the parts in a list instead, and use `"".join(parts)`.
+
+```text
+known is a list                         known is a set
+
+document 1:  0 comparisons              document 1:  1 look-up
+document 2:  1                          document 2:  1
+document 3:  2                          document 3:  1
+...                                     ...
+document n:  n - 1                      document n:  1
+total: about n * n / 2                  total: n
+```
 
 ## 7. Measure, don't guess
 

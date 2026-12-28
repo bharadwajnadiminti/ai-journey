@@ -83,6 +83,18 @@ So CORS isn't a protection for your API. It's a protection for your users' brows
 
 The wrong setting is dangerous: whoever copies each origin back and allows cookies as well lets every website act in the name of your users.
 
+```mermaid
+sequenceDiagram
+    participant P as page on evil.com
+    participant B as browser
+    participant A as api.example.com
+    P->>B: fetch data from the API
+    B->>A: request, with Origin: evil.com
+    A-->>B: answer, allowed: app.example.com
+    B--xP: not for you, blocked
+    Note over B,A: Only the browser does this. A script without a browser gets the answer
+```
+
 ## 4. Setting limits
 
 Without limits, one single client can cripple or bankrupt your service. For an AI API, you need more of them than usual:
@@ -209,6 +221,13 @@ stop https://localhost/admin | localhost points to an internal address
 ```
 
 The name alone isn't enough: `trick.evil.com` looks harmless. What counts is the address behind it. Two loopholes remain: a **redirect** can lead to an internal address (don't follow it automatically, but check each step), and the name can point to something else on the second lookup (connect to the checked address). It's safest to have a proxy of its own for all outgoing requests, which only lets permitted targets through.
+
+```mermaid
+flowchart LR
+    U["user: summarise this page<br/>http://169.254.169.254/..."] --> S["your server<br/>is inside the network"]
+    S -->|"without a check"| M["internal service<br/>gives out credentials"]
+    S -->|"with a check: address<br/>is private"| X["refused"]
+```
 
 ## 7. Only what's needed in the response
 

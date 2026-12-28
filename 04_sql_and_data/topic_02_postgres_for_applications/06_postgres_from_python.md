@@ -109,6 +109,14 @@ print(order_clause("newest"))        # created_at DESC
 
 What comes from the user is only the key of the dict. The text for the SQL command comes from you.
 
+```mermaid
+flowchart TB
+    I["input: ' OR true --"] --> A["f-string:<br/>input becomes part of the command"]
+    I --> B["parameter %s:<br/>command and value travel separately"]
+    A --> C["database runs it<br/>all rows of all users"]
+    B --> D["database looks for this exact text<br/>no rows"]
+```
+
 ## 3. Connection pools
 
 Opening a connection takes several milliseconds, and every connection uses memory in the database. If every request opened its own, a server with many users would collapse. A **pool** keeps some connections open and lends them out:
@@ -129,6 +137,14 @@ def load_history(conversation_id: int) -> list:
 How large should it be? Count over all processes: 4 servers with 4 processes each and `max_size=10` can open 160 connections. PostgreSQL allows 100 by default. So the eleventh server might be the one that brings down the whole application. If you need more, a program such as **PgBouncer** goes in between and shares few real connections among many clients. This is essential with AWS Lambda, where hundreds of copies can start at the same time.
 
 If all connections are lent out, the next request waits. If you see `PoolTimeout`, somebody is usually holding on to a connection for too long, for example during a call to a model ([why that's a problem](05_transactions_and_locks.md#7-no-call-to-a-model-inside-a-transaction)). A bigger pool only hides this.
+
+```mermaid
+flowchart LR
+    R["200 requests"] --> P["pool with 10<br/>open connections"]
+    P -->|"borrow"| D[("PostgreSQL")]
+    D -->|"give back"| P
+    P -.->|"all in use: wait a moment"| R
+```
 
 ## 4. SQLAlchemy: classes instead of SQL
 
@@ -230,6 +246,11 @@ During a release, the old and the new version of your program run at the same ti
 5. Delete the old column.
 
 This takes several releases, but nobody notices anything. If you did everything in one step, the old version would crash in the meantime.
+
+```mermaid
+flowchart LR
+    A["change the class"] --> B["create a migration<br/>and read it"] --> C["test database"] --> D["commit together<br/>with the code"] --> E["production:<br/>same file, same steps"]
+```
 
 ## 6. When a model writes SQL
 

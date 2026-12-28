@@ -29,6 +29,13 @@ Two terms that are worth separating:
 
 If both happen at the same time, each deployment is exciting. With a **feature flag**, you separate them: the code is there, but switched off. Then you switch it on for 1% ([A/B tests and user feedback](../../08_evals_and_observability/topic_03_evals_in_production/09_ab_tests_and_feedback.md)). And if something's wrong, you switch it off, without a new deployment.
 
+```text
+Monday      deploy      new code runs on the servers, flag OFF        users notice nothing
+Tuesday     release     flag ON for 5 percent                         a few users see it
+Wednesday   release     flag ON for everybody
+problem?                flag OFF                                      back within seconds, no new deployment
+```
+
 ## 2. The strategies
 
 ```mermaid
@@ -195,6 +202,11 @@ After each step, you can go back by one. It's more effort, and with a table of 1
 The same rule applies to migrations that take a long time: create an index with `CONCURRENTLY`, and a new column without a rewrite ([Transactions and locks](../../04_sql_and_data/topic_02_postgres_for_applications/05_transactions_and_locks.md)).
 
 **Embeddings** are a special case of it. A new embedding model isn't compatible with the old vectors ([Embeddings](../../07_rag/topic_01_retrieval_basics/02_embeddings.md)). So: a new column or collection beside the old one, compute everything in the background, compare the search with evals, then switch over, and delete the old one after two weeks.
+
+```mermaid
+flowchart LR
+    A["1. expand<br/>add the new column"] --> B["2. write to both,<br/>read the old one"] --> C["3. migrate<br/>copy old rows"] --> D["4. read the<br/>new one"] --> E["5. contract<br/>remove the old column"]
+```
 
 ## 7. Prompts and models
 

@@ -55,6 +55,21 @@ for text, vector in TEXTS.items():
 
 Many models deliver vectors with the length 1 (**normalised**). Then cosine similarity is simply the **dot product**: multiply and add up. That's faster, and the order is the same. The third common measure is the **Euclidean distance**. With normalised vectors, it gives the same order too. Use what the model's page recommends.
 
+**The map, strongly simplified to two directions:**
+
+```text
+      ^
+      |   "How do I reset my password?"
+      |      "I can't log in"
+      |
+      |                                         "days of leave"
+      |                                            "vacation for interns"
+      |                                       "time off at Christmas"
+      +-------------------------------------------------------------->
+
+A question becomes a point too. The search returns the texts that are closest to it.
+```
+
 ## 2. Creating embeddings
 
 With an API:
@@ -110,6 +125,14 @@ print(best[0], round(float(scores[best[0]]), 2), documents.nbytes // 1_000_000, 
 ```
 
 You only need a database for this when there are more of them, or when you want to filter and update ([4: Vector databases](04_vector_databases.md)).
+
+```mermaid
+flowchart LR
+    Q["question"] --> E["embedding model"] --> V["question vector"]
+    V --> C["compare with<br/>all stored vectors"]
+    D[("document vectors<br/>calculated beforehand,<br/>with the SAME model")] --> C
+    C --> T["the best 5"]
+```
 
 ## 4. Which model?
 
@@ -196,6 +219,11 @@ Vectors from two models can't be compared, not even if they have the same length
 4. Switch over with a setting. Keep the old index for a few days.
 
 So store with every vector which model it came from. And keep the text, so that you can embed it again at any time.
+
+```mermaid
+flowchart LR
+    A["index 1, old model<br/>answers all questions"] --> B["fill index 2<br/>with the new model"] --> C["compare both with<br/>your test questions"] --> D["switch over"] --> E["delete index 1<br/>after a few days"]
+```
 
 ## 8. What else you can use them for
 

@@ -106,6 +106,14 @@ There are also cases without a usable result: the answer was cut off (`max_token
 
 Also note that not every rule of Pydantic reaches the model. Limits such as `gt=0`, `max_length` or patterns are only partly supported by the providers. The library checks them **afterwards** and raises an error if they're broken. So the check has to be handled by you.
 
+```text
+layer 1    the format        valid JSON, all fields, right types       done by the provider
+layer 2    your rules        sums fit, date isn't in the future        done by your code
+layer 3    the truth         is it really what the document says?      evals and people
+
+Passing layer 1 says nothing about layer 3.
+```
+
 ## 4. Designing a schema
 
 The schema is part of the prompt. The model reads the names and descriptions.

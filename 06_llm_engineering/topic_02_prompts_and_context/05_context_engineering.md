@@ -117,6 +117,13 @@ What belongs in such a summary? Not a nice text, but what's needed to continue: 
 
 Some providers offer the summarising as a function of their API (**compaction**). It's convenient, but you have less influence on what's kept.
 
+```text
+a) last N        [ 1  2  3  4  5 | 6  7  8 ]          only 6 to 8 are sent
+b) budget        [ 1  2  3 | 4  5  6  7  8 ]          as many as fit, counted from the back
+c) summary       [ (1 to 5 in short) | 6  7  8 ]      old things in short form, new ones word for word
+d) look it up    [ 2 | 6  7  8 ]                      2 was fetched because the question needs it
+```
+
 ## 4. The order
 
 - **What never changes at the beginning**: rules, tools, fixed documents. This makes prompt caching possible.
@@ -173,6 +180,14 @@ With a window of a million tokens, you could simply send all the documents. When
 | "Compare all contracts with each other" | Work through them one by one, then combine the results |
 
 A good rule: up to about 100 pages, first try it without a search. It's simpler, and nothing can be missed.
+
+```mermaid
+flowchart TB
+    A{"Does everything fit<br/>into the window?"} -->|"no"| S["search: RAG"]
+    A -->|"yes"| B{"many different questions<br/>every day?"}
+    B -->|"yes, and little of it<br/>is needed each time"| S
+    B -->|"no, or the same<br/>document again and again"| L["send it completely<br/>and cache it"]
+```
 
 ## 7. Agents: the context grows by itself
 

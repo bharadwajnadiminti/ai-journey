@@ -167,6 +167,17 @@ print(answer("Is my leave enough for 4 to 15 May?", lambda messages: next(script
 
 Exactly this trick, a model that follows a script, is what you use in your tests.
 
+```mermaid
+flowchart LR
+    A["question<br/>and tools"] --> M["model"]
+    M --> D{"does it want<br/>a tool?"}
+    D -->|"no"| E["finished answer"]
+    D -->|"yes"| T["your code checks<br/>and runs it"]
+    T -->|"result goes into<br/>the history"| M
+```
+
+Add a maximum number of rounds, so that the circle always ends.
+
 ## 4. Several at once
 
 In the example, the model wanted two calls in one answer. They don't depend on each other, so you can run them at the same time, for example with `asyncio.gather`. It's important that you send **all results together in one message**. If you leave one out, the API returns an error.
@@ -231,6 +242,16 @@ print(tools_for(user_id=17)["get_my_leave_balance"]())      # {'employee_id': 17
 **Idempotent.** If the call is repeated after a timeout, no second email may go out.
 
 **As few as possible.** A tool `run_sql(query)` can do everything, including deleting. `get_order_status(order_id)` can only do what's needed.
+
+```mermaid
+flowchart TB
+    A["model wants a tool"] --> B{"only reading?"}
+    B -->|"yes"| C["run it with the rights<br/>of the logged-in user"]
+    B -->|"no, it changes something"| D{"small and easy<br/>to undo?"}
+    D -->|"yes"| C
+    D -->|"no"| E["show it to a person first"]
+    E -->|"confirmed"| C
+```
 
 ## 8. How many tools?
 

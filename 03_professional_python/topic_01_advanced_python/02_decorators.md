@@ -364,6 +364,17 @@ Don't try to memorise it. Remember the question that each layer answers: which s
 
 In real projects, you'll usually take a finished library for this, called `tenacity`. But interviewers like to ask for a retry decorator, and now you know what's inside the library.
 
+**Three layers, and each one has its own job:**
+
+```text
+@retry(times=5)
+def ask(text): ...
+
+retry(times=5)             1. takes the settings,   returns  decorator
+  decorator(ask)           2. takes the function,   returns  wrapper
+    wrapper("Hi")          3. takes the arguments,  runs on every call
+```
+
 ## 10. Several decorators on one function
 
 ```python
@@ -388,6 +399,16 @@ print(text())   # A(B(text))
 ```
 
 The one closest to the function is applied first. The one at the top is on the outside. So the order can matter: with `@timed` above `@retry`, you measure all the attempts together. The other way round, you measure each attempt on its own.
+
+```text
+@timed                 timed    start the clock
+@retry                   retry    first attempt, second attempt ...
+def ask(text):             ask      the real work
+                         retry    done, or give up
+                       timed    stop the clock
+
+Read it like layers: the top one is on the outside and sees everything inside it.
+```
 
 ## 11. Finished decorators that you'll meet
 

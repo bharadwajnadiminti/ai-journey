@@ -200,6 +200,11 @@ plus_caching = calls * cost("claude-opus-5-6", 2_050, 350, cached_tokens=600)
 print(round(before), round(fewer_passages), round(plus_caching))       # 4928 3872 3370
 ```
 
+```mermaid
+flowchart LR
+    A["send less"] --> B["cache the part<br/>that never changes"] --> C["smaller model for<br/>the easy cases"] --> D["batch for work<br/>that can wait"] --> E["measure quality<br/>after each step"]
+```
+
 ## 6. Making it faster
 
 | Measure | Works on |

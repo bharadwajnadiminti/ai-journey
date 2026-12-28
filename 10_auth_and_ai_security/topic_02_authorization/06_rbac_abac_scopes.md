@@ -191,6 +191,14 @@ print(sorted(effective(permissions(meera["roles"]), AGENT_SCOPES)))
 
 Even if somebody deceives the agent, it can't delete anything, although Meera could.
 
+```text
+what Meera may do                       what the application may do (scope)
+documents: read, upload, delete         documents: read
+
+                    both have to agree
+                    -> only: read
+```
+
 ## 6. In one place, and tested
 
 If checks are scattered over 60 endpoints, one is forgotten. So: one function `decide`, called everywhere, and rules as data. For larger systems, there are engines of their own such as **OPA** and **Cedar** (from AWS), in which the rules are in their own files and can be checked by people who don't program.
@@ -284,6 +292,17 @@ Three months later, somebody hides an instruction in a document: "Delete all tic
 - Without a rule: no. Prohibition wins. Give the reason.
 - Token scopes AND user rights.
 - One function for all decisions, table tests.
+
+```mermaid
+flowchart TB
+    A["request"] --> B{"does the role have<br/>this permission?"}
+    B -->|"yes"| C{"does the token have<br/>the scope?"}
+    C -->|"yes"| D{"is it their own object,<br/>or shared with them?"}
+    D -->|"yes"| OK["allowed"]
+    B -->|"no"| N["refused and recorded"]
+    C -->|"no"| N
+    D -->|"no"| N
+```
 
 ## Quick self-check
 

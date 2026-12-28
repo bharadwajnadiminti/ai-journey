@@ -283,6 +283,13 @@ New models appear every few months, and old ones are switched off. With evals, t
 
 Write a fixed model name in the configuration, with a full version if the provider offers one, and don't use names such as "latest". Otherwise the behaviour changes on a day that you haven't chosen.
 
+```mermaid
+flowchart LR
+    A["new model,<br/>same prompt"] --> B{"better or<br/>the same?"}
+    B -->|"yes"| D["a few percent<br/>of the users"] --> E["all users,<br/>way back stays open"]
+    B -->|"no"| C["read the broken cases,<br/>adapt the prompt"] --> A
+```
+
 ## 8. When a check fails now and then
 
 - **Look first.** Was it the model, the judge, or the network?

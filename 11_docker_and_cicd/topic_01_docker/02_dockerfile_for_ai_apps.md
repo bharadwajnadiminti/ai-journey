@@ -123,6 +123,18 @@ The points in detail:
 
 Both stages have to use the same Python version and the same kind of Linux, because `.venv` refers to the Python installation.
 
+```mermaid
+flowchart LR
+    subgraph B["stage 1: builder, thrown away"]
+        U["uv, caches,<br/>compilers"] --> V[".venv"]
+    end
+    subgraph R["stage 2: what's delivered"]
+        S["slim image"] --> F["finished image<br/>small, few weak points"]
+        C["your code"] --> F
+    end
+    V -->|"COPY --from=builder"| F
+```
+
 ## 4. `.dockerignore`
 
 What isn't sent along can't get into the image by mistake:

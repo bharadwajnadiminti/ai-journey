@@ -68,6 +68,17 @@ Two things save a lot of time. Press the **Tab** key after the first letters of 
 
 Windows writes paths with `\` and Linux with `/`. PowerShell accepts both. In Python code, use `pathlib`, which takes care of it ([Files and paths](../../01_python_basics/topic_03_data_and_errors/11_files_and_paths.md)).
 
+**Paths in a picture.** You're in `ask-docs`:
+
+```text
+projects/                    ..             one level up
+  ask-docs/                  .              here
+    main.py                  main.py
+    data/
+      leave.pdf              data/leave.pdf
+  other-project/             ../other-project
+```
+
 ## 3. Files and folders
 
 | What you want | PowerShell | Bash |
@@ -134,6 +145,19 @@ Two common problems have their cause here:
 
 - **"The term 'uv' is not recognized"**: the program isn't installed, or its folder isn't in `PATH`. After an installation, close the terminal and open a new one, because an open window keeps its old list.
 - **The wrong Python runs**: several versions are installed and the first one in the list wins. When you activate a virtual environment, its folder is put at the front of `PATH`. That's really all that "activating" does, and it's why `Get-Command python` shows a different place afterwards.
+
+```mermaid
+flowchart LR
+    A["you type: python"] --> B{"in the first folder<br/>of PATH?"}
+    B -->|"yes"| R["start it"]
+    B -->|"no"| C{"in the second one?"}
+    C -->|"yes"| R
+    C -->|"no"| D{"... in the last one?"}
+    D -->|"yes"| R
+    D -->|"no"| E["command not found"]
+```
+
+The first match wins. When a `.venv` is switched on, its folder is put at the very front of the list, and that's why `python` then means the one of your project.
 
 ## 6. Connecting commands
 
