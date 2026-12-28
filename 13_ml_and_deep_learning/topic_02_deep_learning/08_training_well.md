@@ -18,7 +18,7 @@ The loop runs, but the result is bad. What now? Turning all the knobs at random 
 - use regularisation deliberately
 - estimate memory and duration on a GPU
 
-**Why an AI Engineer needs it:** if you customise a model ([LoRA and QLoRA](../../README.md#14-fine-tuning-and-llmops)), you set exactly these values: learning rate, epochs, batch size, warmup. A bad choice costs you a night and 40 dollars of GPU time, or a model that has forgotten everything.
+**Why an AI Engineer needs it:** if you customise a model ([LoRA and QLoRA](../../14_fine_tuning_and_llmops/topic_01_fine_tuning/03_lora_and_qlora.md)), you set exactly these values: learning rate, epochs, batch size, warmup. A bad choice costs you a night and 40 dollars of GPU time, or a model that has forgotten everything.
 
 ## 1. An experiment for trying things out
 

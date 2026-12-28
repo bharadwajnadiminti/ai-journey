@@ -269,7 +269,7 @@ print("one conversation with 32,000 tokens:", round(kv_cache_gb(32_000, 36, 8, 1
 one conversation with 32,000 tokens: 4.72 GB; with 32 heads instead of 8: 18.87 GB
 ```
 
-A few long conversations at the same time, and the cache is larger than the model. This decides how many users fit onto one GPU ([Serving models with vLLM](../../README.md#14-fine-tuning-and-llmops)).
+A few long conversations at the same time, and the cache is larger than the model. This decides how many users fit onto one GPU ([Serving models with vLLM](../../14_fine_tuning_and_llmops/topic_02_llmops/06_serving_with_vllm.md)).
 
 **Lost in the middle:** the shares of attention add up to 1. In 100,000 tokens, each one gets little on average. Models are trained for long texts, but details in the middle are still overlooked more often than at the beginning and end. That's why good search beats "simply put everything into the prompt" ([Context engineering](../../06_llm_engineering/topic_02_prompts_and_context/05_context_engineering.md)).
 

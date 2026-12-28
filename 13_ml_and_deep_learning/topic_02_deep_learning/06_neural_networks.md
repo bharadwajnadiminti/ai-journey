@@ -214,7 +214,7 @@ medium    30 billion:   60 GB in 16 bit,  15.0 GB in 4 bit
 large    120 billion:  240 GB in 16 bit,  60.0 GB in 4 bit
 ```
 
-The memory for an open model follows directly from the number of its parameters. With 2 bytes per weight, a model with 30 billion needs 60 GB just to be loaded ([Quantization](../../README.md#14-fine-tuning-and-llmops)).
+The memory for an open model follows directly from the number of its parameters. With 2 bytes per weight, a model with 30 billion needs 60 GB just to be loaded ([Quantization](../../14_fine_tuning_and_llmops/topic_02_llmops/05_quantization.md)).
 
 ## 9. Why deep networks were difficult
 

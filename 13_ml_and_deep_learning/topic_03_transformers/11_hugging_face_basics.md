@@ -2,7 +2,7 @@
 
 **[Topic 3: Transformers](../README.md#topic-3-transformers)** · **Sub-topic 11 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
-**Previous:** [10: Tokenizers and generation](10_tokenizers_and_generation.md) · **Next:** [Fine-tuning, RAG or a better prompt (Fine-tuning and LLMOps)](../../README.md#14-fine-tuning-and-llmops)
+**Previous:** [10: Tokenizers and generation](10_tokenizers_and_generation.md) · **Next:** [Fine-tuning, RAG or a better prompt (Fine-tuning and LLMOps)](../../14_fine_tuning_and_llmops/topic_01_fine_tuning/01_when_to_fine_tune.md)
 
 ---
 
@@ -55,7 +55,7 @@ Before you load 20 GB, two minutes for this:
 6. **Context** and recommended settings.
 7. **Rankings** with care: they're often measured on questions that the model knows.
 
-`Qwen3.6-35B-A3B` read: family and version, 35 billion parameters, 3 billion active (MoE). `GGUF`, `AWQ`, `FP8` at the end say how it has been compressed ([Quantization](../../README.md#14-fine-tuning-and-llmops)).
+`Qwen3.6-35B-A3B` read: family and version, 35 billion parameters, 3 billion active (MoE). `GGUF`, `AWQ`, `FP8` at the end say how it has been compressed ([Quantization](../../14_fine_tuning_and_llmops/topic_02_llmops/05_quantization.md)).
 
 ## 3. The quickest way: pipeline
 
@@ -225,7 +225,7 @@ export HF_HUB_OFFLINE=1            # from now on, nothing is loaded any more
 |---|---|
 | `transformers` in your program | Trying out, fine-tuning, small encoders |
 | `sentence-transformers`, ONNX | Embeddings and rerankers in your own service |
-| **vLLM, SGLang** | Open LLMs for many users ([Serving models with vLLM](../../README.md#14-fine-tuning-and-llmops)) |
+| **vLLM, SGLang** | Open LLMs for many users ([Serving models with vLLM](../../14_fine_tuning_and_llmops/topic_02_llmops/06_serving_with_vllm.md)) |
 | Ollama, llama.cpp | On your own computer |
 | Inference providers, Bedrock | Open models without your own GPU |
 
@@ -313,4 +313,4 @@ You copy the files into your own bucket, note the commit, licence and result in 
 
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Transformers.
 
-**Previous:** [10: Tokenizers and generation](10_tokenizers_and_generation.md) · **Next:** [Fine-tuning, RAG or a better prompt (Fine-tuning and LLMOps)](../../README.md#14-fine-tuning-and-llmops)
+**Previous:** [10: Tokenizers and generation](10_tokenizers_and_generation.md) · **Next:** [Fine-tuning, RAG or a better prompt (Fine-tuning and LLMOps)](../../14_fine_tuning_and_llmops/topic_01_fine_tuning/01_when_to_fine_tune.md)

@@ -25,7 +25,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 11 | [Docker and CI/CD](11_docker_and_cicd/README.md) | Packages the applications and tests every change automatically | 6 |
 | 12 | [AWS for AI engineering](12_aws/README.md) | Now there are real applications to deploy | 42 |
 | 13 | [Machine learning and deep learning](13_ml_and_deep_learning/README.md) | Explains what happens inside the models, needed for fine-tuning | 11 |
-| 14 | [Fine-tuning and LLMOps](#14-fine-tuning-and-llmops) | Builds directly on transformers and evals | 7, being written |
+| 14 | [Fine-tuning and LLMOps](14_fine_tuning_and_llmops/README.md) | Builds directly on transformers and evals | 7 |
 | 15 | [System design](#15-system-design) | Combines everything into complete systems | 11, being written |
 | 16 | [Interview preparation](#16-interview-preparation) | Final revision with everything in place | 5, being written |
 
@@ -518,16 +518,18 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: Fine-tuning**
 
-- 1. Fine-tuning, RAG or a better prompt
-- 2. Preparing training data
-- 3. LoRA and QLoRA
-- 4. Preference tuning and distillation
+- [1. Fine-tuning, RAG or a better prompt](14_fine_tuning_and_llmops/topic_01_fine_tuning/01_when_to_fine_tune.md)
+- [2. Preparing training data](14_fine_tuning_and_llmops/topic_01_fine_tuning/02_training_data.md)
+- [3. LoRA and QLoRA](14_fine_tuning_and_llmops/topic_01_fine_tuning/03_lora_and_qlora.md)
+- [4. Preference tuning and distillation](14_fine_tuning_and_llmops/topic_01_fine_tuning/04_alignment_and_distillation.md)
+- [Exercises](14_fine_tuning_and_llmops/topic_01_fine_tuning/exercises/tasks.md)
 
 **Topic 2: LLMOps**
 
-- 5. Quantization
-- 6. Serving models with vLLM
-- 7. The LLMOps lifecycle
+- [5. Quantization](14_fine_tuning_and_llmops/topic_02_llmops/05_quantization.md)
+- [6. Serving models with vLLM](14_fine_tuning_and_llmops/topic_02_llmops/06_serving_with_vllm.md)
+- [7. The LLMOps lifecycle](14_fine_tuning_and_llmops/topic_02_llmops/07_llmops_lifecycle.md)
+- [Exercises](14_fine_tuning_and_llmops/topic_02_llmops/exercises/tasks.md)
 
 </details>
 

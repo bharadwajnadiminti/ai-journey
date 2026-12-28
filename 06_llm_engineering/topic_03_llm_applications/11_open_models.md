@@ -56,9 +56,9 @@ for name, size in (("4 billion", 4), ("12 billion", 12), ("27 billion", 27), ("1
 120 billion  16 bit:  288.0 GB    4 bit:  72.0 GB
 ```
 
-The factor 1.2 is a reserve for the running operation. Long contexts and many users at the same time need considerably more, because the intermediate results for each conversation have to stay in memory (the **KV cache**, [Serving models with vLLM](../../README.md#14-fine-tuning-and-llmops)).
+The factor 1.2 is a reserve for the running operation. Long contexts and many users at the same time need considerably more, because the intermediate results for each conversation have to stay in memory (the **KV cache**, [Serving models with vLLM](../../14_fine_tuning_and_llmops/topic_02_llmops/06_serving_with_vllm.md)).
 
-**Quantisation** means storing each number with fewer bits: 4 instead of 16. The model gets four times smaller and only a little worse. For trying things out on a laptop, 4 bits are the usual choice. More about this in [Quantization](../../README.md#14-fine-tuning-and-llmops).
+**Quantisation** means storing each number with fewer bits: 4 instead of 16. The model gets four times smaller and only a little worse. For trying things out on a laptop, 4 bits are the usual choice. More about this in [Quantization](../../14_fine_tuning_and_llmops/topic_02_llmops/05_quantization.md).
 
 What fits where:
 

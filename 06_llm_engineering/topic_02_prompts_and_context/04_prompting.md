@@ -226,7 +226,7 @@ There are also tools for managing prompts, such as Langfuse ([Tracing and monito
 | It calculates wrongly | A tool, or code ([7: Tool calling](07_tool_calling.md)) |
 | The JSON is sometimes invalid | A strict format ([6: Structured output](06_structured_output.md)) |
 | It must never do X | Rights and checks in the code |
-| Thousands of examples of a special style | Perhaps fine-tuning ([Fine-tuning, RAG or a better prompt](../../README.md#14-fine-tuning-and-llmops)) |
+| Thousands of examples of a special style | Perhaps fine-tuning ([Fine-tuning, RAG or a better prompt](../../14_fine_tuning_and_llmops/topic_01_fine_tuning/01_when_to_fine_tune.md)) |
 
 A prompt with 80 rules in which one contradicts the other is a sign that it's covering up a problem from this table.
 

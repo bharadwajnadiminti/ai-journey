@@ -132,7 +132,7 @@ That's all. Everything else in this section makes one of these steps better.
 | knowledge from one or a few documents | Send them completely (**long context**), with prompt caching |
 | a current value: balance, stock, price | A **tool** that asks the system ([Tool calling](../../06_llm_engineering/topic_02_prompts_and_context/07_tool_calling.md)) |
 | a sum over many rows: "revenue in May" | A **query** in the database, for example text-to-SQL ([11: Advanced RAG](../topic_03_production_rag/11_advanced_rag.md)) |
-| a certain style, format or behaviour | First the prompt, then perhaps **fine-tuning** ([Fine-tuning, RAG or a better prompt](../../README.md#14-fine-tuning-and-llmops)) |
+| a certain style, format or behaviour | First the prompt, then perhaps **fine-tuning** ([Fine-tuning, RAG or a better prompt](../../14_fine_tuning_and_llmops/topic_01_fine_tuning/01_when_to_fine_tune.md)) |
 
 The most common misunderstanding: "We'll train the model with our documents." Fine-tuning changes how a model behaves. It's a poor way of storing facts: they can't be corrected or deleted individually, there's no source, and access rights aren't possible. For knowledge that changes, RAG is the right way.
 

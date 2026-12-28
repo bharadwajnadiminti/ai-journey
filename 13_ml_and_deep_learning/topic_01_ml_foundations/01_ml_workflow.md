@@ -27,13 +27,13 @@ With ordinary programming, you write the rules. With **machine learning** (ML), 
 | The rule is known: "over 10,000 euros, a second signature" | An `if` |
 | Tables with numbers and categories: cancellation, fraud, prices, forecasts | Classical ML ([3: Decision trees, forests and XGBoost](03_trees_and_boosting.md)) |
 | Text, images, speech, with few examples | LLM with a prompt |
-| Text, many examples, millions of calls | Embeddings plus a small classifier, or a small customised model ([Fine-tuning, RAG or a better prompt](../../README.md#14-fine-tuning-and-llmops)) |
+| Text, many examples, millions of calls | Embeddings plus a small classifier, or a small customised model ([Fine-tuning, RAG or a better prompt](../../14_fine_tuning_and_llmops/topic_01_fine_tuning/01_when_to_fine_tune.md)) |
 
 Kinds of learning:
 
 - **Supervised**: there are examples with the right answer. Is it a category, one calls it **classification**, is it a number, **regression**.
 - **Unsupervised**: only data without answers. Find groups ([5: Clustering and dimension reduction](05_unsupervised_learning.md)).
-- **Reinforcement learning**: learning through reward. You'll meet it when aligning LLMs ([Preference tuning and distillation](../../README.md#14-fine-tuning-and-llmops)).
+- **Reinforcement learning**: learning through reward. You'll meet it when aligning LLMs ([Preference tuning and distillation](../../14_fine_tuning_and_llmops/topic_01_fine_tuning/04_alignment_and_distillation.md)).
 
 ## 2. The way
 

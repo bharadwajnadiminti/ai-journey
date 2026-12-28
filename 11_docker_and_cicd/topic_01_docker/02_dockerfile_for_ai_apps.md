@@ -184,7 +184,7 @@ That often turns 7 GB into 1.5 GB. And ask yourself first whether you need PyTor
 | Load at the start (from S3 or a hub) | Small image | Slow start, dependent on the network |
 | A shared drive (EFS, volume) | Loaded once, many containers | One more thing to operate |
 
-Rule of thumb: up to around 500 MB in the image, in a layer of its own **before** the code. Larger from S3 or a drive. And large language models don't run in your API container at all, but in a server of their own ([Serving models with vLLM](../../README.md#14-fine-tuning-and-llmops)).
+Rule of thumb: up to around 500 MB in the image, in a layer of its own **before** the code. Larger from S3 or a drive. And large language models don't run in your API container at all, but in a server of their own ([Serving models with vLLM](../../14_fine_tuning_and_llmops/topic_02_llmops/06_serving_with_vllm.md)).
 
 **Never load from the public hub without a fixed version** (`revision=`), or you'll have another model tomorrow.
 

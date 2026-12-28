@@ -182,7 +182,7 @@ Begin with a well-organised monolith. Separate modules inside one application br
 - **Different load.** Processing documents needs 20 machines at night and none during the day.
 - **Different teams** that get in each other's way when releasing.
 
-In many AI products, a division into two or three has proved itself: the **API** that waits, the **workers** that process documents ([9: Background jobs and queues](09_background_jobs_and_queues.md)), and possibly a **model server** with a GPU ([Serving models with vLLM](../../README.md#14-fine-tuning-and-llmops)). API and workers use the same code and are only started differently.
+In many AI products, a division into two or three has proved itself: the **API** that waits, the **workers** that process documents ([9: Background jobs and queues](09_background_jobs_and_queues.md)), and possibly a **model server** with a GPU ([Serving models with vLLM](../../14_fine_tuning_and_llmops/topic_02_llmops/06_serving_with_vllm.md)). API and workers use the same code and are only started differently.
 
 ## 7. WebSockets
 

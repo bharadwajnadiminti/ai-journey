@@ -220,7 +220,7 @@ YAML for three environments isn't copied by hand. **Kustomize** (built into kube
 ## 9. AI on Kubernetes
 
 - **GPU nodes** are expensive, so they get a **taint**: only pods that expressly tolerate it go there. Otherwise, your little API occupies a GPU machine.
-- **Model servers** such as vLLM run as a Deployment with a GPU ([Serving models with vLLM](../../README.md#14-fine-tuning-and-llmops)). There are special layers for this, for example KServe or llm-d, which distribute requests in such a way that the cache of the model is used.
+- **Model servers** such as vLLM run as a Deployment with a GPU ([Serving models with vLLM](../../14_fine_tuning_and_llmops/topic_02_llmops/06_serving_with_vllm.md)). There are special layers for this, for example KServe or llm-d, which distribute requests in such a way that the cache of the model is used.
 - **Training** needs several pods at the same time or none. For this, there are schedulers such as **Kueue**.
 - **Dynamic Resource Allocation** (DRA) is the newer way of requesting GPUs more precisely than "one whole one".
 
