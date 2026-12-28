@@ -1,6 +1,6 @@
 # 35: LLM Observability, Logging and Monitoring
 
-**[Topic 8: Monitoring, security and cost](../README.md#topic-8-monitoring-security-and-cost)** · **Sub-topic 35 of 42** · [All topics](../README.md)
+**[Topic 8: Monitoring, security and cost](../README.md#topic-8-monitoring-security-and-cost)** · **Sub-topic 35 of 42** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md)
 
 **Previous:** [34: IAM Security Best Practices, KMS Encryption and AWS WAF](34_security_hardening.md) · **Next:** [36: Cost Optimisation, Fault Tolerance and Resilience](36_cost_resilience.md)
 
@@ -942,5 +942,7 @@ Many teams collect data and never look at it. A fixed 30-minute meeting helps, a
 - [Help protect sensitive log data with masking](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html)
 
 ---
+
+**Practise:** [the exercises for Topic 8](exercises/tasks.md) cover all the sub-topics of Monitoring, security and cost.
 
 **Previous:** [34: IAM Security Best Practices, KMS Encryption and AWS WAF](34_security_hardening.md) · **Next:** [36: Cost Optimisation, Fault Tolerance and Resilience](36_cost_resilience.md)

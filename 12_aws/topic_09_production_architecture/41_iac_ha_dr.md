@@ -1,6 +1,6 @@
 # 41: Infrastructure as Code, High Availability and Disaster Recovery
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 41 of 42** · [All topics](../README.md)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 41 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md)
 
 **Previous:** [40: Authentication, Authorisation and CI/CD for AI Applications](40_auth_cicd_aws.md) · **Next:** [42: Enterprise AI System Design Capstone](42_enterprise_ai_capstone.md)
 
@@ -839,5 +839,7 @@ The principle remains the same. For EKS, you describe the cluster with the CDK o
 - [Snapshots in OpenSearch Serverless](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-snapshots.html)
 
 ---
+
+**Practise:** [the exercises for Topic 9](exercises/tasks.md) cover all the sub-topics of Production AI architecture.
 
 **Previous:** [40: Authentication, Authorisation and CI/CD for AI Applications](40_auth_cicd_aws.md) · **Next:** [42: Enterprise AI System Design Capstone](42_enterprise_ai_capstone.md)

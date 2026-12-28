@@ -1,6 +1,6 @@
 # 40: Authentication, Authorisation and CI/CD for AI Applications
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 40 of 42** · [All topics](../README.md)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 40 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md)
 
 **Previous:** [39: Multi-Tenant AI Applications and Asynchronous Processing](39_multitenancy_async.md) · **Next:** [41: Infrastructure as Code, High Availability and Disaster Recovery](41_iac_ha_dr.md)
 
@@ -996,5 +996,7 @@ This topic uses GitHub Actions, because that's where most teams have their code.
 - [Gradual deployments in Amazon ECS with linear and canary strategies](https://aws.amazon.com/blogs/containers/gradual-deployments-in-amazon-ecs-with-linear-and-canary-strategies/)
 
 ---
+
+**Practise:** [the exercises for Topic 9](exercises/tasks.md) cover all the sub-topics of Production AI architecture.
 
 **Previous:** [39: Multi-Tenant AI Applications and Asynchronous Processing](39_multitenancy_async.md) · **Next:** [41: Infrastructure as Code, High Availability and Disaster Recovery](41_iac_ha_dr.md)

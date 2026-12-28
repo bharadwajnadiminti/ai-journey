@@ -1,6 +1,6 @@
 # 34: IAM Security Best Practices, KMS Encryption and AWS WAF
 
-**[Topic 8: Monitoring, security and cost](../README.md#topic-8-monitoring-security-and-cost)** · **Sub-topic 34 of 42** · [All topics](../README.md)
+**[Topic 8: Monitoring, security and cost](../README.md#topic-8-monitoring-security-and-cost)** · **Sub-topic 34 of 42** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md)
 
 **Previous:** [33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](33_observability_aws.md) · **Next:** [35: LLM Observability, Logging and Monitoring](35_llm_observability_aws.md)
 
@@ -929,5 +929,7 @@ Temporary credentials remain valid until they expire, even if you change the rol
 - [GuardDuty AI Protection findings](https://docs.aws.amazon.com/guardduty/latest/ug/findings-ai-protection.html)
 
 ---
+
+**Practise:** [the exercises for Topic 8](exercises/tasks.md) cover all the sub-topics of Monitoring, security and cost.
 
 **Previous:** [33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](33_observability_aws.md) · **Next:** [35: LLM Observability, Logging and Monitoring](35_llm_observability_aws.md)

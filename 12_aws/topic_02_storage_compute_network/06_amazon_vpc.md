@@ -1,6 +1,6 @@
 # 6: Amazon VPC
 
-**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 6 of 42** · [All topics](../README.md)
+**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 6 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
 
 **Previous:** [5: Amazon EC2](05_amazon_ec2.md) · **Next:** [7: AWS Security Groups](07_security_groups.md)
 
@@ -628,5 +628,7 @@ Also remember the difference between errors. A **timeout** almost always means a
 - [VPC Reachability Analyzer](https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html)
 
 ---
+
+**Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Storage, compute and network.
 
 **Previous:** [5: Amazon EC2](05_amazon_ec2.md) · **Next:** [7: AWS Security Groups](07_security_groups.md)

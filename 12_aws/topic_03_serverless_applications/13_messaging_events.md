@@ -1,6 +1,6 @@
 # 13: Amazon SQS, SNS and EventBridge
 
-**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 13 of 42** · [All topics](../README.md)
+**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 13 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
 **Previous:** [12: Amazon DynamoDB](12_dynamodb.md) · **Next:** [14: AWS Step Functions and AWS AppConfig](14_step_functions_appconfig.md)
 
@@ -715,5 +715,7 @@ The messages themselves are cheap. What costs money is the work they start. A re
 - [EventBridge Scheduler](https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html)
 
 ---
+
+**Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Serverless applications.
 
 **Previous:** [12: Amazon DynamoDB](12_dynamodb.md) · **Next:** [14: AWS Step Functions and AWS AppConfig](14_step_functions_appconfig.md)

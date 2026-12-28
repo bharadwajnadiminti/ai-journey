@@ -1,6 +1,6 @@
 # 9: AWS KMS
 
-**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 9 of 42** · [All topics](../README.md)
+**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 9 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
 
 **Previous:** [8: AWS Secrets Manager](08_secrets_manager.md) · **Next:** [10: AWS Lambda](../topic_03_serverless_applications/10_lambda.md)
 
@@ -608,5 +608,7 @@ And think about searching first. An encrypted field can't be searched. An encryp
 - [Data encryption in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/data-encryption.html)
 
 ---
+
+**Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Storage, compute and network.
 
 **Previous:** [8: AWS Secrets Manager](08_secrets_manager.md) · **Next:** [10: AWS Lambda](../topic_03_serverless_applications/10_lambda.md)

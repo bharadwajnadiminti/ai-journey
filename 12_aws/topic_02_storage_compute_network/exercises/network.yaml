@@ -1,0 +1,12 @@
+# Topic 2 - Exercise 2: A private network
+#
+# 1. Plan on paper: 10.20.0.0/16, 2 zones, public, private and data subnets each. Calculate the address ranges.
+# 2. Describe it with CloudFormation or CDK. Without a NAT gateway (it costs around 1 dollar or more per day).
+# 3. Security groups: load balancer from the internet on 443, app only from the load balancer, database only from the app.
+#    Refer to groups, not to addresses.
+# 4. Endpoints: a gateway endpoint for S3 (free). In ex2.md: which ones would Bedrock and Secrets Manager need, and
+#    what would they cost per month compared with a NAT gateway?
+# 5. Prove with the Reachability Analyzer or by reasoning about each hop: who can reach whom? A table with 12 cases.
+# 6. Delete the stack.
+
+# Write your code below

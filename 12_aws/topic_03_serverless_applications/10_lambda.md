@@ -1,6 +1,6 @@
 # 10: AWS Lambda
 
-**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 10 of 42** · [All topics](../README.md)
+**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 10 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
 **Previous:** [9: AWS KMS](../topic_02_storage_compute_network/09_aws_kms.md) · **Next:** [11: Amazon API Gateway](11_api_gateway.md)
 
@@ -698,5 +698,7 @@ Lambda runs across multiple Availability Zones automatically. Your job is to han
 - [AWS Lambda pricing](https://aws.amazon.com/lambda/pricing/)
 
 ---
+
+**Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Serverless applications.
 
 **Previous:** [9: AWS KMS](../topic_02_storage_compute_network/09_aws_kms.md) · **Next:** [11: Amazon API Gateway](11_api_gateway.md)

@@ -1,6 +1,6 @@
 # 32: Model Monitoring and SageMaker Pipelines
 
-**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 32 of 42** · [All topics](../README.md)
+**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 32 of 42** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
 
 **Previous:** [31: Training Jobs, Processing Jobs, Model Deployment and Inference](31_sagemaker_workloads.md) · **Next:** [33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](../topic_08_monitoring_and_security/33_observability_aws.md)
 
@@ -771,5 +771,7 @@ A solution is to assign a small part of the messages, for example 2 percent, by 
 - [Managed MLflow on Amazon SageMaker AI](https://docs.aws.amazon.com/sagemaker/latest/dg/mlflow.html)
 
 ---
+
+**Practise:** [the exercises for Topic 7](exercises/tasks.md) cover all the sub-topics of Amazon SageMaker AI.
 
 **Previous:** [31: Training Jobs, Processing Jobs, Model Deployment and Inference](31_sagemaker_workloads.md) · **Next:** [33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](../topic_08_monitoring_and_security/33_observability_aws.md)

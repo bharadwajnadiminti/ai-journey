@@ -1,6 +1,6 @@
 # 16: Bedrock Model Access and APIs: Converse API and InvokeModel API
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 16 of 42** · [All topics](../README.md)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 16 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
 
 **Previous:** [15: Amazon Bedrock Architecture and Foundation Models](15_bedrock_architecture.md) · **Next:** [17: Amazon Titan Embeddings](17_bedrock_embeddings.md)
 
@@ -724,5 +724,7 @@ As soon as a model may use tools, texts have consequences. If a customer writes,
 - [Responses API on Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-responses-api.html)
 
 ---
+
+**Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Amazon Bedrock.
 
 **Previous:** [15: Amazon Bedrock Architecture and Foundation Models](15_bedrock_architecture.md) · **Next:** [17: Amazon Titan Embeddings](17_bedrock_embeddings.md)

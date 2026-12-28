@@ -1,6 +1,6 @@
 # 24: Embeddings, Semantic Search, Hybrid Search and Reranking
 
-**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 24 of 42** · [All topics](../README.md)
+**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 24 of 42** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
 
 **Previous:** [23: Aurora PostgreSQL and pgvector](23_aurora_pgvector.md) · **Next:** [25: Production RAG Architecture](25_production_rag_aws.md)
 
@@ -631,5 +631,7 @@ For each question, store: the original question, the rewritten one, the found pa
 - [Evaluate the performance of Amazon Bedrock resources](https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html)
 
 ---
+
+**Practise:** [the exercises for Topic 5](exercises/tasks.md) cover all the sub-topics of Vector databases and RAG on AWS.
 
 **Previous:** [23: Aurora PostgreSQL and pgvector](23_aurora_pgvector.md) · **Next:** [25: Production RAG Architecture](25_production_rag_aws.md)

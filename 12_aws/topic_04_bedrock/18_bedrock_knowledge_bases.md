@@ -1,6 +1,6 @@
 # 18: Bedrock Knowledge Bases
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 18 of 42** · [All topics](../README.md)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 18 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
 
 **Previous:** [17: Amazon Titan Embeddings](17_bedrock_embeddings.md) · **Next:** [19: Bedrock Agents](19_bedrock_agents.md)
 
@@ -634,5 +634,7 @@ This simple distinction saves an enormous amount of time. It's also an excellent
 - [Amazon Bedrock pricing](https://aws.amazon.com/bedrock/pricing/)
 
 ---
+
+**Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Amazon Bedrock.
 
 **Previous:** [17: Amazon Titan Embeddings](17_bedrock_embeddings.md) · **Next:** [19: Bedrock Agents](19_bedrock_agents.md)

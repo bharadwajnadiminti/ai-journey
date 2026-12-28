@@ -1,6 +1,6 @@
 # 1: AWS Global Infrastructure: Regions, Availability Zones and Edge Locations
 
-**[Topic 1: Foundations and access](../README.md#topic-1-foundations-and-access)** · **Sub-topic 1 of 42** · [All topics](../README.md)
+**[Topic 1: Foundations and access](../README.md#topic-1-foundations-and-access)** · **Sub-topic 1 of 42** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
 
 **Previous:** [Kubernetes concepts (Docker and CI/CD)](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/06_kubernetes_concepts.md) · **Next:** [2: IAM: Users, Roles, Policies and Permissions](02_iam_fundamentals.md)
 
@@ -619,5 +619,7 @@ Generally not usefully: responses are personalised and requests are POSTs. Seman
 - [AWS Local Zones locations](https://aws.amazon.com/about-aws/global-infrastructure/localzones/locations/)
 
 ---
+
+**Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Foundations and access.
 
 **Previous:** [Kubernetes concepts (Docker and CI/CD)](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/06_kubernetes_concepts.md) · **Next:** [2: IAM: Users, Roles, Policies and Permissions](02_iam_fundamentals.md)

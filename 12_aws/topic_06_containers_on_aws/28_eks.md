@@ -1,6 +1,6 @@
 # 28: Amazon EKS
 
-**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 28 of 42** · [All topics](../README.md)
+**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 28 of 42** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
 
 **Previous:** [27: Amazon ECS and AWS Fargate](27_ecs_fargate.md) · **Next:** [29: Application Load Balancer and Auto Scaling](29_load_balancing_scaling.md)
 
@@ -751,5 +751,7 @@ If your AI application runs code that a **model** has written, for example for d
 - [Create an EKS Auto Mode cluster with the eksctl CLI](https://docs.aws.amazon.com/eks/latest/userguide/automode-get-started-eksctl.html)
 
 ---
+
+**Practise:** [the exercises for Topic 6](exercises/tasks.md) cover all the sub-topics of Containers on AWS.
 
 **Previous:** [27: Amazon ECS and AWS Fargate](27_ecs_fargate.md) · **Next:** [29: Application Load Balancer and Auto Scaling](29_load_balancing_scaling.md)

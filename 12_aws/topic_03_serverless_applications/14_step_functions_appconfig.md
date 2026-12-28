@@ -1,6 +1,6 @@
 # 14: AWS Step Functions and AWS AppConfig
 
-**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 14 of 42** · [All topics](../README.md)
+**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 14 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
 **Previous:** [13: Amazon SQS, SNS and EventBridge](13_messaging_events.md) · **Next:** [15: Amazon Bedrock Architecture and Foundation Models](../topic_04_bedrock/15_bedrock_architecture.md)
 
@@ -787,5 +787,7 @@ In a Standard workflow, you pay for each transition, including each retry. A wor
 - [AppConfig Agent Lambda extension](https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-integration-lambda-extensions-how-it-works.html)
 
 ---
+
+**Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Serverless applications.
 
 **Previous:** [13: Amazon SQS, SNS and EventBridge](13_messaging_events.md) · **Next:** [15: Amazon Bedrock Architecture and Foundation Models](../topic_04_bedrock/15_bedrock_architecture.md)

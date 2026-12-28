@@ -1,6 +1,6 @@
 # 2: IAM: Users, Roles, Policies and Permissions
 
-**[Topic 1: Foundations and access](../README.md#topic-1-foundations-and-access)** · **Sub-topic 2 of 42** · [All topics](../README.md)
+**[Topic 1: Foundations and access](../README.md#topic-1-foundations-and-access)** · **Sub-topic 2 of 42** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
 
 **Previous:** [1: AWS Global Infrastructure: Regions, Availability Zones and Edge Locations](01_global_infrastructure.md) · **Next:** [3: Identity-Based vs Resource-Based Policies](03_iam_policy_types.md)
 
@@ -792,5 +792,7 @@ A tool called **IAM Access Analyzer** helps in two ways. It shows which permissi
 - [Identity-based policy examples for Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/security_iam_id-based-policy-examples.html)
 
 ---
+
+**Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Foundations and access.
 
 **Previous:** [1: AWS Global Infrastructure: Regions, Availability Zones and Edge Locations](01_global_infrastructure.md) · **Next:** [3: Identity-Based vs Resource-Based Policies](03_iam_policy_types.md)

@@ -1,6 +1,6 @@
 # 8: AWS Secrets Manager
 
-**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 8 of 42** · [All topics](../README.md)
+**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 8 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
 
 **Previous:** [7: AWS Security Groups](07_security_groups.md) · **Next:** [9: AWS KMS](09_aws_kms.md)
 
@@ -665,5 +665,7 @@ Speed counts more than finding out who's to blame. First, make it useless: creat
 - [Parameter Store](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html)
 
 ---
+
+**Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Storage, compute and network.
 
 **Previous:** [7: AWS Security Groups](07_security_groups.md) · **Next:** [9: AWS KMS](09_aws_kms.md)

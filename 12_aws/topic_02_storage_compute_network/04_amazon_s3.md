@@ -1,6 +1,6 @@
 # 4: Amazon S3
 
-**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 4 of 42** · [All topics](../README.md)
+**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 4 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
 
 **Previous:** [3: Identity-Based vs Resource-Based Policies](../topic_01_foundations_and_iam/03_iam_policy_types.md) · **Next:** [5: Amazon EC2](05_amazon_ec2.md)
 
@@ -703,5 +703,7 @@ Using S3 as a database is the classic. A page that lists 200,000 files on each v
 - [Amazon S3 Vectors GA](https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-s3-vectors-generally-available/)
 
 ---
+
+**Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Storage, compute and network.
 
 **Previous:** [3: Identity-Based vs Resource-Based Policies](../topic_01_foundations_and_iam/03_iam_policy_types.md) · **Next:** [5: Amazon EC2](05_amazon_ec2.md)

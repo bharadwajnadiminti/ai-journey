@@ -1,6 +1,6 @@
 # 33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray
 
-**[Topic 8: Monitoring, security and cost](../README.md#topic-8-monitoring-security-and-cost)** · **Sub-topic 33 of 42** · [All topics](../README.md)
+**[Topic 8: Monitoring, security and cost](../README.md#topic-8-monitoring-security-and-cost)** · **Sub-topic 33 of 42** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md)
 
 **Previous:** [32: Model Monitoring and SageMaker Pipelines](../topic_07_sagemaker/32_sagemaker_operations.md) · **Next:** [34: IAM Security Best Practices, KMS Encryption and AWS WAF](34_security_hardening.md)
 
@@ -885,5 +885,7 @@ Logs become expensive because of what you write, not because of how long you kee
 - [Amazon CloudWatch pricing](https://aws.amazon.com/cloudwatch/pricing/)
 
 ---
+
+**Practise:** [the exercises for Topic 8](exercises/tasks.md) cover all the sub-topics of Monitoring, security and cost.
 
 **Previous:** [32: Model Monitoring and SageMaker Pipelines](../topic_07_sagemaker/32_sagemaker_operations.md) · **Next:** [34: IAM Security Best Practices, KMS Encryption and AWS WAF](34_security_hardening.md)

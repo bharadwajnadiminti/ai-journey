@@ -1,6 +1,6 @@
 # 42: Enterprise AI System Design Capstone
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 42 of 42** · [All topics](../README.md)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 42 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md)
 
 **Previous:** [41: Infrastructure as Code, High Availability and Disaster Recovery](41_iac_ha_dr.md) · **Next:** [The machine learning workflow (Machine learning and deep learning)](../../README.md#13-machine-learning-and-deep-learning)
 
@@ -837,5 +837,7 @@ Reading alone won't make this stick. What makes it stick is the project from [Pa
 - [Capacity best practices for Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/scaling-throughput-best-practices.html)
 
 ---
+
+**Practise:** [the exercises for Topic 9](exercises/tasks.md) cover all the sub-topics of Production AI architecture.
 
 **Previous:** [41: Infrastructure as Code, High Availability and Disaster Recovery](41_iac_ha_dr.md) · **Next:** [The machine learning workflow (Machine learning and deep learning)](../../README.md#13-machine-learning-and-deep-learning)

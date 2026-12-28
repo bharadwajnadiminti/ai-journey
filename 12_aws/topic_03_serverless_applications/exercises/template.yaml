@@ -1,0 +1,10 @@
+# Topic 3 - Exercise 2: A chat API with streaming
+#
+# 1. POST /conversations, GET /conversations, POST /conversations/{id}/messages. Login with a JWT from Cognito.
+# 2. The user ID comes from the token. A foreign conversation returns 404.
+# 3. DynamoDB with one table: write down the access patterns first, then the keys.
+# 4. The answer arrives as a stream. Measure the time to the first word.
+# 5. Limits: requests per second in the gateway, tokens per day and user in DynamoDB with a conditional write.
+# 6. Everything in one template (SAM or CDK). Set it up, test it, delete it.
+
+# Write your code below

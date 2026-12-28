@@ -1,6 +1,6 @@
 # 3: Identity-Based vs Resource-Based Policies
 
-**[Topic 1: Foundations and access](../README.md#topic-1-foundations-and-access)** · **Sub-topic 3 of 42** · [All topics](../README.md)
+**[Topic 1: Foundations and access](../README.md#topic-1-foundations-and-access)** · **Sub-topic 3 of 42** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
 
 **Previous:** [2: IAM: Users, Roles, Policies and Permissions](02_iam_fundamentals.md) · **Next:** [4: Amazon S3](../topic_02_storage_compute_network/04_amazon_s3.md)
 
@@ -649,5 +649,7 @@ If the message doesn't help, search for the failed request in CloudTrail ([sub-t
 - [AWS services that work with IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-services-that-work-with-iam.html)
 
 ---
+
+**Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Foundations and access.
 
 **Previous:** [2: IAM: Users, Roles, Policies and Permissions](02_iam_fundamentals.md) · **Next:** [4: Amazon S3](../topic_02_storage_compute_network/04_amazon_s3.md)

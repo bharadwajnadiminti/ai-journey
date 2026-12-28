@@ -1,6 +1,6 @@
 # 19: Bedrock Agents
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 19 of 42** · [All topics](../README.md)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 19 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
 
 **Previous:** [18: Bedrock Knowledge Bases](18_bedrock_knowledge_bases.md) · **Next:** [20: Bedrock Guardrails](20_bedrock_guardrails.md)
 
@@ -624,5 +624,7 @@ A common hidden cost: a tool returns the complete customer record with 200 field
 - [Strands Agents documentation](https://strandsagents.com/docs/user-guide/sdk/quickstart/overview/)
 
 ---
+
+**Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Amazon Bedrock.
 
 **Previous:** [18: Bedrock Knowledge Bases](18_bedrock_knowledge_bases.md) · **Next:** [20: Bedrock Guardrails](20_bedrock_guardrails.md)

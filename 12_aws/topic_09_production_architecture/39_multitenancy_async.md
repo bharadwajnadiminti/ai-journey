@@ -1,6 +1,6 @@
 # 39: Multi-Tenant AI Applications and Asynchronous Processing
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 39 of 42** · [All topics](../README.md)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 39 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md)
 
 **Previous:** [38: Scalable LLM Applications and AI Agent Deployment](38_scalable_llm_agents.md) · **Next:** [40: Authentication, Authorisation and CI/CD for AI Applications](40_auth_cicd_aws.md)
 
@@ -884,5 +884,7 @@ Only partly. With application inference profiles, I can tag model costs, for exa
 - [Cost tracking for multi-tenant model inference on Amazon Bedrock](https://aws.amazon.com/blogs/machine-learning/cost-tracking-multi-tenant-model-inference-on-amazon-bedrock/)
 
 ---
+
+**Practise:** [the exercises for Topic 9](exercises/tasks.md) cover all the sub-topics of Production AI architecture.
 
 **Previous:** [38: Scalable LLM Applications and AI Agent Deployment](38_scalable_llm_agents.md) · **Next:** [40: Authentication, Authorisation and CI/CD for AI Applications](40_auth_cicd_aws.md)

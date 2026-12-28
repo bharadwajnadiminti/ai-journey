@@ -1,6 +1,6 @@
 # 11: Amazon API Gateway
 
-**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 11 of 42** · [All topics](../README.md)
+**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 11 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
 **Previous:** [10: AWS Lambda](10_lambda.md) · **Next:** [12: Amazon DynamoDB](12_dynamodb.md)
 
@@ -693,5 +693,7 @@ API Gateway is usually a small part of the bill for an AI application, because t
 - [How to increase the integration timeout](https://repost.aws/knowledge-center/api-gateway-timeout-limit)
 
 ---
+
+**Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Serverless applications.
 
 **Previous:** [10: AWS Lambda](10_lambda.md) · **Next:** [12: Amazon DynamoDB](12_dynamodb.md)

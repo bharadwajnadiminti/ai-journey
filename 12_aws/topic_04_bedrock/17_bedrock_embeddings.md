@@ -1,6 +1,6 @@
 # 17: Amazon Titan Embeddings
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 17 of 42** · [All topics](../README.md)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 17 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
 
 **Previous:** [16: Bedrock Model Access and APIs: Converse API and InvokeModel API](16_bedrock_apis.md) · **Next:** [18: Bedrock Knowledge Bases](18_bedrock_knowledge_bases.md)
 
@@ -598,5 +598,7 @@ Go through it in this order:
 - [Inference using the Invoke API](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-api.html)
 
 ---
+
+**Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Amazon Bedrock.
 
 **Previous:** [16: Bedrock Model Access and APIs: Converse API and InvokeModel API](16_bedrock_apis.md) · **Next:** [18: Bedrock Knowledge Bases](18_bedrock_knowledge_bases.md)

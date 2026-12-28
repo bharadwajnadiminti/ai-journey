@@ -1,6 +1,6 @@
 # 26: Docker and Amazon ECR
 
-**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 26 of 42** · [All topics](../README.md)
+**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 26 of 42** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
 
 **Previous:** [25: Production RAG Architecture](../topic_05_vector_databases_and_rag/25_production_rag_aws.md) · **Next:** [27: Amazon ECS and AWS Fargate](27_ecs_fargate.md)
 
@@ -639,5 +639,7 @@ Storage is the only direct cost, and lifecycle policies keep it low. Pulling ima
 - [Lifecycle policies in Amazon ECR](https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html)
 
 ---
+
+**Practise:** [the exercises for Topic 6](exercises/tasks.md) cover all the sub-topics of Containers on AWS.
 
 **Previous:** [25: Production RAG Architecture](../topic_05_vector_databases_and_rag/25_production_rag_aws.md) · **Next:** [27: Amazon ECS and AWS Fargate](27_ecs_fargate.md)

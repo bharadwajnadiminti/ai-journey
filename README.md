@@ -406,6 +406,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 - [1. AWS Global Infrastructure: Regions, Availability Zones and Edge Locations](12_aws/topic_01_foundations_and_iam/01_global_infrastructure.md)
 - [2. IAM: Users, Roles, Policies and Permissions](12_aws/topic_01_foundations_and_iam/02_iam_fundamentals.md)
 - [3. Identity-Based vs Resource-Based Policies](12_aws/topic_01_foundations_and_iam/03_iam_policy_types.md)
+- [Exercises](12_aws/topic_01_foundations_and_iam/exercises/tasks.md)
 
 **Topic 2: Storage, compute and network**
 
@@ -415,6 +416,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 - [7. AWS Security Groups](12_aws/topic_02_storage_compute_network/07_security_groups.md)
 - [8. AWS Secrets Manager](12_aws/topic_02_storage_compute_network/08_secrets_manager.md)
 - [9. AWS KMS](12_aws/topic_02_storage_compute_network/09_aws_kms.md)
+- [Exercises](12_aws/topic_02_storage_compute_network/exercises/tasks.md)
 
 **Topic 3: Serverless applications**
 
@@ -423,6 +425,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 - [12. Amazon DynamoDB](12_aws/topic_03_serverless_applications/12_dynamodb.md)
 - [13. Amazon SQS, SNS and EventBridge](12_aws/topic_03_serverless_applications/13_messaging_events.md)
 - [14. AWS Step Functions and AWS AppConfig](12_aws/topic_03_serverless_applications/14_step_functions_appconfig.md)
+- [Exercises](12_aws/topic_03_serverless_applications/exercises/tasks.md)
 
 **Topic 4: Amazon Bedrock**
 
@@ -433,6 +436,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 - [19. Bedrock Agents](12_aws/topic_04_bedrock/19_bedrock_agents.md)
 - [20. Bedrock Guardrails](12_aws/topic_04_bedrock/20_bedrock_guardrails.md)
 - [21. Model Evaluation and Fine-tuning](12_aws/topic_04_bedrock/21_model_evaluation_finetuning.md)
+- [Exercises](12_aws/topic_04_bedrock/exercises/tasks.md)
 
 **Topic 5: Vector databases and RAG on AWS**
 
@@ -440,6 +444,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 - [23. Aurora PostgreSQL and pgvector](12_aws/topic_05_vector_databases_and_rag/23_aurora_pgvector.md)
 - [24. Embeddings, Semantic Search, Hybrid Search and Reranking](12_aws/topic_05_vector_databases_and_rag/24_retrieval_techniques.md)
 - [25. Production RAG Architecture](12_aws/topic_05_vector_databases_and_rag/25_production_rag_aws.md)
+- [Exercises](12_aws/topic_05_vector_databases_and_rag/exercises/tasks.md)
 
 **Topic 6: Containers on AWS**
 
@@ -447,12 +452,14 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 - [27. Amazon ECS and AWS Fargate](12_aws/topic_06_containers_on_aws/27_ecs_fargate.md)
 - [28. Amazon EKS](12_aws/topic_06_containers_on_aws/28_eks.md)
 - [29. Application Load Balancer and Auto Scaling](12_aws/topic_06_containers_on_aws/29_load_balancing_scaling.md)
+- [Exercises](12_aws/topic_06_containers_on_aws/exercises/tasks.md)
 
 **Topic 7: Amazon SageMaker AI**
 
 - [30. Amazon SageMaker AI and SageMaker Studio](12_aws/topic_07_sagemaker/30_sagemaker_overview.md)
 - [31. Training Jobs, Processing Jobs, Model Deployment and Inference](12_aws/topic_07_sagemaker/31_sagemaker_workloads.md)
 - [32. Model Monitoring and SageMaker Pipelines](12_aws/topic_07_sagemaker/32_sagemaker_operations.md)
+- [Exercises](12_aws/topic_07_sagemaker/exercises/tasks.md)
 
 **Topic 8: Monitoring, security and cost**
 
@@ -460,6 +467,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 - [34. IAM Security Best Practices, KMS Encryption and AWS WAF](12_aws/topic_08_monitoring_and_security/34_security_hardening.md)
 - [35. LLM Observability, Logging and Monitoring](12_aws/topic_08_monitoring_and_security/35_llm_observability_aws.md)
 - [36. Cost Optimisation, Fault Tolerance and Resilience](12_aws/topic_08_monitoring_and_security/36_cost_resilience.md)
+- [Exercises](12_aws/topic_08_monitoring_and_security/exercises/tasks.md)
 
 **Topic 9: Production AI architecture**
 
@@ -469,6 +477,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 - [40. Authentication, Authorisation and CI/CD for AI Applications](12_aws/topic_09_production_architecture/40_auth_cicd_aws.md)
 - [41. Infrastructure as Code, High Availability and Disaster Recovery](12_aws/topic_09_production_architecture/41_iac_ha_dr.md)
 - [42. Enterprise AI System Design Capstone](12_aws/topic_09_production_architecture/42_enterprise_ai_capstone.md)
+- [Exercises](12_aws/topic_09_production_architecture/exercises/tasks.md)
 
 </details>
 

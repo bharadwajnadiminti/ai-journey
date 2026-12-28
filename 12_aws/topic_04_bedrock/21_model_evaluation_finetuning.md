@@ -1,6 +1,6 @@
 # 21: Model Evaluation and Fine-tuning
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 21 of 42** · [All topics](../README.md)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 21 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
 
 **Previous:** [20: Bedrock Guardrails](20_bedrock_guardrails.md) · **Next:** [22: Amazon OpenSearch and Vector Engine](../topic_05_vector_databases_and_rag/22_opensearch_vector_engine.md)
 
@@ -615,5 +615,7 @@ Real questions from users contain personal data. Remove it before you store them
 - [Amazon Bedrock pricing](https://aws.amazon.com/bedrock/pricing/)
 
 ---
+
+**Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Amazon Bedrock.
 
 **Previous:** [20: Bedrock Guardrails](20_bedrock_guardrails.md) · **Next:** [22: Amazon OpenSearch and Vector Engine](../topic_05_vector_databases_and_rag/22_opensearch_vector_engine.md)

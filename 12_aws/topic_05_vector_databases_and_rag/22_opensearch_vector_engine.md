@@ -1,6 +1,6 @@
 # 22: Amazon OpenSearch and Vector Engine
 
-**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 22 of 42** · [All topics](../README.md)
+**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 22 of 42** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
 
 **Previous:** [21: Model Evaluation and Fine-tuning](../topic_04_bedrock/21_model_evaluation_finetuning.md) · **Next:** [23: Aurora PostgreSQL and pgvector](23_aurora_pgvector.md)
 
@@ -632,5 +632,7 @@ You can check whether the approximate search misses too much. Take 100 questions
 - [Amazon OpenSearch Serverless NextGen considerations](https://docs.aws.amazon.com/solutions/latest/migration-assistant-for-amazon-opensearch-service/tdvk-serverless.html)
 
 ---
+
+**Practise:** [the exercises for Topic 5](exercises/tasks.md) cover all the sub-topics of Vector databases and RAG on AWS.
 
 **Previous:** [21: Model Evaluation and Fine-tuning](../topic_04_bedrock/21_model_evaluation_finetuning.md) · **Next:** [23: Aurora PostgreSQL and pgvector](23_aurora_pgvector.md)

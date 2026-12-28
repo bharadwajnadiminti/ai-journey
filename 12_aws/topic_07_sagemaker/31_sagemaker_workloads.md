@@ -1,6 +1,6 @@
 # 31: Training Jobs, Processing Jobs, Model Deployment and Inference
 
-**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 31 of 42** · [All topics](../README.md)
+**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 31 of 42** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
 
 **Previous:** [30: Amazon SageMaker AI and SageMaker Studio](30_sagemaker_overview.md) · **Next:** [32: Model Monitoring and SageMaker Pipelines](32_sagemaker_operations.md)
 
@@ -707,5 +707,7 @@ Try these in this order, because the first ones cost the least:
 - [Script mode in SageMaker Python SDK v3 (AWS blog)](https://aws.amazon.com/blogs/machine-learning/bring-your-own-model-with-amazon-sagemaker-ai-script-mode-in-sdk-v3/)
 
 ---
+
+**Practise:** [the exercises for Topic 7](exercises/tasks.md) cover all the sub-topics of Amazon SageMaker AI.
 
 **Previous:** [30: Amazon SageMaker AI and SageMaker Studio](30_sagemaker_overview.md) · **Next:** [32: Model Monitoring and SageMaker Pipelines](32_sagemaker_operations.md)

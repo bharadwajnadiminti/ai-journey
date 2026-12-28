@@ -1,6 +1,6 @@
 # 29: Application Load Balancer and Auto Scaling
 
-**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 29 of 42** · [All topics](../README.md)
+**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 29 of 42** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
 
 **Previous:** [28: Amazon EKS](28_eks.md) · **Next:** [30: Amazon SageMaker AI and SageMaker Studio](../topic_07_sagemaker/30_sagemaker_overview.md)
 
@@ -765,5 +765,7 @@ The load balancer provides metrics that lead you to the right place:
 - [What is Application Auto Scaling?](https://docs.aws.amazon.com/autoscaling/application/userguide/what-is-application-auto-scaling.html)
 
 ---
+
+**Practise:** [the exercises for Topic 6](exercises/tasks.md) cover all the sub-topics of Containers on AWS.
 
 **Previous:** [28: Amazon EKS](28_eks.md) · **Next:** [30: Amazon SageMaker AI and SageMaker Studio](../topic_07_sagemaker/30_sagemaker_overview.md)

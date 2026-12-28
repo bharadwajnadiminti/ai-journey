@@ -1,6 +1,6 @@
 # 30: Amazon SageMaker AI and SageMaker Studio
 
-**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 30 of 42** · [All topics](../README.md)
+**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 30 of 42** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
 
 **Previous:** [29: Application Load Balancer and Auto Scaling](../topic_06_containers_on_aws/29_load_balancing_scaling.md) · **Next:** [31: Training Jobs, Processing Jobs, Model Deployment and Inference](31_sagemaker_workloads.md)
 
@@ -611,5 +611,7 @@ For many GPU types, new accounts have a quota of zero. If you want to train on F
 - [Clarify availability change](https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-availability-change.html)
 
 ---
+
+**Practise:** [the exercises for Topic 7](exercises/tasks.md) cover all the sub-topics of Amazon SageMaker AI.
 
 **Previous:** [29: Application Load Balancer and Auto Scaling](../topic_06_containers_on_aws/29_load_balancing_scaling.md) · **Next:** [31: Training Jobs, Processing Jobs, Model Deployment and Inference](31_sagemaker_workloads.md)

@@ -1,6 +1,6 @@
 # 7: AWS Security Groups
 
-**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 7 of 42** · [All topics](../README.md)
+**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 7 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
 
 **Previous:** [6: Amazon VPC](06_amazon_vpc.md) · **Next:** [8: AWS Secrets Manager](08_secrets_manager.md)
 
@@ -574,5 +574,7 @@ Another typical case: the load balancer reports your containers as "unhealthy", 
 - [Amazon VPC quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html)
 
 ---
+
+**Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Storage, compute and network.
 
 **Previous:** [6: Amazon VPC](06_amazon_vpc.md) · **Next:** [8: AWS Secrets Manager](08_secrets_manager.md)

@@ -1,6 +1,6 @@
 # 12: Amazon DynamoDB
 
-**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 12 of 42** · [All topics](../README.md)
+**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 12 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
 **Previous:** [11: Amazon API Gateway](11_api_gateway.md) · **Next:** [13: Amazon SQS, SNS and EventBridge](13_messaging_events.md)
 
@@ -658,5 +658,7 @@ Data is copied across three Availability Zones automatically. If your applicatio
 - [Build semantic search with native vector support in DynamoDB](https://aws.amazon.com/blogs/database/build-semantic-search-with-native-vector-support-in-amazon-dynamodb/)
 
 ---
+
+**Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Serverless applications.
 
 **Previous:** [11: Amazon API Gateway](11_api_gateway.md) · **Next:** [13: Amazon SQS, SNS and EventBridge](13_messaging_events.md)

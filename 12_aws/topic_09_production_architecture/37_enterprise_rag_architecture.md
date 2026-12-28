@@ -1,6 +1,6 @@
 # 37: Enterprise RAG Architecture
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 37 of 42** · [All topics](../README.md)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 37 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md)
 
 **Previous:** [36: Cost Optimisation, Fault Tolerance and Resilience](../topic_08_monitoring_and_security/36_cost_resilience.md) · **Next:** [38: Scalable LLM Applications and AI Agent Deployment](38_scalable_llm_agents.md)
 
@@ -817,5 +817,7 @@ The 100 questions come first, before any code. Without them, you don't know whet
 - [Migrate to Amazon Bedrock Managed Knowledge Base](https://aws.amazon.com/blogs/machine-learning/migrate-to-amazon-bedrock-managed-knowledge-base-with-your-coding-agent/)
 
 ---
+
+**Practise:** [the exercises for Topic 9](exercises/tasks.md) cover all the sub-topics of Production AI architecture.
 
 **Previous:** [36: Cost Optimisation, Fault Tolerance and Resilience](../topic_08_monitoring_and_security/36_cost_resilience.md) · **Next:** [38: Scalable LLM Applications and AI Agent Deployment](38_scalable_llm_agents.md)

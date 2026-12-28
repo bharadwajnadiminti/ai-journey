@@ -1,0 +1,10 @@
+# Topic 9 - Exercise 3: From commit to customer
+#
+# 1. OIDC between GitHub and AWS. One role for building, one for staging, one for production. Exact conditions.
+# 2. Tests, evals, image to ECR, staging, smoke test, approval, production with a canary.
+# 3. The evals stop a worse prompt. Prove it.
+# 4. Login of the users with Cognito, groups as permissions in the API.
+# 5. Try to take on the role for production from a branch. What does the error say?
+# 6. A way back in under 2 minutes, tested.
+
+# Write your code below
