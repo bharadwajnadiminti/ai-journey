@@ -1,0 +1,306 @@
+# 5: Context engineering
+
+**[Topic 2: Prompts, context and output](../README.md#topic-2-prompts-context-and-output)** · **Sub-topic 5 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+
+**Previous:** [4: Prompting](04_prompting.md) · **Next:** [6: Structured output](06_structured_output.md)
+
+---
+
+## Overview
+
+A prompt is the wording of the task. **Context** is everything the model sees: instructions, documents, history, results of tools, examples. Context engineering means choosing, for every call, the right things from all that you could send. For real applications, this is the more important skill, because most wrong answers come from missing, outdated or superfluous context, and not from a bad wording.
+
+**After this sub-topic you can**
+
+- list what's in the window, and give each part a budget
+- shorten a history without losing what's important
+- say in which order things should stand
+- explain why more context can make the answer worse
+- keep the context small in long-running agents
+
+**Why an AI Engineer needs it:** the model gets exactly what you put in, and nothing else. When an answer is wrong, "what did it see?" is the first question, and in most cases the answer to it already explains the mistake.
+
+## 1. What's in the window
+
+```mermaid
+flowchart TD
+    subgraph W["Context window"]
+        S["System prompt: 800"]
+        T["Descriptions of the tools: 1,200"]
+        D["Passages from documents: 2,500"]
+        H["History: 1,500"]
+        Q["Question: 50"]
+        R["Room for the answer: 1,000"]
+    end
+```
+
+The window of a current model is large. Still, treat it as if it were scarce, for three reasons:
+
+- **Cost and time** grow with every token.
+- **Attention is spread out.** With more content, models overlook details more easily. This is sometimes called **context rot**. If 5 of 60 passages are important, finding them is part of the task that the model has to solve on top.
+- **Contradictions.** If both the old and the new version of a rule are in it, the model has to guess which one counts.
+
+The goal: the smallest amount of context with which the task can be solved well.
+
+## 2. A budget
+
+Give each part a maximum, so that a long history doesn't push out the documents:
+
+```python
+from dataclasses import dataclass
+
+def tokens(text: str) -> int:
+    return max(1, len(text) // 4)          # rough; in real life, the counter of the provider
+
+@dataclass
+class Part:
+    name: str
+    items: list[str]          # the most important first
+    budget: int
+
+def fill(part: Part) -> tuple[list[str], int]:
+    chosen, used = [], 0
+    for item in part.items:
+        size = tokens(item)
+        if used + size > part.budget:
+            break
+        chosen.append(item)
+        used += size
+    return chosen, used
+
+passages = Part("passages", ["Leave: 24 days per year. " * 10, "Carrying over: until March. " * 10,
+                             "Special leave for weddings. " * 10, "History of the company. " * 40], budget=200)
+chosen, used = fill(passages)
+print(len(chosen), "of", len(passages.items), "passages,", used, "tokens")     # 2 of 4 passages, 132 tokens
+```
+
+Whole items or none: half a passage or half a message often does more harm than none.
+
+Log which parts were used and how many were left out. If the answer is wrong, you'll see at once that the decisive passage was number 5 and there was only room for 4.
+
+## 3. The history
+
+A conversation of 60 messages doesn't have to be sent completely each time. There are four ways:
+
+**a) The last N messages.** Simple, and enough for many cases. Make sure that you don't begin with an answer whose question is missing, and don't separate tool calls from their results.
+
+**b) As many as fit in the budget**, counted from the newest one backwards.
+
+**c) Summarise the old part**, and keep the new part word for word:
+
+```python
+def compress(history: list[dict], keep: int, summarise) -> list[dict]:
+    if len(history) <= keep:
+        return history
+    start = len(history) - keep
+    while start < len(history) and history[start]["role"] != "user":
+        start += 1                                        # begin with a question
+    old, recent = history[:start], history[start:]
+    summary = summarise("\n".join(f"{m['role']}: {m['content']}" for m in old))
+    first = {"role": "user", "content": f"<summary_of_earlier_conversation>\n{summary}\n</summary_of_earlier_conversation>\n\n{recent[0]['content']}"}
+    return [first] + recent[1:]
+
+history = [{"role": r, "content": f"{r} message {n}"} for n in range(1, 6) for r in ("user", "assistant")]
+short = compress(history, keep=3, summarise=lambda text: f"({len(text.splitlines())} messages about leave)")
+for message in short:
+    print(message["role"], "|", message["content"].replace("\n", " ")[:90])
+```
+
+```text
+user | <summary_of_earlier_conversation> (8 messages about leave) </summary_of_earlier_conversati
+assistant | assistant message 5
+```
+
+What belongs in such a summary? Not a nice text, but what's needed to continue: the goal, decisions, facts such as numbers and names, what's been tried, and what's open. Write this into the prompt for summarising. "Summarise the conversation" gives you a retelling in which exactly the order number is missing.
+
+**d) Look it up when needed.** Store the history in the database, and search in it when something from earlier is asked for. This is the way for conversations over weeks ([Memory and planning](../../README.md#9-agents-and-mcp)).
+
+Some providers offer the summarising as a function of their API (**compaction**). It's convenient, but you have less influence on what's kept.
+
+## 4. The order
+
+- **What never changes at the beginning**: rules, tools, fixed documents. This makes prompt caching possible.
+- **Long documents before the question.** With long inputs, answers are often better if the question comes at the end, directly before the answer.
+- **The most important passages at the edges.** In long texts, models tend to pay more attention to the beginning and end than to the middle (**lost in the middle**). With newer models, this is weaker but still measurable. With 5 passages, it hardly matters. With 50, it does.
+
+```python
+def build_context(passages: list[dict], question: str) -> str:
+    blocks = "\n".join(
+        f'<document id="{n}" title="{p["title"]}" updated="{p["updated"]}">\n{p["text"]}\n</document>'
+        for n, p in enumerate(passages, start=1)
+    )
+    return f"<documents>\n{blocks}\n</documents>\n\nQuestion: {question}"
+
+print(build_context([{"title": "Leave policy", "updated": "2026-05-01", "text": "24 days per year."}],
+                    "How many days of leave do I get?"))
+```
+
+```text
+<documents>
+<document id="1" title="Leave policy" updated="2026-05-01">
+24 days per year.
+</document>
+</documents>
+
+Question: How many days of leave do I get?
+```
+
+The title and the date are no decoration. Without a date, the model can't decide which of two versions is newer. Without a title, "it applies to all employees" is meaningless, because nobody knows what "it" is.
+
+## 5. What the model can't know
+
+Some things seem obvious to you, and the model doesn't know them:
+
+- **Today's date.** "Is my trial period over?" can't be answered without it.
+- Who's asking: role, department, country, language.
+- Which product or which page the user is on at the moment.
+- Abbreviations of your company.
+
+Add what's needed for the task. Not everything you know about the user. That costs tokens and is a question of data protection ([Personal data, budgets and audit logs](../../README.md#10-authentication-authorisation-and-ai-security)).
+
+Put changing things such as the date behind the fixed part. A time with seconds at the very beginning makes any caching impossible.
+
+## 6. Long context or search?
+
+With a window of a million tokens, you could simply send all the documents. When is this sensible?
+
+| Situation | Better |
+|---|---|
+| One contract of 80 pages, several questions about it | Send it completely, with prompt caching |
+| 40 pages of handbook that rarely change | Send them completely. A search isn't worth the effort |
+| 5,000 documents | Search ([What RAG is and when to use it](../../README.md#7-retrieval-augmented-generation)) |
+| Documents with different access rights | Search with a filter |
+| "Compare all contracts with each other" | Work through them one by one, then combine the results |
+
+A good rule: up to about 100 pages, first try it without a search. It's simpler, and nothing can be missed.
+
+## 7. Agents: the context grows by itself
+
+An agent calls tools, and every result ends up in the history. After 30 steps, there are 80,000 tokens, most of them old. What helps:
+
+- **Keep results short.** A tool returns the 10 relevant lines and not the whole file.
+- **Drop old results.** What was read 20 steps ago is replaced by "[result removed, can be fetched again]".
+- **Write notes.** The agent keeps a file with its goal, plan and findings. This survives every shortening.
+- **References instead of contents.** `report_17.csv (12,000 rows)` in the context, and the content only when it's needed. This is called **just in time**.
+- **Helpers with their own window.** A subordinate agent reads 40 files and returns half a page ([Several agents](../../README.md#9-agents-and-mcp)).
+
+```python
+def drop_old_results(messages: list[dict], keep_last: int = 3) -> list[dict]:
+    positions = [i for i, m in enumerate(messages) if m["role"] == "tool"]
+    old = set(positions[:-keep_last]) if keep_last else set(positions)
+    return [{**m, "content": f"[removed: result of {m['name']}, call it again if needed]"} if i in old else m
+            for i, m in enumerate(messages)]
+
+log = [{"role": "tool", "name": f"read_file_{n}", "content": "x" * 4_000} for n in range(10)]
+print(sum(tokens(m["content"]) for m in log), "->", sum(tokens(m["content"]) for m in drop_old_results(log)))
+# 10000 -> 3098
+```
+
+There's a catch: every change to the beginning of the history destroys the prompt cache. So don't shorten a little with each step, but rarely and a lot at once.
+
+## 8. Look at it
+
+The most effective tool is simple: print the complete context for a wrong answer and read it, like a person who has to solve the task. In most cases, you'll notice within a minute:
+
+- the passage is missing (a problem of the search)
+- it's there, but without the heading, and so not understandable
+- there are two contradictory versions
+- the instruction is buried under 6,000 tokens of tool output
+- the question refers to something that's been cut out
+
+Build this view into your application early: a button "show the context" for developers, or a trace ([Tracing and monitoring](../../README.md#8-evals-and-observability)).
+
+## How an AI Engineer uses this
+
+An assistant for sales answers worse and worse in long conversations. The first idea in the team: a larger model. You look at the context of ten bad answers:
+
+| Part | Tokens on average | Observation |
+|---|---|---|
+| System prompt | 900 | fine |
+| History | 14,000 | the last 80 messages, with complete tables from the CRM |
+| Passages | 6,000 | 15 passages, on average 3 useful |
+| Question | 20 | "and for the other customer?" |
+
+Three changes:
+
+1. Tables in old messages are replaced by a reference. History: 2,500 tokens.
+2. 5 passages after reranking instead of 15.
+3. The question is rewritten into a complete one before the search: "What discount does Acme Ltd get?" ([Query rewriting](../../README.md#7-retrieval-augmented-generation)).
+
+The answers get better, the costs fall by 60 percent, and the model stayed the same.
+
+## Common mistakes
+
+- "The window is large enough, so we send everything."
+- Shortening the history in the middle of a tool call. Many APIs then return an error.
+- Passages without a title, source or date.
+- A summary without the numbers, names and decisions.
+- The current time at the beginning of the system prompt.
+- Changing the model before looking at what it got.
+
+## Interview questions with answers
+
+**Question 1: What's context engineering, and how does it differ from prompt engineering?**
+
+**Answer:** With prompt engineering, I work on the wording of the instructions. With context engineering, I decide which information the model sees in a certain call: which documents, how much history, which tool results, in what order and with what budget. In a real application, most of the context is created automatically. So it's a piece of software, with rules and tests, and not a text.
+
+**Why it matters:** For RAG and agents, the quality depends mostly on this.
+
+**Real example:** An assistant quoted outdated prices. The prompt was good. The search delivered the old and the new price list, both without a date.
+
+**Follow-up:** How do you test it? **Answer:** I check, for test questions, whether the necessary information was in the context, separately from whether the answer was right. Then I know which part needs work.
+
+---
+
+**Question 2: A conversation gets too long for the window. What are your options?**
+
+**Answer:** Keep the last messages, with a token budget. Summarise older ones, with fixed points: goal, decisions, facts, open items. Remove old tool results. Or put everything in a database and fetch what's needed. Often I combine them: a summary plus the last 10 messages plus a search. I pay attention that calls and results of tools stay together, and that I don't shorten in every step, because of caching.
+
+**Why it matters:** Every chat product runs into this limit.
+
+**Real example:** After a simple cut, a bot asked for the order number for the third time, although it was in the second message. Since then, facts such as numbers are stored in separate fields and always sent along.
+
+**Follow-up:** What's the danger of summaries? **Answer:** Details get lost or changed, and this mistake stays in all the following turns. So I keep the original in the database, and store important facts separately.
+
+### More questions, short answers
+
+1. **What does "lost in the middle" mean?** Content in the middle of long inputs is used less reliably.
+2. **Why a date for each document?** So that the model can choose the newer of two versions.
+3. **When is it better to send the whole document?** With small amounts of text, and when nothing may be missed.
+4. **What does "just in time" mean for agents?** They hold references, and load the content only when they need it.
+
+## Quick revision
+
+- The smallest context with which the task can be solved.
+- A budget for each part, whole items only.
+- Fixed things first, question last.
+- Title, date and source for every passage.
+- History: newest word for word, older ones as a summary with facts.
+- For a wrong answer: first read what the model saw.
+
+## Quick self-check
+
+1. Why shouldn't the current time be at the very beginning?
+2. A colleague wants to use 40 passages instead of 5, "to be safe". What do you say?
+3. What has to be in the summary of a support conversation?
+
+<details>
+<summary>Answers</summary>
+
+1. The beginning would be different with every call, and prompt caching wouldn't work.
+2. It gets more expensive and slower, and the important passage may be overlooked. Measure 5, 10 and 40 with the same questions.
+3. The customer's goal, order and customer numbers, what's been tried, decisions and promises, and what's still open.
+
+</details>
+
+## Resources
+
+- [Anthropic: effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): the reasons and techniques
+- [Lost in the Middle](https://arxiv.org/abs/2307.03172): the study on the order
+- [Chroma: context rot](https://research.trychroma.com/context-rot): how quality falls with length
+
+---
+
+**Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Prompts, context and output.
+
+**Previous:** [4: Prompting](04_prompting.md) · **Next:** [6: Structured output](06_structured_output.md)

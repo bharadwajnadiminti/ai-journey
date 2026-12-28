@@ -1,0 +1,46 @@
+# LLM engineering
+
+**Subject 6 of 17** · [All subjects](../README.md)
+
+The heart of the job, and the basis for RAG and agents.
+
+## Topics
+
+| Topic | Sub-topics | Exercises |
+|---|---|---|
+| [1. How LLMs work and first calls](#topic-1-how-llms-work-and-first-calls) | 1 to 3 | [5 exercises](topic_01_llm_foundations/exercises/tasks.md) |
+| [2. Prompts, context and output](#topic-2-prompts-context-and-output) | 4 to 7 | [5 exercises](topic_02_prompts_and_context/exercises/tasks.md) |
+| [3. Building LLM applications](#topic-3-building-llm-applications) | 8 to 12 | [5 exercises](topic_03_llm_applications/exercises/tasks.md) |
+
+## Topic 1: How LLMs work and first calls
+
+| Sub-topic | What's inside |
+|---|---|
+| [1. How LLMs work](topic_01_llm_foundations/01_how_llms_work.md) | Tokens, next-token prediction, training, context window, why models invent things |
+| [2. Calling LLM APIs](topic_01_llm_foundations/02_calling_llm_apis.md) | Messages, roles, parameters, OpenAI, Claude and Gemini side by side, a common client |
+| [3. Tokens, cost and latency](topic_01_llm_foundations/03_tokens_cost_latency.md) | Counting tokens, input and output prices, time to first token, a cost calculation |
+
+**Exercises:** [tasks for How LLMs work and first calls](topic_01_llm_foundations/exercises/tasks.md)
+
+## Topic 2: Prompts, context and output
+
+| Sub-topic | What's inside |
+|---|---|
+| [4. Prompting](topic_02_prompts_and_context/04_prompting.md) | Clear instructions, examples, roles, reasoning, step by step improvement, prompt versions |
+| [5. Context engineering](topic_02_prompts_and_context/05_context_engineering.md) | Choosing what goes in the window, history, summaries, order, long context |
+| [6. Structured output](topic_02_prompts_and_context/06_structured_output.md) | JSON schema, Pydantic, validation and repair, extraction from documents |
+| [7. Tool calling](topic_02_prompts_and_context/07_tool_calling.md) | Describing tools, the loop, parallel calls, errors, safe tools |
+
+**Exercises:** [tasks for Prompts, context and output](topic_02_prompts_and_context/exercises/tasks.md)
+
+## Topic 3: Building LLM applications
+
+| Sub-topic | What's inside |
+|---|---|
+| [8. Reliability and errors](topic_03_llm_applications/08_reliability_and_errors.md) | Timeouts, retries, fallbacks, streaming errors, limits, idempotency |
+| [9. Caching and model routing](topic_03_llm_applications/09_caching_and_model_routing.md) | Prompt caching, answer cache, semantic cache, small and large models, batch |
+| [10. Images, PDFs and audio](topic_03_llm_applications/10_multimodal_input.md) | Vision input, documents, speech, when to use OCR |
+| [11. Open models](topic_03_llm_applications/11_open_models.md) | Weights and licences, running a model locally, sizes and memory, hosted or own |
+| [12. A first LLM application with simple evals](topic_03_llm_applications/12_first_llm_app_and_evals.md) | A support assistant end to end, a small test set, comparing two prompts |
+
+**Exercises:** [tasks for Building LLM applications](topic_03_llm_applications/exercises/tasks.md)

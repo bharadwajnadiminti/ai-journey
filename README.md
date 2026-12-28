@@ -17,7 +17,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 3 | [Professional Python](03_professional_python/README.md) | Turns scripts into software that others can use and trust | 18 |
 | 4 | [SQL and databases](04_sql_and_data/README.md) | Builds on experience with SQL and adds what applications need | 9 |
 | 5 | [APIs with FastAPI](05_fastapi/README.md) | The way an AI feature reaches a website, an app or another team | 11 |
-| 6 | [LLM engineering](#6-llm-engineering) | The heart of the job, and the basis for RAG and agents | 12, being written |
+| 6 | [LLM engineering](06_llm_engineering/README.md) | The heart of the job, and the basis for RAG and agents | 12 |
 | 7 | [Retrieval-augmented generation](#7-retrieval-augmented-generation) | Lets a model answer from your own documents | 11, being written |
 | 8 | [Evals and observability](#8-evals-and-observability) | Proves that an AI feature works, and shows when it stops working | 9, being written |
 | 9 | [Agents and MCP](#9-agents-and-mcp) | Easier to build safely once quality can be measured | 10, being written |
@@ -233,24 +233,27 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: How LLMs work and first calls**
 
-- 1. How LLMs work
-- 2. Calling LLM APIs
-- 3. Tokens, cost and latency
+- [1. How LLMs work](06_llm_engineering/topic_01_llm_foundations/01_how_llms_work.md)
+- [2. Calling LLM APIs](06_llm_engineering/topic_01_llm_foundations/02_calling_llm_apis.md)
+- [3. Tokens, cost and latency](06_llm_engineering/topic_01_llm_foundations/03_tokens_cost_latency.md)
+- [Exercises](06_llm_engineering/topic_01_llm_foundations/exercises/tasks.md)
 
 **Topic 2: Prompts, context and output**
 
-- 4. Prompting
-- 5. Context engineering
-- 6. Structured output
-- 7. Tool calling
+- [4. Prompting](06_llm_engineering/topic_02_prompts_and_context/04_prompting.md)
+- [5. Context engineering](06_llm_engineering/topic_02_prompts_and_context/05_context_engineering.md)
+- [6. Structured output](06_llm_engineering/topic_02_prompts_and_context/06_structured_output.md)
+- [7. Tool calling](06_llm_engineering/topic_02_prompts_and_context/07_tool_calling.md)
+- [Exercises](06_llm_engineering/topic_02_prompts_and_context/exercises/tasks.md)
 
 **Topic 3: Building LLM applications**
 
-- 8. Reliability and errors
-- 9. Caching and model routing
-- 10. Images, PDFs and audio
-- 11. Open models
-- 12. A first LLM application with simple evals
+- [8. Reliability and errors](06_llm_engineering/topic_03_llm_applications/08_reliability_and_errors.md)
+- [9. Caching and model routing](06_llm_engineering/topic_03_llm_applications/09_caching_and_model_routing.md)
+- [10. Images, PDFs and audio](06_llm_engineering/topic_03_llm_applications/10_multimodal_input.md)
+- [11. Open models](06_llm_engineering/topic_03_llm_applications/11_open_models.md)
+- [12. A first LLM application with simple evals](06_llm_engineering/topic_03_llm_applications/12_first_llm_app_and_evals.md)
+- [Exercises](06_llm_engineering/topic_03_llm_applications/exercises/tasks.md)
 
 </details>
 

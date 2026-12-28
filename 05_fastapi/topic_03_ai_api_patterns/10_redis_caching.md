@@ -106,7 +106,7 @@ Limit the memory as well. With `maxmemory` and the rule `allkeys-lru`, Redis thr
 
 **Exactly the same questions** are rarer than you'd think. Look into your logs before you build a cache. If only 3 percent of the questions repeat, it's not worth it. With a chat, the history is different anyway from the second question on.
 
-A **semantic cache** also recognises similar questions, with embeddings: "How much leave do I get?" and "How many days of leave do I have?" This raises the number of hits, but it's risky. "May I take leave during the probation period?" and "May I **not** take leave during the probation period?" are very similar for an embedding. Use it only with a strict limit, for harmless content, and with measurements ([Caching and model routing](../../README.md#6-llm-engineering)).
+A **semantic cache** also recognises similar questions, with embeddings: "How much leave do I get?" and "How many days of leave do I have?" This raises the number of hits, but it's risky. "May I take leave during the probation period?" and "May I **not** take leave during the probation period?" are very similar for an embedding. Use it only with a strict limit, for harmless content, and with measurements ([Caching and model routing](../../06_llm_engineering/topic_03_llm_applications/09_caching_and_model_routing.md)).
 
 There's a third kind that you don't build yourself: **prompt caching** at the provider. There, the beginning of a long prompt is stored so that it doesn't have to be processed again. The answer is still created anew each time. This is nearly always worthwhile and has no risk of wrong answers.
 

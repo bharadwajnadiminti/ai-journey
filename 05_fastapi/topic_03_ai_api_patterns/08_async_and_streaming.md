@@ -97,7 +97,7 @@ without:   [ 12 seconds of nothing ............................ ] the whole answ
 with:      [ 0.6 s ] The | notice | period | is | 60 | days | ...
 ```
 
-The whole duration is the same. But the user starts reading after 0.6 seconds. That's why **time to first token** is an important number for chat applications ([Tokens, cost and latency](../../README.md#6-llm-engineering)).
+The whole duration is the same. But the user starts reading after 0.6 seconds. That's why **time to first token** is an important number for chat applications ([Tokens, cost and latency](../../06_llm_engineering/topic_01_llm_foundations/03_tokens_cost_latency.md)).
 
 Streaming isn't always right. If a program processes the answer, or if you have to check it completely before it's shown, wait for the whole answer.
 

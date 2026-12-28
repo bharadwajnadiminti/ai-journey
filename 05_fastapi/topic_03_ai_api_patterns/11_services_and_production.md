@@ -2,7 +2,7 @@
 
 **[Topic 3: Patterns for AI APIs](../README.md#topic-3-patterns-for-ai-apis)** · **Sub-topic 11 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
-**Previous:** [10: Caching with Redis](10_redis_caching.md) · **Next:** [How LLMs work (LLM engineering)](../../README.md#6-llm-engineering)
+**Previous:** [10: Caching with Redis](10_redis_caching.md) · **Next:** [How LLMs work (LLM engineering)](../../06_llm_engineering/topic_01_llm_foundations/01_how_llms_work.md)
 
 ---
 
@@ -314,4 +314,4 @@ None of the steps had anything to do with AI. That's typical: when an AI applica
 
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Patterns for AI APIs.
 
-**Previous:** [10: Caching with Redis](10_redis_caching.md) · **Next:** [How LLMs work (LLM engineering)](../../README.md#6-llm-engineering)
+**Previous:** [10: Caching with Redis](10_redis_caching.md) · **Next:** [How LLMs work (LLM engineering)](../../06_llm_engineering/topic_01_llm_foundations/01_how_llms_work.md)

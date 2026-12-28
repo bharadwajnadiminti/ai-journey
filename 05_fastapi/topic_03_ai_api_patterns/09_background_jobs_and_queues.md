@@ -228,7 +228,7 @@ A customer uploads 2,000 contracts. Your provider allows 3,000 embedding request
 4. Every document has its own status. The website shows "1,412 of 2,000 finished, 3 failed" with the reason for each failure.
 5. If the provider fails, the jobs wait in the queue, with growing pauses. Nothing gets lost, and nobody has to start it again.
 
-If the documents don't have to be ready today, you use the batch service of the provider. It takes up to a day, and often costs only half ([Caching and model routing](../../README.md#6-llm-engineering)).
+If the documents don't have to be ready today, you use the batch service of the provider. It takes up to a day, and often costs only half ([Caching and model routing](../../06_llm_engineering/topic_03_llm_applications/09_caching_and_model_routing.md)).
 
 ## Common mistakes
 
