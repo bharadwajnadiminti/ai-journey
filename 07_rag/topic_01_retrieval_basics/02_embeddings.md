@@ -201,7 +201,7 @@ So store with every vector which model it came from. And keep the text, so that 
 
 - **Duplicates**: two tickets with a similarity above a tested limit are probably the same problem.
 - **Classification**: compare a text with the average vector of each category. Astonishingly good for ten lines of code.
-- **Grouping**: which topics appear in 10,000 reviews? ([Clustering and dimension reduction](../../README.md#13-machine-learning-and-deep-learning))
+- **Grouping**: which topics appear in 10,000 reviews? ([Clustering and dimension reduction](../../13_ml_and_deep_learning/topic_01_ml_foundations/05_unsupervised_learning.md))
 - **Recommendations**: "similar articles".
 - **Outliers**: questions that are far away from all your documents show what's missing in your knowledge base.
 

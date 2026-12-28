@@ -24,7 +24,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 10 | [Authentication, authorisation and AI security](10_auth_and_ai_security/README.md) | Protects the applications built so far | 12 |
 | 11 | [Docker and CI/CD](11_docker_and_cicd/README.md) | Packages the applications and tests every change automatically | 6 |
 | 12 | [AWS for AI engineering](12_aws/README.md) | Now there are real applications to deploy | 42 |
-| 13 | [Machine learning and deep learning](#13-machine-learning-and-deep-learning) | Explains what happens inside the models, needed for fine-tuning | 11, being written |
+| 13 | [Machine learning and deep learning](13_ml_and_deep_learning/README.md) | Explains what happens inside the models, needed for fine-tuning | 11 |
 | 14 | [Fine-tuning and LLMOps](#14-fine-tuning-and-llmops) | Builds directly on transformers and evals | 7, being written |
 | 15 | [System design](#15-system-design) | Combines everything into complete systems | 11, being written |
 | 16 | [Interview preparation](#16-interview-preparation) | Final revision with everything in place | 5, being written |
@@ -488,23 +488,26 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: Machine learning foundations**
 
-- 1. The machine learning workflow
-- 2. Linear and logistic regression
-- 3. Decision trees, forests and XGBoost
-- 4. Metrics and validation
-- 5. Clustering and dimension reduction
+- [1. The machine learning workflow](13_ml_and_deep_learning/topic_01_ml_foundations/01_ml_workflow.md)
+- [2. Linear and logistic regression](13_ml_and_deep_learning/topic_01_ml_foundations/02_linear_models.md)
+- [3. Decision trees, forests and XGBoost](13_ml_and_deep_learning/topic_01_ml_foundations/03_trees_and_boosting.md)
+- [4. Metrics and validation](13_ml_and_deep_learning/topic_01_ml_foundations/04_ml_metrics.md)
+- [5. Clustering and dimension reduction](13_ml_and_deep_learning/topic_01_ml_foundations/05_unsupervised_learning.md)
+- [Exercises](13_ml_and_deep_learning/topic_01_ml_foundations/exercises/tasks.md)
 
 **Topic 2: Deep learning with PyTorch**
 
-- 6. Neural networks
-- 7. PyTorch and the training loop
-- 8. Training well
+- [6. Neural networks](13_ml_and_deep_learning/topic_02_deep_learning/06_neural_networks.md)
+- [7. PyTorch and the training loop](13_ml_and_deep_learning/topic_02_deep_learning/07_pytorch_training_loop.md)
+- [8. Training well](13_ml_and_deep_learning/topic_02_deep_learning/08_training_well.md)
+- [Exercises](13_ml_and_deep_learning/topic_02_deep_learning/exercises/tasks.md)
 
 **Topic 3: Transformers**
 
-- 9. Attention and transformers
-- 10. Tokenizers and generation
-- 11. Hugging Face basics
+- [9. Attention and transformers](13_ml_and_deep_learning/topic_03_transformers/09_attention_and_transformers.md)
+- [10. Tokenizers and generation](13_ml_and_deep_learning/topic_03_transformers/10_tokenizers_and_generation.md)
+- [11. Hugging Face basics](13_ml_and_deep_learning/topic_03_transformers/11_hugging_face_basics.md)
+- [Exercises](13_ml_and_deep_learning/topic_03_transformers/exercises/tasks.md)
 
 </details>
 

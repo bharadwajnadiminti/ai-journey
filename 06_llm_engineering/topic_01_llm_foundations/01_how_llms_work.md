@@ -20,7 +20,7 @@ A large language model (LLM) does one single thing: it calculates which piece of
 
 **Why an AI Engineer needs it:** you won't build a model yourself. But every decision in your application rests on these basics. Whoever thinks that a model "looks something up" builds a different system, and a worse one, than someone who knows that it continues text.
 
-You don't need any mathematics here. The inside of the network comes later, in [Attention and transformers](../../README.md#13-machine-learning-and-deep-learning).
+You don't need any mathematics here. The inside of the network comes later, in [Attention and transformers](../../13_ml_and_deep_learning/topic_03_transformers/09_attention_and_transformers.md).
 
 ## 1. Text becomes tokens
 
