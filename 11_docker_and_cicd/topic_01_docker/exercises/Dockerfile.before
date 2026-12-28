@@ -1,0 +1,11 @@
+# Topic 1 - Exercise 3: The image that's too large
+#
+# 1. Before: a service with sentence-transformers that computes embeddings. Install everything as in the simple guide.
+# 2. Find the five largest layers and packages.
+# 3. Take the CPU version of PyTorch. Measure size and duration of a request before and after.
+# 4. The model: three versions (in the image, loaded at the start, on a volume). Measure the size, start time,
+#    and how much is transferred again after a change of code.
+# 5. Can it do without PyTorch? Try an ONNX version, or an API.
+# 6. In ex3.md: which way would you choose for 1, for 10 and for 100 containers?
+
+# Write your code below

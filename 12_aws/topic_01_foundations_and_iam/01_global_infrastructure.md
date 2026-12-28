@@ -2,7 +2,7 @@
 
 **[Topic 1: Foundations and access](../README.md#topic-1-foundations-and-access)** · **Sub-topic 1 of 42** · [All topics](../README.md)
 
-**Previous:** [Kubernetes concepts (Docker and CI/CD)](../../README.md#11-docker-and-cicd) · **Next:** [2: IAM: Users, Roles, Policies and Permissions](02_iam_fundamentals.md)
+**Previous:** [Kubernetes concepts (Docker and CI/CD)](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/06_kubernetes_concepts.md) · **Next:** [2: IAM: Users, Roles, Policies and Permissions](02_iam_fundamentals.md)
 
 ---
 
@@ -620,4 +620,4 @@ Generally not usefully: responses are personalised and requests are POSTs. Seman
 
 ---
 
-**Previous:** [Kubernetes concepts (Docker and CI/CD)](../../README.md#11-docker-and-cicd) · **Next:** [2: IAM: Users, Roles, Policies and Permissions](02_iam_fundamentals.md)
+**Previous:** [Kubernetes concepts (Docker and CI/CD)](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/06_kubernetes_concepts.md) · **Next:** [2: IAM: Users, Roles, Policies and Permissions](02_iam_fundamentals.md)

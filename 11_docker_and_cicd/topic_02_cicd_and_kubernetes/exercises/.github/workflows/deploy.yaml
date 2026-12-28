@@ -1,0 +1,10 @@
+# Topic 2 - Exercise 2: From the merge to the server
+#
+# 1. After a merge: build an image, tag it with the commit, push it to a registry (GHCR is free for public projects).
+# 2. Pass on the digest, not the tag.
+# 3. "staging": start the image in the runner with Compose, and ask three real questions (smoke test).
+# 4. "production": an environment with an approval. For this exercise, a step that only prints is enough.
+# 5. Going back: a workflow with a button that takes an older version as input.
+# 6. Secure it: foreign actions pinned to commits, permissions per job, check with zizmor.
+
+# Write your code below

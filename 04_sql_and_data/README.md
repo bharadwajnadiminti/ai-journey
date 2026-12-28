@@ -6,7 +6,7 @@ Builds on experience with SQL and adds what applications need.
 
 You already write SQL for analysis. Topic 1 refreshes this quickly and goes a little further. The new part is Topic 2: how an application uses a database, with many users at the same time, and with code that has to work every time.
 
-**What you need:** PostgreSQL 16 or newer. The easiest ways are the [installer for Windows](https://www.postgresql.org/download/windows/), which includes the tool pgAdmin and the command `psql`, or a free database at a provider such as Neon or Supabase. With Docker, it's a single command, which comes in [Containers and images](../README.md#11-docker-and-cicd).
+**What you need:** PostgreSQL 16 or newer. The easiest ways are the [installer for Windows](https://www.postgresql.org/download/windows/), which includes the tool pgAdmin and the command `psql`, or a free database at a provider such as Neon or Supabase. With Docker, it's a single command, which comes in [Containers and images](../11_docker_and_cicd/topic_01_docker/01_docker_basics.md).
 
 ## Topics
 

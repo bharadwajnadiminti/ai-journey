@@ -22,7 +22,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 8 | [Evals and observability](08_evals_and_observability/README.md) | Proves that an AI feature works, and shows when it stops working | 9 |
 | 9 | [Agents and MCP](09_agents_and_mcp/README.md) | Easier to build safely once quality can be measured | 10 |
 | 10 | [Authentication, authorisation and AI security](10_auth_and_ai_security/README.md) | Protects the applications built so far | 12 |
-| 11 | [Docker and CI/CD](#11-docker-and-cicd) | Packages the applications and tests every change automatically | 6, being written |
+| 11 | [Docker and CI/CD](11_docker_and_cicd/README.md) | Packages the applications and tests every change automatically | 6 |
 | 12 | [AWS for AI engineering](12_aws/README.md) | Now there are real applications to deploy | 42 |
 | 13 | [Machine learning and deep learning](#13-machine-learning-and-deep-learning) | Explains what happens inside the models, needed for fine-tuning | 11, being written |
 | 14 | [Fine-tuning and LLMOps](#14-fine-tuning-and-llmops) | Builds directly on transformers and evals | 7, being written |
@@ -382,15 +382,17 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: Docker**
 
-- 1. Containers and images
-- 2. A good Dockerfile for an AI application
-- 3. Docker Compose
+- [1. Containers and images](11_docker_and_cicd/topic_01_docker/01_docker_basics.md)
+- [2. A good Dockerfile for an AI application](11_docker_and_cicd/topic_01_docker/02_dockerfile_for_ai_apps.md)
+- [3. Docker Compose](11_docker_and_cicd/topic_01_docker/03_docker_compose.md)
+- [Exercises](11_docker_and_cicd/topic_01_docker/exercises/tasks.md)
 
 **Topic 2: CI/CD and Kubernetes**
 
-- 4. CI with GitHub Actions
-- 5. Deployment and releases
-- 6. Kubernetes concepts
+- [4. CI with GitHub Actions](11_docker_and_cicd/topic_02_cicd_and_kubernetes/04_github_actions.md)
+- [5. Deployment and releases](11_docker_and_cicd/topic_02_cicd_and_kubernetes/05_deployment_strategies.md)
+- [6. Kubernetes concepts](11_docker_and_cicd/topic_02_cicd_and_kubernetes/06_kubernetes_concepts.md)
+- [Exercises](11_docker_and_cicd/topic_02_cicd_and_kubernetes/exercises/tasks.md)
 
 </details>
 

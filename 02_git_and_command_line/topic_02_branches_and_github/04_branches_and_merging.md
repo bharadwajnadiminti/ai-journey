@@ -116,7 +116,7 @@ flowchart LR
 
 This is called **trunk-based development** or GitHub flow. You'll also meet **Git flow**, with additional long-lived branches such as `develop` and `release`. It suits software that's delivered in fixed versions. For web services that are updated several times a week, it's usually more effort than it's worth.
 
-The rule behind it is simple: **the longer a branch lives, the more painful the merge.** Somebody who works alone for three weeks and then merges, meets three weeks of changes by others. If a feature isn't finished yet, it can still go into `main`, switched off with a setting. This is called a feature flag ([Deployment and releases](../../README.md#11-docker-and-cicd)).
+The rule behind it is simple: **the longer a branch lives, the more painful the merge.** Somebody who works alone for three weeks and then merges, meets three weeks of changes by others. If a feature isn't finished yet, it can still go into `main`, switched off with a setting. This is called a feature flag ([Deployment and releases](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/05_deployment_strategies.md)).
 
 A good name says what the branch is for: `fix/empty-question`, `feat/upload-pdf`, `exp/chunk-size-400`. `test2` and `asha-new` say nothing.
 

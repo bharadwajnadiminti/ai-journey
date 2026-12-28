@@ -238,7 +238,7 @@ Look up the current version numbers of the actions when you set this up; they ch
 - An **API key of its own** for evals, with its own spending limit. A mistake in a loop then costs 20 dollars, and not 2,000.
 - `--max-cost`: the program adds up the costs and stops.
 - `--edit-last`: one comment that's updated, instead of ten.
-- With pull requests from forks, secrets aren't available. That's right, because otherwise anybody could read your key. The evals are then started by a team member. More about this in [CI with GitHub Actions](../../README.md#11-docker-and-cicd).
+- With pull requests from forks, secrets aren't available. That's right, because otherwise anybody could read your key. The evals are then started by a team member. More about this in [CI with GitHub Actions](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/04_github_actions.md).
 
 ## 6. A result that people read
 
@@ -279,7 +279,7 @@ New models appear every few months, and old ones are switched off. With evals, t
 2. Read the broken cases. Often the old prompt contains instructions that were only necessary for the old model. "ALWAYS" in capitals, for example, makes some new models overdo it.
 3. Adapt the prompt, and run dev again. Finally, test.
 4. Compare quality, costs and p95.
-5. Introduce it step by step: 5 percent, 25, 100 ([Deployment and releases](../../README.md#11-docker-and-cicd)).
+5. Introduce it step by step: 5 percent, 25, 100 ([Deployment and releases](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/05_deployment_strategies.md)).
 
 Write a fixed model name in the configuration, with a full version if the provider offers one, and don't use names such as "latest". Otherwise the behaviour changes on a day that you haven't chosen.
 

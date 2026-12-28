@@ -165,7 +165,7 @@ After "squash and merge", Git says that the branch isn't fully merged, because `
 
 In the settings of a repository, you can define rules for `main`: no direct push, only through a pull request, at least one approval, and all checks green. This also protects you from yourself. Turn it on for your own projects too, at least "no force push". It costs nothing, and visitors to your profile can see that you work properly.
 
-Automatic checks are the subject of [CI with GitHub Actions](../../README.md#11-docker-and-cicd).
+Automatic checks are the subject of [CI with GitHub Actions](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/04_github_actions.md).
 
 ## 6. Fork: contributing to other projects
 

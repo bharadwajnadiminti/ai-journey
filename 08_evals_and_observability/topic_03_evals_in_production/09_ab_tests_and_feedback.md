@@ -208,7 +208,7 @@ Fix the duration beforehand, and evaluate once. Only stop early for one reason: 
 ## 7. Safer steps
 
 - **Shadow mode:** version B answers as well, but nobody sees it. You compare quality, time and costs without a risk. It costs twice as much.
-- **Canary release:** first 1 percent, then 5, then 25. This is about safety, not about comparison ([Deployment and releases](../../README.md#11-docker-and-cicd)).
+- **Canary release:** first 1 percent, then 5, then 25. This is about safety, not about comparison ([Deployment and releases](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/05_deployment_strategies.md)).
 - **Interleaving,** for search results: a mixed list of both versions, and you look at which hits are clicked. Needs far fewer users than an A/B test.
 
 A sensible order for a larger change: evals, then shadow mode, then 5 percent, then A/B test, then everybody.

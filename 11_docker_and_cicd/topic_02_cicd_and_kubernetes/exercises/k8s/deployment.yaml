@@ -1,0 +1,11 @@
+# Topic 2 - Exercise 4: Kubernetes on your computer
+#
+# 1. A cluster with kind. Load your image into it.
+# 2. A Deployment with 3 copies, a Service, ConfigMap, Secret, requests, memory limit and three probes.
+# 3. Rolling update to a new version, while a script sends 20 requests per second. How many errors? Aim for 0.
+# 4. Break it on purpose: wrong image, limit too small, wrong label, readiness fails, liveness too strict,
+#    request larger than the node. Write down status, command and cause.
+# 5. Delete a pod, and stop a node. What happens, and how long does it take?
+# 6. Go back with rollout undo.
+
+# Write your code below

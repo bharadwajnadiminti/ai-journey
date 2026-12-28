@@ -1,0 +1,10 @@
+# Topic 1 - Exercise 4: Everything with one command
+#
+# 1. Services: api, worker, db with pgvector, redis, migrate. Healthchecks and the right order.
+# 2. A service "seed" loads 20 sample documents, but only if the database is empty.
+# 3. Without an API key, everything runs with a stand-in for the model.
+# 4. Live updates during development. A profile "observe" with a tracing service.
+# 5. compose.test.yaml: a database in memory, tests with one command, and everything is gone afterwards.
+# 6. Let somebody who doesn't know the project follow the README. Watch without helping. Write down where they get stuck.
+
+# Write your code below

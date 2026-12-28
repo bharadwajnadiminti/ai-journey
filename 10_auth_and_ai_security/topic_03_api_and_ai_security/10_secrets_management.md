@@ -138,7 +138,7 @@ The program survives the exchange without a restart. More about the AWS service:
 The best secret is the one that doesn't exist:
 
 - **Programs on AWS** get a role. boto3 finds the credentials by itself, and they change every few hours.
-- **GitHub Actions** logs in to AWS with OIDC: GitHub vouches for "this is the repository X, branch main", and AWS gives short-lived credentials. No permanent AWS key in GitHub ([CI with GitHub Actions](../../README.md#11-docker-and-cicd)).
+- **GitHub Actions** logs in to AWS with OIDC: GitHub vouches for "this is the repository X, branch main", and AWS gives short-lived credentials. No permanent AWS key in GitHub ([CI with GitHub Actions](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/04_github_actions.md)).
 - **Kubernetes** gives each service its own identity.
 - **Databases** on AWS accept a role instead of a password.
 - **Models through Bedrock** are called with the role, without a model key ([Bedrock Model Access and APIs: Converse API and InvokeModel API](../../12_aws/topic_04_bedrock/16_bedrock_apis.md)).
@@ -151,7 +151,7 @@ If you need a secret, first ask: "Is there a way without it?"
 |---|---|---|
 | Git | `.env` committed, key in a notebook | `.gitignore`, a scan before the commit |
 | Logs | Headers or settings printed | `SecretStr`, a filter for logs |
-| Docker image | `COPY . .` takes `.env` along, or `ENV KEY=...` | `.dockerignore`, build secrets ([A good Dockerfile for an AI application](../../README.md#11-docker-and-cicd)) |
+| Docker image | `COPY . .` takes `.env` along, or `ENV KEY=...` | `.dockerignore`, build secrets ([A good Dockerfile for an AI application](../../11_docker_and_cicd/topic_01_docker/02_dockerfile_for_ai_apps.md)) |
 | Frontend | Key in the JavaScript | Only call models from the server |
 | Command line | `--password=...` is in the history and in the process list | Through a variable or a file |
 | Error reports | All variables sent along | Exclude them in the tool |

@@ -1,0 +1,10 @@
+# Topic 2 - Exercise 1: The first pipeline
+#
+# 1. With each pull request: format, ruff, mypy, tests with a real PostgreSQL as a service.
+# 2. Smallest rights, timeout, cancel old runs, cache. Under 3 minutes in total.
+# 3. Make the checks a condition for merging.
+# 4. Open four pull requests with one mistake each: format, type, test, migration missing. Does it catch all four?
+# 5. A workflow at night: check packages for known holes, and run the slow tests.
+# 6. In ex1.md: duration per step, before and after the cache.
+
+# Write your code below
