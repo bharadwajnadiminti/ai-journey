@@ -25,7 +25,7 @@ An interview isn't an exam in which you have to know everything. It's a conversa
 | Round | Length | What's being judged | Where to prepare |
 |---|---|---|---|
 | First conversation | 20 to 30 min | Does the background fit, can you explain it clearly? | [4: Talking about projects and behaviour](04_project_and_behavioural.md) |
-| Coding | 45 to 60 min | Solve problems, clean code, think aloud | [Data structures and algorithms](../../README.md#17-data-structures-and-algorithms), [Python basics](../../01_python_basics/README.md) |
+| Coding | 45 to 60 min | Solve problems, clean code, think aloud | [Data structures and algorithms](../../17_dsa/README.md), [Python basics](../../01_python_basics/README.md) |
 | AI knowledge | 45 to 60 min | LLMs, RAG, agents, evals: understood or only used? | [2: Question bank: LLMs, RAG, agents and evals](02_ai_question_bank.md) |
 | Practical task | 60 to 90 min or at home | Build a small RAG system or agent | Your projects |
 | Backend | 45 min | APIs, databases, async, security | [3: Question bank: backend, data and cloud](03_backend_question_bank.md) |

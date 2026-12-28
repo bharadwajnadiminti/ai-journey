@@ -29,7 +29,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 15 | [System design](15_system_design/README.md) | Combines everything into complete systems | 11 |
 | 16 | [Interview preparation](16_interview_preparation/README.md) | Final revision with everything in place | 5 |
 
-[Data structures and algorithms](#17-data-structures-and-algorithms) (16 sub-topics, being written) run alongside from the end of subject 1, one pattern at a time, because they need regular practice more than a fixed place.
+[Data structures and algorithms](17_dsa/README.md) (16 sub-topics) run alongside from the end of subject 1, one pattern at a time, because they need regular practice more than a fixed place.
 
 ## How it's built
 
@@ -582,37 +582,43 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: Big-O, arrays and hashing**
 
-- 1. Solving problems and Big-O
-- 2. Arrays and hashing
+- [1. Solving problems and Big-O](17_dsa/topic_01_arrays_and_hashing/01_problem_solving_and_big_o.md)
+- [2. Arrays and hashing](17_dsa/topic_01_arrays_and_hashing/02_arrays_and_hashing.md)
+- [Exercises](17_dsa/topic_01_arrays_and_hashing/exercises/tasks.md)
 
 **Topic 2: Pointers, windows, stacks and search**
 
-- 3. Two pointers
-- 4. Sliding window
-- 5. Stacks
-- 6. Binary search
+- [3. Two pointers](17_dsa/topic_02_pointers_windows_stacks/03_two_pointers.md)
+- [4. Sliding window](17_dsa/topic_02_pointers_windows_stacks/04_sliding_window.md)
+- [5. Stacks](17_dsa/topic_02_pointers_windows_stacks/05_stacks.md)
+- [6. Binary search](17_dsa/topic_02_pointers_windows_stacks/06_binary_search.md)
+- [Exercises](17_dsa/topic_02_pointers_windows_stacks/exercises/tasks.md)
 
 **Topic 3: Linked lists and recursion**
 
-- 7. Linked lists
-- 8. Recursion
+- [7. Linked lists](17_dsa/topic_03_linked_lists_and_recursion/07_linked_lists.md)
+- [8. Recursion](17_dsa/topic_03_linked_lists_and_recursion/08_recursion.md)
+- [Exercises](17_dsa/topic_03_linked_lists_and_recursion/exercises/tasks.md)
 
 **Topic 4: Trees, tries and heaps**
 
-- 9. Trees, BFS and DFS
-- 10. Tries
-- 11. Heaps
+- [9. Trees, BFS and DFS](17_dsa/topic_04_trees_and_heaps/09_trees.md)
+- [10. Tries](17_dsa/topic_04_trees_and_heaps/10_tries.md)
+- [11. Heaps](17_dsa/topic_04_trees_and_heaps/11_heaps.md)
+- [Exercises](17_dsa/topic_04_trees_and_heaps/exercises/tasks.md)
 
 **Topic 5: Backtracking and graphs**
 
-- 12. Backtracking
-- 13. Graphs
+- [12. Backtracking](17_dsa/topic_05_backtracking_and_graphs/12_backtracking.md)
+- [13. Graphs](17_dsa/topic_05_backtracking_and_graphs/13_graphs.md)
+- [Exercises](17_dsa/topic_05_backtracking_and_graphs/exercises/tasks.md)
 
 **Topic 6: Dynamic programming and greedy**
 
-- 14. Dynamic programming
-- 15. Greedy and intervals
-- 16. Math and bit manipulation
+- [14. Dynamic programming](17_dsa/topic_06_dynamic_programming_and_greedy/14_dynamic_programming.md)
+- [15. Greedy and intervals](17_dsa/topic_06_dynamic_programming_and_greedy/15_greedy_and_intervals.md)
+- [16. Math and bit manipulation](17_dsa/topic_06_dynamic_programming_and_greedy/16_math_and_bits.md)
+- [Exercises](17_dsa/topic_06_dynamic_programming_and_greedy/exercises/tasks.md)
 
 </details>
 

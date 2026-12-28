@@ -83,7 +83,7 @@ flowchart TD
     L2 --> T["Row in the table"]
 ```
 
-At every level, the database decides which branch to take. With a million rows, three or four steps are enough, because every node has hundreds of branches. That's binary search with many more than two directions ([Binary search](../../README.md#17-data-structures-and-algorithms)).
+At every level, the database decides which branch to take. With a million rows, three or four steps are enough, because every node has hundreds of branches. That's binary search with many more than two directions ([Binary search](../../17_dsa/topic_02_pointers_windows_stacks/06_binary_search.md)).
 
 ## 3. The order of the columns
 
