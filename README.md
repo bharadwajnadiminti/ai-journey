@@ -1,438 +1,601 @@
 # ai-journey
 
-My hands-on log of moving from data analytics into AI engineering.
-I came in with SQL, Excel, some Pandas and statistics, and I'm building up the engineering side from the ground up:
-Python, cloud, APIs, auth, Docker, LLMs, RAG, agents, evals and system design.
+My way from data analytics into AI engineering: notes, exercises and projects, from the first line of Python to agents in production.
 
-The Python exercises are mostly tiny pieces of real LLM work: token cost estimates, prompt builders, model routing, eval harnesses.
+This branch, `full-notes`, holds the notes for all 17 subjects, in the order in which they build on each other. The [`learning`](https://github.com/bharadwajnadiminti/ai-journey/tree/learning) branch shows what I've finished and what I'm working on now.
 
-**Contents:** [Repo layout](#repo-layout) · [Progress](#progress) · [Roadmap](#roadmap) · [Skill map](#skill-map) · [Checklists](#checklists) · [Running the code](#running-the-code) · [Resources](#resources)
+**Contents:** [The order](#the-order) · [How it's built](#how-its-built) · [All subjects](#all-subjects) · [Projects](#projects) · [Running the code](#running-the-code) · [Resources](#resources)
 
-## Repo layout
+## The order
 
-| Folder | What's inside |
-|---|---|
-| [`1_python/`](1_python/README.md) | Python in 9 topics with 37 sub-topics. Every topic is a folder with one markdown file per sub-topic (explanation, diagrams, interview questions, resources) and one `exercises/` folder |
-| [`2_aws/`](2_aws/README.md) | AWS for AI engineering in 42 topics across 8 levels: core AWS, Bedrock, vector databases and RAG, serverless apps, containers, SageMaker, monitoring and security, production AI architecture |
+Each subject uses what came before it. There are no dates and no deadlines: a topic is finished when its exercises work.
 
-New numbered folders get added as each part of the roadmap starts.
-
-## Progress
-
-| Track | Notes | Worked through |
-|---|---|---|
-| [Python](1_python/README.md) | 37 of 37 sub-topics written | 12 of 37 sub-topics, 20 of 50 exercises solved |
-| [AWS](2_aws/README.md) | 42 of 42 topics written | 0 of 42 topics |
-| DSA | | 0 of 150 problems ([NeetCode 150](https://neetcode.io/practice)) |
-| Projects | | 0 of 3 |
-
-A topic counts as worked through when I've done the exercises or the lab myself, not when the notes exist.
-
-## Roadmap
-
-The order is fixed, the pace isn't. A stage is finished when its milestone works. Nothing gets skipped, and important new topics are added along the way.
-
-| Stage | Focus | Milestone | Status |
+| # | Subject | Why it comes here | Sub-topics |
 |---|---|---|---|
-| 1 | Python basics ([topics 1–3](1_python/README.md#topic-1-fundamentals)) | All 20 exercises solved | Done |
-| 2 | [AWS for AI engineering](2_aws/README.md) | All 42 topics worked through, with the labs in a real account | In progress |
-| 3 | Rest of Python ([topics 4–9](1_python/README.md#topic-4-object-oriented-programming)), Git, start of DSA | All 50 exercises solved, evaluation tool built, clean commits on GitHub | Next |
-| 4 | SQL & data, FastAPI, auth, testing, Docker | Dockerised FastAPI service with JWT auth, role-based routes and pytest tests | |
-| 5 | LLM engineering, RAG, evals | Project 1: text-to-SQL "ask your data in English" with JWT + RBAC, or permission-aware RAG with an eval dashboard | |
-| 6 | Agents, MCP, observability | Project 2: data-analyst agent (query → analyze → chart → summary) with least-privilege tools and an approval step. Project 3: an LLM project shipped in a real work setting | |
-| 7 | ML & DL foundations, fine-tuning & LLMOps | A small model fine-tuned with LoRA, and compared with the original on an eval set | |
-| 8 | System design (classic + AI), harder DSA (graphs, DP) | All projects deployed on AWS, 6+ design problems worked end to end, NeetCode 150 finished | |
+| 1 | [Python basics](01_python_basics/README.md) | Every later subject is written in Python, so this comes first | 19 |
+| 2 | [Git and the command line](#2-git-and-the-command-line) | Used every day from here on, for every exercise and project | 8, being written |
+| 3 | [Professional Python](03_professional_python/README.md) | Turns scripts into software that others can use and trust | 18 |
+| 4 | [SQL and databases](#4-sql-and-databases) | Builds on experience with SQL and adds what applications need | 9, being written |
+| 5 | [APIs with FastAPI](#5-apis-with-fastapi) | The way an AI feature reaches a website, an app or another team | 11, being written |
+| 6 | [LLM engineering](#6-llm-engineering) | The heart of the job, and the basis for RAG and agents | 12, being written |
+| 7 | [Retrieval-augmented generation](#7-retrieval-augmented-generation) | Lets a model answer from your own documents | 11, being written |
+| 8 | [Evals and observability](#8-evals-and-observability) | Proves that an AI feature works, and shows when it stops working | 9, being written |
+| 9 | [Agents and MCP](#9-agents-and-mcp) | Easier to build safely once quality can be measured | 10, being written |
+| 10 | [Authentication, authorisation and AI security](#10-authentication-authorisation-and-ai-security) | Protects the applications built so far | 12, being written |
+| 11 | [Docker and CI/CD](#11-docker-and-cicd) | Packages the applications and tests every change automatically | 6, being written |
+| 12 | [AWS for AI engineering](12_aws/README.md) | Now there are real applications to deploy | 42 |
+| 13 | [Machine learning and deep learning](#13-machine-learning-and-deep-learning) | Explains what happens inside the models, needed for fine-tuning | 11, being written |
+| 14 | [Fine-tuning and LLMOps](#14-fine-tuning-and-llmops) | Builds directly on transformers and evals | 7, being written |
+| 15 | [System design](#15-system-design) | Combines everything into complete systems | 11, being written |
+| 16 | [Interview preparation](#16-interview-preparation) | Final revision with everything in place | 5, being written |
 
-DSA starts in stage 3 and then runs alongside everything else.
+[Data structures and algorithms](#17-data-structures-and-algorithms) (16 sub-topics, being written) run alongside from the end of subject 1, one pattern at a time, because they need regular practice more than a fixed place.
 
-## Skill map
+## How it's built
 
-**Core** means it has to be strong. **Working** means I can use it on the job and explain it. **Extra** is good to have.
+```text
+01_python_basics/                      a subject, in the order it should be learned
+  README.md                            its topics and sub-topics
+  topic_01_fundamentals/               a topic
+    01_setup_and_variables.md          a sub-topic: explanation, diagrams, code, mistakes,
+    02_numbers_and_strings.md          interview questions with answers, quick revision
+    exercises/                         the exercises for the whole topic
+      tasks.md                         task, hints and expected result
+      ex1.py ... ex4.py, bonus.py
+```
 
-| # | Area | Level | What it covers |
-|---|---|---|---|
-| 1 | Python | Core | Basics, functions, OOP, comprehensions, decorators, generators, type hints, async/await, logging, pytest, venv/uv, httpx, Pydantic, Pandas/NumPy |
-| 2 | DSA | Core | Arrays, hashing, two pointers, sliding window, stacks, binary search, linked lists, trees, BFS/DFS, heaps, graphs, DP, backtracking, Big-O |
-| 3 | SQL & data | Working | Joins, window functions, CTEs, indexing, Postgres, pgvector, ETL basics, Spark/Kafka awareness |
-| 4 | Git & engineering | Core | Branching, commits, PRs, merge conflicts, rebase basics, GitHub Actions CI/CD, clean code, code review, working with AI coding agents |
-| 5 | APIs & backend | Core | HTTP methods, status codes, REST design, FastAPI, validation, pagination, streaming (SSE), background tasks, Redis caching, microservices basics. Extra: queues with Celery |
-| 6 | Authentication & authorization | Core | See the [details below](#authentication-and-authorization-in-detail) |
-| 7 | Docker & deployment | Core | Dockerfile, images, Compose. Extra: Kubernetes |
-| 8 | Cloud (AWS) | Working | IAM, S3, EC2, VPC, Lambda, API Gateway, DynamoDB, SQS, Step Functions, ECS, RDS/Aurora, Cognito, Secrets Manager, Bedrock, OpenSearch, SageMaker, CloudWatch, infrastructure as code |
-| 9 | ML & DL foundations | Working | Statistics, scikit-learn, regression, trees, XGBoost, metrics, PyTorch training loop, neural nets, transformers |
-| 10 | LLM engineering | Core | Prompting, context engineering, few-shot, structured output, tool calling, multimodal input, OpenAI/Anthropic/Gemini APIs, open models, tokens, cost, caching, latency |
-| 11 | RAG | Core | Embeddings, chunking, vector DBs (pgvector/Qdrant), hybrid search, reranking, query rewriting, LangChain/LlamaIndex, plus one RAG built without a framework |
-| 12 | Agents | Core | Agent loop, tools, memory, planning, LangGraph, multi-agent patterns, MCP, guardrails, human-in-the-loop |
-| 13 | Evals & observability | Core | Eval datasets, LLM-as-judge, RAGAS, hallucination measurement, agent evaluation, Langfuse/LangSmith tracing, A/B tests |
-| 14 | Fine-tuning & LLMOps | Extra | LoRA/QLoRA, Hugging Face, vLLM, quantization, fine-tune vs RAG |
-| 15 | System design | Core | Caching, load balancing, databases, queues, scaling. AI design: chatbot, enterprise search, doc-AI pipeline, LLM inference/batching, auth for multi-tenant AI SaaS |
+1. Read the sub-topics of a topic in order, and type the examples yourself.
+2. Open `exercises/tasks.md` and write the code in the exercise files.
+3. When the exercises work, go to the next topic.
 
-### Authentication and authorization in detail
+## All subjects
 
-- **Authentication:** API keys, sessions and cookies, password hashing (bcrypt/argon2), JWT access + refresh tokens, OAuth 2.0 (authorization code + PKCE, client credentials), OpenID Connect, SSO, MFA
-- **Authorization:** RBAC, ABAC, scopes/permissions, least privilege, multi-tenant isolation
-- **API security:** HTTPS/TLS, CORS, rate limiting, input validation, OWASP API Top 10, secrets management, never hardcoding keys
-- **AI-specific:** securing LLM API keys, per-user rate limits and token budgets, prompt-injection defense, permission-aware RAG (document-level ACLs), least-privilege agent tools, human approval for risky actions, MCP server auth, PII redaction, audit logging
-
-## Checklists
-
-Click a section to open it.
+### 1. Python basics
 
 <details>
-<summary><b>Python</b> (12 of 37)</summary>
+<summary>5 topics, 19 sub-topics</summary>
 
 **Topic 1: Fundamentals**
 
-- [x] [01 Setup and variables](1_python/level_1_fundamentals/01_setup_and_variables.md)
-- [x] [02 Numbers and strings](1_python/level_1_fundamentals/02_numbers_and_strings.md)
-- [x] [03 Lists and copies](1_python/level_1_fundamentals/03_lists_and_copies.md)
-- [x] [04 Conditions and loops](1_python/level_1_fundamentals/04_conditions_and_loops.md)
-- [x] [05 Dicts, tuples and sets](1_python/level_1_fundamentals/05_dicts_tuples_sets.md)
+- [1. Setup and variables](01_python_basics/topic_01_fundamentals/01_setup_and_variables.md)
+- [2. Numbers and strings](01_python_basics/topic_01_fundamentals/02_numbers_and_strings.md)
+- [3. Lists and copies](01_python_basics/topic_01_fundamentals/03_lists_and_copies.md)
+- [4. Conditions and loops](01_python_basics/topic_01_fundamentals/04_conditions_and_loops.md)
+- [5. Dicts, tuples and sets](01_python_basics/topic_01_fundamentals/05_dicts_tuples_sets.md)
+- [Exercises](01_python_basics/topic_01_fundamentals/exercises/tasks.md)
 
 **Topic 2: Functions and modules**
 
-- [x] [06 Functions and arguments](1_python/level_2_functions_and_modules/06_functions_and_arguments.md)
-- [x] [07 Scope, lambda and functions as values](1_python/level_2_functions_and_modules/07_scope_and_lambda.md)
-- [x] [08 Modules and packages](1_python/level_2_functions_and_modules/08_modules_and_packages.md)
+- [6. Functions and arguments](01_python_basics/topic_02_functions_and_modules/06_functions_and_arguments.md)
+- [7. Scope, lambda and functions as values](01_python_basics/topic_02_functions_and_modules/07_scope_and_lambda.md)
+- [8. Modules and packages](01_python_basics/topic_02_functions_and_modules/08_modules_and_packages.md)
+- [Exercises](01_python_basics/topic_02_functions_and_modules/exercises/tasks.md)
 
 **Topic 3: Data and errors**
 
-- [x] [09 Comprehensions](1_python/level_3_data_and_errors/09_comprehensions.md)
-- [x] [10 Exceptions](1_python/level_3_data_and_errors/10_exceptions.md)
-- [x] [11 Files and paths](1_python/level_3_data_and_errors/11_files_and_paths.md)
-- [x] [12 JSON and JSONL](1_python/level_3_data_and_errors/12_json_and_jsonl.md)
+- [9. Comprehensions](01_python_basics/topic_03_data_and_errors/09_comprehensions.md)
+- [10. Exceptions](01_python_basics/topic_03_data_and_errors/10_exceptions.md)
+- [11. Files and paths](01_python_basics/topic_03_data_and_errors/11_files_and_paths.md)
+- [12. JSON and JSONL](01_python_basics/topic_03_data_and_errors/12_json_and_jsonl.md)
+- [Exercises](01_python_basics/topic_03_data_and_errors/exercises/tasks.md)
 
 **Topic 4: Object-oriented programming**
 
-- [ ] [13 Classes and objects](1_python/level_4_oop/13_classes_and_objects.md)
-- [ ] [14 Dataclasses](1_python/level_4_oop/14_dataclasses.md)
-- [ ] [15 Inheritance and composition](1_python/level_4_oop/15_inheritance_and_composition.md)
-- [ ] [16 Dunder methods](1_python/level_4_oop/16_dunder_methods.md)
-- [ ] [17 Class methods, static methods and the MRO](1_python/level_4_oop/17_class_static_methods_mro.md)
+- [13. Classes and objects](01_python_basics/topic_04_oop/13_classes_and_objects.md)
+- [14. Dataclasses](01_python_basics/topic_04_oop/14_dataclasses.md)
+- [15. Inheritance and composition](01_python_basics/topic_04_oop/15_inheritance_and_composition.md)
+- [16. Dunder methods](01_python_basics/topic_04_oop/16_dunder_methods.md)
+- [17. Class methods, static methods and the MRO](01_python_basics/topic_04_oop/17_class_static_methods_mro.md)
+- [Exercises](01_python_basics/topic_04_oop/exercises/tasks.md)
 
-**Topic 5: Advanced Python**
+**Topic 5: Environments and debugging**
 
-- [ ] [18 Iterators and generators](1_python/level_5_advanced_python/18_iterators_and_generators.md)
-- [ ] [19 Decorators](1_python/level_5_advanced_python/19_decorators.md)
-- [ ] [20 Context managers](1_python/level_5_advanced_python/20_context_managers.md)
-- [ ] [21 Type hints](1_python/level_5_advanced_python/21_type_hints.md)
-
-**Topic 6: Standard library**
-
-- [ ] [22 collections, itertools and functools](1_python/level_6_standard_library/22_collections_itertools_functools.md)
-- [ ] [23 Regular expressions](1_python/level_6_standard_library/23_regular_expressions.md)
-- [ ] [24 Dates and time zones](1_python/level_6_standard_library/24_dates_and_time_zones.md)
-
-**Topic 7: Professional Python**
-
-- [ ] [25 Environments, uv and logging](1_python/level_7_professional_python/25_environments_uv_logging.md)
-- [ ] [26 Testing with pytest](1_python/level_7_professional_python/26_pytest.md)
-- [ ] [27 Pydantic](1_python/level_7_professional_python/27_pydantic.md)
-- [ ] [28 HTTP with httpx](1_python/level_7_professional_python/28_http_with_httpx.md)
-- [ ] [29 Clean code and design patterns](1_python/level_7_professional_python/29_clean_code_and_design_patterns.md)
-- [ ] [30 Debugging](1_python/level_7_professional_python/30_debugging.md)
-
-**Topic 8: Performance and data**
-
-- [ ] [31 async and await](1_python/level_8_performance_and_data/31_async.md)
-- [ ] [32 Threads, processes and the GIL](1_python/level_8_performance_and_data/32_threads_processes_gil.md)
-- [ ] [33 Memory and speed](1_python/level_8_performance_and_data/33_memory_and_speed.md)
-- [ ] [34 NumPy](1_python/level_8_performance_and_data/34_numpy.md)
-- [ ] [35 Pandas](1_python/level_8_performance_and_data/35_pandas.md)
-
-**Topic 9: Project and interviews**
-
-- [ ] [36 Mini project: an evaluation tool](1_python/level_9_project_and_interviews/36_mini_project.md)
-- [ ] [37 Interview preparation](1_python/level_9_project_and_interviews/37_interview_prep.md)
+- [18. Environments, uv and logging](01_python_basics/topic_05_environments_and_debugging/18_environments_uv_logging.md)
+- [19. Debugging](01_python_basics/topic_05_environments_and_debugging/19_debugging.md)
+- [Exercises](01_python_basics/topic_05_environments_and_debugging/exercises/tasks.md)
 
 </details>
+
+### 2. Git and the command line
 
 <details>
-<summary><b>AWS</b> (0 of 42)</summary>
+<summary>3 topics, 8 sub-topics</summary>
 
-**Level 1: AWS Core Fundamentals**
+**Topic 1: Command line and Git basics**
 
-- [ ] [01 IAM: Users, Roles, Policies and Permissions](2_aws/level_1_aws_core_fundamentals/01-iam-fundamentals.md)
-- [ ] [02 Identity-Based vs Resource-Based Policies](2_aws/level_1_aws_core_fundamentals/02-iam-policy-types.md)
-- [ ] [03 AWS Global Infrastructure: Regions, Availability Zones and Edge Locations](2_aws/level_1_aws_core_fundamentals/03-global-infrastructure.md)
-- [ ] [04 Amazon S3](2_aws/level_1_aws_core_fundamentals/04-amazon-s3.md)
-- [ ] [05 Amazon EC2](2_aws/level_1_aws_core_fundamentals/05-amazon-ec2.md)
-- [ ] [06 Amazon VPC](2_aws/level_1_aws_core_fundamentals/06-amazon-vpc.md)
-- [ ] [07 AWS Security Groups](2_aws/level_1_aws_core_fundamentals/07-security-groups.md)
-- [ ] [08 AWS Secrets Manager](2_aws/level_1_aws_core_fundamentals/08-secrets-manager.md)
-- [ ] [09 AWS KMS](2_aws/level_1_aws_core_fundamentals/09-aws-kms.md)
+- 1. Command line basics
+- 2. Git basics
+- 3. Undoing changes safely
 
-**Level 2: AWS Generative AI Services**
+**Topic 2: Branches and GitHub**
 
-- [ ] [10 Amazon Bedrock Architecture and Foundation Models](2_aws/level_2_aws_generative_ai_services/10-bedrock-architecture.md)
-- [ ] [11 Bedrock Model Access and APIs: Converse API and InvokeModel API](2_aws/level_2_aws_generative_ai_services/11-bedrock-apis.md)
-- [ ] [12 Amazon Titan Embeddings](2_aws/level_2_aws_generative_ai_services/12-bedrock-embeddings.md)
-- [ ] [13 Bedrock Knowledge Bases](2_aws/level_2_aws_generative_ai_services/13-bedrock-knowledge-bases.md)
-- [ ] [14 Bedrock Agents](2_aws/level_2_aws_generative_ai_services/14-bedrock-agents.md)
-- [ ] [15 Bedrock Guardrails](2_aws/level_2_aws_generative_ai_services/15-bedrock-guardrails.md)
-- [ ] [16 Model Evaluation and Fine-tuning](2_aws/level_2_aws_generative_ai_services/16-model-evaluation-finetuning.md)
+- 4. Branches and merging
+- 5. Remotes and pull requests
+- 6. Merge conflicts and rebase
 
-**Level 3: Vector Databases and RAG on AWS**
+**Topic 3: Working like a team**
 
-- [ ] [17 Amazon OpenSearch and Vector Engine](2_aws/level_3_vector_databases_and_rag/17-opensearch-vector-engine.md)
-- [ ] [18 Aurora PostgreSQL and pgvector](2_aws/level_3_vector_databases_and_rag/18-aurora-pgvector.md)
-- [ ] [19 Embeddings, Semantic Search, Hybrid Search and Reranking](2_aws/level_3_vector_databases_and_rag/19-retrieval-techniques.md)
-- [ ] [20 Production RAG Architecture](2_aws/level_3_vector_databases_and_rag/20-production-rag.md)
-
-**Level 4: AI Application Development**
-
-- [ ] [21 AWS Lambda](2_aws/level_4_ai_application_development/21-lambda.md)
-- [ ] [22 Amazon API Gateway](2_aws/level_4_ai_application_development/22-api-gateway.md)
-- [ ] [23 Amazon DynamoDB](2_aws/level_4_ai_application_development/23-dynamodb.md)
-- [ ] [24 Amazon SQS, SNS and EventBridge](2_aws/level_4_ai_application_development/24-messaging-events.md)
-- [ ] [25 AWS Step Functions and AWS AppConfig](2_aws/level_4_ai_application_development/25-step-functions-appconfig.md)
-
-**Level 5: Containerisation and Deployment**
-
-- [ ] [26 Docker and Amazon ECR](2_aws/level_5_containerisation_and_deployment/26-docker-ecr.md)
-- [ ] [27 Amazon ECS and AWS Fargate](2_aws/level_5_containerisation_and_deployment/27-ecs-fargate.md)
-- [ ] [28 Amazon EKS](2_aws/level_5_containerisation_and_deployment/28-eks.md)
-- [ ] [29 Application Load Balancer and Auto Scaling](2_aws/level_5_containerisation_and_deployment/29-load-balancing-scaling.md)
-
-**Level 6: AWS Machine Learning Services**
-
-- [ ] [30 Amazon SageMaker AI and SageMaker Studio](2_aws/level_6_aws_machine_learning_services/30-sagemaker-overview.md)
-- [ ] [31 Training Jobs, Processing Jobs, Model Deployment and Inference](2_aws/level_6_aws_machine_learning_services/31-sagemaker-workloads.md)
-- [ ] [32 Model Monitoring and SageMaker Pipelines](2_aws/level_6_aws_machine_learning_services/32-sagemaker-operations.md)
-
-**Level 7: Monitoring and Security**
-
-- [ ] [33 Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](2_aws/level_7_monitoring_and_security/33-observability-aws.md)
-- [ ] [34 IAM Security Best Practices, KMS Encryption and AWS WAF](2_aws/level_7_monitoring_and_security/34-security-hardening.md)
-- [ ] [35 LLM Observability, Logging and Monitoring](2_aws/level_7_monitoring_and_security/35-llm-observability.md)
-- [ ] [36 Cost Optimisation, Fault Tolerance and Resilience](2_aws/level_7_monitoring_and_security/36-cost-resilience.md)
-
-**Level 8: Production AI Architecture**
-
-- [ ] [37 Enterprise RAG Architecture](2_aws/level_8_production_ai_architecture/37-enterprise-rag-architecture.md)
-- [ ] [38 Scalable LLM Applications and AI Agent Deployment](2_aws/level_8_production_ai_architecture/38-scalable-llm-agents.md)
-- [ ] [39 Multi-Tenant AI Applications and Asynchronous Processing](2_aws/level_8_production_ai_architecture/39-multitenancy-async.md)
-- [ ] [40 Authentication, Authorisation and CI/CD for AI Applications](2_aws/level_8_production_ai_architecture/40-auth-cicd.md)
-- [ ] [41 Infrastructure as Code, High Availability and Disaster Recovery](2_aws/level_8_production_ai_architecture/41-iac-ha-dr.md)
-- [ ] [42 Enterprise AI System Design Capstone](2_aws/level_8_production_ai_architecture/42-enterprise-ai-capstone.md)
+- 7. Good commits and code review
+- 8. Working with coding agents
 
 </details>
+
+### 3. Professional Python
 
 <details>
-<summary><b>Git &amp; engineering</b> (0 of 8)</summary>
+<summary>5 topics, 18 sub-topics</summary>
 
-- [ ] Git basics: init, add, commit, log, .gitignore
-- [ ] Branching and merging
-- [ ] GitHub: remotes, push/pull, pull requests
-- [ ] Merge conflicts
-- [ ] Rebase basics
-- [ ] Code review and clean code habits
-- [ ] GitHub Actions CI (lint + tests on every PR)
-- [ ] Working with AI coding agents: writing a clear spec, reviewing and testing the result
+**Topic 1: Advanced Python**
+
+- [1. Iterators and generators](03_professional_python/topic_01_advanced_python/01_iterators_and_generators.md)
+- [2. Decorators](03_professional_python/topic_01_advanced_python/02_decorators.md)
+- [3. Context managers](03_professional_python/topic_01_advanced_python/03_context_managers.md)
+- [4. Type hints](03_professional_python/topic_01_advanced_python/04_type_hints.md)
+- [Exercises](03_professional_python/topic_01_advanced_python/exercises/tasks.md)
+
+**Topic 2: Standard library**
+
+- [5. collections, itertools and functools](03_professional_python/topic_02_standard_library/05_collections_itertools_functools.md)
+- [6. Regular expressions](03_professional_python/topic_02_standard_library/06_regular_expressions.md)
+- [7. Dates and time zones](03_professional_python/topic_02_standard_library/07_dates_and_time_zones.md)
+- [Exercises](03_professional_python/topic_02_standard_library/exercises/tasks.md)
+
+**Topic 3: Testing, validation and design**
+
+- [8. Testing with pytest](03_professional_python/topic_03_testing_and_design/08_pytest.md)
+- [9. Pydantic](03_professional_python/topic_03_testing_and_design/09_pydantic.md)
+- [10. HTTP with httpx](03_professional_python/topic_03_testing_and_design/10_http_with_httpx.md)
+- [11. Clean code and design patterns](03_professional_python/topic_03_testing_and_design/11_clean_code_and_design_patterns.md)
+- [Exercises](03_professional_python/topic_03_testing_and_design/exercises/tasks.md)
+
+**Topic 4: Performance and data**
+
+- [12. async and await](03_professional_python/topic_04_performance_and_data/12_async.md)
+- [13. Threads, processes and the GIL](03_professional_python/topic_04_performance_and_data/13_threads_processes_gil.md)
+- [14. Memory and speed](03_professional_python/topic_04_performance_and_data/14_memory_and_speed.md)
+- [15. NumPy](03_professional_python/topic_04_performance_and_data/15_numpy.md)
+- [16. Pandas](03_professional_python/topic_04_performance_and_data/16_pandas.md)
+- [Exercises](03_professional_python/topic_04_performance_and_data/exercises/tasks.md)
+
+**Topic 5: Project and interviews**
+
+- [17. Mini project: an evaluation tool](03_professional_python/topic_05_python_project_and_interviews/17_mini_project.md)
+- [18. Python interview preparation](03_professional_python/topic_05_python_project_and_interviews/18_interview_prep.md)
+- [Exercises](03_professional_python/topic_05_python_project_and_interviews/exercises/tasks.md)
 
 </details>
+
+### 4. SQL and databases
 
 <details>
-<summary><b>SQL &amp; data</b> (0 of 6)</summary>
+<summary>3 topics, 9 sub-topics</summary>
 
-- [ ] Joins, grouping and subqueries
-- [ ] CTEs and window functions
-- [ ] Indexes and reading a query plan
-- [ ] PostgreSQL basics and pgvector
-- [ ] ETL: loading, cleaning and moving data
-- [ ] Spark and Kafka: what they are for (good to have)
+**Topic 1: SQL for analysis**
+
+- 1. Joins, grouping and subqueries
+- 2. CTEs and window functions
+
+**Topic 2: PostgreSQL for applications**
+
+- 3. Tables, keys and constraints
+- 4. Indexes and query plans
+- 5. Transactions and locks
+- 6. PostgreSQL from Python
+- 7. JSONB and pgvector
+
+**Topic 3: Data pipelines**
+
+- 8. ETL pipelines
+- 9. Spark, Kafka and NoSQL
 
 </details>
+
+### 5. APIs with FastAPI
 
 <details>
-<summary><b>APIs &amp; FastAPI</b> (0 of 11)</summary>
+<summary>3 topics, 11 sub-topics</summary>
 
-- [ ] HTTP methods and status codes
-- [ ] REST design
-- [ ] FastAPI: routes, path/query params, request bodies
-- [ ] Pydantic validation
-- [ ] Pagination
-- [ ] Streaming responses (SSE)
-- [ ] Background tasks
-- [ ] Redis caching
-- [ ] Testing APIs with pytest
-- [ ] Queues with Celery (good to have)
-- [ ] Microservices basics
+**Topic 1: HTTP and FastAPI basics**
+
+- 1. HTTP methods and status codes
+- 2. REST design
+- 3. First FastAPI application
+- 4. Request and response models
+
+**Topic 2: Structure, data and tests**
+
+- 5. Dependencies and project structure
+- 6. Database and pagination
+- 7. Testing APIs
+
+**Topic 3: Patterns for AI APIs**
+
+- 8. async endpoints and streaming
+- 9. Background jobs and queues
+- 10. Caching with Redis
+- 11. Services and production
 
 </details>
+
+### 6. LLM engineering
 
 <details>
-<summary><b>Authentication &amp; authorization</b> (0 of 16)</summary>
+<summary>3 topics, 12 sub-topics</summary>
 
-- [ ] API keys
-- [ ] Sessions and cookies
-- [ ] Password hashing (bcrypt/argon2)
-- [ ] JWT access + refresh tokens
-- [ ] OAuth 2.0: authorization code + PKCE
-- [ ] OAuth 2.0: client credentials
-- [ ] OpenID Connect, SSO basics, MFA concepts
-- [ ] RBAC (roles)
-- [ ] ABAC (attributes)
-- [ ] Scopes/permissions and least privilege
-- [ ] Multi-tenant isolation
-- [ ] HTTPS/TLS, CORS, rate limiting, input validation
-- [ ] OWASP API Top 10
-- [ ] Secrets management (.env, AWS Secrets Manager)
-- [ ] Hands-on: FastAPI + OAuth2 password flow + JWT + role-based routes
-- [ ] Hands-on: "Login with Google" via OAuth
+**Topic 1: How LLMs work and first calls**
+
+- 1. How LLMs work
+- 2. Calling LLM APIs
+- 3. Tokens, cost and latency
+
+**Topic 2: Prompts, context and output**
+
+- 4. Prompting
+- 5. Context engineering
+- 6. Structured output
+- 7. Tool calling
+
+**Topic 3: Building LLM applications**
+
+- 8. Reliability and errors
+- 9. Caching and model routing
+- 10. Images, PDFs and audio
+- 11. Open models
+- 12. A first LLM application with simple evals
 
 </details>
+
+### 7. Retrieval-augmented generation
 
 <details>
-<summary><b>Docker &amp; deployment</b> (0 of 6)</summary>
+<summary>3 topics, 11 sub-topics</summary>
 
-- [ ] Dockerfile basics
-- [ ] Images, layers, tags, registries
-- [ ] Docker Compose (app + Postgres + Redis)
-- [ ] Dockerise the FastAPI app
-- [ ] Kubernetes concepts (good to have)
-- [ ] Deploy all projects to AWS
+**Topic 1: Search with meaning**
+
+- 1. What RAG is and when to use it
+- 2. Embeddings
+- 3. Loading and chunking documents
+- 4. Vector databases
+
+**Topic 2: Better retrieval**
+
+- 5. Hybrid search and reranking
+- 6. Query rewriting
+- 7. Prompts, sources and refusals
+
+**Topic 3: RAG in production**
+
+- 8. RAG built without a framework
+- 9. RAG with LangChain and LlamaIndex
+- 10. Permissions, updates and deletion
+- 11. Advanced RAG
 
 </details>
+
+### 8. Evals and observability
 
 <details>
-<summary><b>LLM engineering</b> (0 of 11)</summary>
+<summary>3 topics, 9 sub-topics</summary>
 
-- [ ] First LLM API app
-- [ ] Tokens, cost and latency
-- [ ] Prompting, system prompts, few-shot
-- [ ] Context engineering: choosing what goes into the context window, and what stays out
-- [ ] Structured output
-- [ ] Tool/function calling
-- [ ] Images, PDFs and audio as input (multimodal)
-- [ ] Open models
-- [ ] Caching: whole responses and repeated prompt parts
-- [ ] Key handling, per-user rate limits and token budgets
-- [ ] Prompt-injection defense, PII redaction
+**Topic 1: Measuring quality**
+
+- 1. Why evals, and error analysis
+- 2. Building evaluation datasets
+- 3. Metrics and the statistics you need
+- 4. LLM as a judge
+
+**Topic 2: Evaluating RAG and agents**
+
+- 5. Evaluating RAG
+- 6. Evaluating agents
+
+**Topic 3: Evals in production**
+
+- 7. Evals in CI
+- 8. Tracing and monitoring
+- 9. A/B tests and user feedback
 
 </details>
+
+### 9. Agents and MCP
 
 <details>
-<summary><b>RAG</b> (0 of 9)</summary>
+<summary>3 topics, 10 sub-topics</summary>
 
-- [ ] Embeddings
-- [ ] Chunking strategies
-- [ ] Vector DBs: pgvector / Qdrant
-- [ ] Hybrid search
-- [ ] Reranking
-- [ ] Query rewriting
-- [ ] RAG built without a framework
-- [ ] RAG with LangChain or LlamaIndex
-- [ ] Permission-aware RAG (document-level ACLs)
+**Topic 1: Agent foundations**
+
+- 1. Agents and workflows
+- 2. An agent without a framework
+- 3. Designing good tools
+- 4. Memory and planning
+
+**Topic 2: LangGraph and several agents**
+
+- 5. LangGraph basics
+- 6. Human approval and guardrails
+- 7. Several agents
+
+**Topic 3: MCP and production**
+
+- 8. Model Context Protocol
+- 9. MCP servers with login and safety
+- 10. Agents in production
 
 </details>
+
+### 10. Authentication, authorisation and AI security
 
 <details>
-<summary><b>Evals &amp; observability</b> (0 of 7)</summary>
+<summary>3 topics, 12 sub-topics</summary>
 
-- [ ] Building eval datasets
-- [ ] LLM-as-judge
-- [ ] RAGAS
-- [ ] Hallucination measurement
-- [ ] Evaluating agents: the result and the steps that led to it
-- [ ] Tracing with Langfuse/LangSmith
-- [ ] A/B tests
+**Topic 1: Authentication: who are you?**
+
+- 1. Authentication and authorisation basics
+- 2. Passwords, sessions and cookies
+- 3. API keys
+- 4. JWT access and refresh tokens
+- 5. OAuth 2.0, OpenID Connect and SSO
+
+**Topic 2: Authorisation: what may you do?**
+
+- 6. Roles, attributes and scopes
+- 7. Separating customers
+- 8. Login and roles in FastAPI
+
+**Topic 3: API and AI security**
+
+- 9. API security and OWASP
+- 10. Managing secrets
+- 11. Prompt injection and AI risks
+- 12. Personal data, budgets and audit logs
 
 </details>
+
+### 11. Docker and CI/CD
 
 <details>
-<summary><b>Agents</b> (0 of 10)</summary>
+<summary>2 topics, 6 sub-topics</summary>
 
-- [ ] Agent loop
-- [ ] Tools and least-privilege tool permissions
-- [ ] Memory
-- [ ] Planning
-- [ ] LangGraph
-- [ ] Multi-agent patterns
-- [ ] MCP (incl. MCP server auth)
-- [ ] Guardrails
-- [ ] Human-in-the-loop approval for risky actions
-- [ ] Audit logging
+**Topic 1: Docker**
+
+- 1. Containers and images
+- 2. A good Dockerfile for an AI application
+- 3. Docker Compose
+
+**Topic 2: CI/CD and Kubernetes**
+
+- 4. CI with GitHub Actions
+- 5. Deployment and releases
+- 6. Kubernetes concepts
 
 </details>
+
+### 12. AWS for AI engineering
 
 <details>
-<summary><b>ML &amp; DL foundations</b> (0 of 4)</summary>
+<summary>9 topics, 42 sub-topics</summary>
 
-- [ ] Statistics for evaluations: averages, percentiles, sample size, confidence intervals
-- [ ] scikit-learn: regression, trees, XGBoost, metrics
-- [ ] Neural nets and the PyTorch training loop
-- [ ] Transformers: attention, tokenization, embeddings
+**Topic 1: Foundations and access**
+
+- [1. AWS Global Infrastructure: Regions, Availability Zones and Edge Locations](12_aws/topic_01_foundations_and_iam/01_global_infrastructure.md)
+- [2. IAM: Users, Roles, Policies and Permissions](12_aws/topic_01_foundations_and_iam/02_iam_fundamentals.md)
+- [3. Identity-Based vs Resource-Based Policies](12_aws/topic_01_foundations_and_iam/03_iam_policy_types.md)
+
+**Topic 2: Storage, compute and network**
+
+- [4. Amazon S3](12_aws/topic_02_storage_compute_network/04_amazon_s3.md)
+- [5. Amazon EC2](12_aws/topic_02_storage_compute_network/05_amazon_ec2.md)
+- [6. Amazon VPC](12_aws/topic_02_storage_compute_network/06_amazon_vpc.md)
+- [7. AWS Security Groups](12_aws/topic_02_storage_compute_network/07_security_groups.md)
+- [8. AWS Secrets Manager](12_aws/topic_02_storage_compute_network/08_secrets_manager.md)
+- [9. AWS KMS](12_aws/topic_02_storage_compute_network/09_aws_kms.md)
+
+**Topic 3: Serverless applications**
+
+- [10. AWS Lambda](12_aws/topic_03_serverless_applications/10_lambda.md)
+- [11. Amazon API Gateway](12_aws/topic_03_serverless_applications/11_api_gateway.md)
+- [12. Amazon DynamoDB](12_aws/topic_03_serverless_applications/12_dynamodb.md)
+- [13. Amazon SQS, SNS and EventBridge](12_aws/topic_03_serverless_applications/13_messaging_events.md)
+- [14. AWS Step Functions and AWS AppConfig](12_aws/topic_03_serverless_applications/14_step_functions_appconfig.md)
+
+**Topic 4: Amazon Bedrock**
+
+- [15. Amazon Bedrock Architecture and Foundation Models](12_aws/topic_04_bedrock/15_bedrock_architecture.md)
+- [16. Bedrock Model Access and APIs: Converse API and InvokeModel API](12_aws/topic_04_bedrock/16_bedrock_apis.md)
+- [17. Amazon Titan Embeddings](12_aws/topic_04_bedrock/17_bedrock_embeddings.md)
+- [18. Bedrock Knowledge Bases](12_aws/topic_04_bedrock/18_bedrock_knowledge_bases.md)
+- [19. Bedrock Agents](12_aws/topic_04_bedrock/19_bedrock_agents.md)
+- [20. Bedrock Guardrails](12_aws/topic_04_bedrock/20_bedrock_guardrails.md)
+- [21. Model Evaluation and Fine-tuning](12_aws/topic_04_bedrock/21_model_evaluation_finetuning.md)
+
+**Topic 5: Vector databases and RAG on AWS**
+
+- [22. Amazon OpenSearch and Vector Engine](12_aws/topic_05_vector_databases_and_rag/22_opensearch_vector_engine.md)
+- [23. Aurora PostgreSQL and pgvector](12_aws/topic_05_vector_databases_and_rag/23_aurora_pgvector.md)
+- [24. Embeddings, Semantic Search, Hybrid Search and Reranking](12_aws/topic_05_vector_databases_and_rag/24_retrieval_techniques.md)
+- [25. Production RAG Architecture](12_aws/topic_05_vector_databases_and_rag/25_production_rag_aws.md)
+
+**Topic 6: Containers on AWS**
+
+- [26. Docker and Amazon ECR](12_aws/topic_06_containers_on_aws/26_docker_ecr.md)
+- [27. Amazon ECS and AWS Fargate](12_aws/topic_06_containers_on_aws/27_ecs_fargate.md)
+- [28. Amazon EKS](12_aws/topic_06_containers_on_aws/28_eks.md)
+- [29. Application Load Balancer and Auto Scaling](12_aws/topic_06_containers_on_aws/29_load_balancing_scaling.md)
+
+**Topic 7: Amazon SageMaker AI**
+
+- [30. Amazon SageMaker AI and SageMaker Studio](12_aws/topic_07_sagemaker/30_sagemaker_overview.md)
+- [31. Training Jobs, Processing Jobs, Model Deployment and Inference](12_aws/topic_07_sagemaker/31_sagemaker_workloads.md)
+- [32. Model Monitoring and SageMaker Pipelines](12_aws/topic_07_sagemaker/32_sagemaker_operations.md)
+
+**Topic 8: Monitoring, security and cost**
+
+- [33. Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](12_aws/topic_08_monitoring_and_security/33_observability_aws.md)
+- [34. IAM Security Best Practices, KMS Encryption and AWS WAF](12_aws/topic_08_monitoring_and_security/34_security_hardening.md)
+- [35. LLM Observability, Logging and Monitoring](12_aws/topic_08_monitoring_and_security/35_llm_observability_aws.md)
+- [36. Cost Optimisation, Fault Tolerance and Resilience](12_aws/topic_08_monitoring_and_security/36_cost_resilience.md)
+
+**Topic 9: Production AI architecture**
+
+- [37. Enterprise RAG Architecture](12_aws/topic_09_production_architecture/37_enterprise_rag_architecture.md)
+- [38. Scalable LLM Applications and AI Agent Deployment](12_aws/topic_09_production_architecture/38_scalable_llm_agents.md)
+- [39. Multi-Tenant AI Applications and Asynchronous Processing](12_aws/topic_09_production_architecture/39_multitenancy_async.md)
+- [40. Authentication, Authorisation and CI/CD for AI Applications](12_aws/topic_09_production_architecture/40_auth_cicd_aws.md)
+- [41. Infrastructure as Code, High Availability and Disaster Recovery](12_aws/topic_09_production_architecture/41_iac_ha_dr.md)
+- [42. Enterprise AI System Design Capstone](12_aws/topic_09_production_architecture/42_enterprise_ai_capstone.md)
 
 </details>
+
+### 13. Machine learning and deep learning
 
 <details>
-<summary><b>Fine-tuning &amp; LLMOps</b> (0 of 5)</summary>
+<summary>3 topics, 11 sub-topics</summary>
 
-- [ ] Fine-tuning, RAG or a better prompt: how to decide
-- [ ] LoRA and QLoRA
-- [ ] Hugging Face: models, datasets, training
-- [ ] Quantization
-- [ ] Serving an open model with vLLM
+**Topic 1: Machine learning foundations**
+
+- 1. The machine learning workflow
+- 2. Linear and logistic regression
+- 3. Decision trees, forests and XGBoost
+- 4. Metrics and validation
+- 5. Clustering and dimension reduction
+
+**Topic 2: Deep learning with PyTorch**
+
+- 6. Neural networks
+- 7. PyTorch and the training loop
+- 8. Training well
+
+**Topic 3: Transformers**
+
+- 9. Attention and transformers
+- 10. Tokenizers and generation
+- 11. Hugging Face basics
 
 </details>
+
+### 14. Fine-tuning and LLMOps
 
 <details>
-<summary><b>System design</b> (0 of 10)</summary>
+<summary>2 topics, 7 sub-topics</summary>
 
-- [ ] Caching
-- [ ] Load balancing
-- [ ] Databases: SQL vs NoSQL, indexing, replication
-- [ ] Queues
-- [ ] Scaling
-- [ ] AI design: chatbot
-- [ ] AI design: enterprise search
-- [ ] AI design: doc-AI pipeline
-- [ ] AI design: LLM inference/batching
-- [ ] AI design: auth for multi-tenant AI SaaS
+**Topic 1: Fine-tuning**
+
+- 1. Fine-tuning, RAG or a better prompt
+- 2. Preparing training data
+- 3. LoRA and QLoRA
+- 4. Preference tuning and distillation
+
+**Topic 2: LLMOps**
+
+- 5. Quantization
+- 6. Serving models with vLLM
+- 7. The LLMOps lifecycle
 
 </details>
+
+### 15. System design
 
 <details>
-<summary><b>DSA patterns</b> (0 of 13)</summary>
+<summary>2 topics, 11 sub-topics</summary>
 
-- [ ] Big-O
-- [ ] Arrays & hashing
-- [ ] Two pointers
-- [ ] Sliding window
-- [ ] Stacks
-- [ ] Binary search
-- [ ] Linked lists
-- [ ] Trees
-- [ ] BFS/DFS
-- [ ] Heaps
-- [ ] Graphs
-- [ ] Backtracking
-- [ ] Dynamic programming
+**Topic 1: Building blocks**
+
+- 1. A method for design questions
+- 2. Scaling and load balancing
+- 3. Databases at scale
+- 4. Caching strategies
+- 5. Queues and events
+- 6. Reliability
+
+**Topic 2: AI system design**
+
+- 7. Design: a support chatbot
+- 8. Design: enterprise search with permissions
+- 9. Design: a document processing pipeline
+- 10. Design: an LLM inference platform
+- 11. Design: a multi-tenant AI product
 
 </details>
+
+### 16. Interview preparation
 
 <details>
-<summary><b>Projects</b> (0 of 3)</summary>
+<summary>1 topics, 5 sub-topics</summary>
 
-- [ ] Project 1: text-to-SQL with JWT + RBAC, or permission-aware RAG with an eval dashboard
-- [ ] Project 2: data-analyst agent with least-privilege tools and an approval step
-- [ ] Project 3: an LLM project shipped in a real work setting
+**Topic 1: Preparing for interviews**
+
+- 1. How AI Engineer interviews work
+- 2. Question bank: LLMs, RAG, agents and evals
+- 3. Question bank: backend, data and cloud
+- 4. Talking about projects and behaviour
+- 5. Product thinking for AI Engineers
 
 </details>
+
+### 17. Data structures and algorithms
+
+<details>
+<summary>6 topics, 16 sub-topics</summary>
+
+**Topic 1: Big-O, arrays and hashing**
+
+- 1. Solving problems and Big-O
+- 2. Arrays and hashing
+
+**Topic 2: Pointers, windows, stacks and search**
+
+- 3. Two pointers
+- 4. Sliding window
+- 5. Stacks
+- 6. Binary search
+
+**Topic 3: Linked lists and recursion**
+
+- 7. Linked lists
+- 8. Recursion
+
+**Topic 4: Trees, tries and heaps**
+
+- 9. Trees, BFS and DFS
+- 10. Tries
+- 11. Heaps
+
+**Topic 5: Backtracking and graphs**
+
+- 12. Backtracking
+- 13. Graphs
+
+**Topic 6: Dynamic programming and greedy**
+
+- 14. Dynamic programming
+- 15. Greedy and intervals
+- 16. Math and bit manipulation
+
+</details>
+
+## Projects
+
+| # | Project | After | What it is |
+|---|---|---|---|
+| 1 | Ask your documents | [Retrieval-augmented generation](README.md#7-retrieval-augmented-generation) | A RAG application over real documents: hybrid search, sources and a refusal when nothing fits. It gets an evaluation dashboard in subject 8, and login with document rights in subject 10 |
+| 2 | Data analyst agent | [Agents and MCP](README.md#9-agents-and-mcp) | An agent that turns a question into SQL, runs it with read-only rights, draws a chart and writes a summary, with a person approving risky steps |
+| 3 | In production on AWS | [AWS for AI engineering](12_aws/README.md) | One of the two projects packaged, deployed, monitored and secured on AWS, with evals running before every release |
 
 ## Running the code
 
-Python 3.13.
+Python 3.13. Create one environment for the whole repo:
 
 ```powershell
 py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1
-cd 1_python\level_1_fundamentals\exercises
-python ex1.py
 ```
 
-Run the exercises from inside their own `exercises` folder, so that imports and data files are found.
+Run an exercise from inside its own `exercises` folder, so that imports and data files are found:
+
+```powershell
+cd 01_python_basics\topic_01_fundamentals\exercises
+python ex1.py
+```
 
 ## Resources
 
@@ -440,14 +603,14 @@ Run the exercises from inside their own `exercises` folder, so that imports and 
 |---|---|
 | Python | [Official Python tutorial](https://docs.python.org/3/tutorial/), [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python/) |
 | Git | [Pro Git](https://git-scm.com/book/en/v2), [Learn Git Branching](https://learngitbranching.js.org/) |
-| DSA | [NeetCode 150](https://neetcode.io/practice), [Tech Interview Handbook](https://www.techinterviewhandbook.org/) |
 | SQL | [PostgreSQL Exercises](https://pgexercises.com/) |
-| FastAPI & auth | [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/), [FastAPI security](https://fastapi.tiangolo.com/tutorial/security/), [OAuth 2.0](https://oauth.net/2/), [OWASP API Security Top 10](https://owasp.org/API-Security/) |
+| FastAPI and login | [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/), [FastAPI security](https://fastapi.tiangolo.com/tutorial/security/), [OAuth 2.0](https://oauth.net/2/), [OWASP API Security Top 10](https://owasp.org/API-Security/) |
 | Docker | [Docker: Get started](https://docs.docker.com/get-started/) |
 | LLMs | [Anthropic prompt engineering tutorial](https://github.com/anthropics/prompt-eng-interactive-tutorial), [OpenAI Cookbook](https://developers.openai.com/cookbook), [Hugging Face LLM Course](https://huggingface.co/learn/llm-course) |
-| Agents | [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [Hugging Face Agents Course](https://huggingface.co/learn/agents-course), [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview), [Model Context Protocol](https://modelcontextprotocol.io/) |
-| Evals & observability | [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents), [Ragas](https://docs.ragas.io/), [Langfuse](https://langfuse.com/docs) |
-| ML / DL | [Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html), [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) |
+| Agents | [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [Hugging Face Agents Course](https://huggingface.co/learn/agents-course), [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview), [Model Context Protocol](https://modelcontextprotocol.io/) |
+| Evals and observability | [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents), [Ragas](https://docs.ragas.io/), [Langfuse](https://langfuse.com/docs) |
+| Machine learning | [Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html), [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) |
 | Fine-tuning | [Hugging Face PEFT quicktour](https://huggingface.co/docs/peft/main/en/quicktour) |
-| Cloud | [AWS Skill Builder](https://skillbuilder.aws/) |
+| AWS | [AWS Skill Builder](https://skillbuilder.aws/) |
 | System design | [System Design Primer](https://github.com/donnemartin/system-design-primer) |
+| DSA | [NeetCode 150](https://neetcode.io/practice), [Tech Interview Handbook](https://www.techinterviewhandbook.org/) |
