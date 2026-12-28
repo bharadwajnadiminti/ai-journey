@@ -4,7 +4,7 @@
 
 **Sub-topics:** [9: Comprehensions](../09_comprehensions.md) · [10: Exceptions](../10_exceptions.md) · [11: Files and paths](../11_files_and_paths.md) · [12: JSON and JSONL](../12_json_and_jsonl.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

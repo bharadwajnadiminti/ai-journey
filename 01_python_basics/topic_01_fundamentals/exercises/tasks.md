@@ -4,7 +4,7 @@
 
 **Sub-topics:** [1: Setup and variables](../01_setup_and_variables.md) · [2: Numbers and strings](../02_numbers_and_strings.md) · [3: Lists and copies](../03_lists_and_copies.md) · [4: Conditions and loops](../04_conditions_and_loops.md) · [5: Dicts, tuples and sets](../05_dicts_tuples_sets.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
