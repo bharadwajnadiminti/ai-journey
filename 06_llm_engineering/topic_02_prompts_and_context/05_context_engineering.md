@@ -168,7 +168,7 @@ With a window of a million tokens, you could simply send all the documents. When
 |---|---|
 | One contract of 80 pages, several questions about it | Send it completely, with prompt caching |
 | 40 pages of handbook that rarely change | Send them completely. A search isn't worth the effort |
-| 5,000 documents | Search ([What RAG is and when to use it](../../README.md#7-retrieval-augmented-generation)) |
+| 5,000 documents | Search ([What RAG is and when to use it](../../07_rag/topic_01_retrieval_basics/01_rag_overview.md)) |
 | Documents with different access rights | Search with a filter |
 | "Compare all contracts with each other" | Work through them one by one, then combine the results |
 
@@ -225,7 +225,7 @@ Three changes:
 
 1. Tables in old messages are replaced by a reference. History: 2,500 tokens.
 2. 5 passages after reranking instead of 15.
-3. The question is rewritten into a complete one before the search: "What discount does Acme Ltd get?" ([Query rewriting](../../README.md#7-retrieval-augmented-generation)).
+3. The question is rewritten into a complete one before the search: "What discount does Acme Ltd get?" ([Query rewriting](../../07_rag/topic_02_better_retrieval/06_query_transformation.md)).
 
 The answers get better, the costs fall by 60 percent, and the model stayed the same.
 

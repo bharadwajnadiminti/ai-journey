@@ -97,7 +97,7 @@ A permission **never** belongs in a flexible field. If the key is missing becaus
 
 ## 3. pgvector: the idea
 
-An embedding turns a text into a list of numbers. Texts with a similar meaning get similar numbers. [Embeddings](../../README.md#7-retrieval-augmented-generation) explains how that works. Here it's about storing and searching.
+An embedding turns a text into a list of numbers. Texts with a similar meaning get similar numbers. [Embeddings](../../07_rag/topic_01_retrieval_basics/02_embeddings.md) explains how that works. Here it's about storing and searching.
 
 ```sql
 CREATE EXTENSION vector;
@@ -145,7 +145,7 @@ LIMIT 3;
 
 Use the distance that the documentation of your embedding model recommends.
 
-Look at the third row. "VPN" has nothing to do with leave and is still in the result. A vector search always returns something, even if nothing fits. That's why you need a lower limit for the similarity, or a second check ([Hybrid search and reranking](../../README.md#7-retrieval-augmented-generation)).
+Look at the third row. "VPN" has nothing to do with leave and is still in the result. A vector search always returns something, even if nothing fits. That's why you need a lower limit for the similarity, or a second check ([Hybrid search and reranking](../../07_rag/topic_02_better_retrieval/05_hybrid_search_reranking.md)).
 
 ## 4. Filters: the real advantage
 
@@ -206,7 +206,7 @@ FROM chunks
 WHERE to_tsvector('english', body) @@ websearch_to_tsquery('english', 'VPN client');
 ```
 
-`to_tsvector` reduces words to their basic form, so that "clients" also finds "client". With a GIN index, this is fast. Combining both kinds of search is called **hybrid search**, and it's usually better than either alone. [Hybrid search and reranking](../../README.md#7-retrieval-augmented-generation) is about exactly that.
+`to_tsvector` reduces words to their basic form, so that "clients" also finds "client". With a GIN index, this is fast. Combining both kinds of search is called **hybrid search**, and it's usually better than either alone. [Hybrid search and reranking](../../07_rag/topic_02_better_retrieval/05_hybrid_search_reranking.md) is about exactly that.
 
 ## 7. How much space does it need?
 
@@ -232,7 +232,7 @@ You're building an assistant for 30 departments with 200,000 chunks. A colleague
 - When a document is deleted, its chunks have to disappear at once. With `ON DELETE CASCADE`, this happens in the same transaction.
 - One system less to operate, to back up and to secure.
 
-So you begin with pgvector. You put the search behind an interface of your own, so that it can be replaced later. A separate vector database becomes interesting with many millions of vectors, very many searches per second, or special functions. [Vector databases](../../README.md#7-retrieval-augmented-generation) compares them.
+So you begin with pgvector. You put the search behind an interface of your own, so that it can be replaced later. A separate vector database becomes interesting with many millions of vectors, very many searches per second, or special functions. [Vector databases](../../07_rag/topic_01_retrieval_basics/04_vector_databases.md) compares them.
 
 ## Common mistakes
 

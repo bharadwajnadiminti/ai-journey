@@ -2,7 +2,7 @@
 
 **[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 12 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
-**Previous:** [11: Open models](11_open_models.md) · **Next:** [What RAG is and when to use it (Retrieval-augmented generation)](../../README.md#7-retrieval-augmented-generation)
+**Previous:** [11: Open models](11_open_models.md) · **Next:** [What RAG is and when to use it (Retrieval-augmented generation)](../../07_rag/topic_01_retrieval_basics/01_rag_overview.md)
 
 ---
 
@@ -87,7 +87,7 @@ How can I export my data?
 </ticket>
 ```
 
-Three help texts and a search by common words: that's deliberately simple. In the next section, a real search takes its place ([What RAG is and when to use it](../../README.md#7-retrieval-augmented-generation)). Because the search is a function of its own, nothing else changes then.
+Three help texts and a search by common words: that's deliberately simple. In the next section, a real search takes its place ([What RAG is and when to use it](../../07_rag/topic_01_retrieval_basics/01_rag_overview.md)). Because the search is a function of its own, nothing else changes then.
 
 ## 3. The call and the checks
 
@@ -347,4 +347,4 @@ test set -> measure -> read the mistakes -> change one thing -> measure
 
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Building LLM applications.
 
-**Previous:** [11: Open models](11_open_models.md) · **Next:** [What RAG is and when to use it (Retrieval-augmented generation)](../../README.md#7-retrieval-augmented-generation)
+**Previous:** [11: Open models](11_open_models.md) · **Next:** [What RAG is and when to use it (Retrieval-augmented generation)](../../07_rag/topic_01_retrieval_basics/01_rag_overview.md)

@@ -290,7 +290,7 @@ The model claims to have used passage 8, which doesn't exist. The conversion fil
 
 **Real example:** The user list of an application contained the password hashes for months. The website never showed them, but they were in every response.
 
-**Follow-up:** Does this protect against every kind of leak? **Answer:** No. The text of the answer itself can also contain something confidential, for example a passage from a document that the user may not see. The permissions have to be checked before the search ([Permissions, updates and deletion](../../README.md#7-retrieval-augmented-generation)).
+**Follow-up:** Does this protect against every kind of leak? **Answer:** No. The text of the answer itself can also contain something confidential, for example a passage from a document that the user may not see. The permissions have to be checked before the search ([Permissions, updates and deletion](../../07_rag/topic_03_production_rag/10_permission_aware_rag.md)).
 
 ---
 

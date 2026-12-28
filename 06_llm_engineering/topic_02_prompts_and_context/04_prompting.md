@@ -222,7 +222,7 @@ There are also tools for managing prompts, such as Langfuse ([Tracing and monito
 
 | Problem | Better solution |
 |---|---|
-| The model doesn't know the fact | Give it the document ([What RAG is and when to use it](../../README.md#7-retrieval-augmented-generation)) |
+| The model doesn't know the fact | Give it the document ([What RAG is and when to use it](../../07_rag/topic_01_retrieval_basics/01_rag_overview.md)) |
 | It calculates wrongly | A tool, or code ([7: Tool calling](07_tool_calling.md)) |
 | The JSON is sometimes invalid | A strict format ([6: Structured output](06_structured_output.md)) |
 | It must never do X | Rights and checks in the code |

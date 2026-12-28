@@ -18,7 +18,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 4 | [SQL and databases](04_sql_and_data/README.md) | Builds on experience with SQL and adds what applications need | 9 |
 | 5 | [APIs with FastAPI](05_fastapi/README.md) | The way an AI feature reaches a website, an app or another team | 11 |
 | 6 | [LLM engineering](06_llm_engineering/README.md) | The heart of the job, and the basis for RAG and agents | 12 |
-| 7 | [Retrieval-augmented generation](#7-retrieval-augmented-generation) | Lets a model answer from your own documents | 11, being written |
+| 7 | [Retrieval-augmented generation](07_rag/README.md) | Lets a model answer from your own documents | 11 |
 | 8 | [Evals and observability](#8-evals-and-observability) | Proves that an AI feature works, and shows when it stops working | 9, being written |
 | 9 | [Agents and MCP](#9-agents-and-mcp) | Easier to build safely once quality can be measured | 10, being written |
 | 10 | [Authentication, authorisation and AI security](#10-authentication-authorisation-and-ai-security) | Protects the applications built so far | 12, being written |
@@ -264,23 +264,26 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: Search with meaning**
 
-- 1. What RAG is and when to use it
-- 2. Embeddings
-- 3. Loading and chunking documents
-- 4. Vector databases
+- [1. What RAG is and when to use it](07_rag/topic_01_retrieval_basics/01_rag_overview.md)
+- [2. Embeddings](07_rag/topic_01_retrieval_basics/02_embeddings.md)
+- [3. Loading and chunking documents](07_rag/topic_01_retrieval_basics/03_chunking.md)
+- [4. Vector databases](07_rag/topic_01_retrieval_basics/04_vector_databases.md)
+- [Exercises](07_rag/topic_01_retrieval_basics/exercises/tasks.md)
 
 **Topic 2: Better retrieval**
 
-- 5. Hybrid search and reranking
-- 6. Query rewriting
-- 7. Prompts, sources and refusals
+- [5. Hybrid search and reranking](07_rag/topic_02_better_retrieval/05_hybrid_search_reranking.md)
+- [6. Query rewriting](07_rag/topic_02_better_retrieval/06_query_transformation.md)
+- [7. Prompts, sources and refusals](07_rag/topic_02_better_retrieval/07_rag_answers.md)
+- [Exercises](07_rag/topic_02_better_retrieval/exercises/tasks.md)
 
 **Topic 3: RAG in production**
 
-- 8. RAG built without a framework
-- 9. RAG with LangChain and LlamaIndex
-- 10. Permissions, updates and deletion
-- 11. Advanced RAG
+- [8. RAG built without a framework](07_rag/topic_03_production_rag/08_rag_from_scratch.md)
+- [9. RAG with LangChain and LlamaIndex](07_rag/topic_03_production_rag/09_rag_frameworks.md)
+- [10. Permissions, updates and deletion](07_rag/topic_03_production_rag/10_permission_aware_rag.md)
+- [11. Advanced RAG](07_rag/topic_03_production_rag/11_advanced_rag.md)
+- [Exercises](07_rag/topic_03_production_rag/exercises/tasks.md)
 
 </details>
 
@@ -589,7 +592,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 | # | Project | After | What it is |
 |---|---|---|---|
-| 1 | Ask your documents | [Retrieval-augmented generation](README.md#7-retrieval-augmented-generation) | A RAG application over real documents: hybrid search, sources and a refusal when nothing fits. It gets an evaluation dashboard in subject 8, and login with document rights in subject 10 |
+| 1 | Ask your documents | [Retrieval-augmented generation](07_rag/README.md) | A RAG application over real documents: hybrid search, sources and a refusal when nothing fits. It gets an evaluation dashboard in subject 8, and login with document rights in subject 10 |
 | 2 | Data analyst agent | [Agents and MCP](README.md#9-agents-and-mcp) | An agent that turns a question into SQL, runs it with read-only rights, draws a chart and writes a summary, with a person approving risky steps |
 | 3 | In production on AWS | [AWS for AI engineering](12_aws/README.md) | One of the two projects packaged, deployed, monitored and secured on AWS, with evals running before every release |
 

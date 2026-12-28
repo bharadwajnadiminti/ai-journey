@@ -107,7 +107,7 @@ Prompt caching makes the call cheaper. An **answer cache** saves it completely. 
 
 ### Semantic cache
 
-Here, a similar question counts as a hit too. For this, you compare embeddings ([Embeddings](../../README.md#7-retrieval-augmented-generation)):
+Here, a similar question counts as a hit too. For this, you compare embeddings ([Embeddings](../../07_rag/topic_01_retrieval_basics/02_embeddings.md)):
 
 ```python
 import math
