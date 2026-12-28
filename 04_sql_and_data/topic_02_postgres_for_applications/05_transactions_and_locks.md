@@ -192,7 +192,7 @@ WHERE id = (
 RETURNING id, document_id;
 ```
 
-`SKIP LOCKED` means "if somebody else is already working on a row, take the next one". This works well up to some hundreds of jobs per second. After that, a real queue makes sense ([Background jobs and queues](../../README.md#5-apis-with-fastapi)).
+`SKIP LOCKED` means "if somebody else is already working on a row, take the next one". This works well up to some hundreds of jobs per second. After that, a real queue makes sense ([Background jobs and queues](../../05_fastapi/topic_03_ai_api_patterns/09_background_jobs_and_queues.md)).
 
 ## How an AI Engineer uses this
 

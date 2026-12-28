@@ -2,7 +2,7 @@
 
 **[Topic 3: Data pipelines](../README.md#topic-3-data-pipelines)** · **Sub-topic 9 of 9** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
-**Previous:** [8: ETL pipelines](08_etl_pipelines.md) · **Next:** [HTTP methods and status codes (APIs with FastAPI)](../../README.md#5-apis-with-fastapi)
+**Previous:** [8: ETL pipelines](08_etl_pipelines.md) · **Next:** [HTTP methods and status codes (APIs with FastAPI)](../../05_fastapi/topic_01_http_and_rest/01_http_methods_and_status_codes.md)
 
 ---
 
@@ -148,7 +148,7 @@ And a common misunderstanding: "NoSQL has no schema." It does have one. It's jus
 ## 6. How to decide
 
 1. Start with PostgreSQL. It can do relations, JSON, full text and vectors, and nearly everybody knows it.
-2. Add Redis if you need a cache, limits or short-lived data ([Caching with Redis](../../README.md#5-apis-with-fastapi)).
+2. Add Redis if you need a cache, limits or short-lived data ([Caching with Redis](../../05_fastapi/topic_03_ai_api_patterns/10_redis_caching.md)).
 3. Add object storage (S3) for files.
 4. Add something else only when you can name a measured problem that these three don't solve.
 
@@ -241,4 +241,4 @@ The last sentence is the most important one. You've shown that you know Spark, a
 
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Data pipelines.
 
-**Previous:** [8: ETL pipelines](08_etl_pipelines.md) · **Next:** [HTTP methods and status codes (APIs with FastAPI)](../../README.md#5-apis-with-fastapi)
+**Previous:** [8: ETL pipelines](08_etl_pipelines.md) · **Next:** [HTTP methods and status codes (APIs with FastAPI)](../../05_fastapi/topic_01_http_and_rest/01_http_methods_and_status_codes.md)

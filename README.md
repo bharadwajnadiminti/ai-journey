@@ -16,7 +16,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 2 | [Git and the command line](02_git_and_command_line/README.md) | Used every day from here on, for every exercise and project | 8 |
 | 3 | [Professional Python](03_professional_python/README.md) | Turns scripts into software that others can use and trust | 18 |
 | 4 | [SQL and databases](04_sql_and_data/README.md) | Builds on experience with SQL and adds what applications need | 9 |
-| 5 | [APIs with FastAPI](#5-apis-with-fastapi) | The way an AI feature reaches a website, an app or another team | 11, being written |
+| 5 | [APIs with FastAPI](05_fastapi/README.md) | The way an AI feature reaches a website, an app or another team | 11 |
 | 6 | [LLM engineering](#6-llm-engineering) | The heart of the job, and the basis for RAG and agents | 12, being written |
 | 7 | [Retrieval-augmented generation](#7-retrieval-augmented-generation) | Lets a model answer from your own documents | 11, being written |
 | 8 | [Evals and observability](#8-evals-and-observability) | Proves that an AI feature works, and shows when it stops working | 9, being written |
@@ -203,23 +203,26 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: HTTP and FastAPI basics**
 
-- 1. HTTP methods and status codes
-- 2. REST design
-- 3. First FastAPI application
-- 4. Request and response models
+- [1. HTTP methods and status codes](05_fastapi/topic_01_http_and_rest/01_http_methods_and_status_codes.md)
+- [2. REST design](05_fastapi/topic_01_http_and_rest/02_rest_design.md)
+- [3. First FastAPI application](05_fastapi/topic_01_http_and_rest/03_fastapi_first_app.md)
+- [4. Request and response models](05_fastapi/topic_01_http_and_rest/04_request_and_response_models.md)
+- [Exercises](05_fastapi/topic_01_http_and_rest/exercises/tasks.md)
 
 **Topic 2: Structure, data and tests**
 
-- 5. Dependencies and project structure
-- 6. Database and pagination
-- 7. Testing APIs
+- [5. Dependencies and project structure](05_fastapi/topic_02_structure_and_data/05_dependencies_and_structure.md)
+- [6. Database and pagination](05_fastapi/topic_02_structure_and_data/06_database_and_pagination.md)
+- [7. Testing APIs](05_fastapi/topic_02_structure_and_data/07_testing_apis.md)
+- [Exercises](05_fastapi/topic_02_structure_and_data/exercises/tasks.md)
 
 **Topic 3: Patterns for AI APIs**
 
-- 8. async endpoints and streaming
-- 9. Background jobs and queues
-- 10. Caching with Redis
-- 11. Services and production
+- [8. async endpoints and streaming](05_fastapi/topic_03_ai_api_patterns/08_async_and_streaming.md)
+- [9. Background jobs and queues](05_fastapi/topic_03_ai_api_patterns/09_background_jobs_and_queues.md)
+- [10. Caching with Redis](05_fastapi/topic_03_ai_api_patterns/10_redis_caching.md)
+- [11. Services and production](05_fastapi/topic_03_ai_api_patterns/11_services_and_production.md)
+- [Exercises](05_fastapi/topic_03_ai_api_patterns/exercises/tasks.md)
 
 </details>
 
