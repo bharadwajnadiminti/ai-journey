@@ -18,7 +18,7 @@ An open model that answers one user on your laptop isn't yet a service. For 200 
 - weigh latency against throughput
 - decide whether your own server is worthwhile
 
-**Why an AI Engineer needs it:** companies with sensitive data or a lot of traffic run models themselves. "How would you serve an LLM?" is a favourite question in system design ([Design: an LLM inference platform](../../README.md#15-system-design)).
+**Why an AI Engineer needs it:** companies with sensitive data or a lot of traffic run models themselves. "How would you serve an LLM?" is a favourite question in system design ([Design: an LLM inference platform](../../15_system_design/topic_02_ai_system_design/10_design_llm_inference.md)).
 
 ## 1. Why not one after the other?
 

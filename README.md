@@ -26,7 +26,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 12 | [AWS for AI engineering](12_aws/README.md) | Now there are real applications to deploy | 42 |
 | 13 | [Machine learning and deep learning](13_ml_and_deep_learning/README.md) | Explains what happens inside the models, needed for fine-tuning | 11 |
 | 14 | [Fine-tuning and LLMOps](14_fine_tuning_and_llmops/README.md) | Builds directly on transformers and evals | 7 |
-| 15 | [System design](#15-system-design) | Combines everything into complete systems | 11, being written |
+| 15 | [System design](15_system_design/README.md) | Combines everything into complete systems | 11 |
 | 16 | [Interview preparation](#16-interview-preparation) | Final revision with everything in place | 5, being written |
 
 [Data structures and algorithms](#17-data-structures-and-algorithms) (16 sub-topics, being written) run alongside from the end of subject 1, one pattern at a time, because they need regular practice more than a fixed place.
@@ -540,20 +540,22 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: Building blocks**
 
-- 1. A method for design questions
-- 2. Scaling and load balancing
-- 3. Databases at scale
-- 4. Caching strategies
-- 5. Queues and events
-- 6. Reliability
+- [1. A method for design questions](15_system_design/topic_01_building_blocks/01_design_method.md)
+- [2. Scaling and load balancing](15_system_design/topic_01_building_blocks/02_scaling_and_load_balancing.md)
+- [3. Databases at scale](15_system_design/topic_01_building_blocks/03_databases_at_scale.md)
+- [4. Caching strategies](15_system_design/topic_01_building_blocks/04_caching_strategies.md)
+- [5. Queues and events](15_system_design/topic_01_building_blocks/05_queues_and_events.md)
+- [6. Reliability](15_system_design/topic_01_building_blocks/06_reliability.md)
+- [Exercises](15_system_design/topic_01_building_blocks/exercises/tasks.md)
 
 **Topic 2: AI system design**
 
-- 7. Design: a support chatbot
-- 8. Design: enterprise search with permissions
-- 9. Design: a document processing pipeline
-- 10. Design: an LLM inference platform
-- 11. Design: a multi-tenant AI product
+- [7. Design: a support chatbot](15_system_design/topic_02_ai_system_design/07_design_chatbot.md)
+- [8. Design: enterprise search with permissions](15_system_design/topic_02_ai_system_design/08_design_enterprise_search.md)
+- [9. Design: a document processing pipeline](15_system_design/topic_02_ai_system_design/09_design_document_pipeline.md)
+- [10. Design: an LLM inference platform](15_system_design/topic_02_ai_system_design/10_design_llm_inference.md)
+- [11. Design: a multi-tenant AI product](15_system_design/topic_02_ai_system_design/11_design_multi_tenant_ai_saas.md)
+- [Exercises](15_system_design/topic_02_ai_system_design/exercises/tasks.md)
 
 </details>
 
