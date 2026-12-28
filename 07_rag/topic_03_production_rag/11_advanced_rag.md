@@ -2,7 +2,7 @@
 
 **[Topic 3: RAG in production](../README.md#topic-3-rag-in-production)** · **Sub-topic 11 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
-**Previous:** [10: Permissions, updates and deletion](10_permission_aware_rag.md) · **Next:** [Why evals, and error analysis (Evals and observability)](../../README.md#8-evals-and-observability)
+**Previous:** [10: Permissions, updates and deletion](10_permission_aware_rag.md) · **Next:** [Why evals, and error analysis (Evals and observability)](../../08_evals_and_observability/topic_01_measuring_quality/01_why_evals.md)
 
 ---
 
@@ -320,4 +320,4 @@ No question needs a graph. You show the customer the table. Instead of a knowled
 
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of RAG in production.
 
-**Previous:** [10: Permissions, updates and deletion](10_permission_aware_rag.md) · **Next:** [Why evals, and error analysis (Evals and observability)](../../README.md#8-evals-and-observability)
+**Previous:** [10: Permissions, updates and deletion](10_permission_aware_rag.md) · **Next:** [Why evals, and error analysis (Evals and observability)](../../08_evals_and_observability/topic_01_measuring_quality/01_why_evals.md)

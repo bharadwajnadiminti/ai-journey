@@ -187,7 +187,7 @@ What helps:
 | Demand sources | Statements can be checked | [Prompts, sources and refusals](../../07_rag/topic_02_better_retrieval/07_rag_answers.md) |
 | Allow "I don't know" explicitly | Less guessing | [4: Prompting](../topic_02_prompts_and_context/04_prompting.md) |
 | Leave calculations and queries to tools | Exact results | [7: Tool calling](../topic_02_prompts_and_context/07_tool_calling.md) |
-| Measure | You know how often it happens | [Why evals, and error analysis](../../README.md#8-evals-and-observability) |
+| Measure | You know how often it happens | [Why evals, and error analysis](../../08_evals_and_observability/topic_01_measuring_quality/01_why_evals.md) |
 
 It never disappears completely. So plan your application in such a way that a mistake is noticed and does no great harm.
 

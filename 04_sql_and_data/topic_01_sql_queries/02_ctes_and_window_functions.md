@@ -228,7 +228,7 @@ ORDER BY d;
 
 ## 7. Percentiles
 
-Averages hide the slow cases ([Metrics and the statistics you need](../../README.md#8-evals-and-observability)). PostgreSQL calculates percentiles directly:
+Averages hide the slow cases ([Metrics and the statistics you need](../../08_evals_and_observability/topic_01_measuring_quality/03_metrics_and_statistics.md)). PostgreSQL calculates percentiles directly:
 
 ```sql
 SELECT model,

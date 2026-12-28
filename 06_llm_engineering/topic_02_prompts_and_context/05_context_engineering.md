@@ -208,7 +208,7 @@ The most effective tool is simple: print the complete context for a wrong answer
 - the instruction is buried under 6,000 tokens of tool output
 - the question refers to something that's been cut out
 
-Build this view into your application early: a button "show the context" for developers, or a trace ([Tracing and monitoring](../../README.md#8-evals-and-observability)).
+Build this view into your application early: a button "show the context" for developers, or a trace ([Tracing and monitoring](../../08_evals_and_observability/topic_03_evals_in_production/08_tracing_and_monitoring.md)).
 
 ## How an AI Engineer uses this
 

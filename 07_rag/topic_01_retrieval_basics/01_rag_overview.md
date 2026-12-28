@@ -181,7 +181,7 @@ The 40 lines work with five sentences. With 50,000 documents, questions come up 
 | Why doesn't it find the right one? | [5: Hybrid search and reranking](../topic_02_better_retrieval/05_hybrid_search_reranking.md), [6: Query rewriting](../topic_02_better_retrieval/06_query_transformation.md) |
 | How do I prevent inventions, and how do I show sources? | [7: Prompts, sources and refusals](../topic_02_better_retrieval/07_rag_answers.md) |
 | Who may see what? What if a document is deleted? | [10: Permissions, updates and deletion](../topic_03_production_rag/10_permission_aware_rag.md) |
-| How do I know whether it's good? | [Evaluating RAG](../../README.md#8-evals-and-observability) |
+| How do I know whether it's good? | [Evaluating RAG](../../08_evals_and_observability/topic_02_evaluating_systems/05_rag_evaluation.md) |
 
 ## How an AI Engineer uses this
 

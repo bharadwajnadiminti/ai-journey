@@ -19,7 +19,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 5 | [APIs with FastAPI](05_fastapi/README.md) | The way an AI feature reaches a website, an app or another team | 11 |
 | 6 | [LLM engineering](06_llm_engineering/README.md) | The heart of the job, and the basis for RAG and agents | 12 |
 | 7 | [Retrieval-augmented generation](07_rag/README.md) | Lets a model answer from your own documents | 11 |
-| 8 | [Evals and observability](#8-evals-and-observability) | Proves that an AI feature works, and shows when it stops working | 9, being written |
+| 8 | [Evals and observability](08_evals_and_observability/README.md) | Proves that an AI feature works, and shows when it stops working | 9 |
 | 9 | [Agents and MCP](#9-agents-and-mcp) | Easier to build safely once quality can be measured | 10, being written |
 | 10 | [Authentication, authorisation and AI security](#10-authentication-authorisation-and-ai-security) | Protects the applications built so far | 12, being written |
 | 11 | [Docker and CI/CD](#11-docker-and-cicd) | Packages the applications and tests every change automatically | 6, being written |
@@ -294,21 +294,24 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: Measuring quality**
 
-- 1. Why evals, and error analysis
-- 2. Building evaluation datasets
-- 3. Metrics and the statistics you need
-- 4. LLM as a judge
+- [1. Why evals, and error analysis](08_evals_and_observability/topic_01_measuring_quality/01_why_evals.md)
+- [2. Building evaluation datasets](08_evals_and_observability/topic_01_measuring_quality/02_eval_datasets.md)
+- [3. Metrics and the statistics you need](08_evals_and_observability/topic_01_measuring_quality/03_metrics_and_statistics.md)
+- [4. LLM as a judge](08_evals_and_observability/topic_01_measuring_quality/04_llm_as_judge.md)
+- [Exercises](08_evals_and_observability/topic_01_measuring_quality/exercises/tasks.md)
 
 **Topic 2: Evaluating RAG and agents**
 
-- 5. Evaluating RAG
-- 6. Evaluating agents
+- [5. Evaluating RAG](08_evals_and_observability/topic_02_evaluating_systems/05_rag_evaluation.md)
+- [6. Evaluating agents](08_evals_and_observability/topic_02_evaluating_systems/06_agent_evaluation.md)
+- [Exercises](08_evals_and_observability/topic_02_evaluating_systems/exercises/tasks.md)
 
 **Topic 3: Evals in production**
 
-- 7. Evals in CI
-- 8. Tracing and monitoring
-- 9. A/B tests and user feedback
+- [7. Evals in CI](08_evals_and_observability/topic_03_evals_in_production/07_evals_in_ci.md)
+- [8. Tracing and monitoring](08_evals_and_observability/topic_03_evals_in_production/08_tracing_and_monitoring.md)
+- [9. A/B tests and user feedback](08_evals_and_observability/topic_03_evals_in_production/09_ab_tests_and_feedback.md)
+- [Exercises](08_evals_and_observability/topic_03_evals_in_production/exercises/tasks.md)
 
 </details>
 

@@ -178,7 +178,7 @@ def measure_stream(prompt: str, model: str = "claude-opus-5-6") -> dict:
 print(sorted(measure_stream("Explain notice periods in three sentences.")))     # ['output', 'total', 'ttft']
 ```
 
-Measure many times and look at the p50 and p95, not at the average ([Metrics and the statistics you need](../../README.md#8-evals-and-observability)). The times of a provider vary a lot in the course of a day.
+Measure many times and look at the p50 and p95, not at the average ([Metrics and the statistics you need](../../08_evals_and_observability/topic_01_measuring_quality/03_metrics_and_statistics.md)). The times of a provider vary a lot in the course of a day.
 
 ## 5. Making it cheaper
 

@@ -223,7 +223,7 @@ CREATE TABLE message_sources (
 );
 ```
 
-Now the question is a normal query with two joins. Generally, for every answer, store what you'd need to **create it again**: the question, the version of the prompt, the model, the passages and the settings. [Tracing and monitoring](../../README.md#8-evals-and-observability) continues from here.
+Now the question is a normal query with two joins. Generally, for every answer, store what you'd need to **create it again**: the question, the version of the prompt, the model, the passages and the settings. [Tracing and monitoring](../../08_evals_and_observability/topic_03_evals_in_production/08_tracing_and_monitoring.md) continues from here.
 
 ## Common mistakes
 

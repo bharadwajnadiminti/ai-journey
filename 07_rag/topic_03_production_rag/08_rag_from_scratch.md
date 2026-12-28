@@ -391,7 +391,7 @@ The four numbers tell four different things: whether the search finds it, whethe
 | Reranker with a limit | [5: Hybrid search and reranking](../topic_02_better_retrieval/05_hybrid_search_reranking.md) |
 | Follow-up questions | [6: Query rewriting](../topic_02_better_retrieval/06_query_transformation.md) |
 | Access rights and deleting | [10: Permissions, updates and deletion](10_permission_aware_rag.md) |
-| More cases, and a judge for the text | [Evaluating RAG](../../README.md#8-evals-and-observability) |
+| More cases, and a judge for the text | [Evaluating RAG](../../08_evals_and_observability/topic_02_evaluating_systems/05_rag_evaluation.md) |
 | API, streaming, limits | [async endpoints and streaming](../../05_fastapi/topic_03_ai_api_patterns/08_async_and_streaming.md) |
 
 The important thing: each of these points replaces **one** part. `ask`, the checks and the evaluation remain.

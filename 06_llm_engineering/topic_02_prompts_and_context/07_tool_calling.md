@@ -248,7 +248,7 @@ An assistant for an online shop is supposed to answer questions about orders. Yo
 
 What you left out: changing addresses, and refunds. Not because it's technically difficult, but because the damage in case of a mistake would be too great.
 
-In the tests, there's a table with 40 questions and the expected calls. "Where's my parcel?" has to lead to `find_orders`. "What does shipping cost?" has to lead to none. That way, you notice when a changed description causes wrong calls ([Evaluating agents](../../README.md#8-evals-and-observability)).
+In the tests, there's a table with 40 questions and the expected calls. "Where's my parcel?" has to lead to `find_orders`. "What does shipping cost?" has to lead to none. That way, you notice when a changed description causes wrong calls ([Evaluating agents](../../08_evals_and_observability/topic_02_evaluating_systems/06_agent_evaluation.md)).
 
 ## Common mistakes
 

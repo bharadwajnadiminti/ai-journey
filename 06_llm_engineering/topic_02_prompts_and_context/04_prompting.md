@@ -184,7 +184,7 @@ v1 60% [("I can't log in, and the invoice is wrong too.", 'access', 'billing'), 
 v2 100% []
 ```
 
-The list of mistakes told us exactly which two rules were missing. This is the kernel of all evaluation, and you'll meet it again in [Why evals, and error analysis](../../README.md#8-evals-and-observability).
+The list of mistakes told us exactly which two rules were missing. This is the kernel of all evaluation, and you'll meet it again in [Why evals, and error analysis](../../08_evals_and_observability/topic_01_measuring_quality/01_why_evals.md).
 
 You can also let a model help: give it the prompt, the mistakes and the right results, and ask for suggestions. You then test these like your own.
 
@@ -216,7 +216,7 @@ print(version.split("#")[0], "|", text.splitlines()[-2])      # classify@3 | Cos
 
 Why not simply an f-string or `.format`? If the ticket contains curly brackets, `.format` on the finished text can break. `Template.substitute` inserts values without looking at them, and complains if one is missing.
 
-There are also tools for managing prompts, such as Langfuse ([Tracing and monitoring](../../README.md#8-evals-and-observability)). They let colleagues without programming knowledge edit a prompt. This is convenient, but also dangerous if there's no evaluation in between.
+There are also tools for managing prompts, such as Langfuse ([Tracing and monitoring](../../08_evals_and_observability/topic_03_evals_in_production/08_tracing_and_monitoring.md)). They let colleagues without programming knowledge edit a prompt. This is convenient, but also dangerous if there's no evaluation in between.
 
 ## 9. When a prompt isn't the solution
 

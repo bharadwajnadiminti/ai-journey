@@ -236,7 +236,7 @@ If a real model reaches 100 percent on your 30 cases, that doesn't mean that it'
 | Format, length, sources, invented numbers | Rule in code | `check` above |
 | Tone, completeness, usefulness | A person, or a model as a judge | "Does the answer solve the request?" |
 
-Always use the simplest one that's enough. A model as a judge costs money, makes mistakes and has to be checked itself ([LLM as a judge](../../README.md#8-evals-and-observability)).
+Always use the simplest one that's enough. A model as a judge costs money, makes mistakes and has to be checked itself ([LLM as a judge](../../08_evals_and_observability/topic_01_measuring_quality/04_llm_as_judge.md)).
 
 ## 7. Comparing two versions
 
@@ -247,7 +247,7 @@ v4 (new prompt)         27 / 30     28 / 30    29 / 30     0.9          4.0 s
 v4 with small model     23 / 30     25 / 30    28 / 30     0.05         1.6 s
 ```
 
-With 30 cases, a difference of one or two is chance. 24 against 27 is a hint, not proof ([Metrics and the statistics you need](../../README.md#8-evals-and-observability)). So also look at **which** cases have changed. If v4 repairs three and breaks none, you can trust it more than if it repairs six and breaks three.
+With 30 cases, a difference of one or two is chance. 24 against 27 is a hint, not proof ([Metrics and the statistics you need](../../08_evals_and_observability/topic_01_measuring_quality/03_metrics_and_statistics.md)). So also look at **which** cases have changed. If v4 repairs three and breaks none, you can trust it more than if it repairs six and breaks three.
 
 ## 8. Before it goes live
 

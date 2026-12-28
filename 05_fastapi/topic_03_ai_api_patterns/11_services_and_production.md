@@ -223,7 +223,7 @@ The typical use is a voice assistant, which has to be able to be interrupted. Th
 - [ ] `/health/live` and `/health/ready` exist.
 - [ ] Stopping doesn't break off running answers.
 - [ ] Logs contain neither keys nor private content.
-- [ ] There's a number for errors, duration and cost per hour that somebody looks at ([Tracing and monitoring](../../README.md#8-evals-and-observability)).
+- [ ] There's a number for errors, duration and cost per hour that somebody looks at ([Tracing and monitoring](../../08_evals_and_observability/topic_03_evals_in_production/08_tracing_and_monitoring.md)).
 - [ ] You've tried out what happens when the provider is down.
 
 The last point costs ten minutes. Set a wrong address for the model, and look at what the user sees.

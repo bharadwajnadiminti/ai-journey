@@ -87,7 +87,7 @@ def unsupported_numbers(answer: str, passages: list[dict]) -> list[str]:
 print(unsupported_numbers("You get 24 days, and 30 days from the age of 55 [1].", PASSAGES))      # ['30', '55']
 ```
 
-Numbers, dates and amounts are the most dangerous inventions, and at the same time the easiest to find. For the content of sentences, you use a second model as a judge: "Is this statement supported by this passage?" It's too slow for every answer, but good for the evaluation ([Evaluating RAG](../../README.md#8-evals-and-observability)).
+Numbers, dates and amounts are the most dangerous inventions, and at the same time the easiest to find. For the content of sentences, you use a second model as a judge: "Is this statement supported by this passage?" It's too slow for every answer, but good for the evaluation ([Evaluating RAG](../../08_evals_and_observability/topic_02_evaluating_systems/05_rag_evaluation.md)).
 
 Some providers also deliver sources as a function of the API. Claude, for example, returns the exact quoted place for each part of the answer if you switch on **citations** for the documents. Then the quotes can't be invented. You lose a bit of independence for this.
 

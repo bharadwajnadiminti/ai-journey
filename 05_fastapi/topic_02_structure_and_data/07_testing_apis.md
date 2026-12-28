@@ -18,7 +18,7 @@ You can test an API without starting a server and without calling a real model. 
 - test streamed answers
 - say what these tests can't tell you
 
-**Why an AI Engineer needs it:** a test that calls a real model costs money, takes seconds and gives a different answer every time. So the code around the model is tested with a fake, quickly and exactly. Whether the answers are **good** is measured separately, with evaluations ([Why evals, and error analysis](../../README.md#8-evals-and-observability)).
+**Why an AI Engineer needs it:** a test that calls a real model costs money, takes seconds and gives a different answer every time. So the code around the model is tested with a fake, quickly and exactly. Whether the answers are **good** is measured separately, with evaluations ([Why evals, and error analysis](../../08_evals_and_observability/topic_01_measuring_quality/01_why_evals.md)).
 
 ## 1. The application under test
 
