@@ -33,7 +33,7 @@ flowchart TD
     M --> D["Finished: summary<br/>and changed files"]
 ```
 
-A language model gets your task and a list of tools. It chooses a step, the program carries it out, and the result goes back to the model. This repeats until the model considers the task done. It's the same loop that you'll build yourself in [An agent without a framework](../../README.md#9-agents-and-mcp).
+A language model gets your task and a list of tools. It chooses a step, the program carries it out, and the result goes back to the model. This repeats until the model considers the task done. It's the same loop that you'll build yourself in [An agent without a framework](../../09_agents_and_mcp/topic_01_agent_foundations/02_agent_from_scratch.md).
 
 Two properties follow from this:
 

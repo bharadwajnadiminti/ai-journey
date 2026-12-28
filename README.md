@@ -20,7 +20,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 6 | [LLM engineering](06_llm_engineering/README.md) | The heart of the job, and the basis for RAG and agents | 12 |
 | 7 | [Retrieval-augmented generation](07_rag/README.md) | Lets a model answer from your own documents | 11 |
 | 8 | [Evals and observability](08_evals_and_observability/README.md) | Proves that an AI feature works, and shows when it stops working | 9 |
-| 9 | [Agents and MCP](#9-agents-and-mcp) | Easier to build safely once quality can be measured | 10, being written |
+| 9 | [Agents and MCP](09_agents_and_mcp/README.md) | Easier to build safely once quality can be measured | 10 |
 | 10 | [Authentication, authorisation and AI security](#10-authentication-authorisation-and-ai-security) | Protects the applications built so far | 12, being written |
 | 11 | [Docker and CI/CD](#11-docker-and-cicd) | Packages the applications and tests every change automatically | 6, being written |
 | 12 | [AWS for AI engineering](12_aws/README.md) | Now there are real applications to deploy | 42 |
@@ -322,22 +322,25 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: Agent foundations**
 
-- 1. Agents and workflows
-- 2. An agent without a framework
-- 3. Designing good tools
-- 4. Memory and planning
+- [1. Agents and workflows](09_agents_and_mcp/topic_01_agent_foundations/01_what_agents_are.md)
+- [2. An agent without a framework](09_agents_and_mcp/topic_01_agent_foundations/02_agent_from_scratch.md)
+- [3. Designing good tools](09_agents_and_mcp/topic_01_agent_foundations/03_tools_design.md)
+- [4. Memory and planning](09_agents_and_mcp/topic_01_agent_foundations/04_memory_and_planning.md)
+- [Exercises](09_agents_and_mcp/topic_01_agent_foundations/exercises/tasks.md)
 
 **Topic 2: LangGraph and several agents**
 
-- 5. LangGraph basics
-- 6. Human approval and guardrails
-- 7. Several agents
+- [5. LangGraph basics](09_agents_and_mcp/topic_02_langgraph_and_multi_agent/05_langgraph_basics.md)
+- [6. Human approval and guardrails](09_agents_and_mcp/topic_02_langgraph_and_multi_agent/06_human_in_the_loop.md)
+- [7. Several agents](09_agents_and_mcp/topic_02_langgraph_and_multi_agent/07_multi_agent.md)
+- [Exercises](09_agents_and_mcp/topic_02_langgraph_and_multi_agent/exercises/tasks.md)
 
 **Topic 3: MCP and production**
 
-- 8. Model Context Protocol
-- 9. MCP servers with login and safety
-- 10. Agents in production
+- [8. Model Context Protocol](09_agents_and_mcp/topic_03_mcp_and_production/08_mcp.md)
+- [9. MCP servers with login and safety](09_agents_and_mcp/topic_03_mcp_and_production/09_mcp_security.md)
+- [10. Agents in production](09_agents_and_mcp/topic_03_mcp_and_production/10_agents_in_production.md)
+- [Exercises](09_agents_and_mcp/topic_03_mcp_and_production/exercises/tasks.md)
 
 </details>
 
@@ -596,7 +599,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | # | Project | After | What it is |
 |---|---|---|---|
 | 1 | Ask your documents | [Retrieval-augmented generation](07_rag/README.md) | A RAG application over real documents: hybrid search, sources and a refusal when nothing fits. It gets an evaluation dashboard in subject 8, and login with document rights in subject 10 |
-| 2 | Data analyst agent | [Agents and MCP](README.md#9-agents-and-mcp) | An agent that turns a question into SQL, runs it with read-only rights, draws a chart and writes a summary, with a person approving risky steps |
+| 2 | Data analyst agent | [Agents and MCP](09_agents_and_mcp/README.md) | An agent that turns a question into SQL, runs it with read-only rights, draws a chart and writes a summary, with a person approving risky steps |
 | 3 | In production on AWS | [AWS for AI engineering](12_aws/README.md) | One of the two projects packaged, deployed, monitored and secured on AWS, with evals running before every release |
 
 ## Running the code

@@ -2,7 +2,7 @@
 
 **[Topic 3: Evals in production](../README.md#topic-3-evals-in-production)** · **Sub-topic 9 of 9** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
-**Previous:** [8: Tracing and monitoring](08_tracing_and_monitoring.md) · **Next:** [Agents and workflows (Agents and MCP)](../../README.md#9-agents-and-mcp)
+**Previous:** [8: Tracing and monitoring](08_tracing_and_monitoring.md) · **Next:** [Agents and workflows (Agents and MCP)](../../09_agents_and_mcp/topic_01_agent_foundations/01_what_agents_are.md)
 
 ---
 
@@ -300,4 +300,4 @@ After two weeks: 71.2 against 73.6 percent, interval from 1.3 to 3.5 points. The
 
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Evals in production.
 
-**Previous:** [8: Tracing and monitoring](08_tracing_and_monitoring.md) · **Next:** [Agents and workflows (Agents and MCP)](../../README.md#9-agents-and-mcp)
+**Previous:** [8: Tracing and monitoring](08_tracing_and_monitoring.md) · **Next:** [Agents and workflows (Agents and MCP)](../../09_agents_and_mcp/topic_01_agent_foundations/01_what_agents_are.md)

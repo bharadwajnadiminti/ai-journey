@@ -144,7 +144,7 @@ REST isn't the only style:
 | REST | Things with addresses | Public and internal web APIs |
 | RPC, gRPC | Calling functions, with a strict definition | Fast communication between your own services |
 | GraphQL | The client describes exactly which fields it wants | Apps with very different views |
-| MCP | Tools and data for AI applications | Connecting agents with systems ([Model Context Protocol](../../README.md#9-agents-and-mcp)) |
+| MCP | Tools and data for AI applications | Connecting agents with systems ([Model Context Protocol](../../09_agents_and_mcp/topic_03_mcp_and_production/08_mcp.md)) |
 
 ## How an AI Engineer uses this
 
@@ -163,7 +163,7 @@ An agent gets your API as a tool. It calls `POST /v1/refunds` with `{"amount": "
 }
 ```
 
-With the first one, the model tries variants, or gives up. With the second one, it corrects its call in the next step. The text of your error message is part of the prompt here. The same is true of the descriptions of fields, because they're passed to the model as a description of the tool. [Designing good tools](../../README.md#9-agents-and-mcp) goes into this in detail.
+With the first one, the model tries variants, or gives up. With the second one, it corrects its call in the next step. The text of your error message is part of the prompt here. The same is true of the descriptions of fields, because they're passed to the model as a description of the tool. [Designing good tools](../../09_agents_and_mcp/topic_01_agent_foundations/03_tools_design.md) goes into this in detail.
 
 And people like it too.
 

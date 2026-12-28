@@ -1,0 +1,44 @@
+# Agents and MCP
+
+**Subject 9 of 17** · [All subjects](../README.md)
+
+Easier to build safely once quality can be measured.
+
+## Topics
+
+| Topic | Sub-topics | Exercises |
+|---|---|---|
+| [1. Agent foundations](#topic-1-agent-foundations) | 1 to 4 | [5 exercises](topic_01_agent_foundations/exercises/tasks.md) |
+| [2. LangGraph and several agents](#topic-2-langgraph-and-several-agents) | 5 to 7 | [5 exercises](topic_02_langgraph_and_multi_agent/exercises/tasks.md) |
+| [3. MCP and production](#topic-3-mcp-and-production) | 8 to 10 | [5 exercises](topic_03_mcp_and_production/exercises/tasks.md) |
+
+## Topic 1: Agent foundations
+
+| Sub-topic | What's inside |
+|---|---|
+| [1. Agents and workflows](topic_01_agent_foundations/01_what_agents_are.md) | The agent loop, workflow patterns, when an agent is the wrong choice |
+| [2. An agent without a framework](topic_01_agent_foundations/02_agent_from_scratch.md) | The loop in Python, step limits, errors, a trace |
+| [3. Designing good tools](topic_01_agent_foundations/03_tools_design.md) | Names, descriptions, results, errors, least privilege |
+| [4. Memory and planning](topic_01_agent_foundations/04_memory_and_planning.md) | Short-term and long-term memory, notes, plans, summarising |
+
+**Exercises:** [tasks for Agent foundations](topic_01_agent_foundations/exercises/tasks.md)
+
+## Topic 2: LangGraph and several agents
+
+| Sub-topic | What's inside |
+|---|---|
+| [5. LangGraph basics](topic_02_langgraph_and_multi_agent/05_langgraph_basics.md) | State, nodes, edges, conditions, checkpoints |
+| [6. Human approval and guardrails](topic_02_langgraph_and_multi_agent/06_human_in_the_loop.md) | Interrupts, approval for risky actions, checks before and after |
+| [7. Several agents](topic_02_langgraph_and_multi_agent/07_multi_agent.md) | Orchestrator and workers, handoffs, A2A, when one agent is enough |
+
+**Exercises:** [tasks for LangGraph and several agents](topic_02_langgraph_and_multi_agent/exercises/tasks.md)
+
+## Topic 3: MCP and production
+
+| Sub-topic | What's inside |
+|---|---|
+| [8. Model Context Protocol](topic_03_mcp_and_production/08_mcp.md) | Server, client, tools, resources, prompts, building a server in Python |
+| [9. MCP servers with login and safety](topic_03_mcp_and_production/09_mcp_security.md) | Transports, authorisation, untrusted servers, tool poisoning |
+| [10. Agents in production](topic_03_mcp_and_production/10_agents_in_production.md) | Long runs, state, limits, audit log, cost, a checklist |
+
+**Exercises:** [tasks for MCP and production](topic_03_mcp_and_production/exercises/tasks.md)

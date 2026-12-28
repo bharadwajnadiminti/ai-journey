@@ -113,7 +113,7 @@ assistant | assistant message 5
 
 What belongs in such a summary? Not a nice text, but what's needed to continue: the goal, decisions, facts such as numbers and names, what's been tried, and what's open. Write this into the prompt for summarising. "Summarise the conversation" gives you a retelling in which exactly the order number is missing.
 
-**d) Look it up when needed.** Store the history in the database, and search in it when something from earlier is asked for. This is the way for conversations over weeks ([Memory and planning](../../README.md#9-agents-and-mcp)).
+**d) Look it up when needed.** Store the history in the database, and search in it when something from earlier is asked for. This is the way for conversations over weeks ([Memory and planning](../../09_agents_and_mcp/topic_01_agent_foundations/04_memory_and_planning.md)).
 
 Some providers offer the summarising as a function of their API (**compaction**). It's convenient, but you have less influence on what's kept.
 
@@ -182,7 +182,7 @@ An agent calls tools, and every result ends up in the history. After 30 steps, t
 - **Drop old results.** What was read 20 steps ago is replaced by "[result removed, can be fetched again]".
 - **Write notes.** The agent keeps a file with its goal, plan and findings. This survives every shortening.
 - **References instead of contents.** `report_17.csv (12,000 rows)` in the context, and the content only when it's needed. This is called **just in time**.
-- **Helpers with their own window.** A subordinate agent reads 40 files and returns half a page ([Several agents](../../README.md#9-agents-and-mcp)).
+- **Helpers with their own window.** A subordinate agent reads 40 files and returns half a page ([Several agents](../../09_agents_and_mcp/topic_02_langgraph_and_multi_agent/07_multi_agent.md)).
 
 ```python
 def drop_old_results(messages: list[dict], keep_last: int = 3) -> list[dict]:

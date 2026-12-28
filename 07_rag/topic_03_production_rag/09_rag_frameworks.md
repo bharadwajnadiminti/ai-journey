@@ -141,7 +141,7 @@ ToolMessage | [1] Interns: Interns get 12 days of paid leave per year.
 AIMessage | Interns get 12 days [1].
 ```
 
-With a real model, you write `create_agent("anthropic:claude-opus-5-6", tools=[...])`. The loop behind it is the one you know from [Tool calling](../../06_llm_engineering/topic_02_prompts_and_context/07_tool_calling.md). LangChain builds it on LangGraph ([LangGraph basics](../../README.md#9-agents-and-mcp)).
+With a real model, you write `create_agent("anthropic:claude-opus-5-6", tools=[...])`. The loop behind it is the one you know from [Tool calling](../../06_llm_engineering/topic_02_prompts_and_context/07_tool_calling.md). LangChain builds it on LangGraph ([LangGraph basics](../../09_agents_and_mcp/topic_02_langgraph_and_multi_agent/05_langgraph_basics.md)).
 
 | | Fixed sequence | Agent |
 |---|---|---|

@@ -89,7 +89,7 @@ print(get_leave_balance(17), count_workdays("2026-05-04", "2026-05-15"))
 # {'employee_id': 17, 'days_left': 12} {'workdays': 10}
 ```
 
-The description is a prompt. It should contain **what** the tool does, **when** to use it, what it **doesn't** do, and the format of the values. Most wrong calls come from a description that's too short. More about this in [Designing good tools](../../README.md#9-agents-and-mcp).
+The description is a prompt. It should contain **what** the tool does, **when** to use it, what it **doesn't** do, and the format of the values. Most wrong calls come from a description that's too short. More about this in [Designing good tools](../../09_agents_and_mcp/topic_01_agent_foundations/03_tools_design.md).
 
 ## 3. The loop
 
@@ -226,7 +226,7 @@ print(tools_for(user_id=17)["get_my_leave_balance"]())      # {'employee_id': 17
 
 **Check the arguments like the input of a stranger.** The model could have been influenced by a text that it's read ([Prompt injection and AI risks](../../README.md#10-authentication-authorisation-and-ai-security)).
 
-**Confirmation by a person** before something that can't be taken back: sending, deleting, paying. The code has to enforce this, not the prompt ([Human approval and guardrails](../../README.md#9-agents-and-mcp)).
+**Confirmation by a person** before something that can't be taken back: sending, deleting, paying. The code has to enforce this, not the prompt ([Human approval and guardrails](../../09_agents_and_mcp/topic_02_langgraph_and_multi_agent/06_human_in_the_loop.md)).
 
 **Idempotent.** If the call is repeated after a timeout, no second email may go out.
 

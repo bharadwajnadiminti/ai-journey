@@ -236,7 +236,7 @@ Numbers show **that** something is wrong. For the reason, you have to read the c
 
 | Pattern | Usual cause |
 |---|---|
-| Calls the wrong tool | Two descriptions sound alike ([Designing good tools](../../README.md#9-agents-and-mcp)) |
+| Calls the wrong tool | Two descriptions sound alike ([Designing good tools](../../09_agents_and_mcp/topic_01_agent_foundations/03_tools_design.md)) |
 | Invents an ID | It's missing in the context, and there's no tool to look it up |
 | Repeats the same call | The error message doesn't say what's wrong |
 | Stops too early | "Done" isn't defined |
