@@ -13,7 +13,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | # | Subject | Why it comes here | Sub-topics |
 |---|---|---|---|
 | 1 | [Python basics](01_python_basics/README.md) | Every later subject is written in Python, so this comes first | 19 |
-| 2 | [Git and the command line](#2-git-and-the-command-line) | Used every day from here on, for every exercise and project | 8, being written |
+| 2 | [Git and the command line](02_git_and_command_line/README.md) | Used every day from here on, for every exercise and project | 8 |
 | 3 | [Professional Python](03_professional_python/README.md) | Turns scripts into software that others can use and trust | 18 |
 | 4 | [SQL and databases](#4-sql-and-databases) | Builds on experience with SQL and adds what applications need | 9, being written |
 | 5 | [APIs with FastAPI](#5-apis-with-fastapi) | The way an AI feature reaches a website, an app or another team | 11, being written |
@@ -103,20 +103,23 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: Command line and Git basics**
 
-- 1. Command line basics
-- 2. Git basics
-- 3. Undoing changes safely
+- [1. Command line basics](02_git_and_command_line/topic_01_command_line_and_git_basics/01_command_line_basics.md)
+- [2. Git basics](02_git_and_command_line/topic_01_command_line_and_git_basics/02_git_basics.md)
+- [3. Undoing changes safely](02_git_and_command_line/topic_01_command_line_and_git_basics/03_undoing_changes.md)
+- [Exercises](02_git_and_command_line/topic_01_command_line_and_git_basics/exercises/tasks.md)
 
 **Topic 2: Branches and GitHub**
 
-- 4. Branches and merging
-- 5. Remotes and pull requests
-- 6. Merge conflicts and rebase
+- [4. Branches and merging](02_git_and_command_line/topic_02_branches_and_github/04_branches_and_merging.md)
+- [5. Remotes and pull requests](02_git_and_command_line/topic_02_branches_and_github/05_remotes_and_pull_requests.md)
+- [6. Merge conflicts and rebase](02_git_and_command_line/topic_02_branches_and_github/06_conflicts_and_rebase.md)
+- [Exercises](02_git_and_command_line/topic_02_branches_and_github/exercises/tasks.md)
 
 **Topic 3: Working like a team**
 
-- 7. Good commits and code review
-- 8. Working with coding agents
+- [7. Good commits and code review](02_git_and_command_line/topic_03_working_like_a_team/07_commits_and_code_review.md)
+- [8. Working with coding agents](02_git_and_command_line/topic_03_working_like_a_team/08_coding_agents.md)
+- [Exercises](02_git_and_command_line/topic_03_working_like_a_team/exercises/tasks.md)
 
 </details>
 

@@ -2,7 +2,7 @@
 
 **[Topic 1: Advanced Python](../README.md#topic-1-advanced-python)** · **Sub-topic 1 of 18** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
 
-**Previous:** [Working with coding agents (Git and the command line)](../../README.md#2-git-and-the-command-line) · **Next:** [2: Decorators](02_decorators.md)
+**Previous:** [Working with coding agents (Git and the command line)](../../02_git_and_command_line/topic_03_working_like_a_team/08_coding_agents.md) · **Next:** [2: Decorators](02_decorators.md)
 
 ---
 
@@ -576,4 +576,4 @@ Instead of printing, you'd send each batch to the embedding API here. In a real 
 
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Advanced Python.
 
-**Previous:** [Working with coding agents (Git and the command line)](../../README.md#2-git-and-the-command-line) · **Next:** [2: Decorators](02_decorators.md)
+**Previous:** [Working with coding agents (Git and the command line)](../../02_git_and_command_line/topic_03_working_like_a_team/08_coding_agents.md) · **Next:** [2: Decorators](02_decorators.md)
