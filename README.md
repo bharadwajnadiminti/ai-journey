@@ -27,7 +27,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 13 | [Machine learning and deep learning](13_ml_and_deep_learning/README.md) | Explains what happens inside the models, needed for fine-tuning | 11 |
 | 14 | [Fine-tuning and LLMOps](14_fine_tuning_and_llmops/README.md) | Builds directly on transformers and evals | 7 |
 | 15 | [System design](15_system_design/README.md) | Combines everything into complete systems | 11 |
-| 16 | [Interview preparation](#16-interview-preparation) | Final revision with everything in place | 5, being written |
+| 16 | [Interview preparation](16_interview_preparation/README.md) | Final revision with everything in place | 5 |
 
 [Data structures and algorithms](#17-data-structures-and-algorithms) (16 sub-topics, being written) run alongside from the end of subject 1, one pattern at a time, because they need regular practice more than a fixed place.
 
@@ -566,11 +566,12 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: Preparing for interviews**
 
-- 1. How AI Engineer interviews work
-- 2. Question bank: LLMs, RAG, agents and evals
-- 3. Question bank: backend, data and cloud
-- 4. Talking about projects and behaviour
-- 5. Product thinking for AI Engineers
+- [1. How AI Engineer interviews work](16_interview_preparation/topic_01_interview_topics/01_ai_engineer_interviews.md)
+- [2. Question bank: LLMs, RAG, agents and evals](16_interview_preparation/topic_01_interview_topics/02_ai_question_bank.md)
+- [3. Question bank: backend, data and cloud](16_interview_preparation/topic_01_interview_topics/03_backend_question_bank.md)
+- [4. Talking about projects and behaviour](16_interview_preparation/topic_01_interview_topics/04_project_and_behavioural.md)
+- [5. Product thinking for AI Engineers](16_interview_preparation/topic_01_interview_topics/05_product_thinking.md)
+- [Exercises](16_interview_preparation/topic_01_interview_topics/exercises/tasks.md)
 
 </details>
 

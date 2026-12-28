@@ -2,7 +2,7 @@
 
 **[Topic 2: AI system design](../README.md#topic-2-ai-system-design)** · **Sub-topic 11 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
 
-**Previous:** [10: Design: an LLM inference platform](10_design_llm_inference.md) · **Next:** [How AI Engineer interviews work (Interview preparation)](../../README.md#16-interview-preparation)
+**Previous:** [10: Design: an LLM inference platform](10_design_llm_inference.md) · **Next:** [How AI Engineer interviews work (Interview preparation)](../../16_interview_preparation/topic_01_interview_topics/01_ai_engineer_interviews.md)
 
 ---
 
@@ -313,4 +313,4 @@ The first evaluation of usage surprises everyone: the smallest customer costs 21
 
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of AI system design.
 
-**Previous:** [10: Design: an LLM inference platform](10_design_llm_inference.md) · **Next:** [How AI Engineer interviews work (Interview preparation)](../../README.md#16-interview-preparation)
+**Previous:** [10: Design: an LLM inference platform](10_design_llm_inference.md) · **Next:** [How AI Engineer interviews work (Interview preparation)](../../16_interview_preparation/topic_01_interview_topics/01_ai_engineer_interviews.md)
