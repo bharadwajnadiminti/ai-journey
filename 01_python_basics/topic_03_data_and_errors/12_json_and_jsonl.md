@@ -77,6 +77,16 @@ import json
 
 Memory trick: the **s** stands for **string**.
 
+```mermaid
+flowchart LR
+    P["Python object<br/>dict, list"] -->|"dumps"| S["text (string)<br/>for an API"]
+    S -->|"loads"| P
+    P -->|"dump"| F["file"]
+    F -->|"load"| P
+```
+
+The **s** at the end stands for **string**. Without it, you're working with a file.
+
 ## 4. Strings: dumps and loads
 
 ```python
@@ -181,6 +191,16 @@ with open("eval.jsonl", encoding="utf-8") as f:
     loaded = [json.loads(line) for line in f if line.strip()]
 
 print(loaded[1]["expected"])   # 4
+```
+
+```text
+data.json                         data.jsonl
+[                                 {"q": "leave?", "ok": true}     <- one line, one record
+  {"q": "leave?", "ok": true},    {"q": "salary?", "ok": false}
+  {"q": "salary?", "ok": false}   {"q": "wifi?", "ok": true}      <- just add a line at the end
+]
+the whole file is one object      each line can be read by itself
+one mistake, and all is lost      one bad line, the others still work
 ```
 
 ## 8. What JSON can't store

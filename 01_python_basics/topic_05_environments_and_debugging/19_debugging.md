@@ -168,6 +168,17 @@ With normal code, there's an error message. With a RAG application, there's ofte
 
 The third point is skipped most often. Print the exact text that's sent to the model. In surprisingly many cases, you'll see the problem straight away: an empty context, a placeholder that wasn't replaced, or half a document missing.
 
+```mermaid
+flowchart LR
+    A{"in the<br/>documents?"} -->|"yes"| B{"found by<br/>the search?"} -->|"yes"| C{"in the finished<br/>prompt?"} -->|"yes"| D{"used by<br/>the model?"}
+    A -->|"no"| A1["add the document"]
+    B -->|"no"| B1["chunks, embeddings,<br/>filter"]
+    C -->|"no"| C1["how the prompt<br/>is assembled"]
+    D -->|"no"| D1["instructions<br/>or model"]
+```
+
+The first "no" from the left is where you repair. Everything to the right of it is only a consequence.
+
 ## How an AI Engineer uses this
 
 For AI applications, it's worth building in the possibility to look inside from the start. This small function returns not only the answer but everything that led to it:

@@ -67,6 +67,15 @@ f.close()          # easy to forget, and skipped entirely if an error happens be
 
 `"w"` deletes what was there. Use `"a"` when you want to add to an existing file (like a log).
 
+```mermaid
+flowchart TB
+    A{"What do you want to do?"} -->|"read"| R["'r'<br/>error if the file is missing"]
+    A -->|"write"| W{"What if there's<br/>already something in it?"}
+    W -->|"replace everything"| WW["'w'<br/>empties the file immediately"]
+    W -->|"add at the end"| AA["'a'"]
+    W -->|"never overwrite"| X["'x'<br/>error if it exists"]
+```
+
 ## 4. Writing
 
 ```python
@@ -140,6 +149,16 @@ HERE = Path(__file__).parent
 data_file = HERE / "data.txt"
 ```
 
+```text
+path = Path("data/reports/leave_2026.pdf")
+
+data/reports/leave_2026.pdf
+|----------| |--------||--|
+ .parent       .stem   .suffix
+             |------------|
+                 .name
+```
+
 ## 7. Files + exceptions together
 
 ```python
@@ -177,6 +196,13 @@ print(Path("report.txt.tmp").exists())                 # False
 ```
 
 `replace` swaps the file in a single step. So at any moment, there's either the complete old version or the complete new one, and never half of it.
+
+```mermaid
+flowchart LR
+    A["write everything into<br/>report.txt.tmp"] --> B{"finished without<br/>an error?"}
+    B -->|"yes"| C["rename to report.txt<br/>in one step"]
+    B -->|"no, crashed"| D["the old report.txt<br/>is still complete"]
+```
 
 ## 9. Walking through a folder
 

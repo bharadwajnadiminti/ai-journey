@@ -61,6 +61,12 @@ print(text_tools.MAX_LENGTH)                                     # 100
 
 `import text_tools` fetches the whole module, and you write its name in front. `from text_tools import shorten` fetches only one function. Avoid `from text_tools import *`, because then nobody can see where a name comes from.
 
+```mermaid
+flowchart LR
+    T["text_tools.py<br/>shorten(), MAX_LENGTH"] -->|"import text_tools"| A["you write<br/>text_tools.shorten(...)"]
+    T -->|"from text_tools import shorten"| B["you write<br/>shorten(...)"]
+```
+
 ## 2. What does `if __name__ == "__main__"` mean?
 
 When you import a file, Python runs it **once from top to bottom**. If there were a loose `print` or even an API call in it, that would happen with every import.
@@ -126,6 +132,19 @@ python -m my_app.main
 ```
 
 `-m` means "run this module". Python then takes the current folder as the starting point, and `from my_app.prompts import build_prompt` works.
+
+```mermaid
+flowchart LR
+    I["import text_tools"] --> A{"already<br/>imported?"}
+    A -->|"yes"| OK["use it"]
+    A -->|"no"| B{"in the folder of the<br/>file you started?"}
+    B -->|"yes"| OK
+    B -->|"no"| C{"in the standard library?<br/>(json, math)"}
+    C -->|"yes"| OK
+    C -->|"no"| D{"installed<br/>in the .venv?"}
+    D -->|"yes"| OK
+    D -->|"no"| E["ModuleNotFoundError"]
+```
 
 ## 6. What belongs in which file?
 

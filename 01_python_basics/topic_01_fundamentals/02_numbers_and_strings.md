@@ -31,6 +31,14 @@ print(1_000_000)   # 1000000   underscores only help you read it
 
 `//` and `%` look unusual, but you'll need them. Suppose you have 23 documents and may send 10 at a time. `23 // 10` gives 2 full groups, and `23 % 10` tells you that 3 are left over.
 
+**`//` and `%` in a picture**, with 23 documents in groups of 10:
+
+```text
+23 documents:  [ 10 documents ] [ 10 documents ] [ 3 left over ]
+                      1                2
+               23 // 10 = 2 full groups          23 % 10 = 3
+```
+
 ## 2. Why 0.1 + 0.2 isn't exactly 0.3
 
 ```python
@@ -134,6 +142,17 @@ No string method changes the original. It gives you a **new** string, and you ha
 
 `repr()` shows the text with its quotes. That way, you can see spaces at the ends that would otherwise be invisible.
 
+```text
+question.strip()                 the result is new, and nobody keeps it
+    question ---> "  What is RAG?  "
+                  "What is RAG?"        <- gone again
+
+question = question.strip()      the name moves to the new text
+    question -+   "  What is RAG?  "
+              |
+              +-> "What is RAG?"
+```
+
 ## 7. The methods you'll use all the time
 
 ```python
@@ -163,6 +182,14 @@ print("draft.pdf".strip(".pdf"))     # raft         the d is gone too
 ```
 
 It removes every `.`, `p`, `d` and `f` from both ends. What you want here is `removesuffix`.
+
+**`split` and `join` are opposites:**
+
+```mermaid
+flowchart LR
+    A["one text<br/>'RAG, Agents, Evals'"] -->|"text.split(', ')"| B["a list<br/>['RAG', 'Agents', 'Evals']"]
+    B -->|"', '.join(items)"| A
+```
 
 ## 8. f-strings: putting values into text
 

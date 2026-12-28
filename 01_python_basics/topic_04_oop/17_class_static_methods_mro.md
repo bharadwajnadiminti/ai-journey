@@ -105,6 +105,13 @@ print(SpecialConfig.for_testing())     # SpecialConfig('fake-model', 0.0)
 
 `cls` is the class on which the method was called. With a fixed `ModelConfig(...)`, you'd have got an object of the wrong class.
 
+```text
+                        who is passed in first?      can it create an object of the right class?
+obj.method()            self = the object            it already has one
+Class.from_file(...)    cls = the class              yes, with cls(...)
+Class.is_valid(...)     nobody                       no, it's only a helper
+```
+
 ## 3. `@staticmethod`: just a function that lives here
 
 ```python

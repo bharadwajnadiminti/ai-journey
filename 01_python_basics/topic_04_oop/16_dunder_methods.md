@@ -218,6 +218,17 @@ And the fields that go into the hash shouldn't change afterwards. Otherwise, the
 
 You don't have to write all of this by hand. `@dataclass(frozen=True)` creates both methods and makes the object unchangeable at the same time. In interviews, though, you'll be asked how it works.
 
+**How a set or dict finds an object:**
+
+```mermaid
+flowchart LR
+    A["x in my_set"] --> B["__hash__<br/>which drawer?"] --> C{"is something<br/>in that drawer?"}
+    C -->|"no"| N["not in it"]
+    C -->|"yes"| D["__eq__<br/>really the same?"] --> E["yes or no"]
+```
+
+So objects that are equal must have the same hash. Otherwise Python looks in the wrong drawer.
+
 ## 5. Comparing and sorting: `__lt__`
 
 `sorted` needs to know which of two objects is smaller. For this, it asks `__lt__` ("less than", so `<`):
@@ -327,6 +338,16 @@ print(timer.seconds > 0)       # True
 ```
 
 `__enter__` runs at the start of the block. `__exit__` runs at the end, **even if there was an error**. Files, database connections and HTTP clients work this way. If `__exit__` returns `True`, the error is swallowed. You almost never want that. [Context managers](../../03_professional_python/topic_01_advanced_python/03_context_managers.md) has more about it, and a shorter way to write it.
+
+```mermaid
+flowchart LR
+    A["with Timer() as t:"] --> B["__enter__<br/>prepare, returns t"] --> C["your indented block"]
+    C -->|"normal end"| D["__exit__<br/>tidy up"]
+    C -->|"an error"| D
+    D --> E["continue below,<br/>or the error travels up"]
+```
+
+Both ways lead through `__exit__`. That's the whole point of `with`.
 
 ## 8. Access to attributes: `__getattr__`
 

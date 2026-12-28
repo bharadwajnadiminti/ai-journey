@@ -117,6 +117,18 @@ messages.append({"role": "assistant", "content": "It looks things up first."})
 print(len(messages), messages[-1]["role"])     # 3 assistant
 ```
 
+**Every pair of brackets goes one level deeper:**
+
+```text
+response["choices"][0]["message"]["content"]
+
+response            a dict
+  "choices"         a list
+    [0]             its first element, a dict
+      "message"     a dict
+        "content"   the text of the answer
+```
+
 ## 4. Counting and grouping
 
 Two patterns that appear in nearly every coding interview. **Counting:**
@@ -146,6 +158,15 @@ print(by_source)
 ```
 
 `setdefault(key, [])` means: "Give me the list for this key. If there isn't one yet, create an empty one first." This way, a RAG system collects all the text passages that come from the same file.
+
+```text
+Counting:                               Grouping:
+"rag"   ->  {"rag": 1}                  ("hr", doc1)  ->  {"hr": [doc1]}
+"evals" ->  {"rag": 1, "evals": 1}      ("it", doc2)  ->  {"hr": [doc1], "it": [doc2]}
+"rag"   ->  {"rag": 2, "evals": 1}      ("hr", doc3)  ->  {"hr": [doc1, doc3], "it": [doc2]}
+
+the value is a number that grows        the value is a list that grows
+```
 
 ## 5. Merging
 
@@ -207,6 +228,20 @@ To remove duplicates from a list **without losing the order**, use a dict:
 
 ```python
 print(list(dict.fromkeys(["b", "a", "b", "c"])))    # ['b', 'a', 'c']
+```
+
+```text
+a = {1, 2, 3}     b = {3, 4}
+
+          a              b
+      +--------+-----+-------+
+      |  1  2  |  3  |   4   |
+      +--------+-----+-------+
+
+a & b  =  {3}             in both
+a | b  =  {1, 2, 3, 4}    in at least one
+a - b  =  {1, 2}          only in a
+a ^ b  =  {1, 2, 4}       in exactly one
 ```
 
 ## 8. Which one do I use?

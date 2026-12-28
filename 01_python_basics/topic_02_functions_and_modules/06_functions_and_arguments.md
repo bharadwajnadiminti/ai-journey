@@ -94,6 +94,12 @@ print(b + 1)           # 11
 
 The rule: functions calculate and return. Only the outermost part of the program prints. Such a function can be used in a script, on a website, and in a test.
 
+```mermaid
+flowchart LR
+    F["function calculates 42"] -->|"print(42)"| S["screen<br/>a person can read it,<br/>the program can't use it"]
+    F -->|"return 42"| V["back to the caller<br/>result = f() holds 42<br/>and can be used further"]
+```
+
 ## 4. return ends the function immediately
 
 ```python
@@ -184,6 +190,16 @@ The dict is unpacked, and each key becomes a named argument. This happens all th
 
 It's also exactly how an **agent** calls a tool. The model answers with a name and a dict of arguments, and your code writes `tool(**arguments)`.
 
+```text
+show( 1, 2,          model="small", stream=True )
+      |  |                 |            |
+      +--+                 +-----+------+
+        |                        |
+        v                        v
+args = (1, 2)            kwargs = {"model": "small", "stream": True}
+without a name: tuple    with a name: dict
+```
+
 ## 8. The trap with lists as a default value
 
 A favourite question in interviews:
@@ -241,6 +257,19 @@ def with_system_message(messages):
 chat = [{"role": "user", "content": "Hi"}]
 longer = with_system_message(chat)
 print(len(chat), len(longer))     # 1 2
+```
+
+```text
+messages.insert(0, ...)       changes the one list that both names point to
+
+    chat     ---+
+                +--->  [system, "Hi"]
+    messages ---+
+
+return [system] + messages    builds a second list, the first one stays as it was
+
+    chat     ------->  ["Hi"]
+    longer   ------->  [system, "Hi"]
 ```
 
 ## 10. A first look at type hints

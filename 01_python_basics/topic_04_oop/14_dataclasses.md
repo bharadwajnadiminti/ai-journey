@@ -69,6 +69,14 @@ From those three lines with type hints, `@dataclass` generates `__init__`, `__re
 - The type hints (`: str`) are **required** here: they're how dataclass knows which attributes you want. (Python still doesn't enforce the types at runtime.)
 - You can still add your own methods, exactly like a normal class.
 
+```mermaid
+flowchart LR
+    Y["You write<br/>names and types<br/>title: str<br/>pages: int"] --> D["@dataclass"]
+    D --> A["__init__<br/>stores the values"]
+    D --> B["__repr__<br/>readable when printed"]
+    D --> C["__eq__<br/>compares the contents"]
+```
+
 ## 3. Default values
 
 ```python
@@ -130,6 +138,13 @@ d = Document("d1", "   Notice period is 60 days.  ")
 print(repr(d.text))      # 'Notice period is 60 days.'
 print(d.word_count())    # 5
 Document("d2", "   ")    # ValueError: document d2 has no text
+```
+
+```mermaid
+flowchart LR
+    A["Document('', 5)"] --> B["generated __init__<br/>stores the values"] --> C{"your __post_init__<br/>are they valid?"}
+    C -->|"yes"| D["finished object"]
+    C -->|"no"| E["ValueError<br/>no broken object gets out"]
 ```
 
 ## 6. Frozen (read-only) dataclasses

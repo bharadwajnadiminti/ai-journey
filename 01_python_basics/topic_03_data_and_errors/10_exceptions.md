@@ -51,6 +51,16 @@ ZeroDivisionError: division by zero
 
 Think of it like a fire alarm. Something went wrong, the alarm goes off, and everything stops, unless someone has a plan for that exact situation. `try/except` is that plan.
 
+**An error travels up** through the functions, until one of them handles it. If nobody does, the program stops.
+
+```mermaid
+flowchart BT
+    C["read_file()<br/>the error starts here"] -->|"no try: pass it on"| B["ask_model()"]
+    B -->|"no try: pass it on"| A{"main()<br/>try / except?"}
+    A -->|"yes, it fits"| OK["error is handled,<br/>the program continues"]
+    A -->|"no"| X["traceback,<br/>the program stops"]
+```
+
 ## 2. How to read a traceback (very important skill)
 
 Read a traceback **from the bottom up**:
@@ -129,6 +139,20 @@ except ValueError:
     value = 0
 ```
 If you catch everything, a typo like `NameError` gets silently swallowed and you'll spend hours wondering why the program "does nothing". Only catch errors you have a real plan for.
+
+```mermaid
+flowchart TB
+    E["Exception<br/>catches everything below"] --> V["ValueError"]
+    E --> T["TypeError"]
+    E --> L["LookupError"]
+    E --> O["OSError"]
+    L --> K["KeyError"]
+    L --> I["IndexError"]
+    O --> F["FileNotFoundError"]
+    V --> J["json.JSONDecodeError"]
+```
+
+Errors form a family. `except` catches the class you name **and all of its children**. The lower you go in the tree, the more precisely you say what you're expecting.
 
 ## 6. Getting the error message: `as`
 
@@ -447,6 +471,13 @@ Look at how small the `try` block is: one line. And only `ValueError` is caught.
 | `raise` alone | Pass on the error that you've just caught |
 | `raise X from e` | A new error that keeps the cause |
 | `assert` | For your own assumptions and tests, never for input |
+
+```mermaid
+flowchart TB
+    A{"Can I do something useful<br/>about the error here?"} -->|"yes"| B["catch the specific error:<br/>repeat, default value, message"]
+    A -->|"no, but I know more about it"| C["log it, or raise your own error<br/>with 'from' the original one"]
+    A -->|"no"| D["don't catch it,<br/>let it travel up"]
+```
 
 ## Quick self-check
 

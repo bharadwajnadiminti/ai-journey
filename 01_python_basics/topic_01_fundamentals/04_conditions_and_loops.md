@@ -61,6 +61,15 @@ The lines that belong to a condition are indented by 4 spaces. This isn't decora
 
 **The order is important.** If you checked `tokens > 2000` first, then 9500 would already match there, and the program would pick "standard". The branch for 8000 could never be reached. So the strictest condition comes first.
 
+```mermaid
+flowchart LR
+    S["tokens = 9500"] --> A{"more than 8000?"}
+    A -->|"yes"| A1["large-context"] --> E["continue below"]
+    A -->|"no"| B{"more than 2000?"}
+    B -->|"yes"| B1["standard"] --> E
+    B -->|"no"| C1["cheap"] --> E
+```
+
 ## 2. Comparing and combining
 
 | Sign | Meaning |
@@ -312,6 +321,18 @@ else:
     print("nothing about refunds")     # nothing about refunds
 ```
 
+```mermaid
+flowchart TB
+    A{"Is there a next element?"} -->|"yes"| B["run the loop body"]
+    B -->|"reached the end"| A
+    B -->|"continue: skip the rest,<br/>next element please"| A
+    B -->|"break: stop completely"| D["code after the loop"]
+    A -->|"no, all done"| C["else block, if there is one"]
+    C --> D
+```
+
+Follow the `break` arrow: it goes past the `else` block. So `else` only runs if nobody called `break`.
+
 ## 12. Don't change a list while you're looping over it
 
 ```python
@@ -331,6 +352,18 @@ for n in numbers:
     if n != 2:
         kept.append(n)
 print(kept)         # [1, 3]
+```
+
+```text
+numbers = [1, 2, 2, 3], remove every 2 while looping
+
+position 0     [1, 2, 2, 3]      1 stays
+                ^
+position 1     [1, 2, 2, 3]      2 is removed, everything behind it moves to the left
+                   ^
+               [1, 2, 3]
+position 2     [1, 2, 3]         the second 2 is now at position 1 and was never looked at
+                      ^
 ```
 
 ## 13. Loops inside loops

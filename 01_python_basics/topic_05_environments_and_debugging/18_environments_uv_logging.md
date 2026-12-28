@@ -153,6 +153,16 @@ And they have exactly the same environment as you. The same command runs in your
 
 To move an existing project over: `uv init` in the folder, then `uv add -r requirements.txt`.
 
+```mermaid
+flowchart LR
+    A["pyproject.toml<br/>what you want<br/>httpx, at least 0.29"] -->|"uv lock"| B["uv.lock<br/>what you got<br/>exact versions of everything"]
+    B -->|"uv sync"| C[".venv on your computer"]
+    B -->|"uv sync"| D[".venv of a colleague"]
+    B -->|"uv sync"| E[".venv on the server"]
+```
+
+Both files go into Git, `.venv` never does.
+
 ## 5. Secrets don't belong in the code
 
 An API key in the code ends up on GitHub sooner or later. Bots search there for keys around the clock. So the key goes into an **environment variable**, and the code reads it from there:
@@ -220,6 +230,15 @@ There are five levels, from unimportant to important:
 | `CRITICAL` | The whole program can't go on | "Database not reachable" |
 
 `level=logging.INFO` means: show everything from `INFO` upwards. When you're looking for a bug, switch to `DEBUG`, and all the details appear. You don't change a single line in the rest of the code.
+
+**The level is a filter.** Everything below it is dropped:
+
+```text
+DEBUG  <  INFO  <  WARNING  <  ERROR  <  CRITICAL
+
+level=INFO         DEBUG is dropped     | INFO, WARNING, ERROR, CRITICAL appear
+level=WARNING      DEBUG, INFO dropped  | WARNING, ERROR, CRITICAL appear
+```
 
 ## 8. The right way in a real project
 
