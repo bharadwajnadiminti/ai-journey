@@ -196,7 +196,7 @@ print(run_query("DROP TABLE contracts"))
 # {'error': 'only a single SELECT is allowed'}
 ```
 
-The check in the code is only the second line of defence. The first is the **database user**: it may only read, only certain views, with a time limit and with row-level security for the customer ([Separating customers](../../README.md#10-authentication-authorisation-and-ai-security)). No text check finds everything.
+The check in the code is only the second line of defence. The first is the **database user**: it may only read, only certain views, with a time limit and with row-level security for the customer ([Separating customers](../../10_auth_and_ai_security/topic_02_authorization/07_multi_tenant_isolation.md)). No text check finds everything.
 
 What decides the quality: not the model, but the description. What does the column `st_cd` mean? When does a contract count as active? Is the value per month or per year? Give clear names in views, examples of questions with the right query, and definitions of the terms. And always show the user how the number came about: "2 contracts with an end date in June 2026".
 

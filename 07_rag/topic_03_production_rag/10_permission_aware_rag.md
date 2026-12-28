@@ -32,7 +32,7 @@ flowchart LR
     X["Wrong: search everything,<br/>then ask the model<br/>to keep quiet"]
 ```
 
-The groups come from the login, on the server. Never from the question, from a field in the request or from the model ([Roles, attributes and scopes](../../README.md#10-authentication-authorisation-and-ai-security)).
+The groups come from the login, on the server. Never from the question, from a field in the request or from the model ([Roles, attributes and scopes](../../10_auth_and_ai_security/topic_02_authorization/06_rbac_abac_scopes.md)).
 
 ## 2. Rights as metadata
 
@@ -74,7 +74,7 @@ print([c.document for c in search(asha)], [c.document for c in search(meera)])
 # ['leave'] ['salaries', 'leave']
 ```
 
-Two filters do two different jobs: `tenant` separates customers from each other, and `groups` separates departments within one. The first must never be forgotten ([Separating customers](../../README.md#10-authentication-authorisation-and-ai-security)).
+Two filters do two different jobs: `tenant` separates customers from each other, and `groups` separates departments within one. The first must never be forgotten ([Separating customers](../../10_auth_and_ai_security/topic_02_authorization/07_multi_tenant_isolation.md)).
 
 In PostgreSQL:
 
@@ -230,7 +230,7 @@ A company introduces an assistant for 4,000 employees, with documents from Share
 3. **Rights** from SharePoint are transferred every 15 minutes. For the areas personnel and management, there's an additional live check.
 4. **Canaries** in each protected area, with an hourly check and an alarm.
 5. **A test with real accounts:** ten people from different departments try for an hour to get at something they shouldn't see.
-6. **An audit log:** who asked what, and which documents were used ([Personal data, budgets and audit logs](../../README.md#10-authentication-authorisation-and-ai-security)).
+6. **An audit log:** who asked what, and which documents were used ([Personal data, budgets and audit logs](../../10_auth_and_ai_security/topic_03_api_and_ai_security/12_privacy_and_audit.md)).
 
 The assistant goes live four weeks later than hoped. It's still running a year later.
 

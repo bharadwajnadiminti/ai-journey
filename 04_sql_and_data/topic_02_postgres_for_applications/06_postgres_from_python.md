@@ -247,7 +247,7 @@ ALTER ROLE assistant SET default_transaction_read_only = on;
 
 - A time limit, as in the fourth line, because a model can also write a query that joins everything with everything.
 - A `LIMIT` that your program adds.
-- Row-level security if every user may only see their own rows ([Separating customers](../../README.md#10-authentication-authorisation-and-ai-security)).
+- Row-level security if every user may only see their own rows ([Separating customers](../../10_auth_and_ai_security/topic_02_authorization/07_multi_tenant_isolation.md)).
 
 "The prompt says that it should only write SELECT" isn't a protection. It's a wish. The rights in the database are the protection.
 

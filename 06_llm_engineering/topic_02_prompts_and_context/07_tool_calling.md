@@ -224,7 +224,7 @@ def tools_for(user_id: int) -> dict:
 print(tools_for(user_id=17)["get_my_leave_balance"]())      # {'employee_id': 17, 'days_left': 12}
 ```
 
-**Check the arguments like the input of a stranger.** The model could have been influenced by a text that it's read ([Prompt injection and AI risks](../../README.md#10-authentication-authorisation-and-ai-security)).
+**Check the arguments like the input of a stranger.** The model could have been influenced by a text that it's read ([Prompt injection and AI risks](../../10_auth_and_ai_security/topic_03_api_and_ai_security/11_prompt_injection.md)).
 
 **Confirmation by a person** before something that can't be taken back: sending, deleting, paying. The code has to enforce this, not the prompt ([Human approval and guardrails](../../09_agents_and_mcp/topic_02_langgraph_and_multi_agent/06_human_in_the_loop.md)).
 

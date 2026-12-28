@@ -36,7 +36,7 @@ OPENAI_API_KEY=...
 - Set a monthly spending limit in the console **before** the first call.
 - Use separate keys for development and production.
 
-The libraries read these variables by themselves. More about this in [Managing secrets](../../README.md#10-authentication-authorisation-and-ai-security). You don't have a key yet? You can write and test most of the exercises with a fake client (section 7), and use an open model on your own computer ([11: Open models](../topic_03_llm_applications/11_open_models.md)).
+The libraries read these variables by themselves. More about this in [Managing secrets](../../10_auth_and_ai_security/topic_03_api_and_ai_security/10_secrets_management.md). You don't have a key yet? You can write and test most of the exercises with a fake client (section 7), and use an open model on your own computer ([11: Open models](../topic_03_llm_applications/11_open_models.md)).
 
 ## 2. The first call
 
@@ -132,7 +132,7 @@ flowchart TD
 - **user**: the input. Also documents and search results that your application adds.
 - **assistant**: earlier answers of the model.
 
-Keep these apart. If you write the user's text into the system prompt, you give a stranger the weight of your own rules. This is one way into [Prompt injection and AI risks](../../README.md#10-authentication-authorisation-and-ai-security).
+Keep these apart. If you write the user's text into the system prompt, you give a stranger the weight of your own rules. This is one way into [Prompt injection and AI risks](../../10_auth_and_ai_security/topic_03_api_and_ai_security/11_prompt_injection.md).
 
 ## 4. A conversation
 

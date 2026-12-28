@@ -222,7 +222,7 @@ Already refunded before: 40.00 euros. Nothing was done.
 Not done: above 100 euros, a person has to approve it. Use request_approval.
 ```
 
-And think about what a tool brings **in**. A tool that reads emails or websites brings somebody else's text into the context, and it may contain instructions ([Prompt injection and AI risks](../../README.md#10-authentication-authorisation-and-ai-security)).
+And think about what a tool brings **in**. A tool that reads emails or websites brings somebody else's text into the context, and it may contain instructions ([Prompt injection and AI risks](../../10_auth_and_ai_security/topic_03_api_and_ai_security/11_prompt_injection.md)).
 
 ## 7. Improving with measurements
 

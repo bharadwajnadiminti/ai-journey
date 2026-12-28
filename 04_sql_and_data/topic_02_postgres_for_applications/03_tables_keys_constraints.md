@@ -61,7 +61,7 @@ CREATE TABLE conversations (
 | Can be guessed | Yes, 4712 is probably the next one | Practically not |
 | Can be created outside the database | No | Yes |
 
-If an ID appears in an address, such as `/conversations/4712`, running numbers invite people to try out the neighbouring ones. A UUID makes this harder. But it doesn't replace the check whether this user may see the conversation ([Roles, attributes and scopes](../../README.md#10-authentication-authorisation-and-ai-security)).
+If an ID appears in an address, such as `/conversations/4712`, running numbers invite people to try out the neighbouring ones. A UUID makes this harder. But it doesn't replace the check whether this user may see the conversation ([Roles, attributes and scopes](../../10_auth_and_ai_security/topic_02_authorization/06_rbac_abac_scopes.md)).
 
 Random UUIDs are spread all over the index, which makes inserting slower in very large tables. Version 7 begins with the time and avoids this. PostgreSQL 18 and newer create it with `uuidv7()`.
 

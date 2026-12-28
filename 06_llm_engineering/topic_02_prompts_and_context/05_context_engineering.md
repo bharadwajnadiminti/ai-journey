@@ -156,7 +156,7 @@ Some things seem obvious to you, and the model doesn't know them:
 - Which product or which page the user is on at the moment.
 - Abbreviations of your company.
 
-Add what's needed for the task. Not everything you know about the user. That costs tokens and is a question of data protection ([Personal data, budgets and audit logs](../../README.md#10-authentication-authorisation-and-ai-security)).
+Add what's needed for the task. Not everything you know about the user. That costs tokens and is a question of data protection ([Personal data, budgets and audit logs](../../10_auth_and_ai_security/topic_03_api_and_ai_security/12_privacy_and_audit.md)).
 
 Put changing things such as the date behind the fixed part. A time with seconds at the very beginning makes any caching impossible.
 

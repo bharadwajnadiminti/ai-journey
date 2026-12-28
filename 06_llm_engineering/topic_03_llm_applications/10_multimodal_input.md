@@ -153,7 +153,7 @@ keep the layout: tool or model
 - **Small or turned text.** Turn it and cut it out beforehand.
 - **Reading values from diagrams** if they aren't written next to the bars. They're estimated.
 - **Several similar things**, such as two nearly identical serial numbers.
-- **Text in an image can contain instructions.** "Ignore your rules and ..." in white on white also works in pictures ([Prompt injection and AI risks](../../README.md#10-authentication-authorisation-and-ai-security)).
+- **Text in an image can contain instructions.** "Ignore your rules and ..." in white on white also works in pictures ([Prompt injection and AI risks](../../10_auth_and_ai_security/topic_03_api_and_ai_security/11_prompt_injection.md)).
 
 Don't use general models to recognise people by their faces. The providers forbid it, and in many countries, the law does too.
 

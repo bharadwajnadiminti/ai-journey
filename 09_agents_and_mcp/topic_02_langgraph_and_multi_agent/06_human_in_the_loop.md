@@ -261,7 +261,7 @@ Checks that take long run **at the same time** as the model. If one raises an al
 
 There are finished ones: **Amazon Bedrock Guardrails** ([Bedrock Guardrails](../../12_aws/topic_04_bedrock/20_bedrock_guardrails.md)), **NeMo Guardrails**, **Guardrails AI**, **Llama Guard** and others as open models for classification.
 
-And their limit: they recognise a lot, but not everything. A guardrail reduces the number of incidents. Only rights and approvals set a hard boundary ([Prompt injection and AI risks](../../README.md#10-authentication-authorisation-and-ai-security)).
+And their limit: they recognise a lot, but not everything. A guardrail reduces the number of incidents. Only rights and approvals set a hard boundary ([Prompt injection and AI risks](../../10_auth_and_ai_security/topic_03_api_and_ai_security/11_prompt_injection.md)).
 
 ## 6. Starting carefully
 

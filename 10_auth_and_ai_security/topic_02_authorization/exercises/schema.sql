@@ -1,0 +1,11 @@
+-- Topic 2 - Exercise 2: Two customers in one database
+--
+-- 1. PostgreSQL with documents, chunks, conversations. Each table with tenant_id, 2 tenants, 50 rows each.
+-- 2. Row-level security with FORCE, and an own role for the application without BYPASSRLS.
+-- 3. A context manager that sets the tenant for one transaction.
+-- 4. Prove with tests: SELECT without WHERE, INSERT with a foreign tenant, UPDATE of the tenant_id, without a tenant,
+--    and two connections from the same pool one after the other.
+-- 5. Do it wrong on purpose: SET instead of SET LOCAL. Write the test that shows the leak.
+-- 6. Compare the duration of a query with and without RLS, with an index that begins with tenant_id.
+
+-- Write your code below

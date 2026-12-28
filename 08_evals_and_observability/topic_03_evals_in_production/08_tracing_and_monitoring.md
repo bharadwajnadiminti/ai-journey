@@ -182,7 +182,7 @@ Choose one tool and begin. Because Langfuse, Phoenix and others are based on Ope
 And the contents, that is, prompts and answers? They help the most with looking for mistakes, and they're the most delicate. Think about it consciously:
 
 - Who may read them? A trace with contents contains everything that users write.
-- Remove personal data before sending ([Personal data, budgets and audit logs](../../README.md#10-authentication-authorisation-and-ai-security)).
+- Remove personal data before sending ([Personal data, budgets and audit logs](../../10_auth_and_ai_security/topic_03_api_and_ai_security/12_privacy_and_audit.md)).
 - Delete after a fixed time, for example 30 days.
 - For especially sensitive applications: only IDs and numbers, and contents only with consent.
 - Never: passwords, keys, authorisation headers.

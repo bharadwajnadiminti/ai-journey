@@ -66,7 +66,7 @@ Db = Annotated[Session, Depends(get_db)]
 UserId = Annotated[int, Depends(current_user_id)]
 ```
 
-A real login is the subject of [Login and roles in FastAPI](../../README.md#10-authentication-authorisation-and-ai-security). For now, the header `X-User` plays that role.
+A real login is the subject of [Login and roles in FastAPI](../../10_auth_and_ai_security/topic_02_authorization/08_fastapi_auth_project.md). For now, the header `X-User` plays that role.
 
 ## 2. Create and read
 
@@ -102,7 +102,7 @@ def read(conversation_id: int, db: Db, user_id: UserId) -> ConversationOut:
     return load_own(db, user_id, conversation_id)
 ```
 
-The most important line is `Conversation.owner_id == user_id`. Without it, anybody could read other people's conversations by trying out numbers. This gap is number 1 in the OWASP list for APIs ([API security and OWASP](../../README.md#10-authentication-authorisation-and-ai-security)). It arises so easily because everything works in the test: you're testing with your own data.
+The most important line is `Conversation.owner_id == user_id`. Without it, anybody could read other people's conversations by trying out numbers. This gap is number 1 in the OWASP list for APIs ([API security and OWASP](../../10_auth_and_ai_security/topic_03_api_and_ai_security/09_api_security.md)). It arises so easily because everything works in the test: you're testing with your own data.
 
 That's why there's **one** function, `load_own`, which every endpoint uses. If each endpoint had its own query, one of them would forget the condition sooner or later.
 

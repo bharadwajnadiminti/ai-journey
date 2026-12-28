@@ -21,7 +21,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 7 | [Retrieval-augmented generation](07_rag/README.md) | Lets a model answer from your own documents | 11 |
 | 8 | [Evals and observability](08_evals_and_observability/README.md) | Proves that an AI feature works, and shows when it stops working | 9 |
 | 9 | [Agents and MCP](09_agents_and_mcp/README.md) | Easier to build safely once quality can be measured | 10 |
-| 10 | [Authentication, authorisation and AI security](#10-authentication-authorisation-and-ai-security) | Protects the applications built so far | 12, being written |
+| 10 | [Authentication, authorisation and AI security](10_auth_and_ai_security/README.md) | Protects the applications built so far | 12 |
 | 11 | [Docker and CI/CD](#11-docker-and-cicd) | Packages the applications and tests every change automatically | 6, being written |
 | 12 | [AWS for AI engineering](12_aws/README.md) | Now there are real applications to deploy | 42 |
 | 13 | [Machine learning and deep learning](#13-machine-learning-and-deep-learning) | Explains what happens inside the models, needed for fine-tuning | 11, being written |
@@ -351,24 +351,27 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: Authentication: who are you?**
 
-- 1. Authentication and authorisation basics
-- 2. Passwords, sessions and cookies
-- 3. API keys
-- 4. JWT access and refresh tokens
-- 5. OAuth 2.0, OpenID Connect and SSO
+- [1. Authentication and authorisation basics](10_auth_and_ai_security/topic_01_authentication/01_auth_basics.md)
+- [2. Passwords, sessions and cookies](10_auth_and_ai_security/topic_01_authentication/02_passwords_sessions_cookies.md)
+- [3. API keys](10_auth_and_ai_security/topic_01_authentication/03_api_keys.md)
+- [4. JWT access and refresh tokens](10_auth_and_ai_security/topic_01_authentication/04_jwt.md)
+- [5. OAuth 2.0, OpenID Connect and SSO](10_auth_and_ai_security/topic_01_authentication/05_oauth_and_oidc.md)
+- [Exercises](10_auth_and_ai_security/topic_01_authentication/exercises/tasks.md)
 
 **Topic 2: Authorisation: what may you do?**
 
-- 6. Roles, attributes and scopes
-- 7. Separating customers
-- 8. Login and roles in FastAPI
+- [6. Roles, attributes and scopes](10_auth_and_ai_security/topic_02_authorization/06_rbac_abac_scopes.md)
+- [7. Separating customers](10_auth_and_ai_security/topic_02_authorization/07_multi_tenant_isolation.md)
+- [8. Login and roles in FastAPI](10_auth_and_ai_security/topic_02_authorization/08_fastapi_auth_project.md)
+- [Exercises](10_auth_and_ai_security/topic_02_authorization/exercises/tasks.md)
 
 **Topic 3: API and AI security**
 
-- 9. API security and OWASP
-- 10. Managing secrets
-- 11. Prompt injection and AI risks
-- 12. Personal data, budgets and audit logs
+- [9. API security and OWASP](10_auth_and_ai_security/topic_03_api_and_ai_security/09_api_security.md)
+- [10. Managing secrets](10_auth_and_ai_security/topic_03_api_and_ai_security/10_secrets_management.md)
+- [11. Prompt injection and AI risks](10_auth_and_ai_security/topic_03_api_and_ai_security/11_prompt_injection.md)
+- [12. Personal data, budgets and audit logs](10_auth_and_ai_security/topic_03_api_and_ai_security/12_privacy_and_audit.md)
+- [Exercises](10_auth_and_ai_security/topic_03_api_and_ai_security/exercises/tasks.md)
 
 </details>
 

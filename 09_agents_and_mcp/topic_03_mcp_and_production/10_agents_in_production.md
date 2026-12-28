@@ -2,7 +2,7 @@
 
 **[Topic 3: MCP and production](../README.md#topic-3-mcp-and-production)** · **Sub-topic 10 of 10** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
 
-**Previous:** [9: MCP servers with login and safety](09_mcp_security.md) · **Next:** [Authentication and authorisation basics (Authentication, authorisation and AI security)](../../README.md#10-authentication-authorisation-and-ai-security)
+**Previous:** [9: MCP servers with login and safety](09_mcp_security.md) · **Next:** [Authentication and authorisation basics (Authentication, authorisation and AI security)](../../10_auth_and_ai_security/topic_01_authentication/01_auth_basics.md)
 
 ---
 
@@ -107,25 +107,25 @@ A limit per run isn't enough. A user can start 500 runs.
 from collections import defaultdict
 
 class Limits:
-    def __init__(self, per_run: float = 1.0, per_user: float = 5.0, per_day: float = 200.0):
+    def __init__(self, per_run: int = 100, per_user: int = 500, per_day: int = 20_000):
         self.per_run, self.per_user, self.per_day = per_run, per_user, per_day
-        self.runs, self.users, self.day = defaultdict(float), defaultdict(float), 0.0
+        self.runs, self.users, self.day = defaultdict(int), defaultdict(int), 0
         self.stopped = False
 
-    def reserve(self, run: str, user: str, dollars: float) -> str | None:
+    def reserve(self, run: str, user: str, cents: int) -> str | None:
         """Before each call. Returns the reason for a refusal."""
         if self.stopped: return "the agent is switched off"
-        if self.runs[run] + dollars > self.per_run: return "limit of the run"
-        if self.users[user] + dollars > self.per_user: return "daily limit of the user"
-        if self.day + dollars > self.per_day: return "daily limit of the company"
-        self.runs[run] += dollars; self.users[user] += dollars; self.day += dollars
+        if self.runs[run] + cents > self.per_run: return "limit of the run"
+        if self.users[user] + cents > self.per_user: return "daily limit of the user"
+        if self.day + cents > self.per_day: return "daily limit of the company"
+        self.runs[run] += cents; self.users[user] += cents; self.day += cents
         return None
 
-limits = Limits(per_run=0.30, per_user=0.50)
-print([limits.reserve("r1", "asha", 0.10) for _ in range(4)])
-print([limits.reserve("r2", "asha", 0.10) for _ in range(3)])
+limits = Limits(per_run=30, per_user=50)
+print([limits.reserve("r1", "asha", 10) for _ in range(4)])
+print([limits.reserve("r2", "asha", 10) for _ in range(3)])
 limits.stopped = True
-print(limits.reserve("r3", "ben", 0.01))
+print(limits.reserve("r3", "ben", 1))
 ```
 
 ```text
@@ -133,6 +133,8 @@ print(limits.reserve("r3", "ben", 0.01))
 [None, None, 'daily limit of the user']
 the agent is switched off
 ```
+
+The amounts are whole cents and not `0.10` dollars. With decimal numbers, `0.1 + 0.1 + 0.1` is slightly more than `0.3`, and the third call would already be refused ([Numbers and strings](../../01_python_basics/topic_01_fundamentals/02_numbers_and_strings.md)).
 
 For real, these counters are in Redis or in the database, because several workers use them ([Caching with Redis](../../05_fastapi/topic_03_ai_api_patterns/10_redis_caching.md)).
 
@@ -183,7 +185,7 @@ print(intact(LOG))
 # False
 ```
 
-Each entry contains the fingerprint of the previous one. If somebody changes something later, it's noticed. In the entries, there are IDs and no contents, because this log is kept for a long time ([Personal data, budgets and audit logs](../../README.md#10-authentication-authorisation-and-ai-security)).
+Each entry contains the fingerprint of the previous one. If somebody changes something later, it's noticed. In the entries, there are IDs and no contents, because this log is kept for a long time ([Personal data, budgets and audit logs](../../10_auth_and_ai_security/topic_03_api_and_ai_security/12_privacy_and_audit.md)).
 
 `on_behalf_of` is the most important field. The agent never acts "by itself", but always for somebody. If it were only "agent" everywhere, the log would be worthless.
 
@@ -325,4 +327,4 @@ The pilot had been going well for eight weeks, and none of these points had been
 
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of MCP and production.
 
-**Previous:** [9: MCP servers with login and safety](09_mcp_security.md) · **Next:** [Authentication and authorisation basics (Authentication, authorisation and AI security)](../../README.md#10-authentication-authorisation-and-ai-security)
+**Previous:** [9: MCP servers with login and safety](09_mcp_security.md) · **Next:** [Authentication and authorisation basics (Authentication, authorisation and AI security)](../../10_auth_and_ai_security/topic_01_authentication/01_auth_basics.md)
