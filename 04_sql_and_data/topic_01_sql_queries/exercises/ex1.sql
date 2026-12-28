@@ -1,0 +1,17 @@
+-- Topic 1 - Exercise 1: What does the assistant cost?
+--
+-- Preparation: create a database called bot and run setup.sql once. It creates 40 users,
+-- 600 conversations and about 2,100 calls to three models.
+--
+-- The prices in the table models are in dollars per 1 million tokens.
+--
+-- 1. The total cost of all calls with the status 'ok', rounded to 4 decimals.
+-- 2. Calls, cost and average duration per model. The most expensive one first.
+-- 3. Cost per department. Users without a department appear as 'unknown', and anonymous
+--    conversations as 'anonymous'.
+-- 4. Prove that the departments from 3 add up to the total from 1. If they don't, find out why.
+-- 5. The share of failed calls per model in percent, with one decimal.
+-- 6. All users who have never started a conversation. Write it with NOT EXISTS, and then with a
+--    LEFT JOIN.
+
+-- Write your code below

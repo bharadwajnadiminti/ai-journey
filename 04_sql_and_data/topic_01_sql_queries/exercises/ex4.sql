@@ -1,0 +1,14 @@
+-- Topic 1 - Exercise 4: Cost per day
+--
+-- Write ONE query with several CTEs. It returns one row for each day from 1 April to 30 May 2026:
+--
+--   day | calls | cost | cost_so_far_in_month | average_7_days | percent_vs_day_before
+--
+-- 1. Days without calls have to appear, with 0.
+-- 2. cost_so_far_in_month starts again at 0 on 1 May.
+-- 3. average_7_days covers the last 7 days including the current one.
+-- 4. percent_vs_day_before must not crash if the day before had a cost of 0.
+--
+-- After that: on which day did the cost in May exceed half of the total cost of May?
+
+-- Write your code below

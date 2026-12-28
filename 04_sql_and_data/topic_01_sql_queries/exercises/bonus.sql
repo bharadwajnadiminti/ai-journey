@@ -1,0 +1,13 @@
+-- Topic 1 - Bonus: Sessions
+--
+-- A session is a series of calls by the same user in which there are never more than 24 hours
+-- between two calls. After a longer pause, a new session begins.
+--
+-- 1. Give every call of a user the number of its session.
+-- 2. For every session: user, beginning, end, number of calls, cost.
+-- 3. How many sessions does a user have on average, and how long is the longest one?
+-- 4. Explain your solution in five sentences, as if in an interview.
+--
+-- You're not allowed to use Python. One query with CTEs is enough.
+
+-- Write your code below

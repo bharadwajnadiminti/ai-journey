@@ -15,7 +15,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 1 | [Python basics](01_python_basics/README.md) | Every later subject is written in Python, so this comes first | 19 |
 | 2 | [Git and the command line](02_git_and_command_line/README.md) | Used every day from here on, for every exercise and project | 8 |
 | 3 | [Professional Python](03_professional_python/README.md) | Turns scripts into software that others can use and trust | 18 |
-| 4 | [SQL and databases](#4-sql-and-databases) | Builds on experience with SQL and adds what applications need | 9, being written |
+| 4 | [SQL and databases](04_sql_and_data/README.md) | Builds on experience with SQL and adds what applications need | 9 |
 | 5 | [APIs with FastAPI](#5-apis-with-fastapi) | The way an AI feature reaches a website, an app or another team | 11, being written |
 | 6 | [LLM engineering](#6-llm-engineering) | The heart of the job, and the basis for RAG and agents | 12, being written |
 | 7 | [Retrieval-augmented generation](#7-retrieval-augmented-generation) | Lets a model answer from your own documents | 11, being written |
@@ -175,21 +175,24 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: SQL for analysis**
 
-- 1. Joins, grouping and subqueries
-- 2. CTEs and window functions
+- [1. Joins, grouping and subqueries](04_sql_and_data/topic_01_sql_queries/01_joins_and_grouping.md)
+- [2. CTEs and window functions](04_sql_and_data/topic_01_sql_queries/02_ctes_and_window_functions.md)
+- [Exercises](04_sql_and_data/topic_01_sql_queries/exercises/tasks.md)
 
 **Topic 2: PostgreSQL for applications**
 
-- 3. Tables, keys and constraints
-- 4. Indexes and query plans
-- 5. Transactions and locks
-- 6. PostgreSQL from Python
-- 7. JSONB and pgvector
+- [3. Tables, keys and constraints](04_sql_and_data/topic_02_postgres_for_applications/03_tables_keys_constraints.md)
+- [4. Indexes and query plans](04_sql_and_data/topic_02_postgres_for_applications/04_indexes_and_query_plans.md)
+- [5. Transactions and locks](04_sql_and_data/topic_02_postgres_for_applications/05_transactions_and_locks.md)
+- [6. PostgreSQL from Python](04_sql_and_data/topic_02_postgres_for_applications/06_postgres_from_python.md)
+- [7. JSONB and pgvector](04_sql_and_data/topic_02_postgres_for_applications/07_jsonb_and_pgvector.md)
+- [Exercises](04_sql_and_data/topic_02_postgres_for_applications/exercises/tasks.md)
 
 **Topic 3: Data pipelines**
 
-- 8. ETL pipelines
-- 9. Spark, Kafka and NoSQL
+- [8. ETL pipelines](04_sql_and_data/topic_03_data_pipelines/08_etl_pipelines.md)
+- [9. Spark, Kafka and NoSQL](04_sql_and_data/topic_03_data_pipelines/09_spark_kafka_nosql.md)
+- [Exercises](04_sql_and_data/topic_03_data_pipelines/exercises/tasks.md)
 
 </details>
 

@@ -2,7 +2,7 @@
 
 **[Topic 5: Project and interviews](../README.md#topic-5-project-and-interviews)** · **Sub-topic 18 of 18** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
 
-**Previous:** [17: Mini project: an evaluation tool](17_mini_project.md) · **Next:** [Joins, grouping and subqueries (SQL and databases)](../../README.md#4-sql-and-databases)
+**Previous:** [17: Mini project: an evaluation tool](17_mini_project.md) · **Next:** [Joins, grouping and subqueries (SQL and databases)](../../04_sql_and_data/topic_01_sql_queries/01_joins_and_grouping.md)
 
 ---
 
@@ -529,4 +529,4 @@ Admitting that you don't know something is fine. Guessing with great confidence 
 
 **Practise:** [the exercises for Topic 5](exercises/tasks.md) cover all the sub-topics of Project and interviews.
 
-**Previous:** [17: Mini project: an evaluation tool](17_mini_project.md) · **Next:** [Joins, grouping and subqueries (SQL and databases)](../../README.md#4-sql-and-databases)
+**Previous:** [17: Mini project: an evaluation tool](17_mini_project.md) · **Next:** [Joins, grouping and subqueries (SQL and databases)](../../04_sql_and_data/topic_01_sql_queries/01_joins_and_grouping.md)

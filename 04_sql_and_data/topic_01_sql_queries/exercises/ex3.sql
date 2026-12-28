@@ -1,0 +1,12 @@
+-- Topic 1 - Exercise 3: The last calls of every conversation
+--
+-- 1. For every conversation, the last call: conversation, model, status, time.
+-- 2. How many conversations ended with an error, in percent of all conversations?
+-- 3. For every department, the three users with the highest cost, with their place. Equal costs
+--    get the same place, without a gap.
+-- 4. For every call, by how many percent it was slower or faster than the average of its model.
+--    Show the ten worst.
+-- 5. For every conversation, the time between the first and the second call. Conversations with
+--    only one call don't appear.
+
+-- Write your code below

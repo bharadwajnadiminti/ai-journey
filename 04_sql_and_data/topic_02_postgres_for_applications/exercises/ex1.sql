@@ -1,0 +1,16 @@
+-- Topic 2 - Exercise 1: Tables for a document assistant
+--
+-- The application: employees upload documents. Each document has several versions. Each version is
+-- cut into chunks. Employees ask questions, and each answer uses several chunks. An answer can be
+-- rated once by the person who asked.
+--
+-- 1. First draw the tables as a Mermaid diagram in a comment.
+-- 2. Write the CREATE TABLE commands: keys, foreign keys with a sensible ON DELETE, NOT NULL,
+--    UNIQUE and CHECK.
+-- 3. For each answer, store everything you'd need to create it again.
+-- 4. Insert a small example: 1 document, 2 versions, 3 chunks, 1 question, 1 answer, 1 rating.
+-- 5. Write FIVE commands that the database has to refuse, each because of a different rule. Copy
+--    the error message below each one.
+-- 6. Delete the user who asked. What disappears, and what stays? Is that what you wanted?
+
+-- Write your code below
