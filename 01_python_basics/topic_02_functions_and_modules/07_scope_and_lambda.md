@@ -112,6 +112,15 @@ print(other())             # 1
 
 You only need `nonlocal` if you **assign** a new value. For reading, or for `items.append(...)`, it isn't necessary.
 
+**Which word do I need to change a name?**
+
+```mermaid
+flowchart TB
+    A{"Where does the name live?"} -->|"in this function"| B["nothing special:<br/>count = count + 1"]
+    A -->|"in the function around it"| C["nonlocal count"]
+    A -->|"at the top of the file"| D["global count<br/>better: pass it in and return it"]
+```
+
 ## 5. Passing a function to another one
 
 A function is an object like a number or a text. You can store it under another name, put it into a dict and pass it on. Without brackets, you mean the function itself, with brackets you call it.
@@ -191,6 +200,15 @@ print([b() for b in buttons])
 ```
 
 This is asked in interviews under the name **late binding**. In practice, it happens when you create the tools for an agent in a loop and all of them suddenly do the same thing.
+
+```text
+Without the default value                 With name=name
+
+button 1 ---+                             button 1 ---> "search"
+button 2 ---+---> name ---> "send"        button 2 ---> "delete"
+button 3 ---+     looked up when called   button 3 ---> "send"
+                                          fixed when created
+```
 
 ## 8. How an agent calls its tools
 

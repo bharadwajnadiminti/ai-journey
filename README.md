@@ -52,22 +52,22 @@ This branch, `learning`, holds what I've finished and the topic I'm working on n
 | # | Subject | Topics covered |
 |---|---|---|
 | 1 | [Python basics](01_python_basics/README.md) | 3 of 5 |
-| 2 | [Git and the command line](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#2-git-and-the-command-line) | 0 of 3 |
+| 2 | [Git and the command line](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/02_git_and_command_line/README.md) | 0 of 3 |
 | 3 | [Professional Python](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/README.md) | 0 of 5 |
-| 4 | [SQL and databases](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#4-sql-and-databases) | 0 of 3 |
-| 5 | [APIs with FastAPI](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#5-apis-with-fastapi) | 0 of 3 |
-| 6 | [LLM engineering](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#6-llm-engineering) | 0 of 3 |
-| 7 | [Retrieval-augmented generation](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#7-retrieval-augmented-generation) | 0 of 3 |
-| 8 | [Evals and observability](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#8-evals-and-observability) | 0 of 3 |
-| 9 | [Agents and MCP](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#9-agents-and-mcp) | 0 of 3 |
-| 10 | [Authentication, authorisation and AI security](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#10-authentication-authorisation-and-ai-security) | 0 of 3 |
-| 11 | [Docker and CI/CD](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#11-docker-and-cicd) | 0 of 2 |
+| 4 | [SQL and databases](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/04_sql_and_data/README.md) | 0 of 3 |
+| 5 | [APIs with FastAPI](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/05_fastapi/README.md) | 0 of 3 |
+| 6 | [LLM engineering](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/06_llm_engineering/README.md) | 0 of 3 |
+| 7 | [Retrieval-augmented generation](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/07_rag/README.md) | 0 of 3 |
+| 8 | [Evals and observability](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/08_evals_and_observability/README.md) | 0 of 3 |
+| 9 | [Agents and MCP](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/09_agents_and_mcp/README.md) | 0 of 3 |
+| 10 | [Authentication, authorisation and AI security](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/10_auth_and_ai_security/README.md) | 0 of 3 |
+| 11 | [Docker and CI/CD](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/11_docker_and_cicd/README.md) | 0 of 2 |
 | 12 | [AWS for AI engineering](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/12_aws/README.md) | 0 of 9 |
-| 13 | [Machine learning and deep learning](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#13-machine-learning-and-deep-learning) | 0 of 3 |
-| 14 | [Fine-tuning and LLMOps](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#14-fine-tuning-and-llmops) | 0 of 2 |
-| 15 | [System design](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#15-system-design) | 0 of 2 |
-| 16 | [Interview preparation](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#16-interview-preparation) | 0 of 1 |
-| 17 | [Data structures and algorithms](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#17-data-structures-and-algorithms) | 0 of 6 |
+| 13 | [Machine learning and deep learning](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/13_ml_and_deep_learning/README.md) | 0 of 3 |
+| 14 | [Fine-tuning and LLMOps](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/14_fine_tuning_and_llmops/README.md) | 0 of 2 |
+| 15 | [System design](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/15_system_design/README.md) | 0 of 2 |
+| 16 | [Interview preparation](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/16_interview_preparation/README.md) | 0 of 1 |
+| 17 | [Data structures and algorithms](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/17_dsa/README.md) | 0 of 6 |
 
 A topic counts as covered when I've solved its exercises myself, not when its notes exist. Data structures and algorithms run alongside the other subjects.
 
@@ -88,8 +88,8 @@ A topic counts as covered when I've solved its exercises myself, not when its no
 
 | # | Project | After | What it is |
 |---|---|---|---|
-| 1 | Ask your documents | [Retrieval-augmented generation](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#7-retrieval-augmented-generation) | A RAG application over real documents: hybrid search, sources and a refusal when nothing fits. It gets an evaluation dashboard in subject 8, and login with document rights in subject 10 |
-| 2 | Data analyst agent | [Agents and MCP](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/README.md#9-agents-and-mcp) | An agent that turns a question into SQL, runs it with read-only rights, draws a chart and writes a summary, with a person approving risky steps |
+| 1 | Ask your documents | [Retrieval-augmented generation](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/07_rag/README.md) | A RAG application over real documents: hybrid search, sources and a refusal when nothing fits. It gets an evaluation dashboard in subject 8, and login with document rights in subject 10 |
+| 2 | Data analyst agent | [Agents and MCP](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/09_agents_and_mcp/README.md) | An agent that turns a question into SQL, runs it with read-only rights, draws a chart and writes a summary, with a person approving risky steps |
 | 3 | In production on AWS | [AWS for AI engineering](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/12_aws/README.md) | One of the two projects packaged, deployed, monitored and secured on AWS, with evals running before every release |
 
 ## Running the code

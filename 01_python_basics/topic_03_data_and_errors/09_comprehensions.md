@@ -165,6 +165,16 @@ labels = ["pass" if s >= 0.75 else "fail" for s in [0.9, 0.6, 0.8]]
 # ['pass', 'fail', 'pass']
 ```
 
+```text
+Filter: the if stands at the END, elements can disappear
+[ x            for x in nums   if x > 0 ]
+  what goes in      from where     only these
+
+Choose: if/else stands at the BEGINNING, the number of elements stays the same
+[ x if x > 0 else 0   for x in nums ]
+  one of the two        from where
+```
+
 ## 6. Dict comprehensions
 
 Same idea, but with curly braces and `key: value`.
@@ -211,6 +221,16 @@ total = sum(len(w) for w in words)   # no [] needed inside a function call
 ```
 For a few items it makes no difference. For millions of rows it saves a lot of memory. Generators are covered properly in [Iterators and generators](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_01_advanced_python/01_iterators_and_generators.md).
 
+```mermaid
+flowchart LR
+    subgraph L["[...] list"]
+        A["calculate all 1,000,000"] --> B["keep all of them in memory"] --> C["then use them"]
+    end
+    subgraph G["(...) generator"]
+        D["calculate one"] --> E["use it, forget it"] --> D
+    end
+```
+
 ## 9. Nested loops in a comprehension
 
 ```python
@@ -227,6 +247,17 @@ Flattening a list of lists:
 batches = [["c1", "c2"], ["c3"], ["c4", "c5"]]
 all_chunks = [c for batch in batches for c in batch]
 # ['c1', 'c2', 'c3', 'c4', 'c5']
+```
+
+**Read the `for`s from left to right, exactly like normal loops from top to bottom:**
+
+```text
+[ c   for batch in batches   for c in batch ]
+  3            1                    2
+
+for batch in batches:              1   outer loop
+    for c in batch:                2   inner loop
+        all_chunks.append(c)       3   what goes into the list
 ```
 
 ## 10. When NOT to use a comprehension

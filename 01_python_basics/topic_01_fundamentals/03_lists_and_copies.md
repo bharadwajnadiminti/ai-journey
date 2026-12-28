@@ -53,6 +53,11 @@ b.extend([3, 4])
 print(b)          # [1, 2, 3, 4]      two new elements
 ```
 
+```text
+a.append([3, 4])        [ 1 | 2 | [3, 4] ]     3 elements: the list went in as one thing
+b.extend([3, 4])        [ 1 | 2 | 3 | 4 ]      4 elements: its contents went in one by one
+```
+
 ## 3. Calculating and sorting
 
 ```python
@@ -167,6 +172,15 @@ print(x is y)    # False   but they're two different lists
 ```
 
 `==` compares the content. `is` asks whether it's the very same object. Use `is` only with `None`: `if answer is None:`.
+
+```text
+x ---> [1, 2]        x == y  True      the contents are the same
+y ---> [1, 2]        x is y  False     but they're two lists
+
+x ---+
+     +---> [1, 2]    x == z  True
+z ---+               x is z  True      after z = x: one list with two names
+```
 
 ## 8. Slices, step by step
 
@@ -291,6 +305,16 @@ print(len(chat_d))                  # 1   separated
 | `a.sort()` | Changes `a` and returns `None` |
 | `a.append(x)` | One element more |
 | `a.extend(xs)` | All the elements of `xs` are added |
+
+**Which copy do I need?**
+
+```mermaid
+flowchart TB
+    A{"Should changes show up<br/>under both names?"} -->|"yes"| B["b = a<br/>no copy, the same list"]
+    A -->|"no"| C{"Are there lists or dicts<br/>inside the list?"}
+    C -->|"no"| D["a.copy() or a[:]<br/>a shallow copy is enough"]
+    C -->|"yes"| E["copy.deepcopy(a)<br/>the inner ones are copied too"]
+```
 
 ## Quick self-check
 

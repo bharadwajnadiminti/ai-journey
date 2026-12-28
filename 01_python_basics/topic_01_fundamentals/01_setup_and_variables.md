@@ -74,6 +74,20 @@ If PowerShell refuses to run the activation script, allow it once with `Set-Exec
 
 VS Code has to know about it as well: press Ctrl+Shift+P, choose "Python: Select Interpreter", and pick the one inside `.venv`. If a library is installed and VS Code still underlines the import, this setting is almost always the reason.
 
+**What it looks like on your disk:** each project has its own libraries, and they never meet.
+
+```mermaid
+flowchart TB
+    PY["Python 3.13 on your computer"] --> A
+    PY --> B
+    subgraph A["project_chatbot"]
+        A1[".venv<br/>library X, version 1"] --> A2["app.py uses version 1"]
+    end
+    subgraph B["project_rag"]
+        B1[".venv<br/>library X, version 2"] --> B2["app.py uses version 2"]
+    end
+```
+
 ## 4. Three ways to run Python
 
 You'll see all three in a normal working day, and each has its purpose.
@@ -141,6 +155,17 @@ print(value)        # five
 
 This is called **dynamic typing**. It's convenient, but mistakes are only noticed when the line runs. That's why larger projects add **type hints**, which you'll learn about in [06: Functions and arguments](../topic_02_functions_and_modules/06_functions_and_arguments.md) and [Type hints](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_01_advanced_python/04_type_hints.md).
 
+**In a picture:** the name is a label. It can be moved to another value, and the type stays with the value.
+
+```text
+value = 5            value = "five"
+
+value ---> 5         value -+     5        (nobody needs it any more)
+          (int)             |
+                            +--> "five"
+                                 (str)
+```
+
 ## 8. Converting between types
 
 Text from a file, from a website, or typed in by a person always arrives as a string. If you want to calculate with it, you have to convert it first.
@@ -163,6 +188,14 @@ print(bool("False"))    # True !
 ```
 
 Any text that isn't empty counts as true, even the word `"False"`. So if a setting comes from a file as text, compare it instead: `value.lower() == "true"`.
+
+```mermaid
+flowchart LR
+    T["Text that arrives<br/>'500', '0.7', 'true'"] --> Q{"What should it be?"}
+    Q -->|"whole number"| I["int(text)"]
+    Q -->|"decimal number"| F["float(text)"]
+    Q -->|"yes or no"| B["text.lower() == 'true'<br/>never bool(text)"]
+```
 
 ## 9. Giving good names
 

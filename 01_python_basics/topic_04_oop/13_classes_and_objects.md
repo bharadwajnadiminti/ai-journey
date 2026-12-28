@@ -176,6 +176,15 @@ bella = Dog("Bella", 5) # inside __init__, self is bella
 ```
 That's why `rex.name` and `bella.name` are different: each object has its own storage.
 
+**What happens step by step with `rex = Dog("Rex", 3)`:**
+
+```mermaid
+flowchart LR
+    A["Dog('Rex', 3)"] --> B["Python creates<br/>an empty object"]
+    B --> C["__init__ gets it as self<br/>self.name = 'Rex'<br/>self.age = 3"]
+    C --> D["the finished object<br/>gets the name rex"]
+```
+
 ### Attributes
 `self.name` and `self.age` are called **attributes**: variables that belong to an object. Read them with a dot: `rex.name`. You can also change them:
 ```python
@@ -209,6 +218,17 @@ print(rex.age)          # 4
 Two kinds of methods, same as with functions:
 - Methods that **return** something (`bark`) answer a question.
 - Methods that **change** the object (`have_birthday`) do an action. They usually return nothing.
+
+**`self` is whatever stands in front of the dot:**
+
+```text
+rex.have_birthday()     is the same as     Dog.have_birthday(rex)
+ |                                                            |
+ +------------------------ self = rex ------------------------+
+
+rex:    age 3 -> 4       changed
+bella:  age 5            not touched
+```
 
 ## 6. A real example: Conversation as a class
 
@@ -305,6 +325,17 @@ c1.add("hello")
 print(c2.messages)   # ['hello']   c2 sees c1's message!
 ```
 Lists, dicts and sets that each object should own **must** be created inside `__init__` with `self.messages = []`. It's the class version of the `items=[]` default-argument bug from [06: Functions and arguments](../topic_02_functions_and_modules/06_functions_and_arguments.md).
+
+```text
+messages = [] in the class                self.messages = [] in __init__
+
+c1     ---+                               c1     ---> ["hi"]
+          +---> ["hi", "bye"]
+c2     ---+                               c2     ---> ["bye"]
+
+one list for all: private data            each object has its own
+of one user appears with another one
+```
 
 ## 9. Validating in `__init__`
 
@@ -479,6 +510,15 @@ The settings are given once, in the constructor. After that, every call only nee
 | Class attribute | One value, shared by all the objects |
 | `@property` | A calculated value that's read like an attribute |
 | `_name` | "Please don't touch this from outside" |
+
+```mermaid
+flowchart LR
+    C["class<br/>blueprint"] -->|"calling it"| I["__init__(self, ...)<br/>stores and checks the start values"]
+    I --> O["object<br/>has its own attributes"]
+    O -->|"object.method()"| M["method(self, ...)<br/>reads and changes them"]
+    M --> O
+    O -->|"print(object)"| S["__str__(self)<br/>text for people"]
+```
 
 ## Quick self-check
 

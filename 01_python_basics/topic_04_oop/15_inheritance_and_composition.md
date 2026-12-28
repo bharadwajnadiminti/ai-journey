@@ -79,6 +79,17 @@ class LoudDog(Dog):
         return super().speak().upper() + "!!!"
 ```
 
+**Where does Python find the method?** It starts at the object's own class and goes up. The first one found wins.
+
+```mermaid
+flowchart BT
+    C["child class<br/>has its own speak()?<br/>then this one is used"] -->|"not found there:<br/>look in the parent"| P["parent class<br/>speak(), name"]
+    P -->|"not found either"| O["object<br/>the parent of all classes"]
+    O --> E["AttributeError"]
+```
+
+`super().speak()` means: "I have my own version, but please run the one above me as well."
+
 ## 3. isinstance and the "is-a" test
 
 ```python
@@ -125,6 +136,16 @@ ask_all([EchoClient("echo-1"), ShoutClient("shout-1")], "what is rag?")
 
 That's exactly how LangChain and similar libraries let you swap OpenAI for Anthropic or Gemini with one line: they all share one base interface. It's also how you **test** LLM apps without paying for API calls: swap in a fake client.
 
+```mermaid
+flowchart LR
+    A["your code<br/>llm.generate(prompt)"] --> B{"which object<br/>is in llm?"}
+    B --> C["cloud model<br/>calls an API"]
+    B --> D["local model<br/>uses the graphics card"]
+    B --> E["fake model in tests<br/>returns a fixed text"]
+```
+
+The line on the left never changes. Only the object that you pass in does.
+
 ## 5. Abstract base classes (recognise them)
 
 The `NotImplementedError` trick only fails when `generate()` is called. `abc` can make Python refuse to even create an incomplete subclass:
@@ -166,6 +187,19 @@ print(bot.conversation.message_count())  # 2
 A chatbot isn't a kind of LLM client, so it shouldn't inherit from one. It **uses** one.
 
 **Rule of thumb:** prefer composition; use inheritance for a genuine "is-a" with a shared interface. Keep inheritance shallow (one or two levels). Deep chains like `A → B → C → D` become very hard to follow.
+
+```mermaid
+flowchart LR
+    subgraph I["is-a: inheritance"]
+        K["EchoClient"] -->|"is an"| P["LLMClient"]
+    end
+    subgraph H["has-a: composition"]
+        B["Chatbot"] -->|"has a"| L["client"]
+        B -->|"has a"| T["conversation"]
+    end
+```
+
+Say the sentence aloud. "A chatbot **is an** LLM client" sounds wrong, "a chatbot **has an** LLM client" sounds right. So it's composition.
 
 ## Worked example: a tiny chatbot with a token budget
 
