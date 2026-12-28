@@ -121,6 +121,12 @@ You can also ask a small LLM: "Sort these ten texts by how well they answer the 
 
 So use a **threshold** too: "Only those with a score above 0.4." If nothing is left, your application says, "I couldn't find anything about this." This one measure prevents a large part of invented answers. You determine the value with real examples.
 
+```text
+always the best five      0.92  0.88  0.21  0.15  0.09      three wrong texts go into the prompt
+only above 0.4            0.92  0.88                        two texts that fit
+question off topic        0.18  0.12  0.08                  nothing left: "I couldn't find anything about this."
+```
+
 ### 7. Rewriting the question
 
 In a chat, people write like this:
@@ -164,6 +170,12 @@ Sometimes, the search finds the right sentence, but the model needs the context.
 - **Add a description:** an LLM writes a sentence for each chunk when loading, saying what it's about and where it belongs. This costs money once but can clearly improve the search.
 
 The third is almost free and is worth it nearly always.
+
+```text
+document     [ 1 ][ 2 ][ 3 ][ 4 ][ 5 ][ 6 ][ 7 ]
+found                       [ 4 ]
+sent                   [ 3 ][ 4 ][ 5 ]                     the neighbours give the context
+```
 
 ### 11. Too much of the same
 

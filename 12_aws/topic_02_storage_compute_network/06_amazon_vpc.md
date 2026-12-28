@@ -60,6 +60,13 @@ So **the larger the number, the smaller the network**. And `0.0.0.0/0` means: an
 
 Choose addresses that start with `10.`, `172.16.` to `172.31.` or `192.168.`. These are reserved for private networks. If your company has several networks, they must not use the same addresses. Two networks with `10.0.0.0/16` can't be connected later, just as two houses with the same address confuse any navigation system. Ask your network team before you choose.
 
+```text
+10.0.0.0/16     10 . 0 | *  . *        65,000 addresses     the whole VPC
+10.0.1.0/24     10 . 0 . 1  | *        256 addresses        one subnet in it
+10.0.1.25/32    10 . 0 . 1  . 25 |     1 address            one device
+                 fixed | free
+```
+
 ### 2. Subnets: dividing the network
 
 You divide the VPC into smaller parts called **subnets**, for example `10.0.1.0/24` and `10.0.2.0/24`. There are two reasons.
@@ -104,6 +111,19 @@ Two things matter in practice:
 **It costs money, all the time.** You pay for each hour and additionally for each gigabyte that passes through. For a learning project, delete it immediately after the exercise.
 
 **It's normally in one zone.** If this zone fails, all others that use it also lose their connection. In production, companies therefore place one in each zone. AWS now also offers a regional variant that covers several zones by itself.
+
+```mermaid
+flowchart LR
+    subgraph P["private subnet"]
+        C["your container"]
+    end
+    subgraph O["public subnet"]
+        N["NAT gateway"]
+    end
+    C -->|"download a package"| N --> I["internet"]
+    I -->|"the answer"| N -->|"passes it on"| C
+    X["a stranger"] -.->|"new connection: refused"| N
+```
 
 ### 6. VPC endpoints: a private way to AWS services
 

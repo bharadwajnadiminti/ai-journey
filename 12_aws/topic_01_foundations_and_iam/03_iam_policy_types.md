@@ -112,6 +112,15 @@ The reason becomes clear when you think about who decides. The bucket's owner de
 
 Many people set up only the bucket policy, test it, get `AccessDenied` and don't understand why. When two accounts are involved, always check both sides.
 
+```text
+same account          role: Allow   bucket: (nothing)     ->  works
+                      role: (nothing)   bucket: Allow     ->  works
+
+two accounts          role: Allow   bucket: (nothing)     ->  AccessDenied
+                      role: (nothing)   bucket: Allow     ->  AccessDenied
+                      role: Allow   bucket: Allow         ->  works
+```
+
 ### 5. The exception that surprises everyone: KMS keys
 
 For encryption keys, the rule "one Allow is enough" doesn't quite work. A key trusts **only its own key policy**. If that policy doesn't mention you, and doesn't say that the account's IAM policies count, then nobody can use the key. Not even an administrator.
@@ -152,6 +161,13 @@ Your developers need to create roles for their own Lambda functions. If you allo
 A **permissions boundary** solves this. It's a policy that sets the maximum for a role. What the role can really do is only what's in **both** documents. If the role's own policy allows S3, Bedrock and IAM, and the boundary allows S3, Bedrock and logs, the result is S3 and Bedrock.
 
 The company then says: "You may create roles, but only with this boundary attached." Developers can work freely, and nobody can give themselves more power.
+
+```text
+the role's own policy        S3   Bedrock   IAM
+the boundary                 S3   Bedrock         Logs
+                             ---  -------
+what it can really do        S3   Bedrock                  only what's in both
+```
 
 ### 9. SCPs and RCPs: rules for the whole company
 

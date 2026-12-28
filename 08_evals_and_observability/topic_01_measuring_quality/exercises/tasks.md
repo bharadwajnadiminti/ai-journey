@@ -4,7 +4,7 @@
 
 **Sub-topics:** [1: Why evals, and error analysis](../01_why_evals.md) · [2: Building evaluation datasets](../02_eval_datasets.md) · [3: Metrics and the statistics you need](../03_metrics_and_statistics.md) · [4: LLM as a judge](../04_llm_as_judge.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

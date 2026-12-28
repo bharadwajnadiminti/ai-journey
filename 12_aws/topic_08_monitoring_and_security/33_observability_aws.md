@@ -102,6 +102,16 @@ That's why you use **percentiles** for response times. The value **p95** says: "
 
 For AI applications, always look at both. LLM answers vary a lot in length, so there's often a large gap between p50 and p95. If only p95 is rising, some particular requests are slow, such as very long documents. If p50 is rising as well, everything is slower.
 
+```text
+ten answers, sorted
+
+2 s  2 s  2 s  2 s  2 s  2 s  2 s  2 s  2 s  30 s
+                    ^                        ^
+                    p50 = 2 s                the terrible experience
+
+average 4.8 s: nobody waited this long
+```
+
 ### 7. Alarms: CloudWatch watches so that you don't have to
 
 Nobody looks at a chart all day. An **alarm** checks a metric every minute and does something when a limit is exceeded. Usually, it sends a message to an SNS topic, which then sends an email or a message to the team chat.
@@ -181,6 +191,14 @@ One more change: **CloudTrail Lake**, the built-in database for searching events
 | Who deleted the bucket? | CloudTrail |
 | Which role called this expensive model? | CloudTrail |
 | Since when has the error rate been rising? | CloudWatch metrics |
+
+```mermaid
+flowchart TB
+    A{"Your question"} -->|"is something wrong?"| B["metrics and alarms"]
+    A -->|"where in the request?"| C["traces"]
+    A -->|"what exactly happened?"| D["logs"]
+    A -->|"who changed something<br/>in the account?"| E["CloudTrail"]
+```
 
 ---
 

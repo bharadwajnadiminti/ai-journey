@@ -1,5 +1,7 @@
 # Topic 7 - Bonus: SageMaker or not?
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#bonus-sagemaker-or-not), do the work, and write what you did and found out below.
+
 ```text
 1. Take 8 tasks: calling an LLM, embeddings for 1 million texts, a reranker of your own, fine-tuning a small LLM,
    forecasting, an experiment log, running an open model, evaluating prompts.

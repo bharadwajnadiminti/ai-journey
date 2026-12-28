@@ -4,7 +4,7 @@
 
 **Sub-topics:** [1: What RAG is and when to use it](../01_rag_overview.md) · [2: Embeddings](../02_embeddings.md) · [3: Loading and chunking documents](../03_chunking.md) · [4: Vector databases](../04_vector_databases.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

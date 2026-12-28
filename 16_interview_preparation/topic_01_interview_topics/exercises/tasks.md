@@ -4,7 +4,7 @@
 
 **Sub-topics:** [1: How AI Engineer interviews work](../01_ai_engineer_interviews.md) · [2: Question bank: LLMs, RAG, agents and evals](../02_ai_question_bank.md) · [3: Question bank: backend, data and cloud](../03_backend_question_bank.md) · [4: Talking about projects and behaviour](../04_project_and_behavioural.md) · [5: Product thinking for AI Engineers](../05_product_thinking.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

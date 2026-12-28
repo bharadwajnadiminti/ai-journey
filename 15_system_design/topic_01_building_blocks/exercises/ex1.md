@@ -1,5 +1,7 @@
 # Topic 1 - Exercise 1: Estimating without a calculator
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-1-estimating-without-a-calculator), do the work, and write what you did and found out below.
+
 ```text
 Estimate for each system: requests per second (average and peak), storage per year, tokens and model costs per month.
 1. An assistant for 3,000 employees, 5 questions per workday each.

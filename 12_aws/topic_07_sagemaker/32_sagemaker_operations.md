@@ -50,6 +50,15 @@ The principles from this topic apply in exactly the same way: record, compare wi
 
 So when something looks like drift, always check the third first.
 
+```mermaid
+flowchart TB
+    A["The results look different"] --> B{"is something<br/>technically broken?"}
+    B -->|"yes: empty field, wrong unit"| C["repair it, no new training"]
+    B -->|"no"| D{"do the inputs<br/>look different?"}
+    D -->|"yes"| E["data drift"]
+    D -->|"no, but the right<br/>answer has changed"| F["concept drift"]
+```
+
 ### 2. The problem of the right answers
 
 To know whether the model was right, you need the correct answer. It's called **ground truth**. Unfortunately, it usually comes late or never:
@@ -144,6 +153,13 @@ Step 4 is what makes a pipeline safe. Without it, you'd replace a good model aut
 What do you compare with? A fixed limit such as "F1 at least 0.85" is a good start. It's better to compare additionally with **the current model**: "at least as good as the one in production". And both must be tested with the **same current** test data. Comparing today's result with one from half a year ago makes no sense, because the tasks may have become more difficult in the meantime.
 
 Also look at individual groups. A new model can be better on average and at the same time be much worse for refunds.
+
+```mermaid
+flowchart LR
+    T["train"] --> E["evaluate"] --> C{"better than the<br/>model in use?"}
+    C -->|"yes"| R["registry: waiting<br/>for approval"]
+    C -->|"no"| S["stop, nothing<br/>is changed"]
+```
 
 ### 12. The model registry and approval
 

@@ -4,7 +4,7 @@
 
 **Sub-topics:** [8: RAG built without a framework](../08_rag_from_scratch.md) · [9: RAG with LangChain and LlamaIndex](../09_rag_frameworks.md) · [10: Permissions, updates and deletion](../10_permission_aware_rag.md) · [11: Advanced RAG](../11_advanced_rag.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

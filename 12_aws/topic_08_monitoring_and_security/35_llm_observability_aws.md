@@ -87,6 +87,14 @@ So measure two values: the **time to first token** and the **total time**. They 
 
 Bedrock reports `TimeToFirstToken` itself for streaming calls. But it only measures the model. Your user also waits for your search and your guardrail. So measure it in your application as well.
 
+```text
+0 s         0.5 s        1.2 s                               6 s
+|-- search --|-- waits ---|======== text is appearing ========|
+             |            |                                   |
+             |            time to the first word: the user feels this
+             |                                                total time
+```
+
 ### 5. Tokens and costs for each answer
 
 Your AWS bill says: "Bedrock, 840 dollars." That's correct but useless, because you can't do anything with it. You want to know: which feature costs what? Which users? Is it the input or the output?
@@ -156,6 +164,16 @@ Three simple signals show this early:
 - The proportion of answers like "I don't know" is rising.
 
 Collect such questions and look at them once a week. This is the best list you can get for the question "Which documents are missing?"
+
+```text
+what the questions are about
+
+before the reorganisation     leave ########    IT #####
+after it                      leave ####        IT #####      new departments #######
+                                                              no documents about them yet
+
+Your system hasn't changed. The questions have.
+```
 
 ### 10. What AWS offers ready-made
 

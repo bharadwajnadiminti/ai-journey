@@ -4,7 +4,7 @@
 
 **Sub-topics:** [8: async endpoints and streaming](../08_async_and_streaming.md) · [9: Background jobs and queues](../09_background_jobs_and_queues.md) · [10: Caching with Redis](../10_redis_caching.md) · [11: Services and production](../11_services_and_production.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

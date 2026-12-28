@@ -4,7 +4,7 @@
 
 **Sub-topics:** [4: Prompting](../04_prompting.md) · [5: Context engineering](../05_context_engineering.md) · [6: Structured output](../06_structured_output.md) · [7: Tool calling](../07_tool_calling.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

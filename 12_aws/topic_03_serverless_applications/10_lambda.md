@@ -115,11 +115,31 @@ How a function is invoked decides who waits for the result and who handles failu
 
 **Event source mapping (polling).** For SQS queues, Kinesis streams, DynamoDB Streams and Kafka, Lambda itself polls the source, collects a batch of records and invokes your function with the batch. This is the pattern you will use most for AI ingestion: S3 sends events into an SQS queue, and Lambda reads the queue in batches of, say, 5 messages. The queue holds work during bursts, and Lambda processes it at a speed you control.
 
+```mermaid
+flowchart LR
+    subgraph S["synchronous"]
+        A["API Gateway"] <-->|"waits for the answer"| F1["function"]
+    end
+    subgraph Y["asynchronous"]
+        B["S3 event"] -->|"accepted, doesn't wait"| Q1["internal queue"] --> F2["function"]
+    end
+    subgraph P["polling"]
+        Q2["SQS queue"] -->|"Lambda fetches batches"| F3["function"]
+    end
+```
+
 ### 4. Concurrency: how Lambda scales, and how you stop it scaling too much
 
 **Concurrency** is the number of copies of your function running at the same moment. If 300 messages arrive and each takes 2 seconds, Lambda may run many environments in parallel to keep up. By default an AWS account can run 1,000 concurrent executions per Region (new accounts can start lower), and you can request more.
 
 For AI work, unlimited scaling is often a problem rather than a benefit. Bedrock has quotas: an embedding model allows a certain number of requests per minute. If 800 copies of your embedding function start at once, Bedrock will reject many of them with `ThrottlingException`. You protect downstream services with **reserved concurrency**. Setting reserved concurrency to 20 means "this function never runs more than 20 copies at once", and it also guarantees those 20 are always available to it. With an SQS queue in front, extra work simply waits in the queue until a copy is free.
+
+```text
+800 messages in the queue, the embedding model can take about 20 at the same time
+
+no limit               800 copies  ->  Bedrock  ->  ThrottlingException, retries, chaos
+reserved: 20            20 copies  ->  Bedrock  ->  works steadily, the rest waits in the queue
+```
 
 ### 5. Retries, and why your code must be idempotent
 

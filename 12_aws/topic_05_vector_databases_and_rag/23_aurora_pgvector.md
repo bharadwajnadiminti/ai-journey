@@ -179,6 +179,16 @@ An Aurora database has one server that writes (**writer**), and up to 15 that on
 
 That's how you solve the problem from [Part A](#part-a-topic-overview). Your orders run on the writer. The vector search runs on a reader. If many people search, the orders don't get slower. In your code, these are simply two different addresses.
 
+```mermaid
+flowchart LR
+    W["new documents"] -->|"writer endpoint"| A["writer"]
+    Q["searches"] -->|"reader endpoint"| B["reader 1"]
+    Q --> C["reader 2"]
+    A --> S[("shared storage<br/>in three zones")]
+    B --> S
+    C --> S
+```
+
 ### 10. Aurora Serverless: paying for what you use
 
 Instead of choosing a fixed server size, you can let the size grow and shrink with the load. This is measured in **ACUs**. One ACU has about 2 GB of memory. You set a lower and an upper limit. (Until April 2026, this was called "Aurora Serverless v2". You'll still see the old name in many texts.)
@@ -190,6 +200,13 @@ You can also set the lower limit to 0. Then the database pauses if nobody uses i
 Each connection to PostgreSQL takes up memory on the server, and the number is limited. If 500 Lambda functions start at the same time and each opens its own connection, the database rejects new ones.
 
 **RDS Proxy** stands in between. It keeps a small number of connections open and shares them among many callers. Alternatively, there's the **Data API**, with which you send SQL over HTTPS without having a permanent connection. Bedrock Knowledge Bases uses exactly this.
+
+```mermaid
+flowchart LR
+    L["500 Lambda copies"] -->|"500 connections"| P["RDS Proxy<br/>shares them out"]
+    P -->|"50 connections"| D[("Aurora")]
+    L -.->|"directly: too many<br/>connections"| D
+```
 
 ### 12. Protection within the database: row-level security
 

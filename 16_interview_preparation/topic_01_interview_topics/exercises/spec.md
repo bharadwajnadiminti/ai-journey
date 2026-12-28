@@ -1,5 +1,7 @@
 # Topic 1 - Exercise 4: From a wish to a specification
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-4-from-a-wish-to-a-specification), do the work, and write what you did and found out below.
+
 ```text
 1. Ten questions that you'd ask before you suggest anything.
 2. Talk to two people who have the problem, for 20 minutes each. What do they do today? Write down what surprised you.

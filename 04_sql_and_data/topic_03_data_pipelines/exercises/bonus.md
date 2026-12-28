@@ -1,5 +1,7 @@
 # Topic 3 - Bonus: Choose the tools
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#bonus-choose-the-tools), do the work, and write what you did and found out below.
+
 ```text
 For each case, choose the tools (PostgreSQL, Redis, S3, DuckDB, warehouse, Spark, queue, Kafka,
 DynamoDB, ...). Calculate the amounts first. Write 5 to 8 sentences per case, and name ONE tool that

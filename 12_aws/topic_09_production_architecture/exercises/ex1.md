@@ -1,5 +1,7 @@
 # Topic 9 - Exercise 1: One platform for many teams
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-1-one-platform-for-many-teams), do the work, and write what you did and found out below.
+
 ```text
 1. Requirements: HR, legal, sales, IT, development. Own sources, own rights, common operation.
 2. Draw the architecture: ingestion, storage, search, answers, evaluation, administration.

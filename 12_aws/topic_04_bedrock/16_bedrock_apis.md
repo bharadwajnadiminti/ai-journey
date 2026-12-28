@@ -79,6 +79,14 @@ There are two consequences. You have to store the conversation yourself, for exa
 
 So real applications keep only the last ten messages, for example, or let a small model write a summary of the older ones.
 
+```text
+request 1   user: "I'm Asha"                                                -> "Hello Asha"
+request 2   user: "What's my name?"                                         -> "I don't know"
+
+request 2   user: "I'm Asha" / assistant: "Hello Asha" / user: "My name?"   -> "Asha"
+            YOU send the history along
+```
+
 ### 3. The system prompt: the permanent instructions
 
 In addition to the messages, there's a separate field, `system`. Here, you say who the model is and which rules it should follow:
@@ -203,6 +211,16 @@ You can sort all errors into two groups.
 **It's only temporary.** `ThrottlingException` (too fast), `ServiceUnavailableException`, `InternalServerException`, `ModelTimeoutException`. Here, wait for a moment and try again.
 
 If your code repeats every error blindly, you wait longer and pay more, and the real cause stays hidden.
+
+```mermaid
+flowchart TB
+    A["error from Bedrock"] --> B{"which kind?"}
+    B -->|"throttled, overloaded,<br/>timeout"| C["wait and repeat"]
+    B -->|"ValidationException"| D["repair the request"]
+    B -->|"AccessDeniedException"| E["repair the permission"]
+    D --> F["repeating brings nothing"]
+    E --> F
+```
 
 ### 13. Remembering the constant part
 

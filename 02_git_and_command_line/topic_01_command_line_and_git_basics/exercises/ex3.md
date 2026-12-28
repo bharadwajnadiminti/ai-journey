@@ -1,5 +1,7 @@
 # Topic 1 - Exercise 3: Break it and repair it
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-3-break-it-and-repair-it), do the work, and write what you did and found out below.
+
 ```text
 Use the prompt-lab repository from exercise 2. For each accident, write down the command that
 helped, and why it was the right one.

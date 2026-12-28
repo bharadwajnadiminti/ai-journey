@@ -1,5 +1,7 @@
 # Topic 6 - Bonus: Failure on purpose
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#bonus-failure-on-purpose), do the work, and write what you did and found out below.
+
 ```text
 1. Before each attempt, write down what you expect.
 2. Stop a task. Take away the right for Bedrock. Let the health check fail. Fill the memory. Block the database.

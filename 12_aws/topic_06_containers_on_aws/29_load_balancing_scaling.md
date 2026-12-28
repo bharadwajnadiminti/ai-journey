@@ -111,6 +111,12 @@ If a container is to be removed, the ALB sends it no **new** requests. Running o
 
 This value and the stop timeout of the container ([27: ECS and Fargate](27_ecs_fargate.md)) belong together. ECS first deregisters the task from the load balancer and then sends the stop signal. If your answers take 60 seconds at most, a deregistration delay of 90 to 120 seconds is suitable. If you leave it at 300, updates take longer than necessary, but nothing breaks.
 
+```mermaid
+flowchart LR
+    A["container should go"] --> B["draining: no new<br/>requests"] --> C["running answers<br/>are finished"] --> D["container stops"]
+    B -->|"waiting time is over,<br/>stream still running"| X["cut off: choose<br/>the time long enough"]
+```
+
 ### 7. Sticky sessions: always to the same container?
 
 An ALB can make sure that a user always reaches the same container. This is called **sticky sessions**. Some use it because their application keeps the conversation in memory.
@@ -160,6 +166,13 @@ Which value shows that **your** application is busy?
 **Queue length per worker** is the right value for workers. There's an example in the next section.
 
 A good question for finding the value is: "What gets full first when too many users come?" That's what you measure.
+
+```text
+LLM API: 200 users are waiting for the model
+
+CPU                     #                       5 percent     "everything's fine", nothing happens
+open requests per task  ####################    100 of 20     add containers now
+```
 
 ### 12. Scaling workers by the queue
 

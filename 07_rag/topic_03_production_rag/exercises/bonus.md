@@ -1,5 +1,7 @@
 # Topic 3 - Bonus: Project 1, a document assistant
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#bonus-project-1-a-document-assistant), do the work, and write what you did and found out below.
+
 ```text
 In its own repository, with a README that a stranger understands.
 

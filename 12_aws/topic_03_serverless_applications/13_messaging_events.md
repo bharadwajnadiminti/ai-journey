@@ -73,6 +73,17 @@ Suppose indexing a document takes 2 minutes and the visibility timeout is 30 sec
 
 The timeout must be longer than the longest normal processing time. For Lambda, AWS recommends at least **six times the function's timeout**, which leaves room for retries when Lambda is throttled. A very long timeout has a price too: when a worker really crashes, the message stays hidden until the time is over. For work whose length varies a lot, a worker can extend the timeout while it's still busy. The maximum is 12 hours.
 
+```text
+the work takes 120 s
+
+timeout 30 s     worker 1   |============ 120 s ============|
+                 worker 2           |============ the same document =====...
+                 worker 3                   |============ and again =====...
+
+timeout long     worker 1   |============ 120 s ============| message deleted
+enough                      |-------------- hidden ----------------- - - -
+```
+
 ### 3. Dead-letter queues: what to do with messages that never succeed
 
 A customer uploads a damaged PDF. The worker fails to read it, the message returns, the next worker fails too, and this continues for days. Engineers call this a **poison message**. It wastes money, and it hides real problems in a flood of error logs.
@@ -173,6 +184,15 @@ A message in SQS can be up to **1 MiB**. For many years the limit was 256 KB, an
 | Typical AI use | Embedding and summary jobs | Alarms and fan-out to several queues | Reacting to S3 uploads, nightly evaluations |
 
 If you're unsure, ask two questions. Does this work need to wait safely until someone is ready? Then you need SQS. Do several systems need to know about it? Then put SNS or EventBridge in front, and a queue behind it for each system.
+
+```mermaid
+flowchart TB
+    A{"What do you need?"} -->|"work that somebody<br/>has to do once"| B["SQS"]
+    A -->|"the same message<br/>for many receivers"| C["SNS"]
+    A -->|"rules: who gets<br/>which event?"| D["EventBridge"]
+    C -->|"often together"| B
+    D -->|"often together"| B
+```
 
 ---
 

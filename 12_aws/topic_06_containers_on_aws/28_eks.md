@@ -134,6 +134,12 @@ Kubernetes regularly asks each container how it is. There are three questions, a
 
 A dangerous mistake is to check in the liveness probe whether **Bedrock** or the database can be reached. If Bedrock is unavailable for a minute, Kubernetes restarts all your pods, although nothing is wrong with them. A small disruption becomes a big one. The liveness probe may only test the process itself.
 
+```text
+startup       still loading the model?     ->  wait, don't judge yet
+readiness     no                           ->  no more requests, the pod lives on
+liveness      no                           ->  restart the pod
+```
+
 ### 11. Access to AWS: EKS Pod Identity
 
 Your pod wants to call Bedrock. It needs an IAM role for that but no access keys. In ECS, this was the task role.
@@ -161,6 +167,13 @@ In Kubernetes, there are two separate questions:
 **How many machines?** If there's no space for new pods, new machines have to be added. Auto Mode or Karpenter does this.
 
 You need both. If you only increase the pods, they wait in line for a machine.
+
+```mermaid
+flowchart LR
+    A["more requests"] --> B["level 1: more pods"] --> C{"is there room<br/>on the machines?"}
+    C -->|"yes"| D["they start in seconds"]
+    C -->|"no"| E["level 2: a new machine<br/>takes a minute or more"] --> D
+```
 
 ### 14. Helm: installing larger things
 

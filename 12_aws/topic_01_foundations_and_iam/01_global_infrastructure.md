@@ -102,6 +102,13 @@ Every AWS service belongs to one of three groups. It's worth knowing them, becau
 
 S3 has a special feature that's often asked in interviews. The **name** of a bucket must normally be unique in the whole world, but the **data** is in one Region.
 
+```mermaid
+flowchart TB
+    G["global: IAM, Route 53, CloudFront"] --> R["one Region: S3, Lambda, DynamoDB, SQS, Bedrock<br/>AWS spreads them over the zones"]
+    R --> A["zone a<br/>server, disk, subnet"]
+    R --> B["zone b<br/>YOU arrange the second copy"]
+```
+
 ### 6. Edge locations
 
 Your chatbot has a web page with images and JavaScript files. These are the same for all users. It would be a waste to send them from Mumbai to Berlin each time.
@@ -137,6 +144,15 @@ How much protection do you need? You answer this with two questions to the busin
 **How much data may be lost?** This is the **RPO**, the recovery point objective. It's measured in time. If you make a backup every night at midnight and the database breaks at 6 PM, you lose 18 hours of data. If the business accepts at most 15 minutes, one backup per night isn't enough.
 
 Take a chatbot for internal documentation. Four hours without it are annoying but not terrible. The documents are also stored elsewhere. RTO four hours, RPO 24 hours. Now take an assistant that helps with payments. Here, 15 minutes may already be too long. The two systems need quite different designs, although both are "RAG chatbots".
+
+```text
+last backup              the failure                         running again
+midnight                 6 PM                                10 PM
+   |------------------------|-----------------------------------|
+   |<---- data is lost ---->|<------ nobody can work ---------->|
+          18 hours                        4 hours
+          RPO: how much may that be?      RTO: how much may that be?
+```
 
 ### 10. Four ways to prepare a second Region
 

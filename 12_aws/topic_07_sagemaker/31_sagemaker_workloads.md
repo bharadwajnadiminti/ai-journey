@@ -101,6 +101,14 @@ The machine can be taken away at any time. SageMaker AI then waits for a new one
 
 For training of 20 minutes, you can leave this out. For training of 20 hours, it's indispensable, even without Spot.
 
+```mermaid
+flowchart LR
+    A["training"] -->|"every 10 minutes"| S[("checkpoint in S3")]
+    A --> X["machine is taken away"]
+    X --> N["new machine"]
+    S -->|"continue there"| N
+```
+
 ### 6. Finding good settings automatically
 
 A training has settings that you choose beforehand, for example how quickly the model learns. They're called **hyperparameters**. Which values are best? Nobody knows this in advance.
@@ -185,6 +193,13 @@ You have a better model. How do you get it into production without endangering a
 With **blue/green**, SageMaker AI starts the new version next to the old one. You decide how the traffic is moved: everything at once, or first a small part (**canary**), or step by step. At the same time, alarms are watched. If the errors increase, it goes back automatically.
 
 With a **shadow test**, the new model gets a copy of the real requests, but its answers are only recorded. The user always receives the answer of the old one. So you see how it behaves with real data, without any risk.
+
+```text
+shadow       100% -> old (answers)       a copy -> new (nobody sees it, you compare)
+canary        90% -> old                    10% -> new
+finished                                  100% -> new
+alarm        100% -> old, automatically back
+```
 
 ---
 

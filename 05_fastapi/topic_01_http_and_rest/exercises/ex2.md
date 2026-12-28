@@ -1,5 +1,7 @@
 # Topic 1 - Exercise 2: Design an API on paper
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-2-design-an-api-on-paper), do the work, and write what you did and found out below.
+
 ```text
 Users upload contracts, wait for the processing, ask questions about one or more contracts, see their
 old conversations and rate answers. Admins see the usage per user.

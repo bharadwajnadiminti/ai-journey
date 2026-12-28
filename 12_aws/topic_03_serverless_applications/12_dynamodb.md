@@ -74,6 +74,14 @@ The sort key is ordered as text, which is why the timestamps use the ISO format 
 
 The prefixes `SESSION#` and `MSG#` aren't a DynamoDB feature. They're a naming habit that lets one table hold different kinds of items and makes the data readable when you look at it in the console.
 
+```text
+partition key     sort key
+SESSION#a91       MSG#09:15:02      user         \
+SESSION#a91       MSG#09:15:06      assistant     |  one Query fetches this block,
+SESSION#a91       MSG#09:15:31      user         /   already in the right order
+SESSION#b07       MSG#09:15:03      user             another session, isn't touched
+```
+
 ### 3. Start from the questions, then design the table
 
 In SQL you usually start with the things you store: users, sessions, messages. In DynamoDB you start with a list of questions your application will ask. These are called **access patterns**.
@@ -106,6 +114,12 @@ Every question can now be answered by going directly to a known place. All four 
 
 A **filter expression** can confuse you here. It looks like a SQL `WHERE`, but it's applied after the items were read. You still pay for all the items that were read and then removed.
 
+```text
+GetItem     [ . . . X . . . . . . . . ]      one item, exact address
+Query       [ . . . X X X X . . . . . ]      neighbours with the same partition key
+Scan        [ X X X X X X X X X X X X ]      reads and pays for everything
+```
+
 ### 5. Secondary indexes: when you need to ask a second question
 
 Your jobs table has `job_id` as its key. Now the support team wants to see all failed jobs. You can't change the key, but you can add a **global secondary index (GSI)**. That's a copy of the table, kept up to date by DynamoDB, with a different key. For example, use `status` as the partition key and `created_at` as the sort key. A Query on the index then returns failed jobs, newest first.
@@ -132,6 +146,17 @@ table.put_item(
 ```
 
 The first copy succeeds. The second gets a `ConditionalCheckFailedException` and knows it must stop. You'll use this for idempotency ([10: Lambda](10_lambda.md)), for making sure a job is taken by only one worker, and for budget checks.
+
+```mermaid
+sequenceDiagram
+    participant A as worker A
+    participant D as DynamoDB
+    participant B as worker B
+    A->>D: write job 7, only if it doesn't exist
+    D-->>A: ok, do the work
+    B->>D: write job 7, only if it doesn't exist
+    D-->>B: ConditionalCheckFailed, skip it
+```
 
 ### 8. Atomic counters: counting tokens correctly
 

@@ -4,7 +4,7 @@
 
 **Sub-topics:** [22: Amazon OpenSearch and Vector Engine](../22_opensearch_vector_engine.md) · [23: Aurora PostgreSQL and pgvector](../23_aurora_pgvector.md) · [24: Embeddings, Semantic Search, Hybrid Search and Reranking](../24_retrieval_techniques.md) · [25: Production RAG Architecture](../25_production_rag_aws.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

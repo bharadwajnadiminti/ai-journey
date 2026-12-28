@@ -107,6 +107,15 @@ For this to work, the guardrail must know what the **source** is, what the **que
 
 Choose the limit with real examples. If it's too high, the chatbot says "I can't answer that" far too often, and nobody uses it any more.
 
+```mermaid
+flowchart LR
+    S["passages found"] --> G{"grounding check"}
+    Q["question"] --> G
+    A["answer of the model"] --> G
+    G -->|"supported, and answers<br/>the question"| O["show it"]
+    G -->|"below the limit"| X["block it, show<br/>the prepared text"]
+```
+
 ### 7. Checking with logic
 
 Some rules are so precise that you can calculate them. "Whoever has worked here for less than a year gets 12 days of leave. Whoever has worked longer gets 20." With **Automated Reasoning checks**, you upload such a document. Bedrock turns it into logical rules, and you check whether it understood them correctly. After that, each answer can be checked against them.
@@ -145,6 +154,12 @@ There's a conflict here. With streaming, you want to show each word immediately.
 You choose between two ways. **Synchronous** means: each part is held back for a moment, checked and then shown. It's safe, and the text appears a little more slowly. **Asynchronous** means: the text appears immediately, and the check runs alongside. If something is found, the rest is stopped, but the user has already seen the beginning. Hiding personal data doesn't work in this way.
 
 For a bank, use the first. For an internal tool for developers, the second may be fine.
+
+```text
+synchronous     text -> collect a piece -> check -> show         safe, but later
+asynchronous    text -> show at once
+                     -> check at the same time -> stop           fast, but something may have been seen already
+```
 
 ### 12. Time and money
 

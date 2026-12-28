@@ -1,5 +1,7 @@
 # Topic 1 - Bonus: A check before every commit
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#bonus-a-check-before-every-commit), do the work, and write what you did and found out below.
+
 ```text
 Git can run a program before each commit. This is called a hook. If the program ends with an
 exit code other than 0, there's no commit.

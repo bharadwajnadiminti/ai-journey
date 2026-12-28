@@ -133,6 +133,15 @@ This is highly recommended for original documents. But remember that you pay for
 
 For records that nobody may change, not even an administrator, there's **Object Lock**. Banks use it to keep the questions and answers of an AI assistant for several years.
 
+```text
+policy.pdf without versioning       policy.pdf with versioning
+
+  v1                                  v1
+  overwritten by mistake              v2  empty file, written by mistake
+  -> v1 is gone                       v3  "deleted" marker
+                                      -> v1 is still there and can be fetched back
+```
+
 ### 7. Who can read your files?
 
 When you create a bucket, it's private. Three protections are active from the beginning:
@@ -166,6 +175,18 @@ The better way is a **presigned URL**. It works like this:
 The user has no AWS account and sees no credentials. The link allows exactly one action on exactly one file. After five minutes, it's worthless. In the same way, you can create links for downloading.
 
 Know this trap: if a Lambda function creates the link, it's signed with the function's temporary credentials. When these expire, the link stops working too, even if you asked for seven days. And treat the link like a password for as long as it's valid. Whoever has it can use it, so don't write it in the logs.
+
+```mermaid
+sequenceDiagram
+    participant B as browser
+    participant A as your API
+    participant S as S3
+    B->>A: I'd like to upload a contract
+    A->>A: who is it? may they?
+    A-->>B: link for one file, valid for 5 minutes
+    B->>S: 80 MB directly to S3
+    Note over A: the file never goes through your server
+```
 
 ### 10. Events: starting work when a file arrives
 

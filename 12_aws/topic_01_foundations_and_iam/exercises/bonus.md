@@ -1,5 +1,7 @@
 # Topic 1 - Bonus: Access between two accounts
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#bonus-access-between-two-accounts), do the work, and write what you did and found out below.
+
 ```text
 1. Way A: bucket policy. Way B: a role that the other account takes on. Build both.
 2. Protect way B with an external ID, and explain the confused deputy attack with your own example.

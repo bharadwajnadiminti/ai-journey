@@ -130,6 +130,12 @@ No. When you turn on **automatic rotation**, KMS creates new key material, by de
 
 With your own keys, this is off at first. You have to turn it on, and it's only one click.
 
+```text
+key "documents"                     the name and the address stay the same
+  material 2026   ---> decrypts everything from 2026
+  material 2027   ---> encrypts everything new, decrypts everything from 2027
+```
+
 ### 8. Aliases: a readable name
 
 A key has an ID such as `1234abcd-12ab-34cd-56ef-1234567890ab`. Nobody can remember that. So you give it a name, an **alias**: `alias/rag-docs-prod`. Use it in your code. If you ever switch to a completely different key, you only change what the alias points to.
@@ -143,6 +149,19 @@ You can **switch off** a key. From this moment, nothing that was encrypted with 
 You can also **delete** it. Then all data encrypted with it is lost for ever. AWS can't recover it, nobody can. Because the consequences are so serious, there's a waiting time of 7 to 30 days in which you can cancel it. AWS recommends switching a key off first, and waiting to see if something stops working.
 
 Sometimes, this is exactly what you want. If each customer has their own key and a customer leaves, you delete the key. All their documents, vectors and chats become unreadable, even in old backups that you can't easily search. This is called **crypto-shredding**, and it's an elegant answer to the question "How do you delete all our data?"
+
+```mermaid
+stateDiagram-v2
+    On: On
+    Off: Switched off, nothing can be read
+    Wait: Waiting time, 7 to 30 days
+    Gone: Deleted, the data is lost for ever
+    On --> Off: switch off
+    Off --> On: switch on again
+    Off --> Wait: delete
+    Wait --> Off: cancel
+    Wait --> Gone: time is over
+```
 
 ### 10. Keys belong to a Region
 

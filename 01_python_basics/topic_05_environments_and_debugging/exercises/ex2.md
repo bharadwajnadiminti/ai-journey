@@ -1,5 +1,7 @@
 # Topic 5 - Exercise 2: Your first uv project
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-2-your-first-uv-project), do the work, and write what you did and found out below.
+
 ```text
 Do this OUTSIDE the repo, in a folder of your own.
 

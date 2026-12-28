@@ -1,5 +1,7 @@
 # Topic 6 - Exercise 4: ECS or EKS?
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-4-ecs-or-eks), do the work, and write what you did and found out below.
+
 ```text
 1. A: start-up, 4 developers, one API, one worker. B: 60 developers, 25 services, already use Kubernetes elsewhere.
    C: 8 GPU models of its own, traffic only during the day.

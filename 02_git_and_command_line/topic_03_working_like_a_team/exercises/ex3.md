@@ -1,5 +1,7 @@
 # Topic 3 - Exercise 3: Write a task for a coding agent
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-3-write-a-task-for-a-coding-agent), do the work, and write what you did and found out below.
+
 ```text
 Write a complete task for each of these wishes: goal with an example, place, limits, check,
 and whether you want a plan first.

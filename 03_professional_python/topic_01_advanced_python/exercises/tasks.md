@@ -4,7 +4,7 @@
 
 **Sub-topics:** [1: Iterators and generators](../01_iterators_and_generators.md) · [2: Decorators](../02_decorators.md) · [3: Context managers](../03_context_managers.md) · [4: Type hints](../04_type_hints.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

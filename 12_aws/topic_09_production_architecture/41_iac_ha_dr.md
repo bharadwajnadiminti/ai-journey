@@ -93,6 +93,13 @@ At the next deployment, one of two things happens: the tool overwrites the emerg
 
 CloudFormation and Terraform can show drift. Have it checked once a day. And make it a rule: anybody who changes something by hand in an emergency writes it into the code on the same day.
 
+```mermaid
+flowchart LR
+    C["code: port 443"] --> D{"the same?"}
+    R["reality: 443 and 22,<br/>opened by hand at night"] --> D
+    D -->|"no: drift"| A["either write it into the code,<br/>or let the code correct it"]
+```
+
 ### 6. High availability: no single point may bring everything down
 
 Go through your architecture and ask about every box: **what happens if this one is gone?** If the answer is "Then nothing works any more", you've found a **single point of failure**.
@@ -144,6 +151,13 @@ But what if somebody deletes the table by mistake? Or a bug in your code overwri
 So you need both: **replication** against the failure of a location, and **backups** against errors and attacks. A backup is a state from the past that you can return to. DynamoDB, for example, has point-in-time recovery: you can go back to any second of the last 35 days.
 
 For protection against attackers, there's one more step. Somebody who takes over your account will delete the backups first. With **Vault Lock** in AWS Backup, backups can't be deleted before their time is up, not even by an administrator. And they're best kept in a separate account.
+
+```text
+14:00   somebody deletes the documents by mistake
+
+copy in a second Region      deleted there too, seconds later
+backup from 13:00            still has everything
+```
 
 ### 11. A backup that has never been tested isn't one
 

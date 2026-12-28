@@ -134,6 +134,14 @@ The right way: the user has signed in. The application passes the verified ident
 
 **AgentCore Identity** helps with this. It checks the login, for example with Cognito, and manages the access that the agent needs for other systems, so that no keys are in the code or prompt.
 
+```mermaid
+flowchart LR
+    U["user, signed in"] -->|"I'm customer 4711,<br/>show me my bill"| M["model decides:<br/>THAT a bill is shown"]
+    M --> T["tool: get_bill"]
+    U -->|"verified identity,<br/>past the model"| T
+    T --> B["the bill of the person<br/>who is really signed in"]
+```
+
 ### 7. Policy: rules that no prompt can talk away
 
 You write in the system prompt: "Never give credits of more than 500 rupees." Usually, the model will follow this. But "usually" isn't enough when money is involved. Someone who writes cleverly enough may be able to change its mind.
@@ -141,6 +149,13 @@ You write in the system prompt: "Never give credits of more than 500 rupees." Us
 **AgentCore Policy** checks each tool call before it's executed, with a fixed rule: `amount <= 500`, otherwise rejected. This isn't a model but simple logic. You can't persuade it.
 
 This leads to the most important sentence of this topic: **the model proposes, fixed code decides.** You can also implement this without AgentCore, with a check at the beginning of your tool. What matters is that it isn't only in the prompt.
+
+```mermaid
+flowchart LR
+    M["model wants:<br/>credit of 900 rupees"] --> P{"policy, outside the model:<br/>amount <= 500"}
+    P -->|"allowed"| T["tool runs"]
+    P -->|"forbidden"| N["rejected, however clever<br/>the text was"]
+```
 
 ### 8. People in the loop
 

@@ -81,6 +81,12 @@ So you store **groups**: `claims-team`, `managers-india`. If somebody joins, onl
 
 There's a limit, though. In some companies, a person belongs to 400 groups. A filter with 400 values makes the search slower. In this case, only take the groups that appear in your documents at all.
 
+```text
+rights per person         document: [asha, ben, chen, ... 5,000 names]    somebody joins: change every document
+rights per group          document: [claims-team]                          somebody joins: change one group
+                          at login: Asha is in [claims-team, managers-india]
+```
+
 ### 5. Changes: only do what's necessary
 
 Suppose you have 500,000 documents, and each night, 2,000 of them change. If you process everything again every night, you pay for 500,000 instead of 2,000, and it takes hours.
@@ -101,6 +107,15 @@ The third row is the one that's often forgotten. Permissions change much more of
 Here's a story that has happened to many teams. The connector logs in to SharePoint. The password has expired, and SharePoint returns an empty list instead of an error. The program compares: 80,000 documents in the index, 0 in the source. It draws the conclusion that all of them have been deleted, and tidies up. The next morning, the assistant doesn't know anything any more.
 
 The protection is simple: a **limit for deletions**. If more than, for example, 20 percent of the documents would disappear, the program stops and asks a person. Such limits belong in every automatic process that can delete something.
+
+```mermaid
+flowchart LR
+    A["source: 0 documents<br/>password has expired"] --> C{"compare"}
+    B["index: 80,000<br/>documents"] --> C
+    C --> E{"would more than<br/>20 percent disappear?"}
+    E -->|"no"| F["delete them"]
+    E -->|"yes"| G["stop, ask a person"]
+```
 
 ### 7. Quality of the documents: the uncomfortable truth
 

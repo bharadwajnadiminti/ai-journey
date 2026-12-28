@@ -4,7 +4,7 @@
 
 **Sub-topics:** [33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](../33_observability_aws.md) · [34: IAM Security Best Practices, KMS Encryption and AWS WAF](../34_security_hardening.md) · [35: LLM Observability, Logging and Monitoring](../35_llm_observability_aws.md) · [36: Cost Optimisation, Fault Tolerance and Resilience](../36_cost_resilience.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

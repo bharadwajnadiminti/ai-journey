@@ -4,7 +4,7 @@
 
 **Sub-topics:** [15: Amazon Bedrock Architecture and Foundation Models](../15_bedrock_architecture.md) · [16: Bedrock Model Access and APIs: Converse API and InvokeModel API](../16_bedrock_apis.md) · [17: Amazon Titan Embeddings](../17_bedrock_embeddings.md) · [18: Bedrock Knowledge Bases](../18_bedrock_knowledge_bases.md) · [19: Bedrock Agents](../19_bedrock_agents.md) · [20: Bedrock Guardrails](../20_bedrock_guardrails.md) · [21: Model Evaluation and Fine-tuning](../21_model_evaluation_finetuning.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

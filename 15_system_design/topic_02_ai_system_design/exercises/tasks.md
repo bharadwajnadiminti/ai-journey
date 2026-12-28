@@ -4,7 +4,7 @@
 
 **Sub-topics:** [7: Design: a support chatbot](../07_design_chatbot.md) · [8: Design: enterprise search with permissions](../08_design_enterprise_search.md) · [9: Design: a document processing pipeline](../09_design_document_pipeline.md) · [10: Design: an LLM inference platform](../10_design_llm_inference.md) · [11: Design: a multi-tenant AI product](../11_design_multi_tenant_ai_saas.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

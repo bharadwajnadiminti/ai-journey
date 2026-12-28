@@ -119,6 +119,12 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
 
 If a package needs a compiler, you install it only in the `builder` stage. It never reaches the final image.
 
+```mermaid
+flowchart LR
+    A["stage 1<br/>compilers, caches, tools<br/>2 GB"] -->|"copy only the result"| B["stage 2<br/>Python, libraries, your code<br/>300 MB"] --> E["ECR"]
+    A -.-> X["thrown away"]
+```
+
 ### 6. `.dockerignore`: what must never go into an image
 
 `COPY . .` copies everything in your folder, including things you forgot about: `.git`, your virtual environment, test data and, worst of all, your `.env` file with secrets. Anyone who can download the image can read these files. Deleting them in a later line doesn't help, because they still exist in the earlier layer.
@@ -164,6 +170,14 @@ This becomes a problem in production. You deploy `rag-api:latest`. A week later 
 The solution is to give each image a unique tag, usually the Git commit, such as `rag-api:3f9c2ab`. Then you know exactly which code is running. In ECR, you can turn on **tag immutability**, which refuses a push if the tag already exists.
 
 Every image also has a **digest**, a long value such as `sha256:9b2c...` that is calculated from the content. It can never point to anything else.
+
+```text
+Monday     rag-api:latest ---> sha256:9b2c
+Next week  rag-api:latest ---> sha256:41fe          the same name, another image
+
+sha256:9b2c  is always exactly the image from Monday
+rag-api:3f9c2ab      always the same one too, if tag immutability is on
+```
 
 ### 10. The parts of ECR
 

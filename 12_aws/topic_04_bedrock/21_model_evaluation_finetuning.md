@@ -159,11 +159,31 @@ Divide your examples into three groups:
 
 If test examples get into the training, your result will look fantastic and be worthless. The model has simply seen the answers before, so the score says nothing about how it handles new questions. This happens more often than you'd think, for example because the same e-mail is in the data twice.
 
+```text
+all examples   [ training ~80%                     | validation ~10% | test ~10% ]
+                 the model learns from these         watch while       look at it ONCE,
+                                                     training          at the very end
+```
+
 ### 11. Learning too much: overfitting
 
 If you train for too long, the model learns the examples by heart instead of understanding the principle. It's then perfect on the training data and poor on new inputs. This is called **overfitting**.
 
 You recognise it by two curves. The error on the training data continues to fall. But the error on the validation data begins to **rise** again. At this point, you should've stopped. The remedies are fewer passes (**epochs**), or more and more varied examples.
+
+```text
+error
+  |  \
+  |   \  \_                        validation
+  |    \    \__          ____-----
+  |     \      \___.____/
+  |      \_        ^
+  |        \__     | stop here
+  |           \_________________   training
+  +------------------------------> time
+
+From that point on, the model only learns the examples by heart.
+```
 
 ### 12. Running the trained model
 

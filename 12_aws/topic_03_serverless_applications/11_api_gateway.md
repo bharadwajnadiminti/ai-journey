@@ -165,6 +165,15 @@ An **authoriser** decides whether a request may continue. There are three common
 
 There's one more feature with a misleading name. An **API key** in API Gateway identifies a customer so that you can count and limit their requests. It is not a safe login method, because it's a fixed string that never expires on its own and is easy to leak. Use API keys together with an authoriser, not instead of one.
 
+```mermaid
+flowchart LR
+    U["request with a token"] --> A{"authoriser:<br/>valid?"}
+    A -->|"no"| X["401, your code<br/>never runs"]
+    A -->|"yes"| L["Lambda gets the<br/>user's ID"] --> C{"may this user do<br/>exactly this?"}
+    C -->|"yes"| Y["answer"]
+    C -->|"no"| Z["403"]
+```
+
 ### 8. Protecting your model budget: throttling and usage plans
 
 Throttling uses two numbers. The **rate** is how many requests per second are allowed over time. The **burst** is how many can arrive at the same instant. With a rate of 10 and a burst of 20, twenty people can press Enter at the same moment, but a script that keeps sending 50 requests per second gets `429` errors.
@@ -180,6 +189,16 @@ You test your API with `curl` and it works. The frontend developer opens the web
 Browsers have a safety rule. A page loaded from `https://app.mycompany.com` may not read a response from `https://api.mycompany.com` unless the API says it's allowed. The API says so with headers such as `Access-Control-Allow-Origin: https://app.mycompany.com`. Before a JSON `POST`, the browser also sends a small `OPTIONS` request to ask for permission. `curl` isn't a browser, so it never checks.
 
 In an HTTP API you turn on CORS and list the allowed origins. In a REST API with proxy integration, you create the `OPTIONS` method (the console can do it for you), and your Lambda function must also return the headers. List your real frontend address. Don't use `*` for an API that has logged-in users.
+
+```mermaid
+sequenceDiagram
+    participant B as browser on app.mycompany.com
+    participant G as API Gateway
+    B->>G: OPTIONS: may app.mycompany.com send a POST?
+    G-->>B: yes, with these headers
+    B->>G: the real POST
+    G-->>B: answer, also with the CORS header
+```
 
 ### 10. Stages, custom domains and deployments
 

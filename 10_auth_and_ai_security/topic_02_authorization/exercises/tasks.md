@@ -4,7 +4,7 @@
 
 **Sub-topics:** [6: Roles, attributes and scopes](../06_rbac_abac_scopes.md) · [7: Separating customers](../07_multi_tenant_isolation.md) · [8: Login and roles in FastAPI](../08_fastapi_auth_project.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

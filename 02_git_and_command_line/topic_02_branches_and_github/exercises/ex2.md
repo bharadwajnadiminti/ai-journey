@@ -1,5 +1,7 @@
 # Topic 2 - Exercise 2: Solve a conflict
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-2-solve-a-conflict), do the work, and write what you did and found out below.
+
 ```text
 1. On main, prompts/answer.md contains the sentence:
       Answer in at most three sentences.

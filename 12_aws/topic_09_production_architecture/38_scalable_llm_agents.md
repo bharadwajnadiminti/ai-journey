@@ -75,6 +75,17 @@ A container is **stateless** if it doesn't remember anything between two request
 
 There's a quick test for this: stop any container in the middle of the day. If a user notices more than one interrupted answer, there's still something inside the container that doesn't belong there.
 
+```mermaid
+flowchart LR
+    subgraph X["state in the container"]
+        U1["question 2"] --> C2["container B:<br/>who are you?"]
+        H1["conversation is in<br/>container A"]
+    end
+    subgraph Y["state outside"]
+        U2["question 2"] --> D["any container"] --> S[("DynamoDB:<br/>history")]
+    end
+```
+
 ### 5. Scale by the right signal
 
 Automatic scaling needs a measured value: "If X is above Y, start another container." Almost all instructions use the processor load. For LLM applications, that's the wrong value. With 100 waiting requests, the load is 6 percent, and the automatic system thinks that everything is fine.
@@ -94,6 +105,15 @@ A better way has three steps:
 This is called **backpressure** or load shedding. It feels wrong to turn users away. But in this way, you serve 90 percent well instead of 100 percent badly.
 
 It also helps to distinguish by importance. If it gets tight, first switch off what nobody will miss, such as automatic suggestions, and keep the chat running.
+
+```mermaid
+flowchart LR
+    R["request"] --> A{"one of the 50<br/>places free?"}
+    A -->|"yes"| M["model answers"]
+    A -->|"no"| B{"room on the<br/>waiting list of 20?"}
+    B -->|"yes, at most 5 s"| A
+    B -->|"no"| X["429 or 503 at once,<br/>with Retry-After"]
+```
 
 ### 7. Shorter waiting without a faster model
 

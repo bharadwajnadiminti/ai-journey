@@ -1,5 +1,7 @@
 # Topic 1 - Exercise 1: A safe account
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-1-a-safe-account), do the work, and write what you did and found out below.
+
 ```text
 1. Protect the root user with MFA, make sure it has no access keys, and don't use it again after that.
 2. Set up a daily login with IAM Identity Center or an IAM user with MFA.

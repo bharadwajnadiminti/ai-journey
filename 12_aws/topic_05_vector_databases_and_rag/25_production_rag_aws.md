@@ -90,6 +90,13 @@ Calculate a hash of the text for each chunk. If it's the same as before, nothing
 
 Include the name of the embedding model and the version of your dividing method in this check. If these change, everything has to be calculated again, even if the text is the same.
 
+```mermaid
+flowchart LR
+    A["file arrives"] --> H["calculate its hash"] --> C{"same as stored?"}
+    C -->|"yes"| N["done, costs nothing"]
+    C -->|"no"| D["read, divide"] --> E{"which chunks<br/>are really new?"} --> F["embed only those"]
+```
+
 ### 5. Answering a question: the way of a request
 
 Here too, there's a fixed sequence. Learn it, because with it you can explain any RAG system:
@@ -188,6 +195,13 @@ Plan for each part in advance what happens if it isn't available:
 | Processing of documents | Answers with the last state and shows its date |
 
 Being a bit worse is better than not being there at all. This is called **graceful degradation**. The only exception is security: if the login or the permission check fails, there's **no** answer.
+
+```mermaid
+flowchart TB
+    A["reranker fails"] --> A1["use the order of the search"]
+    B["search fails"] --> B1["say so honestly,<br/>never answer from memory"]
+    C["model fails"] --> C1["second model,<br/>or show the passages found"]
+```
 
 ### 13. Everything has a version
 

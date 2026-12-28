@@ -1,5 +1,7 @@
 # Topic 3 - Bonus: Project 2, an agent with permission to act
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#bonus-project-2-an-agent-with-permission-to-act), do the work, and write what you did and found out below.
+
 ```text
 In its own repository. Suggestions: a release assistant for GitHub, an agent for appointments, one for
 sorting and answering a mailbox, one that repairs data errors.

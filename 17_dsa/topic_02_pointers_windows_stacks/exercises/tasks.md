@@ -4,7 +4,7 @@
 
 **Sub-topics:** [3: Two pointers](../03_two_pointers.md) · [4: Sliding window](../04_sliding_window.md) · [5: Stacks](../05_stacks.md) · [6: Binary search](../06_binary_search.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

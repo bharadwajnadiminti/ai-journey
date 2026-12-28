@@ -4,7 +4,7 @@
 
 **Sub-topics:** [1: Authentication and authorisation basics](../01_auth_basics.md) · [2: Passwords, sessions and cookies](../02_passwords_sessions_cookies.md) · [3: API keys](../03_api_keys.md) · [4: JWT access and refresh tokens](../04_jwt.md) · [5: OAuth 2.0, OpenID Connect and SSO](../05_oauth_and_oidc.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

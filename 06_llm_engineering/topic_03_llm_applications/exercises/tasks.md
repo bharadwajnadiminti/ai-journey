@@ -4,7 +4,7 @@
 
 **Sub-topics:** [8: Reliability and errors](../08_reliability_and_errors.md) · [9: Caching and model routing](../09_caching_and_model_routing.md) · [10: Images, PDFs and audio](../10_multimodal_input.md) · [11: Open models](../11_open_models.md) · [12: A first LLM application with simple evals](../12_first_llm_app_and_evals.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

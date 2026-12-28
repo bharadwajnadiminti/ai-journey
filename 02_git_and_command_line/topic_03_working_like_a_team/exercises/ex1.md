@@ -1,5 +1,7 @@
 # Topic 3 - Exercise 1: Better commit messages
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-1-better-commit-messages), do the work, and write what you did and found out below.
+
 ```text
 Part 1. Rewrite these messages. Invent a sensible reason where one is missing, and write a
 body with the why for at least two of them.

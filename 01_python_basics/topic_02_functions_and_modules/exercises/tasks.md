@@ -4,7 +4,7 @@
 
 **Sub-topics:** [6: Functions and arguments](../06_functions_and_arguments.md) · [7: Scope, lambda and functions as values](../07_scope_and_lambda.md) · [8: Modules and packages](../08_modules_and_packages.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

@@ -4,7 +4,7 @@
 
 **Sub-topics:** [8: Model Context Protocol](../08_mcp.md) · [9: MCP servers with login and safety](../09_mcp_security.md) · [10: Agents in production](../10_agents_in_production.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

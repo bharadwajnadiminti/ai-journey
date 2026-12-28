@@ -101,6 +101,15 @@ So the documents and the question must be processed with exactly the same model,
 
 It follows that **changing the model means calculating everything again.** You build a second index next to the old one, fill it, compare the results, and only then switch over.
 
+```text
+documents with model A   ->  [0.2, 0.8, ...]  \
+                                                 can be compared
+question with model A    ->  [0.3, 0.7, ...]  /
+
+question with model B    ->  [0.9, 0.1, ...]     another map: the numbers mean something else,
+                                                 no error message, only bad results
+```
+
 ### 5. Chunks: why you don't embed whole documents
 
 Titan can accept up to 8,192 tokens, which is about 6,000 words. So why not simply give it the entire document?
@@ -143,6 +152,13 @@ One call processes **one** text. For 10,000 chunks, you make 10,000 calls. So yo
 With hundreds of millions of vectors, storage becomes a real problem. Titan can also return **binary** vectors. Each number is then only 0 or 1. Instead of 4 KB, a vector needs only 128 bytes.
 
 Some precision is lost. That's why it's usually done in two steps: with the binary vectors, you quickly find 200 candidates, and then sort these more precisely. For your first projects, you don't need this. It's good to know that it exists.
+
+```text
+normal vector     1,024 numbers x 32 bits   =   4 KB
+binary vector     1,024 numbers x  1 bit    =   128 bytes
+
+all vectors  -- binary, very fast -->  200 candidates  -- exact, only for these -->  the best 5
+```
 
 ### 9. How the search stays fast
 

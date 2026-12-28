@@ -139,6 +139,13 @@ Professional systems use **several** models. A small one decides what a question
 
 For special tasks, there are special models: embedding models turn text into numbers ([sub-topic 17](17_bedrock_embeddings.md)), rerankers sort search results ([sub-topic 24](../topic_05_vector_databases_and_rag/24_retrieval_techniques.md)), and others create images.
 
+```mermaid
+flowchart LR
+    A["50 real examples<br/>of your task"] --> B["try a small model"] --> C{"good enough?"}
+    C -->|"yes"| D["take it"]
+    C -->|"no"| E["next larger one"] --> C
+```
+
 ### 8. Four speeds, four prices
 
 Not every task is equally urgent. Bedrock lets you choose:
@@ -172,6 +179,14 @@ Here's something few people know: when checking the limit, Bedrock may also coun
 Your application sends the same 3,000 tokens of instructions with every question. **Prompt caching** solves this for many models. You mark the part that's always the same. Bedrock remembers it for some minutes, and for the following requests, this part costs only a fraction and is processed faster.
 
 For this to work, the beginning must be **exactly** the same. So write what's constant at the front, and what changes, such as the question or today's date, at the end. If you put the current time in the first line, you'll never have a cache hit.
+
+```text
+request 1     [ instructions: 3,000 tokens ][ question 1 ]      written to the cache, slightly more expensive
+request 2     [ read from the cache: much cheaper ][ question 2 ]
+request 3     [ read from the cache: much cheaper ][ question 3 ]
+
+One changed character at the beginning, and everything behind it is new.
+```
 
 ### 11. What Bedrock stores, and what it doesn't
 

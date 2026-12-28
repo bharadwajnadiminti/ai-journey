@@ -145,6 +145,15 @@ What if version 8 crashes when it starts? Without protection, ECS would try agai
 
 There are also more careful ways, which ECS has built in. With **blue/green**, the complete new version is started next to the old one, you can test it, and then the traffic is switched over. With **canary**, first only a small part of the users gets the new version, for example 5 percent. If everything's fine, the rest follow. This is interesting for AI applications, because a changed prompt doesn't crash. It just gives slightly worse answers, and you see this only with real questions.
 
+```text
+start        [ 7 ] [ 7 ] [ 7 ]
+step 1       [ 7 ] [ 7 ] [ 7 ]   [ 8 ] [ 8 ] [ 8 ]      new ones start and are checked
+step 2       [ 7 ] [ 7 ] [ 7 ]   [ 8 ] [ 8 ] [ 8 ]      healthy: they get requests
+step 3                           [ 8 ] [ 8 ] [ 8 ]      the old ones finish their answers and stop
+
+version 8 crashes at the start: the circuit breaker goes back, version 7 was never away
+```
+
 ### 11. Stopping politely
 
 When ECS stops a task, for example during an update, it first sends a signal called `SIGTERM`. It means: "Please finish." Then it waits, by default 30 seconds. After that, the container is stopped by force.
@@ -152,6 +161,16 @@ When ECS stops a task, for example during an update, it first sends a signal cal
 What does this mean for you? If a user is in the middle of an answer that takes 40 seconds, the answer breaks off after 30. So set `stopTimeout` in the task definition higher. With Fargate, 120 seconds is the maximum. Uvicorn understands the signal: it accepts no new requests and finishes the running ones.
 
 A worker needs something similar. When it receives the signal, it should finish the current document and not fetch a new message from the queue. If it can't finish in time, that's no disaster: the message becomes visible again in SQS, and another worker takes it ([sub-topic 13](../topic_03_serverless_applications/13_messaging_events.md)).
+
+```mermaid
+sequenceDiagram
+    participant E as ECS
+    participant C as container
+    E->>C: SIGTERM
+    C->>C: takes no new work, finishes the running answers
+    C-->>E: ended
+    Note over E,C: After 30 seconds (can be changed), SIGKILL cuts everything off
+```
 
 ### 12. Fargate Spot: cheaper, but it can be taken away
 

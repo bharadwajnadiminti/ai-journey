@@ -157,6 +157,13 @@ You want the ten best results from the customer "acme". There are two ways, and 
 
 If you write the filter inside the `knn` part, the second happens. If you write it outside, you get the first. The mistake is mean, because it doesn't show up in small tests with one customer. It only appears in production with 800.
 
+```text
+afterwards           10 nearest of ALL customers    [ x x A x x x x x x x ]    then filter   ->  1 result
+during the search    looks on, counts only acme     [ A A A A A A A A A A ]                  ->  10 results
+
+A = belongs to acme      x = belongs to another customer
+```
+
 ### 7. The word search: BM25
 
 The classic search is sorted by a formula called **BM25**. You don't need to know the formula, but you should know the three ideas behind it:
@@ -214,6 +221,13 @@ For RAG, this doesn't matter. But if your test stores a document and searches fo
 You want to use a new embedding model or divide differently. For this, all vectors have to be calculated again. This takes hours. Should your application be offline during that time?
 
 No. With managed clusters, your application doesn't search in `docs-v1` directly but in an **alias**, a second name such as `docs-current`. In the background, you build `docs-v2`, test it, and then let the alias point to it. The change takes a moment. If something is wrong, you point it back. On Serverless, check whether your collection supports aliases. If not, you do the same with a setting in your application ([14: Step Functions and AppConfig](../topic_03_serverless_applications/14_step_functions_appconfig.md)).
+
+```mermaid
+flowchart LR
+    A["application"] --> N["alias: documents"]
+    N -->|"today"| V1["documents-v1"]
+    N -.->|"switched in one step"| V2["documents-v2<br/>new model, tested"]
+```
 
 ---
 

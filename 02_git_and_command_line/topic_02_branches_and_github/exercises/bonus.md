@@ -1,5 +1,7 @@
 # Topic 2 - Bonus: Contribute to somebody else's project
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#bonus-contribute-to-somebody-elses-project), do the work, and write what you did and found out below.
+
 ```text
 1. Choose a Python library that you use. Read its CONTRIBUTING.md.
 2. Look for something small and real: an example in the documentation that no longer works, a

@@ -4,7 +4,7 @@
 
 **Sub-topics:** [1: Agents and workflows](../01_what_agents_are.md) · [2: An agent without a framework](../02_agent_from_scratch.md) · [3: Designing good tools](../03_tools_design.md) · [4: Memory and planning](../04_memory_and_planning.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

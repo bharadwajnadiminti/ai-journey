@@ -4,7 +4,7 @@
 
 **Sub-topics:** [4: Amazon S3](../04_amazon_s3.md) · [5: Amazon EC2](../05_amazon_ec2.md) · [6: Amazon VPC](../06_amazon_vpc.md) · [7: AWS Security Groups](../07_security_groups.md) · [8: AWS Secrets Manager](../08_secrets_manager.md) · [9: AWS KMS](../09_aws_kms.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

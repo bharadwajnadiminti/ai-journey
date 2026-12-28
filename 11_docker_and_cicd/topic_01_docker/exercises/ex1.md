@@ -1,5 +1,7 @@
 # Topic 1 - Exercise 1: Finding your way around containers
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-1-finding-your-way-around-containers), do the work, and write what you did and found out below.
+
 ```text
 1. Start PostgreSQL with pgvector in a container. Create a table, remove the container, start again:
    once without and once with a volume. What's the difference?

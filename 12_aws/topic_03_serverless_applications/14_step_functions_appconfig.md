@@ -109,6 +109,13 @@ In words: if the model is throttled, wait about 5 seconds and try again, then up
 
 The key point is that **only this step is repeated**. The text extraction that you've already paid for isn't done again.
 
+```mermaid
+flowchart LR
+    A["call the model"] -->|"ok"| B["next step"]
+    A -->|"ThrottlingException"| R["Retry: wait 2, 4, 8 s"] --> A
+    A -->|"still an error"| C["Catch: another way"] --> D["note it, inform somebody"]
+```
+
 ### 5. Waiting for a person
 
 This is something ordinary code can't do well. A step can pause the workflow until someone outside answers, for up to a year.
@@ -116,6 +123,16 @@ This is something ordinary code can't do well. A step can pause the workflow unt
 It works with a **task token**. When the workflow reaches the approval step, Step Functions creates a long random text and gives it to your code, for example in a queue message. Your code stores it and sends the lawyer an email or shows the case in an internal page. Then nothing runs, and you pay nothing for the waiting. When the lawyer clicks "Approve", your backend calls `SendTaskSuccess` with that token, and the workflow continues exactly where it stopped.
 
 Always set a timeout on this step, such as three days. Otherwise a forgotten email leaves the execution open for a year.
+
+```mermaid
+sequenceDiagram
+    participant W as workflow
+    participant P as person
+    W->>P: please check, with a task token
+    Note over W: waits for hours or days, costs nothing while waiting
+    P-->>W: approved, with the same token
+    W->>W: continues exactly there
+```
 
 ### 6. Three ways to call another service
 
@@ -155,6 +172,15 @@ A **Distributed Map** reads the list of files directly from S3 and starts a sepa
 
 - **MaxConcurrency**: how many run at once. If you leave it out, Step Functions may run up to 10,000 in parallel, and your Bedrock quota will be used up immediately. Always set it.
 - **Tolerated failure percentage**: how many may fail before the whole job stops. With 2%, a few damaged PDFs don't stop the job, but a real problem does.
+
+```mermaid
+flowchart LR
+    L["list of 100,000<br/>documents in S3"] --> M["Distributed Map"]
+    M --> A["worker 1"] --> E["results in S3"]
+    M --> B["worker 2"] --> E
+    M --> C["... up to your limit"] --> E
+    E --> F{"more failures<br/>than allowed?"}
+```
 
 ### 10. Step Functions, durable functions or LangGraph?
 

@@ -78,6 +78,15 @@ That's why professional systems have a **second lock** that takes effect outside
 
 The first lock is your code. The second is the infrastructure. If one fails, the other still holds. This is what "defence in depth" means in practice.
 
+```mermaid
+flowchart LR
+    R["request from Acme"] --> A{"lock 1: your code<br/>filters by tenant"}
+    A -->|"right"| B{"lock 2: IAM or database<br/>only permits Acme"}
+    A -->|"forgotten in one place"| B
+    B -->|"Acme's data"| Y["ok"]
+    B -->|"Globex's data"| N["refused anyway"]
+```
+
 ### 5. How the second lock works with IAM
 
 You know from [2: IAM](../topic_01_foundations_and_iam/02_iam_fundamentals.md) that a program can assume a role and receives temporary credentials. When doing so, it can attach a label to the session, such as `TenantID = acme`. This is called a **session tag**.
@@ -156,6 +165,14 @@ This is a place where many systems have a hidden mistake. You have three time va
 - **How long does the queue hide the message?** The visibility timeout. Even longer, for example 60 minutes. AWS recommends six times the Lambda timeout.
 
 The order has to be: **worker < lease < visibility timeout**. If the visibility timeout is too short, the queue gives the message to a second worker while the first is still working. If the lease is longer than the visibility timeout, then after a crash, the message comes back too early, the new worker sees "taken", deletes the message, and the job is stuck forever.
+
+```text
+worker               |== 10 min ==|
+lease                |===== 15 min =====|
+visibility timeout   |======================= 60 min =======================|
+
+Each one has to be longer than the one above it.
+```
 
 ### 12. Fair queues
 

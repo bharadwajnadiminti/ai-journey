@@ -109,6 +109,14 @@ So on a card with 24 GB, an 8B model fits, with several gigabytes left for conve
 
 Compression is called **quantisation**. Each number is stored with fewer bits, for example with 4 instead of 16. The model needs only about a quarter of the space and loses a little quality. That's why quantised versions of open models are so popular.
 
+```text
+GPU with 24 GB
+
+8B, 16 bit         [ model 16 GB ################ | free for conversations 8 GB ]     fits
+8B, 4 bit          [ model 4 GB #### | free for conversations 20 GB             ]     fits, many users
+70B, 16 bit        [ model 140 GB ###############################################################...    doesn't fit
+```
+
 ### 5. The disk: EBS
 
 The disk of an instance is called an **EBS volume**. It isn't inside the machine but connected through the network. You don't notice this, but it has a practical result: the disk can exist without the instance. You can switch the machine off, start it tomorrow, and your files are still there.
@@ -146,6 +154,14 @@ The same machine can have very different prices, depending on what you agree to.
 **Spot** uses machines that AWS currently has left over. They can be up to 90 percent cheaper. The condition: AWS can take them back with a warning of only two minutes. This is ideal for work that you can interrupt, such as creating embeddings for a million documents. If you note which documents are finished, a new machine continues where the old one stopped. It's not suitable for a chatbot that your customers are using at the moment.
 
 **Capacity Blocks** let you reserve GPUs for a certain time in the future, for example for five days of training in March. Large GPUs are often sold out, so without a reservation, you may not get any on that day.
+
+```mermaid
+flowchart TB
+    A{"What kind of work?"} -->|"a short test"| B["On-Demand"]
+    A -->|"runs day and night<br/>for a year"| C["Savings Plan"]
+    A -->|"may be interrupted"| D["Spot"]
+    A -->|"large GPUs<br/>on fixed days"| E["Capacity Blocks"]
+```
 
 ### 9. Giving the server permissions
 

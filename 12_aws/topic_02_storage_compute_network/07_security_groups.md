@@ -136,6 +136,12 @@ For learning, leave the outbound rules open. For a system with sensitive data, l
 
 **Services without a VPC.** For S3, DynamoDB or Bedrock itself, there's no security group. Access to them is controlled by IAM.
 
+```mermaid
+flowchart LR
+    L["Lambda<br/>sg-lambda<br/>needs no inbound rule"] -->|"5432"| D["database<br/>allows sg-lambda"]
+    L -->|"443"| E["endpoint for Bedrock<br/>must allow 443 from sg-lambda<br/>often forgotten"]
+```
+
 ### 9. The "default" group
 
 Every VPC has a group with the name `default`. It allows all connections between its members. If you don't choose any group when creating a server, it gets this one.

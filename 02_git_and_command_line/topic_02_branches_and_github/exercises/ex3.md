@@ -1,5 +1,7 @@
 # Topic 2 - Exercise 3: A pull request from start to finish
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-3-a-pull-request-from-start-to-finish), do the work, and write what you did and found out below.
+
 ```text
 1. Create a PRIVATE repository prompt-lab on GitHub and push your local one.
    Check first that no key and no private data is in the history.

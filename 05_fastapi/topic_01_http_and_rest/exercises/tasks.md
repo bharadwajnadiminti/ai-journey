@@ -4,7 +4,7 @@
 
 **Sub-topics:** [1: HTTP methods and status codes](../01_http_methods_and_status_codes.md) · [2: REST design](../02_rest_design.md) · [3: First FastAPI application](../03_fastapi_first_app.md) · [4: Request and response models](../04_request_and_response_models.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

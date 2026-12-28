@@ -166,6 +166,13 @@ This is probably the most frequent interview question on this topic. These quest
 
 Often, the answer is **both**. A chat assistant uses Bedrock for the answers and calls a small classification model on SageMaker AI to recognise what it's about.
 
+```mermaid
+flowchart TB
+    A{"Is there a finished model<br/>that solves it?"} -->|"yes, for text or images"| B["Bedrock"]
+    A -->|"no: own data in tables,<br/>own training"| C["SageMaker AI"]
+    B -->|"not offered there,<br/>or full control needed"| C
+```
+
 ---
 
 ## PART C: Visual Learning

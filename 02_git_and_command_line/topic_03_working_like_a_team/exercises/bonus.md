@@ -1,5 +1,7 @@
 # Topic 3 - Bonus: An agent under observation
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#bonus-an-agent-under-observation), do the work, and write what you did and found out below.
+
 ```text
 Choose a task that you've ALREADY solved yourself, for example an exercise from Python basics.
 

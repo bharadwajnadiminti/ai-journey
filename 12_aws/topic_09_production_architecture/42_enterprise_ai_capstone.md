@@ -46,6 +46,11 @@ Use this order every time. It prevents you from starting with the fun part (the 
 
 In an interview of 45 minutes, you spend about 5 to 8 minutes on steps 1 to 3. That feels long, but it's the part that experienced interviewers pay the most attention to.
 
+```mermaid
+flowchart LR
+    A["1 understand"] --> B["2 requirements"] --> C["3 calculate"] --> D["4 simplest<br/>version"] --> E["5 hard parts"] --> F["6 what was<br/>given up"] --> G["7 the way there"]
+```
+
 ### 2. Step 1: understand what's really wanted
 
 "We want an AI assistant" isn't a requirement. Ask until you can see a person in front of you who's doing something concrete with it.

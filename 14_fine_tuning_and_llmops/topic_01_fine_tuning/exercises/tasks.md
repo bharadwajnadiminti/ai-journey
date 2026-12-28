@@ -4,7 +4,7 @@
 
 **Sub-topics:** [1: Fine-tuning, RAG or a better prompt](../01_when_to_fine_tune.md) · [2: Preparing training data](../02_training_data.md) · [3: LoRA and QLoRA](../03_lora_and_qlora.md) · [4: Preference tuning and distillation](../04_alignment_and_distillation.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

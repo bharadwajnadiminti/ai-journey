@@ -137,6 +137,15 @@ One solution is the "try again" rule from [section 3](#3-dont-ask-each-time-cach
 
 This method is called **alternating users**. It's a popular interview answer to "How do you change a password without downtime?"
 
+```text
+              user rag_app          user rag_app_clone       the secret points to
+before        password A            password B (old)         rag_app
+rotation 1    password A valid      gets password C          rag_app_clone
+rotation 2    gets password D       password C valid         rag_app
+
+Only the one that's not in use is changed, so programs with the old value go on working.
+```
+
 ### 7. Keys that nobody can change automatically
 
 For the key of an external LLM provider, there's often no way for AWS to create a new one. Then you do it by hand, but in the right order:

@@ -4,7 +4,7 @@
 
 **Sub-topics:** [1: A method for design questions](../01_design_method.md) · [2: Scaling and load balancing](../02_scaling_and_load_balancing.md) · [3: Databases at scale](../03_databases_at_scale.md) · [4: Caching strategies](../04_caching_strategies.md) · [5: Queues and events](../05_queues_and_events.md) · [6: Reliability](../06_reliability.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

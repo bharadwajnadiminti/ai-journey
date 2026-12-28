@@ -72,6 +72,12 @@ Your API should only accept the access token. A frequent mistake is to accept bo
 
 An access token is usually valid for one hour. That's also a compromise. A token can be checked without asking Cognito, which is fast. But if you block a user, their token remains valid until it expires. The shorter the validity, the smaller this window. For very sensitive actions, you can additionally ask Cognito directly.
 
+```text
+ID token          for your application     who is this?                 short-lived
+access token      for the API              may this request be made?    short-lived
+refresh token     for the login service    please give me new ones      long-lived, guard it best
+```
+
 ### 5. What exactly has to be checked
 
 This list is short, but every point on it has already led to a security hole somewhere:
@@ -144,6 +150,13 @@ That's why you divide the tests into two groups:
 This comparison is called a **quality gate**. If it isn't passed, the change isn't released.
 
 And here comes the most valuable habit of all: **every bad answer that a customer reports becomes a new test question.** This way, the same mistake never comes back unnoticed. After a year, you'll have a test set that no competitor can copy.
+
+```mermaid
+flowchart LR
+    A["change"] --> B["normal tests<br/>right or wrong"] --> C["evals: 100 questions<br/>89 percent, was 91"] --> D{"within the<br/>permitted range?"}
+    D -->|"yes"| E["continue"]
+    D -->|"no"| F["stop, read the<br/>broken cases"]
+```
 
 ### 11. Prompts are code
 

@@ -4,7 +4,7 @@
 
 **Sub-topics:** [13: Classes and objects](../13_classes_and_objects.md) · [14: Dataclasses](../14_dataclasses.md) · [15: Inheritance and composition](../15_inheritance_and_composition.md) · [16: Dunder methods](../16_dunder_methods.md) · [17: Class methods, static methods and the MRO](../17_class_static_methods_mro.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

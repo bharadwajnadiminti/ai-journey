@@ -1,5 +1,7 @@
 # Topic 3 - Exercise 2: Review a change
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-2-review-a-change), do the work, and write what you did and found out below.
+
 ```text
 change.diff contains a change to an assistant. Its description says:
    "Faster answers with the small model. All tests are green."

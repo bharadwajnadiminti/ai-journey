@@ -70,9 +70,9 @@ flowchart TB
     A{"Can it be undone?"} -->|"yes"| B{"large effect?"}
     A -->|"no"| C{"large effect?"}
     B -->|"no"| D["do it, record it"]
-    B -->|"yes"| E["do it, tell somebody,<br/>offer a way back"]
-    C -->|"no"| F["ask briefly"]
-    C -->|"yes"| G["approval by a person,<br/>always"]
+    B -->|"yes"| E["do it, inform,<br/>offer undo"]
+    C -->|"no"| F["do it, inform"]
+    C -->|"yes"| G["ask beforehand"]
 ```
 
 ## 2. Interrupting and continuing

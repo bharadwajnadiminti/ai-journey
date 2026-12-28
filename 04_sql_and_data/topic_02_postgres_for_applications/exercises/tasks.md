@@ -4,7 +4,7 @@
 
 **Sub-topics:** [3: Tables, keys and constraints](../03_tables_keys_constraints.md) · [4: Indexes and query plans](../04_indexes_and_query_plans.md) · [5: Transactions and locks](../05_transactions_and_locks.md) · [6: PostgreSQL from Python](../06_postgres_from_python.md) · [7: JSONB and pgvector](../07_jsonb_and_pgvector.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

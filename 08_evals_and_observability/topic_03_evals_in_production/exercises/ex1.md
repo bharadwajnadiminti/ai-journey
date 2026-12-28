@@ -1,5 +1,7 @@
 # Topic 3 - Exercise 1: Evals in a pull request
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-1-evals-in-a-pull-request), do the work, and write what you did and found out below.
+
 ```text
 1. A GitHub workflow that runs when prompts, code of the assistant or cases change.
 2. 30 to 40 selected cases, in parallel, with a cache, with a cost limit that stops the program.

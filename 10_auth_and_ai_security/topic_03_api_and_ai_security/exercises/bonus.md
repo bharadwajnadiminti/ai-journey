@@ -1,5 +1,7 @@
 # Topic 3 - Bonus: A security review
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#bonus-a-security-review), do the work, and write what you did and found out below.
+
 ```text
 1. Choose a small one (under 5,000 lines) on GitHub. Only read it and run it locally, never attack a public installation.
 2. Draw the data flow, and mark where foreign content comes in and where something goes out.

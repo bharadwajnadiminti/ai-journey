@@ -170,6 +170,16 @@ Four rules prevent it:
 
 With Bedrock, you see the difference from the error code. **429** usually means that **you** have exceeded your quota. Slow down or request a higher one. **503** means that the service has too little capacity right now. A higher quota doesn't help here. A quota isn't a reservation.
 
+```text
+1,000 clients get an error at second 0
+
+all at once       ||||||||||                    ||||||||||                     overloaded again each time
+                  second 0                      second 1
+
+with jitter       |||||||||| | |  || |  | | |   | |  |  ||  |   |  | |   |     the service can work them off
+                  second 0
+```
+
 ### 11. Repeating without doing it twice
 
 There's a trap with repeating. The agent submits a leave request. The HR system enters it, but the answer gets lost on the way. Your program thinks that it failed and tries again. Now there are two requests.
@@ -185,6 +195,17 @@ If a model has failed five times in a row, it will most likely fail the sixth ti
 A **circuit breaker** remembers this. After several failures in a row, it "opens" and doesn't let any requests through to this model for 30 seconds. Your application immediately goes to plan B. After the pause, it tries again. If that works, everything returns to normal.
 
 This has two advantages: your users don't wait in vain, and the overloaded service gets time to recover.
+
+```mermaid
+stateDiagram-v2
+    Closed: Closed, requests go through
+    Open: Open, straight to plan B
+    Half: Half open, one attempt
+    Closed --> Open: several failures in a row
+    Open --> Half: after 30 seconds
+    Half --> Closed: it works again
+    Half --> Open: still broken
+```
 
 ### 13. Plan B: what do you offer when the model is missing?
 

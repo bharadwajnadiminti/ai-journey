@@ -4,7 +4,7 @@
 
 **Sub-topics:** [1: Command line basics](../01_command_line_basics.md) · [2: Git basics](../02_git_basics.md) · [3: Undoing changes safely](../03_undoing_changes.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

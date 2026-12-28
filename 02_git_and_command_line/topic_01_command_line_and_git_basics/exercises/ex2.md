@@ -1,5 +1,7 @@
 # Topic 1 - Exercise 2: Your first repository
 
+This is your answer file. It's empty on purpose: read the [task, the hints and the expected result](tasks.md#exercise-2-your-first-repository), do the work, and write what you did and found out below.
+
 ```text
 Do this OUTSIDE this repo, in a new folder called prompt-lab.
 

@@ -78,6 +78,14 @@ You can start it by hand, on a schedule each night, or whenever S3 reports a new
 
 When someone says, "The chatbot doesn't know our new policy", first ask when the last sync took place.
 
+```mermaid
+flowchart LR
+    S["S3 bucket"] -->|"sync"| C{"compared with<br/>last time"}
+    C -->|"new or changed"| E["read, divide, embed"] --> V[("vector store")]
+    C -->|"deleted"| D["remove from the store"] --> V
+    C -->|"unchanged"| N["nothing"]
+```
+
 ### 3. Reading: what's really in the PDF?
 
 Before anything can be divided, the text must be taken out of the file. This is called **parsing**. For simple texts, the standard parser is enough. It costs nothing extra.
@@ -123,6 +131,12 @@ For the second purpose, there's a strict rule: the value of the filter must come
 **`RetrieveAndGenerate`** searches and lets a model write an answer, with citations. There's also a variant that returns the answer piece by piece.
 
 For a quick start, take the second. If you want to control the prompt exactly, add data from other systems, or combine it with an agent, take the first.
+
+```mermaid
+flowchart LR
+    Q["question"] --> A["RetrieveAndGenerate"] --> F["finished answer<br/>with sources"]
+    Q --> B["Retrieve"] --> P["only the passages"] --> Y["your own code:<br/>check, rerank, prompt"] --> F2["answer"]
+```
 
 ### 7. Finding better results: three settings
 

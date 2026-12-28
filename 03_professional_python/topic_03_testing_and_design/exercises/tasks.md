@@ -4,7 +4,7 @@
 
 **Sub-topics:** [8: Testing with pytest](../08_pytest.md) · [9: Pydantic](../09_pydantic.md) · [10: HTTP with httpx](../10_http_with_httpx.md) · [11: Clean code and design patterns](../11_clean_code_and_design_patterns.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

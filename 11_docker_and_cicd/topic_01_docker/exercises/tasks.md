@@ -4,7 +4,7 @@
 
 **Sub-topics:** [1: Containers and images](../01_docker_basics.md) · [2: A good Dockerfile for an AI application](../02_dockerfile_for_ai_apps.md) · [3: Docker Compose](../03_docker_compose.md)
 
-Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes.
+Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|

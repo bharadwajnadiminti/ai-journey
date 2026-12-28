@@ -144,6 +144,12 @@ The **permissions policy** answers: "What may the role do once someone is using 
 
 If the trust policy is wrong, your function can't start using the role at all. If the permissions policy is wrong, the function starts, and a particular call fails. When you see an error, this tells you which document to open.
 
+```mermaid
+flowchart LR
+    T["trust policy<br/>WHO may use the role?<br/>lambda.amazonaws.com"] --> R["role"]
+    R --> P["permission policy<br/>WHAT may it do?<br/>read one bucket, call one model"]
+```
+
 ### 5. How to read a policy
 
 A **policy** is a JSON document with rules. Read the second example above aloud as sentences:
@@ -179,6 +185,15 @@ When a request arrives, IAM collects all policies that apply and decides with th
 The third rule is what makes company-wide safety possible. The security team can write "deny everything outside the India Regions" once. After that, no developer can go around it by giving themselves more permissions.
 
 Remember the difference between "not allowed" and "denied". If a permission is simply missing, you add it. If there's an explicit Deny somewhere, adding another Allow does nothing. You have to find the Deny, and it's often in a place you can't change yourself ([3: IAM policy types](03_iam_policy_types.md)).
+
+```mermaid
+flowchart LR
+    A["request"] --> B{"is there<br/>a Deny?"}
+    B -->|"yes"| N["no, final"]
+    B -->|"no"| C{"is there<br/>an Allow?"}
+    C -->|"yes"| Y["yes"]
+    C -->|"no"| N2["no<br/>add a permission"]
+```
 
 ### 8. How your Python code finds its credentials
 
