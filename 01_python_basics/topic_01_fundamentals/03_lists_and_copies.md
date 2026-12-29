@@ -58,6 +58,17 @@ a.append([3, 4])        [ 1 | 2 | [3, 4] ]     3 elements: the list went in as o
 b.extend([3, 4])        [ 1 | 2 | 3 | 4 ]      4 elements: its contents went in one by one
 ```
 
+**How to read this diagram**
+
+Both lines begin with the list `[1, 2]` and are given the same `[3, 4]`. Count the elements at the end.
+
+1. **`append` adds one element.** The list `[3, 4]` goes in as one thing, with its brackets. The result has 3 elements, and the last one is itself a list.
+2. **`extend` unpacks it.** The 3 and the 4 go in one by one. The result has 4 elements.
+
+In an AI application, you need both. A single new chat message goes in with `append`. A list of five search results that should be added to the results you already have goes in with `extend`.
+
+**The usual mistake:** using `append` with a list. The error only appears later, when a loop suddenly gets a list instead of a text.
+
 ## 3. Calculating and sorting
 
 ```python
@@ -97,7 +108,16 @@ flowchart LR
     C["name c = a.copy()"] --> L2["a second list [1, 2, 3]"]
 ```
 
-It's like two shortcuts on your desktop that open the same file. If you change the file through one of them, you see the change through the other.
+**How to read this diagram**
+
+On the left are three names, and on the right are the two lists that really exist.
+
+1. **`a` and `b`** point to the same list. `b = a` didn't copy anything. It only gave the list a second name.
+2. **`c = a.copy()`** created a second list with the same numbers in it.
+
+If you now write `b.append(4)`, the upper list changes. `print(a)` also shows the 4, because `a` is the same list. `c` still shows `[1, 2, 3]`.
+
+It's like two shortcuts on your desktop that open the same file. If you change the file through one of them, you see the change through the other. `c` is a real copy of the file.
 
 If you need a real copy, ask for one:
 
@@ -120,6 +140,15 @@ b = a                                b = a.copy()
 
   one list, two names                  two separate lists
 ```
+
+**How to read this diagram**
+
+The left half shows `b = a`, and the right half `b = a.copy()`. Count the lists, not the names.
+
+1. **On the left,** there's one list. The two lines from `a` and `b` meet at the same place. Whatever you do through `b`, you also see through `a`.
+2. **On the right,** there are two lists. They look the same, but they lie in different places in memory. From now on, each one goes its own way.
+
+A practical case: you want to add a system message to a chat before sending it, but the saved chat should stay as it is. Then you need the right version. With the left one, the system message would also end up in the saved chat.
 
 ## 5. Copies of lists within lists
 
@@ -154,6 +183,17 @@ b = a.copy()          (shallow)      b = copy.deepcopy(a)
   is inside both of them
 ```
 
+**How to read this diagram**
+
+This time, there's a dict inside the list. Look at where the arrows to `{"k": 1}` come from.
+
+1. **On the left, the shallow copy:** there are two lists, `list a` and `list b`. But the arrows of both lead to the same dict. Only the outer shell was copied. If you change `b[0]["k"] = 2`, you also see the 2 in `a`.
+2. **On the right, the deep copy:** `copy.deepcopy(a)` also copies everything inside. Each list has its own dict. Now a change in one never affects the other.
+
+This matters to you because chat messages are a list of dicts. If you want to shorten or change messages without touching the original, `.copy()` isn't enough.
+
+Adding or removing an element is safe with a shallow copy. Only changes **inside** the elements are dangerous.
+
 ## 6. What can be changed, and what can't
 
 | Can't be changed (immutable) | Can be changed (mutable) |
@@ -181,6 +221,15 @@ x ---+
      +---> [1, 2]    x == z  True
 z ---+               x is z  True      after z = x: one list with two names
 ```
+
+**How to read this diagram**
+
+There are two situations. On the left are the arrows from the names to the lists, and on the right are the results of the two comparisons.
+
+1. **Upper part:** `x` and `y` point to two different lists that have the same content. `==` compares the content, so `True`. `is` asks whether it's the same object, so `False`.
+2. **Lower part:** after `z = x`, both names point to one list. Now both comparisons are `True`.
+
+In daily work, you nearly always want `==`, because you're interested in the content. `is` is used for one thing above all: `if result is None`. There's only one `None` in the whole program, so the question "is it exactly this object?" is the right one.
 
 ## 8. Slices, step by step
 
@@ -315,6 +364,18 @@ flowchart TB
     C -->|"no"| D["a.copy() or a[:]<br/>a shallow copy is enough"]
     C -->|"yes"| E["copy.deepcopy(a)<br/>the inner ones are copied too"]
 ```
+
+**How to read this diagram**
+
+You have a list and want to work with it under a second name. Answer the questions from top to bottom.
+
+1. **Should changes show up under both names?** If yes, `b = a` is enough. Nothing is copied.
+2. **If not: are there lists or dicts inside the list?** If there are only numbers, texts or truth values in it, a shallow copy is enough, so `a.copy()` or `a[:]`.
+3. **If there are:** take `copy.deepcopy(a)`. The inner ones are copied too.
+
+Two examples: a list of file names is copied with `a.copy()`. A list of chat messages, each of which is a dict, is copied with `deepcopy` if you want to change the messages.
+
+Don't use `deepcopy` everywhere just to be safe. With large data, it takes a noticeable amount of time and memory.
 
 ## Quick self-check
 

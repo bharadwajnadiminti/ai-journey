@@ -48,7 +48,16 @@ flowchart LR
     L --> S
 ```
 
-**Read more:** [11: Files and paths](11_files_and_paths.md) · [12: JSON and JSONL](12_json_and_jsonl.md) · [10: Exceptions](10_exceptions.md)
+**How to read this diagram**
+
+This is a small program that reads test questions from a file and writes a report. Go through it from left to right.
+
+1. **`questions.jsonl`** contains one question per line. How to read such a file is in [11: Files and paths](11_files_and_paths.md) and [12: JSON and JSONL](12_json_and_jsonl.md).
+2. **The program reads line by line**, so even a very large file fits in memory.
+3. **The diamond asks whether the line is valid.** One broken line shouldn't stop the whole program. That's a task for `try` and `except`, see [10: Exceptions](10_exceptions.md).
+4. **If not (upper way),** it notes the error and goes on with the next line.
+5. **If yes (lower way),** the data is cleaned and filtered. This is where comprehensions come in, the subject of this sub-topic.
+6. **Both ways end in `report.json`:** the good results and also the errors.
 
 You'll build exactly this pipeline in the worked example of [12: JSON and JSONL](12_json_and_jsonl.md). Most programs for preparing data for a RAG system or for an evaluation have the same shape.
 
@@ -109,6 +118,18 @@ for s in scores:
 
 Read it as: for each hit in hits, if the score is above 0.7, take its text.
 ```
+
+**How to read this diagram**
+
+The upper line is the code. Under each part is a line that says what this part does.
+
+Your eyes start on the left, but it's easier to begin in the middle:
+
+1. **The loop, `for hit in hits`:** go through all the search results, one after the other. Each one is called `hit` for a moment.
+2. **The filter, `if hit["score"] > 0.7`:** keep only the ones with a score above 0.7. This part can be left out.
+3. **What comes out, `hit["text"]`:** take only the text from each remaining result. These texts form the new list.
+
+With three hits that have the scores 0.9, 0.5 and 0.8, you get a list with two texts. The one with 0.5 is gone.
 
 ## 3. Filtering: keep only some items
 
@@ -175,6 +196,15 @@ Choose: if/else stands at the BEGINNING, the number of elements stays the same
   one of the two        from where
 ```
 
+**How to read this diagram**
+
+There are two examples here that look nearly the same. What matters is **where** the `if` stands.
+
+1. **Filter, `if` at the end:** `[x for x in nums if x > 0]`. Each number is tested. If the answer is no, it's left out completely. From `[3, -1, 5]` you get `[3, 5]`, so the list gets shorter.
+2. **Choose, `if` and `else` at the beginning:** `[x if x > 0 else 0 for x in nums]`. No number is left out. For each one, Python only decides which value goes in. From `[3, -1, 5]` you get `[3, 0, 5]`, so the list stays the same length.
+
+**A way to remember it:** an `else` always needs a value for the other case, so it belongs at the front, where the values are. An `if` alone is a doorkeeper and stands at the end.
+
 ## 6. Dict comprehensions
 
 Same idea, but with curly braces and `key: value`.
@@ -231,6 +261,15 @@ flowchart LR
     end
 ```
 
+**How to read this diagram**
+
+The upper box is a normal list, and the lower one is a generator. Both do the same calculation for a million elements.
+
+1. **The list, with square brackets:** first, all 1,000,000 results are calculated. Then all of them are kept in memory at the same time. Only after that can you use the first one.
+2. **The generator, with round brackets:** it calculates one result, you use it, and it's forgotten. Then comes the next one. That's the loop with the two arrows. There's never more than one in memory.
+
+If you only need the sum of all token counts, the generator is enough: `sum(count_tokens(t) for t in texts)`. If you want to go through the results twice or need `results[5]`, take the list. A generator can be used only once.
+
 ## 9. Nested loops in a comprehension
 
 ```python
@@ -259,6 +298,16 @@ for batch in batches:              1   outer loop
     for c in batch:                2   inner loop
         all_chunks.append(c)       3   what goes into the list
 ```
+
+**How to read this diagram**
+
+The upper part is the short form, and the lower part is the same thing as normal loops. The numbers 1, 2 and 3 connect the parts that belong together.
+
+1. **Number 1, `for batch in batches`:** the outer loop. It takes one packet after the other.
+2. **Number 2, `for c in batch`:** the inner loop. It goes through the texts in this packet.
+3. **Number 3, `c`:** what goes into the new list. In the short form, it's right at the front. In the long form, it's at the very end, in `append(c)`.
+
+So the two loops are in the **same order** in both forms, first the outer one and then the inner one. Only the result moves to the front. If you're unsure, write the long form first and then copy the two `for` lines in the same order.
 
 ## 10. When NOT to use a comprehension
 

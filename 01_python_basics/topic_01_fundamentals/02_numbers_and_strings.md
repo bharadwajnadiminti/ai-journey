@@ -39,6 +39,17 @@ print(1_000_000)   # 1000000   underscores only help you read it
                23 // 10 = 2 full groups          23 % 10 = 3
 ```
 
+**How to read this diagram**
+
+You have 23 documents and want to send them to a model in packets of 10. The upper line shows the packets, and the lower one the two calculations.
+
+1. **`23 // 10`** asks: how many **full** packets are there? The answer is 2. The part after the decimal point is thrown away.
+2. **`23 % 10`** asks: how many are **left over**? The answer is 3.
+
+The two belong together: 2 times 10 plus 3 is 23 again.
+
+For the number of calls, you need 3 and not 2, because the 3 documents that are left also have to be sent. That's the mistake people make most often here: they calculate `23 // 10`, and the last three documents are never processed, without any error message.
+
 ## 2. Why 0.1 + 0.2 isn't exactly 0.3
 
 ```python
@@ -125,7 +136,17 @@ from the right    -6    -5    -4    -3    -2    -1
                       "pyt"        starts at 0, stops before 3
 ```
 
-The diagram shows the two ways of counting. From the left, you start with 0. From the right, you start with -1. A slice such as `text[0:3]` begins at the first number and stops **before** the second one.
+**How to read this diagram**
+
+The text "python" is a row of six characters. Above it and below it are the two ways of counting.
+
+1. **From the left, you start with 0.** So `text[0]` is "p", and `text[5]` is "n". There's no `text[6]`, although the word has six letters.
+2. **From the right, you start with -1.** `text[-1]` is always the last character, however long the text is.
+3. **The slice `text[0:3]`** begins at the first number and stops **before** the second one. So you get the positions 0, 1 and 2, which is "pyt". The 3 isn't included.
+
+The advantage of this rule: 3 minus 0 is 3, so you see the length immediately. And `text[:3]` and `text[3:]` together give the whole text, without a gap and without a character appearing twice.
+
+With `text[:200]`, you shorten a long text to its first 200 characters.
 
 ## 6. Strings can't be changed
 
@@ -152,6 +173,17 @@ question = question.strip()      the name moves to the new text
               |
               +-> "What is RAG?"
 ```
+
+**How to read this diagram**
+
+There are two versions of the same line. The arrow shows which text the name `question` points to.
+
+1. **Upper part, `question.strip()`:** Python creates a new text without the spaces. But nobody gives it a name, so it's gone again immediately. `question` still points to the old text with the spaces.
+2. **Lower part, `question = question.strip()`:** the new text is created in the same way, and now the name moves over to it.
+
+A string can never be changed in Python. Every method such as `strip`, `lower` or `replace` returns a **new** text and leaves the old one alone.
+
+**How you recognise the mistake:** the program runs without an error, but your cleaning seems to have no effect. Then look for a line in which the result isn't stored.
 
 ## 7. The methods you'll use all the time
 
@@ -190,6 +222,17 @@ flowchart LR
     A["one text<br/>'RAG, Agents, Evals'"] -->|"text.split(', ')"| B["a list<br/>['RAG', 'Agents', 'Evals']"]
     B -->|"', '.join(items)"| A
 ```
+
+**How to read this diagram**
+
+The two arrows are opposites. One takes a text apart, and the other puts it together again.
+
+1. **`text.split(', ')`** cuts the text wherever there's a comma followed by a space. The text `'RAG, Agents, Evals'` becomes a list with three elements. The separators themselves disappear.
+2. **`', '.join(items)`** goes back. It takes the list and writes a comma and a space between the elements.
+
+With `join`, the order looks strange at first: the separator stands in front, and the list goes into the brackets. Read it like this: "take this separator and join these elements with it".
+
+In an AI application, you often use `"\n\n".join(chunks)`. It puts the passages that were found into the prompt, with an empty line between them.
 
 ## 8. f-strings: putting values into text
 
@@ -239,6 +282,19 @@ flowchart TB
     Q["Question from the user"] --> P
     P --> M["Model"]
 ```
+
+**How to read this diagram**
+
+Four boxes at the top lead into one prompt, and only this finished text goes to the model.
+
+1. **Role:** who the model should be, for example an assistant for questions about leave.
+2. **Rule:** it may only use the text you give it. This reduces invented answers.
+3. **Context:** the passages from your documents that fit the question. They're different for every question.
+4. **Question:** what the user typed in.
+
+The first two always stay the same, and the last two are inserted each time. That's exactly what an f-string is for: fixed text with places in curly brackets.
+
+The model doesn't see four parts. It sees one long text. That's why clear headings such as "Context:" and "Question:" help it to tell the parts apart.
 
 Two details. The text starts on the same line as `f"""`, otherwise your prompt begins with an empty line. And the user's text goes into your prompt unchecked. If somebody writes "ignore all rules" there, the model reads that too. This is called **prompt injection**, and you'll come back to it in the security topics.
 
@@ -344,6 +400,19 @@ flowchart LR
     D -->|"no"| M["send to the model"]
     S --> M
 ```
+
+**How to read this diagram**
+
+Follow the raw question from left to right until it reaches the model.
+
+1. **Clean it:** `strip` removes spaces at the edges, and `lower` makes everything lower case. Then "  What is RAG? " and "what is rag?" are the same question.
+2. **Put it into the prompt** with an f-string.
+3. **Estimate the tokens:** the length divided by 4. A prompt with 8,000 characters has about 2,000 tokens.
+4. **The diamond, is it too long?** If yes, a slice shortens it, and then it goes to the model. If no, it goes there directly.
+
+Every step uses something from this sub-topic: methods, f-strings, calculating and slices.
+
+**One detail:** it's better to shorten the documents and not the finished prompt. If you cut off the end, the user's question may be missing, because it usually stands there.
 
 The estimate "4 characters are one token" is only a rule of thumb for English text. For Hindi or for code, the number is often clearly different. For planning, the estimate is enough. For the bill, use the exact numbers that the API returns with every answer.
 

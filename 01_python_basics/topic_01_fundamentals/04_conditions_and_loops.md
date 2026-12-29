@@ -36,6 +36,17 @@ flowchart TD
     D -->|"no"| E["Show the answer"]
 ```
 
+**How to read this diagram**
+
+This is how a simple AI agent works. Start at the top.
+
+1. **A question arrives**, and the program sends it to the model.
+2. **First diamond:** does the model want to use a tool, for example a search? This is an `if`.
+3. **If yes:** the program runs the tool and adds the result to the list of messages.
+4. **Second diamond:** have there been too many rounds already? If not, the arrow leads **back** to the model. That's a loop. The model now sees the search result and decides again.
+5. **If there were too many rounds:** the program stops with an error message. Without this limit, an agent could go round in circles for ever, and each round costs money.
+6. **If the model doesn't need a tool:** the answer is finished.
+
 The diamonds are `if`, the arrow going back is a loop, and the messages are a list of dicts. You'll know all the parts after this sub-topic and the next one.
 
 ## 1. if, elif, else
@@ -69,6 +80,17 @@ flowchart LR
     B -->|"yes"| B1["standard"] --> E
     B -->|"no"| C1["cheap"] --> E
 ```
+
+**How to read this diagram**
+
+The example has 9,500 tokens. Follow the value from left to right.
+
+1. **First diamond, more than 8,000?** Yes, 9,500 is more. The program takes `large-context`.
+2. After that, it jumps straight to "continue below". The other two questions aren't asked any more, although 9,500 is also more than 2,000.
+
+With 5,000 tokens, it would be different: the first answer is no, the second is yes, so you get `standard`. With 500, both answers are no, and the `else` part gives you `cheap`.
+
+**Why the order matters:** Python takes the first condition that's true. If you asked "more than 2,000?" first, a text with 9,500 tokens would end up at `standard`, and it wouldn't fit in the model. So start with the strictest condition.
 
 ## 2. Comparing and combining
 
@@ -331,7 +353,16 @@ flowchart TB
     C --> D
 ```
 
-Follow the `break` arrow: it goes past the `else` block. So `else` only runs if nobody called `break`.
+**How to read this diagram**
+
+Start at the upper diamond. The loop asks there before each round whether there's another element.
+
+1. **There is one:** the loop body runs. If it reaches the end normally, it goes back to the diamond.
+2. **`continue`:** the rest of the body is skipped, and it goes straight back to the diamond. The loop goes on with the next element. Example: an empty line in a file, which you don't want to process.
+3. **`break`:** the loop ends completely, even if there are elements left. Example: you've found the document that you were looking for.
+4. **No more elements:** the `else` block runs, if there is one, and then the code after the loop.
+
+Follow the `break` arrow again: it goes past the `else` block. So `else` only runs if nobody called `break`. That makes it useful for "searched everything and found nothing".
 
 ## 12. Don't change a list while you're looping over it
 
@@ -365,6 +396,18 @@ position 1     [1, 2, 2, 3]      2 is removed, everything behind it moves to the
 position 2     [1, 2, 3]         the second 2 is now at position 1 and was never looked at
                       ^
 ```
+
+**How to read this diagram**
+
+Each block is one round of the loop. The `^` shows which position the loop is looking at.
+
+1. **Position 0:** there's a 1. It stays.
+2. **Position 1:** there's a 2, and it's removed. Now everything behind it moves one place to the left. The second 2 was at position 2, and now it's at position 1.
+3. **Position 2:** the loop has moved on. At position 2, there's the 3. The second 2 is **behind** the loop now, and nobody ever looked at it.
+
+The result is `[1, 2, 3]` instead of `[1, 3]`. There's no error message, and that makes this mistake so unpleasant.
+
+**The solution:** build a new list and leave the old one alone, for example `[n for n in numbers if n != 2]`.
 
 ## 13. Loops inside loops
 

@@ -88,7 +88,16 @@ flowchart BT
     O --> E["AttributeError"]
 ```
 
-`super().speak()` means: "I have my own version, but please run the one above me as well."
+**How to read this diagram**
+
+The arrows go from the bottom upwards, from the child to its parent. You call `speak()` on an object of the child class.
+
+1. **Python starts at the child.** If the child has its own `speak()`, this one is used, and the search is over.
+2. **If not, it looks in the parent class.** That's inheritance: the child can do everything that its parent can do, without you copying the code.
+3. **The last stop is `object`,** the parent of all classes.
+4. **If it isn't there either,** you get an `AttributeError`.
+
+Because of step 1, a child can replace a method. But sometimes you only want to add something. `super().speak()` means: "I have my own version, but please run the one above me as well." It starts the search one level higher.
 
 ## 3. isinstance and the "is-a" test
 
@@ -144,7 +153,17 @@ flowchart LR
     B --> E["fake model in tests<br/>returns a fixed text"]
 ```
 
-The line on the left never changes. Only the object that you pass in does.
+**How to read this diagram**
+
+On the left is one line of code, and on the right are three objects that could be meant by it.
+
+1. **Your code writes `llm.generate(prompt)`.** It doesn't say which model that is.
+2. **The diamond:** Python looks at which object is in `llm` at this moment.
+3. **The cloud model** sends a request to a provider. **The local model** calculates on your own graphics card. **The fake model** returns a fixed text and costs nothing.
+
+All three have a method called `generate`, but each one does something different in it. That's what **polymorphism** means.
+
+The line on the left never changes. Only the object that you pass in does. So you don't need a long chain of `if model == "cloud"` that has to be extended for every new model.
 
 ## 5. Abstract base classes (recognise them)
 
@@ -199,7 +218,16 @@ flowchart LR
     end
 ```
 
+**How to read this diagram**
+
+The upper box shows inheritance, and the lower one composition. The words on the arrows are what matters.
+
+1. **Is-a:** `EchoClient` is an `LLMClient`. It can be used everywhere where an `LLMClient` is expected. So it inherits.
+2. **Has-a:** the `Chatbot` has a client and has a conversation. It stores both as attributes and uses them, but it isn't one of them.
+
 Say the sentence aloud. "A chatbot **is an** LLM client" sounds wrong, "a chatbot **has an** LLM client" sounds right. So it's composition.
+
+**Why it matters:** with composition, you can exchange a part. You give the chatbot a different client when you create it. If it inherited from a certain client, it would be tied to it for ever.
 
 ## Worked example: a tiny chatbot with a token budget
 
@@ -322,7 +350,15 @@ flowchart LR
     C -->|"generate, only if new"| M["the real model"]
 ```
 
-All three have the same method, so they can be combined in any order. The application doesn't know how many layers there are. Libraries for AI applications are built in the same way.
+**How to read this diagram**
+
+Read it from left to right. Your application calls `generate`, and the call passes through several layers.
+
+1. **`WithLog`** writes down that a request came in and how long it took. Then it calls `generate` on the next layer.
+2. **`WithCache`** checks whether the same question has been asked before. If so, it returns the stored answer, and the way ends here. If not, it passes the question on.
+3. **The real model** is only called when the answer is new. That's the only place that costs money.
+
+All three have the same method, so they can be combined in any order. Each layer **has** the next one inside it, which is composition. The application doesn't know how many layers there are. Libraries for AI applications are built in the same way.
 
 ## Common mistakes
 

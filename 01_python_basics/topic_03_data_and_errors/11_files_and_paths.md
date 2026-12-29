@@ -27,6 +27,17 @@ flowchart LR
     C --> L["append one line<br/>to the log"]
 ```
 
+**How to read this diagram**
+
+This is the first half of nearly every RAG application. Read it from left to right.
+
+1. **A folder with documents,** such as `.txt` and `.md` files.
+2. **`read_text`** reads one file and gives you its content as a string.
+3. **Clean and cut:** unnecessary spaces are removed, and the text is divided into passages that are small enough for a search.
+4. **Two arrows lead away from there.** The result is written to a **new** folder, so that the original files stay untouched. And one line per file is added to a log, for example the name and the number of passages.
+
+Because of the log, you know afterwards which files were processed. If the program stops after 300 of 1,000 files, you don't have to start again from the beginning.
+
 ## 1. Why files?
 
 So far everything vanished when the program ended. Files let you **save** data and **load** it later: prompts, datasets, eval results, logs, config.
@@ -75,6 +86,18 @@ flowchart TB
     W -->|"add at the end"| AA["'a'"]
     W -->|"never overwrite"| X["'x'<br/>error if it exists"]
 ```
+
+**How to read this diagram**
+
+The letters in quotes are the second argument of `open`. Start at the diamond on the top.
+
+1. **You want to read:** `'r'`. If the file doesn't exist, you get an error, and that's a good thing.
+2. **You want to write:** then the second question matters. What should happen to the content that's already there?
+3. **Replace everything:** `'w'`. Be careful: the file is emptied the moment you open it, even if you never write anything afterwards.
+4. **Add at the end:** `'a'`, for append. That's right for logs and for results that arrive one after the other.
+5. **Never overwrite:** `'x'`. If the file exists, you get an error instead of losing data.
+
+**The usual mistake:** `'w'` inside a loop. Every round empties the file again, and in the end only the last result is in it.
 
 ## 4. Writing
 
@@ -159,6 +182,17 @@ data/reports/leave_2026.pdf
                  .name
 ```
 
+**How to read this diagram**
+
+The path stands in the middle, and the lines below it show which part each name returns.
+
+1. **`.parent`** is the folder in which the file lies: `data/reports`.
+2. **`.stem`** is the file name without the ending: `leave_2026`.
+3. **`.suffix`** is the ending with the dot: `.pdf`.
+4. **`.name`** is both together: `leave_2026.pdf`.
+
+A typical use: you read `leave_2026.pdf` and want to save the text under the same name with a different ending. Then you write `out_folder / f"{path.stem}.txt"`. You don't need to cut any strings by hand, and it works on Windows as well as on a Linux server, although the two write their paths differently.
+
 ## 7. Files + exceptions together
 
 ```python
@@ -203,6 +237,17 @@ flowchart LR
     B -->|"yes"| C["rename to report.txt<br/>in one step"]
     B -->|"no, crashed"| D["the old report.txt<br/>is still complete"]
 ```
+
+**How to read this diagram**
+
+Read it from left to right. The aim is that `report.txt` is never half finished.
+
+1. **You write into a different file first,** `report.txt.tmp`. The real one isn't touched during this time.
+2. **The diamond:** did the writing finish without an error?
+3. **Yes:** the temporary file is renamed to `report.txt`. Renaming is one single step for the operating system. Either it has happened or it hasn't.
+4. **No, the program crashed:** only the temporary file is broken. The old `report.txt` is still complete.
+
+If you wrote straight into `report.txt`, the old content would be gone right at the beginning. A crash after half the lines would leave you with a broken file, and the next program would read it without noticing.
 
 ## 9. Walking through a folder
 

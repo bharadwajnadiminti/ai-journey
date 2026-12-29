@@ -30,6 +30,17 @@ flowchart TD
     U --> F
 ```
 
+**How to read this diagram**
+
+Start at the top. The `try` block contains the line that can fail, for example a call to a model.
+
+1. **No error:** the `else` block runs. This is where you continue with the result.
+2. **An error, and one of your `except` lines fits:** this block runs. You could try again or show a message.
+3. **An error, and none of them fits:** it isn't dealt with here. It goes on to the caller, that is, to the function that called this one.
+4. **All three ways lead through `finally`.** It runs in every case. This is the place for tidying up, such as closing a connection.
+
+`else` and `finally` are optional. In daily work, you'll mostly see only `try` and `except`.
+
 ## 1. What is an exception?
 
 When Python hits something it can't do, it **stops the program** and shows an error. That error is called an **exception**.
@@ -60,6 +71,17 @@ flowchart BT
     A -->|"yes, it fits"| OK["error is handled,<br/>the program continues"]
     A -->|"no"| X["traceback,<br/>the program stops"]
 ```
+
+**How to read this diagram**
+
+Read it from the bottom upwards. `main()` has called `ask_model()`, and that has called `read_file()`.
+
+1. **The error starts at the bottom,** in `read_file()`, for example because the file doesn't exist.
+2. **There's no `try` there.** So `read_file()` stops immediately, and the error goes up to `ask_model()`.
+3. **There's no `try` there either.** This function also stops, and the error moves up another level.
+4. **`main()` is the last chance.** If there's a `try` with an `except` that fits, the error is handled, and the program goes on. If not, the program ends, and you see the traceback.
+
+This has a practical advantage: you don't have to handle an error where it occurs. You handle it at the level that knows what to do about it.
 
 ## 2. How to read a traceback (very important skill)
 
@@ -152,7 +174,17 @@ flowchart TB
     V --> J["json.JSONDecodeError"]
 ```
 
-Errors form a family. `except` catches the class you name **and all of its children**. The lower you go in the tree, the more precisely you say what you're expecting.
+**How to read this diagram**
+
+This is a family tree. At the top is the most general class, and further down they get more precise.
+
+1. **`Exception`** is at the top. It catches everything below it.
+2. **The second row** contains groups. `LookupError` stands for "not found in a collection", and `OSError` for problems with files and the network.
+3. **The bottom row** contains the exact cases. `KeyError` is a missing key in a dict, `IndexError` a position that a list doesn't have.
+
+`except` catches the class you name **and all of its children**. So `except LookupError` catches both a `KeyError` and an `IndexError`. And `except ValueError` also catches a `JSONDecodeError`, because it's a child of it.
+
+The lower you go in the tree, the more precisely you say what you're expecting. `except Exception` also catches your own typing mistakes, and then you search for a long time.
 
 ## 6. Getting the error message: `as`
 
@@ -202,6 +234,18 @@ flowchart TD
     X --> F
     U --> F
 ```
+
+**How to read this diagram**
+
+This is the same process as in the overview, but now watch the order. Follow each of the three ways once with your finger.
+
+1. **No error:** `try`, then `else`, then `finally`.
+2. **An error that matches:** `try` is interrupted, then `except`, then `finally`.
+3. **An error that doesn't match:** `try` is interrupted, no `except` runs, but `finally` still does. Only after that does the error go on to the caller.
+
+So why put something in `else` and not simply at the end of `try`? Because `except` only watches over the `try` block. If the code that processes the answer has a mistake of its own, you don't want it to look like a failed model call.
+
+**Remember:** in `try` belongs only the one line that may fail.
 
 ```python
 try:
@@ -478,6 +522,16 @@ flowchart TB
     A -->|"no, but I know more about it"| C["log it, or raise your own error<br/>with 'from' the original one"]
     A -->|"no"| D["don't catch it,<br/>let it travel up"]
 ```
+
+**How to read this diagram**
+
+This is the decision you make whenever you think about writing a `try`. Start at the diamond: can I do something useful about the error here?
+
+1. **Yes:** catch the specific error and do it. Try again if the network failed, use a default value if a setting is missing, or show the user a clear message.
+2. **No, but I know more about it:** for example, you know which document was being processed. Write that into the log, or raise your own error with `from`. Then the original cause is kept, and yours adds what was going on.
+3. **No:** don't catch it. Let it go up to a place that can do something.
+
+The most common bad answer isn't in the picture: `except: pass`. It makes the error disappear, and with it every chance of finding the cause.
 
 ## Quick self-check
 

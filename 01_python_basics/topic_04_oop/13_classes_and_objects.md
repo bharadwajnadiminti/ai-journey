@@ -60,7 +60,14 @@ classDiagram
     Chatbot o-- BaseLLM : has a
 ```
 
-Read the diagram like this: `LargeModel` and `FakeModel` **are** both language models, so they inherit from `BaseLLM`. The `Chatbot` isn't a model, but it **has** one. It doesn't care which one it is. In the tests, you give it the fake one, and in operation the real one. At the end of this topic, you'll be able to build all of it.
+**How to read this diagram**
+
+Each box is a class. In the upper part is what it stores, and in the lower part is what it can do. There are two kinds of connections.
+
+1. **"is a" (the triangle):** `LargeModel` and `FakeModel` both are language models. They inherit from `BaseLLM`, and each writes its own version of `generate`. The star after `generate(prompt)` in `BaseLLM` means that this class only demands the method and doesn't contain it.
+2. **"has a" (the diamond shape):** the `Chatbot` isn't a model, but it has one, stored in `llm`. It also has a `history` with the previous messages.
+
+The chatbot only knows that its `llm` has a method called `generate`. It doesn't care which one it is. In your tests, you give it the `FakeModel`, which costs nothing. In operation, you give it the real one. The code of the chatbot stays the same.
 
 ## 1. The problem classes solve
 
@@ -125,6 +132,16 @@ Now you'll write your own classes.
    one description                 two objects, each with its own values
 ```
 
+**How to read this diagram**
+
+On the left is the class, on the right are two objects that were created from it.
+
+1. **The class `Conversation`** is only a description. It says: every conversation has `messages` and a `model`, and it can do `add` and `last`. No text is stored in it.
+2. **`chat_asha`** is one object. It has its own list with "Hi" in it, and it uses the small model.
+3. **`chat_ravi`** is a second object. Its list is empty, and it uses the large model.
+
+If Asha writes another message, only the upper box on the right changes. Ravi's list stays empty. That's what a chatbot with thousands of users needs: the code exists once, and the data exists once for each user.
+
 ## 3. Your first class
 
 ```python
@@ -185,6 +202,17 @@ flowchart LR
     C --> D["the finished object<br/>gets the name rex"]
 ```
 
+**How to read this diagram**
+
+Follow the arrows from left to right. All of this happens in the single line `rex = Dog('Rex', 3)`.
+
+1. **You call the class** with two values.
+2. **Python creates an empty object.** It belongs to the class `Dog`, but it has no name and no age yet.
+3. **Python calls `__init__`** and passes this empty object in as `self`. The two lines `self.name = 'Rex'` and `self.age = 3` write the values into it.
+4. **The finished object comes back**, and the variable `rex` now points to it.
+
+So `self` isn't magic. It's the name that the object has inside its own methods. Outside, the same object is called `rex`.
+
 ### Attributes
 `self.name` and `self.age` are called **attributes**: variables that belong to an object. Read them with a dot: `rex.name`. You can also change them:
 ```python
@@ -229,6 +257,18 @@ rex.have_birthday()     is the same as     Dog.have_birthday(rex)
 rex:    age 3 -> 4       changed
 bella:  age 5            not touched
 ```
+
+**How to read this diagram**
+
+The first line shows two ways of writing the same call. The line below connects the object `rex` with the parameter `self`.
+
+1. You write `rex.have_birthday()`.
+2. Python turns this into `Dog.have_birthday(rex)`. The object in front of the dot becomes the first argument.
+3. Inside the method, this argument is called `self`. So `self.age += 1` changes the age of `rex`.
+
+The last two lines show the effect: Rex goes from 3 to 4, and Bella stays at 5, because she wasn't in front of the dot.
+
+**The usual mistake:** if you forget `self` in `def have_birthday():`, you get the error "takes 0 positional arguments but 1 was given". The 1 is `rex`, which Python passed in for you.
 
 ## 6. A real example: Conversation as a class
 
@@ -336,6 +376,17 @@ c2     ---+                               c2     ---> ["bye"]
 one list for all: private data            each object has its own
 of one user appears with another one
 ```
+
+**How to read this diagram**
+
+The left half shows the mistake, and the right half the correct version. In both, there are two objects, `c1` and `c2`.
+
+1. **On the left**, `messages = []` stands directly in the class. This line runs only once, so there's only one list. Both arrows lead to it. `c1` adds "hi", `c2` adds "bye", and both see both messages.
+2. **On the right**, `self.messages = []` stands in `__init__`. This runs again for every new object, so each one gets its own list.
+
+In a chatbot, the left version means that a user sees messages from a stranger. In a test with only one user, you wouldn't notice anything. The mistake only shows when the second user arrives.
+
+**Remember:** values that belong to one object are always set with `self.` in `__init__`.
 
 ## 9. Validating in `__init__`
 
@@ -519,6 +570,18 @@ flowchart LR
     M --> O
     O -->|"print(object)"| S["__str__(self)<br/>text for people"]
 ```
+
+**How to read this diagram**
+
+This picture is a summary of the whole sub-topic. Read it from left to right.
+
+1. **The class** is the blueprint. You call it like a function.
+2. **`__init__`** runs automatically. It checks and stores the start values.
+3. **The object** is the result, with its own attributes.
+4. **The loop between object and method** is the normal life of an object: you call a method, it reads or changes the attributes, and the object remembers the result until the next call.
+5. **`__str__`** runs when you print the object, and returns a text that people can read.
+
+If you can explain each of these five boxes in your own words, you've understood this sub-topic.
 
 ## Quick self-check
 
