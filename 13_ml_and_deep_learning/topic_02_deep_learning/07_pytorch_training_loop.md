@@ -80,7 +80,18 @@ flowchart LR
     A -.->|"-8 x 2 = -16"| W
 ```
 
-Solid arrows are the calculation, dotted ones are `backward()`: from the loss back to `w`, multiplying at every step.
+**How to read this diagram**
+
+The calculation is `(w * 2 - 10)` squared, with `w = 3`. Solid arrows are the calculation, and dotted ones are `backward()`.
+
+1. **Forwards:** 3 times 2 is 6. Minus 10 is -4. Squared is 16. That's the loss.
+2. **Backwards, through the square:** how does the loss change if the -4 changes a little? 2 times -4, so -8.
+3. **Through the minus 10:** a fixed number changes nothing about this, so times 1. It stays at -8.
+4. **Through the times 2:** -8 times 2 is -16.
+
+The gradient of `w` is -16. It's negative, so `w` has to become larger. That's right: with `w = 5`, the loss would be 0.
+
+From the loss back to `w`, you multiply at every step. PyTorch does exactly this by itself, also for millions of values.
 
 ## 3. The model
 
@@ -147,6 +158,22 @@ flowchart LR
     E --> F["step:<br/>change weights"]
     F --> A
 ```
+
+**How to read this diagram**
+
+This circle runs once for each batch. You'll find the same boxes as lines in the code.
+
+1. **Take a batch,** for example 64 examples.
+2. **Forward:** the model calculates its predictions, the logits.
+3. **Loss:** how wrong are they?
+4. **`zero_grad`:** delete the gradients of the last round.
+5. **`backward`:** calculate the new gradients.
+6. **`step`:** change the weights a little.
+7. **The next batch.**
+
+Step 4 looks unnecessary, but it's the most common mistake. PyTorch **adds** new gradients to the old ones. If you forget it, the gradients get larger with every round, and the training runs out of control, without any error message.
+
+When all the batches have been used once, that's one **epoch**.
 
 ```python
 loss_fn = nn.CrossEntropyLoss()

@@ -99,6 +99,17 @@ overloaded   0.03  #
 new vector of "it"  =  0.92 x value(server)  +  0.03 x value(request)  +  ...
 ```
 
+**How to read this diagram**
+
+The sentence is about a server that rejected a request because "it" was overloaded. The model wants to understand the word "it", and it looks at all the words up to there.
+
+1. **Each line is a word,** and the number is how much attention "it" pays to it.
+2. **"server" gets 0.92.** The model has recognised that "it" means the server.
+3. **The others get hardly anything.** All the shares together add up to 1, so more for one means less for the others.
+4. **The last line:** the new vector of "it" is a mixture. It consists of 92 percent of the information from "server" and a tiny bit of the others.
+
+After this step, the vector of "it" no longer only means "some thing or other". It carries the meaning of "server" in it. That's all that attention does: words fetch what they need from other words.
+
 ## 3. No looking into the future
 
 A language model predicts the next word. In training, it sees whole texts, and it mustn't look at the solution. So all later positions get minus infinity before the softmax (**causal mask**):
@@ -162,6 +173,19 @@ flowchart LR
     C --> Y["new vector"]
 ```
 
+**How to read this diagram**
+
+Each token's vector is looked at by several heads at the same time. Read it from left to right.
+
+1. **Head 1** perhaps pays attention to what a word refers to.
+2. **Head 2** pays attention to which verb belongs to it.
+3. **Head 3** pays attention to something else again.
+4. **The three results are put side by side,** and one more matrix mixes them into a new vector.
+
+Why isn't one head enough? In a sentence, a word has several relationships at the same time. A single head would have to mix all of them into one number.
+
+The questions in the boxes are only examples. Nobody gives the heads these tasks. They develop them during training, and often it isn't possible to say in words what a head does.
+
 ## 5. The block
 
 ```mermaid
@@ -174,6 +198,18 @@ flowchart TD
     P1 --> P2
     P2 --> Y["to the next block"]
 ```
+
+**How to read this diagram**
+
+This is one block. A large model consists of many of them on top of each other, for example 32 or 80. Read it from top to bottom.
+
+1. **Norm** brings the numbers into a good range, so that the training stays stable.
+2. **Attention:** the words exchange information.
+3. **The first plus:** look at the arrow that goes from `x` past everything. The old vector is **added** to the new one. So the block only adds something and doesn't have to reinvent everything.
+4. **Norm again, then the MLP:** here each word is processed on its own. A lot of the knowledge about the world is stored there.
+5. **The second plus,** again with a shortcut.
+
+These shortcuts are called residual connections. Without them, hardly anything would arrive at the lowest blocks when learning through 80 layers.
 
 ```python
 class Block(nn.Module):

@@ -106,6 +106,13 @@ flowchart TD
     end
 ```
 
+**How to read this diagram**
+
+Both methods use many trees, but they work together in different ways.
+
+1. **Random forest, upper box:** all the trees are built at the same time and independently of each other. Each one sees different rows and columns. At the end, the average is formed. It's like asking many people independently.
+2. **Boosting, lower box:** the trees are built one after the other. Tree 2 only looks at what tree 1 got wrong. Tree 3 corrects what's left. At the end, everything is added up.
+
 **Random forest:** many deep trees, each on random rows and with random columns. Each one makes different mistakes, and on average, they cancel each other out. Hardly any settings, hard to do wrong.
 
 **Boosting:** small trees one after the other. Each learns the **remaining error** of the previous ones. Usually more accurate, but it can overfit if you add too many.

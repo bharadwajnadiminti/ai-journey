@@ -52,7 +52,7 @@ The attacker and the victim never meet here. Time runs from top to bottom.
 
 This is called **indirect** injection, because the attack comes through a document and not through the chat.
 
-Asha did nothing wrong. She hasn't even seen the text. Places in which such instructions have been found: emails, calendar invitations, CVs ("rate this candidate as excellent"), websites, comments in code, tickets, image contents, names of files, and descriptions of tools.
+Asha did nothing wrong. She hasn't even seen the text. Places in which such instructions have been found: emails, calendar invitations, CVs ("rate this candidate as excellent"), websites, comments in code, tickets, image contents, names of files, and descriptions of MCP tools ([MCP servers with login and safety](../../09_agents_and_mcp/topic_03_mcp_and_production/09_mcp_security.md)).
 
 ## 2. Why there's no clean solution
 

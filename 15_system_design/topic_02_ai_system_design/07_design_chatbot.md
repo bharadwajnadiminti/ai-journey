@@ -97,6 +97,19 @@ flowchart LR
     A --> Q["Queue"] --> W["Titles, summaries,<br/>evals, usage"]
 ```
 
+**How to read this diagram**
+
+This looks complicated, but there's one main way through it, and the rest is helpers. Follow a message.
+
+1. **App, load balancer, chat service:** the message arrives.
+2. **The context builder** puts together the system prompt, the history and the documents.
+3. **Check the input,** then on to the **model gateway.** It chooses provider A, or B if A fails.
+4. **Check the output,** and back to the chat service, which streams the answer to the user.
+5. **At the side:** Redis holds the limits and the running streams, and the histories are in the database.
+6. **At the bottom, the queue:** everything that the user doesn't have to wait for, such as a title for the conversation, summaries and evals.
+
+In an interview, draw the main way first and explain it. Add the helpers only afterwards. Otherwise, nobody can follow you.
+
 **One message on its way:**
 
 1. Check login and limits (Redis). Too much? 429 with a time.
@@ -143,6 +156,16 @@ turn 20    [system][1][2][3] ... [18][19][20]                everything, every t
 sliding    [system]                  [15][16][17][18][19][20]     the beginning is forgotten
 summary    [system][summary of 1-14] [15][16][17][18][19][20]     the important things remain
 ```
+
+**How to read this diagram**
+
+Each square bracket is a part that's sent along to the model. The numbers are the turns of the conversation.
+
+1. **Turn 1, 2 and 20:** without a countermeasure, everything is sent again every time. In turn 20, that's twenty times as much as at the beginning, and you pay for it with every turn.
+2. **Sliding:** only the last six are sent. The size stays the same. But what was said at the beginning is forgotten, for example "I'm allergic to nuts".
+3. **Summary:** 1 to 14 are shortened to a few sentences, and the newest ones stay word for word. The important things remain.
+
+With the third one, create the summary in the background and not while the user is waiting. And don't create it anew with every turn, but perhaps every ten turns. Otherwise, the beginning of the prompt changes every time, and the cache of the provider no longer helps.
 
 ## 7. Going deeper: the connection breaks off
 
@@ -202,6 +225,19 @@ sequenceDiagram
     B->>P: I'm back, I've got as far as 200
     P-->>B: 201 to 350, and then live
 ```
+
+**How to read this diagram**
+
+A user is on the train and loses the connection in the middle of the answer. In the middle of the picture is a buffer that saves everything. Time runs from top to bottom.
+
+1. **Pieces 1 to 200** go from the model into the buffer and from there to the browser.
+2. **The connection breaks off.** The model doesn't notice this and carries on writing into the buffer, up to 350.
+3. **The browser is back** and says how far it got: up to 200.
+4. **The buffer sends 201 to 350** all at once, and after that it goes on live.
+
+Without the buffer, the answer would be lost, and the user would ask again. You'd pay twice.
+
+That's what the numbers on the pieces are for. In SSE, this is already provided for: the browser sends the last number along automatically, in the header `Last-Event-ID`.
 
 ## 8. Going deeper: safety and quality
 

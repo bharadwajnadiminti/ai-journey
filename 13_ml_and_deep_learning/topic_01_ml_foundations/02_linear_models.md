@@ -39,6 +39,20 @@ flowchart LR
     E --> B
 ```
 
+**How to read this diagram**
+
+You're looking for the best values for `w` and `b`. The first box is done once, and after that it goes round in a circle.
+
+1. **Guess:** start with any values, for example 0.
+2. **Predict:** calculate with them what would come out.
+3. **Loss:** compare it with the real values. One single number says how wrong it is.
+4. **Gradient:** in which direction do `w` and `b` have to be changed so that the loss gets smaller?
+5. **A small step** in this direction, and back to step 2.
+
+After a few hundred rounds, the loss hardly gets any smaller, and it's finished.
+
+This circle is **gradient descent**. Every neural network learns in this way, also the largest language model. The only difference is that there are billions of values instead of two.
+
 This circle is **gradient descent**. Every neural network learns in this way.
 
 ## 2. The loss
@@ -97,6 +111,18 @@ loss
 
 always the opposite direction: w = w - learning rate * gradient
 ```
+
+**How to read this diagram**
+
+To the right is the value of `w`, and upwards is how wrong the model is. You're looking for the lowest point of the valley.
+
+1. **The left `o`:** the curve goes down to the right. The gradient is negative. So make `w` larger.
+2. **The right `o`:** the curve goes up to the right. The gradient is positive. So make `w` smaller.
+3. **At the bottom,** it's level. The gradient is 0, and you've arrived.
+
+So you always go in the **opposite** direction of the gradient. That's why there's a minus in the formula.
+
+The learning rate is the length of a step. If it's too small, it takes for ever. If it's too large, you jump across the valley to the other side, and then back again, higher up each time. If your loss suddenly becomes `nan`, that's usually the reason.
 
 ## 4. Learning
 
@@ -198,6 +224,18 @@ probability
                             0
 ```
 
+**How to read this diagram**
+
+A model calculates a sum, and this can be any number, for example 4 or -4. But you want a probability between 0 and 1. The curve translates one into the other.
+
+1. **In the middle:** a sum of 0 becomes 0.5. The model is undecided.
+2. **To the right:** 1 becomes 0.73, and 4 becomes 0.98. The larger the sum, the closer it gets to 1, but it never quite reaches it.
+3. **To the left,** it's the mirror image: -1 becomes 0.27, and -4 becomes 0.02.
+
+The curve is steep in the middle and flat at the edges. So a bit more or less matters a lot when the model is undecided, and hardly at all when it's already sure.
+
+This curve is called the sigmoid. The number before it is called the logit, and you'll meet this word again with language models.
+
 ## 6. A text classifier in twenty lines
 
 Texts become numbers, and then logistic regression. Here with the simple TF-IDF, in practice with embeddings ([Embeddings](../../07_rag/topic_01_retrieval_basics/02_embeddings.md)):
@@ -257,6 +295,17 @@ probability of fraud    0.1   0.2   0.3   0.4   0.5   0.6   0.7   0.8   0.9
 missing one is expensive        | act from here on: more false alarms, little is missed
 false alarms are expensive                              | act from here on: few false alarms, more is missed
 ```
+
+**How to read this diagram**
+
+The model only returns a probability. From which value on you act is your decision. The two lines show two different ones.
+
+1. **Missing one is expensive,** for example with fraud over large sums: you act from a low value on, such as 0.3. You catch nearly everything, but you also check many harmless cases.
+2. **False alarms are expensive,** for example when a customer's card is blocked automatically: you only act from a high value on, such as 0.8. You hardly bother anybody, but you miss a few.
+
+The model is the same in both cases. Only the line has been moved.
+
+The usual 0.5 is only the default of the library and hardly ever the best value. Ask what each of the two mistakes costs, and calculate the threshold from that.
 
 ## 8. Reading weights
 

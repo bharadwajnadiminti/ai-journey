@@ -33,6 +33,20 @@ flowchart LR
     G --> A
 ```
 
+**How to read this diagram**
+
+An AI application is never finished. This circle goes on for as long as it's in operation.
+
+1. **Collect** traces and feedback from real users.
+2. **Analyse:** which groups of mistakes are there?
+3. **The eval dataset grows** by exactly these cases.
+4. **Change** the prompt, the model or the data.
+5. **Evals in CI** check whether it's really better and nothing else is broken.
+6. **Roll out gradually.**
+7. **Observe,** and back to the beginning.
+
+Ask about each arrow: is it done by a program or by a person who has to remember it? Everything that somebody has to remember will be left out at some point. Most teams are good at steps 4 and 6 and have a gap at 2 and 3. Then they change things a lot without knowing what's really wrong.
+
 How is it different from ordinary operation (DevOps) and from classical ML operation (MLOps)?
 
 | | DevOps | MLOps | LLMOps |
@@ -140,6 +154,17 @@ flowchart LR
     P -->|"problems"| R["move the label back to 7,<br/>no deployment"]
 ```
 
+**How to read this diagram**
+
+A new version of a prompt doesn't go straight to the users. Read it from left to right.
+
+1. **Somebody has written version 8.** Version 7 is running at the moment.
+2. **The evals run.** If they aren't passed, version 8 stays a draft, and nobody notices anything.
+3. **If they're passed, the label `production` moves** from 7 to 8. Your application always asks for the version with this label. So it gets the new one without a new deployment.
+4. **If there are problems,** the label is moved back to 7. That takes seconds.
+
+The label is like a bookmark. The versions themselves never change. That's why you can say later exactly which text produced a certain answer: the number of the version is stored in the trace.
+
 ## 4. A register for models
 
 If you customise models ([3: LoRA and QLoRA](../topic_01_fine_tuning/03_lora_and_qlora.md)), you need the same thing for them:
@@ -190,6 +215,18 @@ flowchart LR
     D -->|"yes"| S["change it in ONE place,<br/>first for a few users"]
     D -->|"no"| P["adapt the prompt"] --> E
 ```
+
+**How to read this diagram**
+
+Providers switch off old models. Read from left to right how you deal with it calmly.
+
+1. **The calendar:** you've written down that model-a ends in March. If you only find out when the calls fail, it's too late.
+2. **Try the new model.**
+3. **Run the evals.** Because you already have them, this takes an hour and not three weeks.
+4. **As good?** Then change it in one place, and first for a few users.
+5. **Worse?** Adapt the prompt and measure again. The arrow leads back to the evals.
+
+The words in capital letters show what you have to prepare: the name of the model is in **ONE** place, in the settings. If it's spread over 30 files, you'll forget one, and this one fails in March.
 
 ## 6. Drift: it changes without you doing anything
 

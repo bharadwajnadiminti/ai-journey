@@ -59,6 +59,19 @@ flowchart LR
     S --> R["ReLU: negative<br/>becomes 0"] --> O["0.2"]
 ```
 
+**How to read this diagram**
+
+This is a single neuron with real numbers. On the left are three inputs.
+
+1. **Each input is multiplied by its weight:** 2.0 times 0.4 is 0.8. -1.0 times 0.3 is -0.3. 0.5 times -0.8 is -0.4.
+2. **Everything is added up,** along with a fixed value, the bias: 0.8 - 0.3 - 0.4 + 0.1 is 0.2.
+3. **ReLU:** if the result were negative, it would become 0. 0.2 is positive, so it stays.
+4. **The output is 0.2.**
+
+That's all. A neuron is a sum with a small bend at the end. The weights say how important each input is, and a negative weight means "speaks against it".
+
+What a network can do doesn't come from a single neuron, but from millions of them that pass their results on to each other.
+
 ## 2. A layer is a matrix
 
 Many neurons side by side form a **layer**. All the weights together are a matrix, and the whole layer is one multiplication:
@@ -72,7 +85,17 @@ flowchart LR
     S --> P["Probability<br/>(64, 1)"]
 ```
 
-`(64, 2)` means: 64 examples at the same time (a **batch**), with 2 features each. Rule for the shapes: `(64, 2) @ (2, 16)` gives `(64, 16)`. The inner numbers have to be the same and disappear. Nine out of ten errors in deep learning are wrong shapes ([NumPy](../../03_professional_python/topic_04_performance_and_data/15_numpy.md)).
+**How to read this diagram**
+
+The numbers in brackets are the shapes. Follow them from left to right.
+
+1. **Input (64, 2):** 64 examples at the same time (a **batch**), with 2 features each.
+2. **Layer 1 with (2, 16):** each example now becomes 16 numbers, because this layer has 16 neurons. `(64, 2) @ (2, 16)` gives `(64, 16)`.
+3. **ReLU** changes nothing about the shape.
+4. **Layer 2 with (16, 1):** 16 numbers become one.
+5. **Sigmoid** makes a probability out of it. In the end, there are 64 of them, one per example.
+
+**The rule for the shapes:** the inner numbers have to be the same and disappear. Nine out of ten errors in deep learning are wrong shapes ([NumPy](../../03_professional_python/topic_04_performance_and_data/15_numpy.md)). When you get such an error, write the shapes next to each other as in this picture, and you'll see the place immediately.
 
 ## 3. A task that no straight line can solve
 
@@ -143,6 +166,17 @@ flowchart LR
     L2 -.->|"and before that?"| L1
     L1 -.-> U["change all the<br/>weights a little"]
 ```
+
+**How to read this diagram**
+
+The solid arrows go forwards, and the dotted ones go back.
+
+1. **Forwards:** the input goes through layer 1 and layer 2 to a prediction. The loss says how wrong it is.
+2. **Backwards, first question to layer 2:** how much are you to blame for this mistake?
+3. **Then to layer 1:** and how much are you, since you supplied layer 2 with its values?
+4. **At the end,** all the weights are changed a little, each one according to its share.
+
+The way back is called **backpropagation**. The trick is the order: from the back to the front, each layer can use the result of the one behind it. So one single pass is enough for all the weights, instead of trying out each one individually. With a billion weights, nothing else would be possible.
 
 ## 5. Check whether it's right
 

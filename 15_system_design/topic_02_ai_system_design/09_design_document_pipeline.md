@@ -79,6 +79,17 @@ stateDiagram-v2
     Done --> Exported
 ```
 
+**How to read this diagram**
+
+Every document is always in exactly one of these states. The arrows show which changes are possible.
+
+1. **Received, Classified, Extracted, Validated:** the normal way from top to bottom.
+2. **After "Classified", there's an exit:** if it isn't an invoice, it's rejected.
+3. **After "Validated", it divides:** if all the rules are passed and the model is sure, it goes straight to "Done". Otherwise, a person looks at it first.
+4. **From "Done", it's exported.**
+
+A change that isn't in the picture mustn't be possible in the code either. A rejected document can't suddenly be exported.
+
 Each transition is a job in a queue. The state is in the database, the original in S3, unchangeable. If a step fails, only this one is repeated ([5](../topic_01_building_blocks/05_queues_and_events.md#7-processes-with-several-steps)).
 
 ## 4. The diagram
@@ -97,6 +108,20 @@ flowchart LR
     H --> A
     H -->|"corrections"| D[("Eval dataset")]
 ```
+
+**How to read this diagram**
+
+Follow an invoice from left to right.
+
+1. **It arrives by e-mail or upload,** and the original is saved immediately. Whatever goes wrong later, you can start again from there.
+2. **The queue** absorbs it if 5,000 come at once at the end of the month.
+3. **Classify** with a small model: is it an invoice at all?
+4. **Does it have text?** If yes, the text is read, which is cheap. If it's a scan, the picture goes directly to a model that can see.
+5. **Extract** the fields.
+6. **Rules and master data:** does the sum add up? Does this supplier exist?
+7. **Sure:** on to accounting. **Unsure:** to a person.
+
+The last arrow at the bottom is easily overlooked: the corrections of the person become test cases. So the system gets better through the work that has to be done anyway.
 
 ## 5. Going deeper: which model for which document?
 
@@ -201,6 +226,18 @@ flowchart LR
     P -->|"no"| H["a person looks at it"] --> L["a new labelled case"]
     A -->|"a random sample"| H
 ```
+
+**How to read this diagram**
+
+The question is which documents a person has to look at. A model that says "I'm 95 percent sure" isn't reliable. So several signals are collected.
+
+1. **The signals:** are the rules passed? Do two runs give the same result? Is the quoted text really on the page? Is the amount in the usual range for this supplier?
+2. **A score is calculated from them** and compared with the threshold.
+3. **Above it:** processed automatically.
+4. **Below it:** a person looks at it, and a new test case is created.
+5. **The arrow from "automatically" to the person** is a random sample. A few percent of the "sure" ones are checked as well.
+
+Without this sample, you'd never find out if the system is sure and wrong. And that's the most dangerous case.
 
 ## 8. The people in the process
 

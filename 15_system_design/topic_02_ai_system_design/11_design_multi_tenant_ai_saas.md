@@ -84,6 +84,21 @@ flowchart LR
     M --> U[("Usage events")] --> B["Bill"]
 ```
 
+**How to read this diagram**
+
+Many customers (tenants) use the same product. Follow a request from the widget on a customer's website.
+
+1. **The gateway recognises the tenant** and looks up in the directory which plan they have, where their data must lie, and which limits apply.
+2. **It's then sent to the service in the right region,** EU or US.
+3. **The database:** 450 small customers share one, and the large customer A has their own.
+4. **The vector index** has a separate area for each tenant.
+5. **The model gateway** counts every call.
+6. **Usage events become the bill.**
+
+So most of it is shared, because that's cheap. Only where it's really necessary is it separated: for large customers, and for data that must stay in a certain country.
+
+The tenant is determined once, at the gateway, and then passed on. No service in the back asks the user who they are.
+
 ## 4. Going deeper: separation in layers
 
 One forgotten `WHERE` may not be enough to show somebody else's data. So several layers, each of which would be enough by itself ([Separating customers](../../10_auth_and_ai_security/topic_02_authorization/07_multi_tenant_isolation.md)):
@@ -170,6 +185,17 @@ in turn by tenant       big small-1 small-2 big small-1 big big big ...
 The small ones are finished straight away, and the big one hardly notices.
 ```
 
+**How to read this diagram**
+
+A large customer sends 1,000 documents at once, and shortly afterwards two small ones send a few.
+
+1. **In order of arrival:** the 1,000 are at the front. The small ones wait for hours, although their work would take a minute. From their point of view, your product is broken.
+2. **In turn by tenant:** one from the large one, one from small-1, one from small-2, and then from the beginning. After a few rounds, the small ones are finished, and the large one continues alone.
+
+For the large customer, it takes practically the same time: 1,003 instead of 1,000 documents. For the small ones, it's the difference between hours and a minute.
+
+This is called **fair queueing**. In practice, you build a queue for each tenant and go round them in turn.
+
 ## 6. Going deeper: usage and price
 
 Every model call creates a **usage event**: tenant, function, model, tokens, costs, time, unique ID. These go through a queue into a column store. Never add directly to a counter: then you can't correct or explain anything.
@@ -228,6 +254,17 @@ flowchart LR
     C --> D
     D --> E["deletion everywhere,<br/>with a protocol"]
 ```
+
+**How to read this diagram**
+
+This is the life of a customer in your system, from left to right.
+
+1. **Registration:** they land in the shared pool. That takes seconds and costs hardly anything.
+2. **They become large:** then they move to their own database. That's done in five steps: copy everything, follow up on what has changed in the meantime, switch over, check, and only then delete the old one. So the customer doesn't notice anything.
+3. **Export:** they can take their data with them at any time.
+4. **Deletion everywhere,** with a protocol. "Everywhere" also means vectors, caches, traces and backups.
+
+The last box is planned too late most often. If you only store the tenant's name in some places and not in others, you can't find all of their data later. So the tenant ID belongs to every single thing you store, from the first day on.
 
 ## 9. Weak points
 

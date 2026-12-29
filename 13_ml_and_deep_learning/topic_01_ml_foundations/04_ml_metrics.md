@@ -63,6 +63,17 @@ So the accuracy of this guardrail is **worse than none at all**. Whether it's us
                              precision: 90 of 390 blocked    = 0.23
 ```
 
+**How to read this diagram**
+
+A filter is supposed to block attacks. There are 100 attacks among many honest questions. The two halves look at it from two sides.
+
+1. **From the attacks (recall):** 90 of the 100 were recognised, and 10 got through. That's 0.90, and it sounds excellent.
+2. **From the blocked ones (precision):** 390 questions were blocked. Only 90 of them were really attacks. The other 300 were honest people. That's 0.23.
+
+So more than three quarters of those who were blocked hadn't done anything wrong. With only the first number, you'd have praised the filter.
+
+Look at where the 90 are in both lines. They're the same 90. Only what they're divided by is different: once by all the real attacks, and once by all the alarms.
+
 ## 2. Precision or recall?
 
 ```mermaid
@@ -71,6 +82,16 @@ flowchart TD
     A -->|"a false alarm"| P["Precision<br/>automatic blocking, deleting emails"]
     A -->|"both cost something"| C["Calculate the costs<br/>and choose the threshold"]
 ```
+
+**How to read this diagram**
+
+You can't have everything. So ask first which mistake is worse for you.
+
+1. **Missing a case is worse:** then pay attention to the recall. With an illness, one examination too many is better than one patient overlooked.
+2. **A false alarm is worse:** then pay attention to the precision. If an email is deleted automatically, it had better really be spam.
+3. **Both cost something:** calculate it. If a missed fraud costs 5,000 rupees on average and a check 50, then 100 false alarms are as expensive as one missed case. From this, you get the best threshold.
+
+It's best to have this conversation with the people who use the result, and before you train. They know what a mistake costs.
 
 With the threshold, you exchange one for the other: stricter means fewer false alarms and more missed cases. A model has a **curve** and not one value:
 
@@ -231,6 +252,19 @@ round 4    [ train ][ train ][ train ][ TEST  ][ train ]     0.795
 round 5    [ train ][ train ][ train ][ train ][ TEST  ]     0.745
                                                     mean     0.783
 ```
+
+**How to read this diagram**
+
+All the data are divided into five equal parts. Then the training is repeated five times.
+
+1. **Round 1:** the first part is for testing, and the other four are for training. Result: 0.797.
+2. **Round 2:** now the second part is for testing.
+3. **And so on,** until each part has been the test once.
+4. **At the end,** the average is formed: 0.783.
+
+Look at the numbers on the right: they lie between 0.745 and 0.804. If you'd only tested once, you might have got either of them by chance. Now you know both the average and how much it varies.
+
+So if a new model has 0.79, this is no real improvement. It's worth it above all with little data. With millions of rows, one split is enough, because five trainings would be too expensive.
 
 ## 8. Imbalanced data
 

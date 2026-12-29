@@ -28,6 +28,19 @@ flowchart LR
     G --> L["LLM<br/>prompt cache at the provider"]
 ```
 
+**How to read this diagram**
+
+A request goes from left to right, and at each station the answer may already be there. The earlier it ends, the faster and cheaper it is.
+
+1. **Browser:** the answer doesn't even leave the computer.
+2. **CDN:** a server near the user, for pictures and files.
+3. **Memory of the process:** in your own API. Extremely fast, but each server has its own, and it's gone after a restart.
+4. **Redis:** shared by all the servers, about a millisecond.
+5. **Database:** the last station. That's where the truth is.
+6. **The arrow down to the LLM:** the provider also has a cache, for the beginning of your prompt.
+
+The further to the left, the harder it is to delete something again. You can't reach into a user's browser. So only cache something there that never changes, or give it a short expiry time.
+
 | Place | Good for | Note |
 |---|---|---|
 | Browser | Images, scripts, a user's own data | You can't take it back |
@@ -114,6 +127,20 @@ sequenceDiagram
     A->>C: store it, with an expiry time
     Note over A,D: Cache-aside. The next request ends at the cache.
 ```
+
+**How to read this diagram**
+
+This is the most common pattern, cache-aside. The application talks to both of them. The cache and the database don't know each other. Time runs from top to bottom.
+
+1. **The application asks the cache:** is it there?
+2. **No.**
+3. **It loads the value from the database.**
+4. **It stores it in the cache,** with an expiry time.
+5. **The next request** already gets a yes at step 1, and the rest is left out.
+
+What about changes? When you change the value in the database, **delete** the entry in the cache, and don't overwrite it. The next request will load the new one by itself. If two changes overwrite the cache at the same time, the older one could win in the end.
+
+If the cache fails, everything still works, only more slowly. But check whether your database can cope with that.
 
 ## 4. Invalidation: when is it no longer true?
 
@@ -206,6 +233,15 @@ the entry expires, 500 requests arrive
 naive            500 requests  ->  500 calculations  ->  the database collapses
 one works        500 requests  ->    1 calculation   ->  the other 499 wait for its result
 ```
+
+**How to read this diagram**
+
+A popular entry has just expired, and 500 requests want it at the same moment.
+
+1. **Naive:** each of the 500 finds nothing and starts the calculation. The database, which normally gets one of them now and then, suddenly gets 500 at once.
+2. **One works:** the first request gets a lock and calculates. The other 499 wait briefly and take its result.
+
+Something else that helps: add a bit of chance to the expiry time, for example between 55 and 65 minutes. If you've filled 10,000 entries at the same time and they all have exactly 60 minutes, they'll also all expire at the same second.
 
 ## 7. What fails with caches?
 

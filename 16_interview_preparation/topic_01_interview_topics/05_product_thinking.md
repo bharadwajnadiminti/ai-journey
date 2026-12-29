@@ -44,6 +44,17 @@ flowchart TD
     F -->|"yes"| H["AI function with evals"]
 ```
 
+**How to read this diagram**
+
+Somebody says "We need AI for this". Go through these questions from top to bottom before you build anything.
+
+1. **Are there clear rules?** "Over 500 euros, the boss has to agree" needs no AI. A normal program is cheaper and always right.
+2. **Is a mistake noticed, and is it bearable?** If a wrong answer causes great damage and nobody sees it, a person decides, and the AI only prepares.
+3. **Can one say what a good result is?** If nobody in the room can describe it, you can't measure it either. Then collect examples first and define it.
+4. **Only then:** build the AI function, with evals.
+
+Three of the four ways don't lead to a finished AI function. If you go through this openly in an interview or in a meeting, you show more experience than with any list of technologies.
+
 AI is good at language, ambiguity and variety. It's bad at exact calculation, at always doing the same thing, and with tasks where a mistake costs a lot and nobody notices it.
 
 The best AI function is often **not a chat**. A button "suggest a reply", a field that's already filled in, a list sorted by importance: the user doesn't have to think about what to type.

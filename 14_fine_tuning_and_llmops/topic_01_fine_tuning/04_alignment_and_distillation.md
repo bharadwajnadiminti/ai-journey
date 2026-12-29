@@ -30,6 +30,18 @@ flowchart LR
     D --> E["Assistant"]
 ```
 
+**How to read this diagram**
+
+Read from left to right how a model that can only continue texts becomes an assistant.
+
+1. **Pre-training:** it predicts the next token, over billions of pages. Then it knows a lot, but it isn't helpful.
+2. **SFT:** it imitates ideal answers written by people. It learns the form: a question is followed by an answer.
+3. **Preferences:** it's shown two answers to the same question, and one of them was preferred. So it learns what people like, for example a polite tone, which you can hardly describe in rules.
+4. **Reinforcement with checkable tasks:** it solves mathematical and programming tasks, and a program checks whether the result is right. That's how it learns to think for longer.
+5. **The assistant.**
+
+Each step builds on the previous one and needs much less data. For your own project, you'll at most repeat steps 2 and 3, and never the first one.
+
 - After **pre-training**, the model can continue any text. To a question, it might answer with three more questions, because that's what forums look like.
 - After **SFT**, it answers.
 - After the **preferences**, it answers in the way people like: helpful, honest, harmless.
@@ -51,6 +63,19 @@ flowchart LR
     M["your model"] -->|"answers"| R
     R -->|"reward"| M
 ```
+
+**How to read this diagram**
+
+There are two models here: your own at the bottom, and a second one that gives marks.
+
+1. **People compare pairs of answers** and say which one is better. That's easier than giving a mark from 1 to 10.
+2. **The reward model learns from it** to give a number for any answer. It takes the place of the people, because nobody can judge millions of answers.
+3. **Your model writes answers,** and the reward model rates them.
+4. **The reward flows back,** and your model does more of what got a high number.
+
+The lower two arrows form a circle that runs very often.
+
+There's a danger in this: your model learns to please the **reward model** and not the people. If this one likes long answers, they get longer and longer without getting better. This is called reward hacking.
 
 ## 3. DPO: the same aim, simpler
 
@@ -124,6 +149,19 @@ flowchart LR
     T["prompt"] --> C["chosen: the better answer"] -->|"make it more probable"| M["your model"]
     T --> J["rejected: the worse one"] -->|"make it less probable"| M
 ```
+
+**How to read this diagram**
+
+DPO reaches the same goal without a second model. For each prompt, there are two answers.
+
+1. **`chosen`:** the better one. Your model is changed so that it would write it with a higher probability.
+2. **`rejected`:** the worse one. It becomes less probable.
+
+Both happen in the same step. What counts is the distance between the two.
+
+So a normal training loop with a file of three columns is enough: prompt, chosen and rejected. No reward model, no circle, far fewer things that can go wrong.
+
+You often have such pairs already without knowing it: if a support employee has corrected the suggestion of the model, then the corrected version is `chosen` and the original is `rejected`.
 
 ## 4. GRPO: learning from checking
 
@@ -238,6 +276,19 @@ flowchart LR
     F -->|"no"| X["leave it out"]
     S --> E["compare with the teacher<br/>on data labelled by hand"]
 ```
+
+**How to read this diagram**
+
+A large model teaches a small one. Read it from left to right.
+
+1. **Real inputs** from your application, without the answers.
+2. **The teacher** answers them. It's large and expensive, but it only has to do this once.
+3. **The diamond checks:** does the answer pass your rules? Do three attempts give the same result? If not, it's left out. A mistake of the teacher would otherwise be learned by the student.
+4. **The training data** consist of what's left.
+5. **The student** learns from it. It's small, cheap, and needs only a short prompt, because the behaviour is now inside it.
+6. **Compare it with the teacher,** on data that people have labelled, and not on the teacher's own answers.
+
+This is worth it with a narrow task and many calls, for example sorting 100,000 tickets a day. Look at the licence first: some providers don't allow you to train other models with their answers.
 
 ## 6. Overview
 

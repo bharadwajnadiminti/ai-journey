@@ -123,6 +123,18 @@ learning rate
      (10%)
 ```
 
+**How to read this diagram**
+
+The curve shows how large the steps are during training. To the right is the time.
+
+1. **At the beginning, it rises (warmup):** the weights are still pure chance. Large steps would lead anywhere. So you begin carefully, for about the first 10 percent.
+2. **At the top:** now it's known roughly where to go, and the largest steps are taken.
+3. **After that, it falls slowly:** close to the goal, large steps would jump past it. Smaller and smaller ones find the lowest point.
+
+It's like parking a car: set off slowly, drive normally, and then manoeuvre carefully at the end.
+
+In practice, you don't have to calculate this yourself. The libraries offer it ready-made, for example "cosine with warmup". You only need to set the highest value and the number of steps.
+
 ## 4. Optimisers
 
 - **SGD**: a step against the gradient. Simple.
@@ -170,6 +182,18 @@ flowchart TD
     E -->|"rises again"| G["Overfitting: more data,<br/>regularise, stop earlier"]
 ```
 
+**How to read this diagram**
+
+While training, you see two curves: the loss on the training data and the loss on the validation data. Ask these questions from top to bottom.
+
+1. **Does the training loss fall at all?** If not, something basic is wrong: the learning rate, the code or the labels. A quick test: let the model learn a single batch by heart. If it can't even do that, there's a mistake in the code.
+2. **It falls but remains high:** underfitting. The model is too small, or it hasn't trained for long enough.
+3. **It's low. What does the validation loss do?**
+4. **It falls as well:** everything is fine. Carry on.
+5. **It rises again:** overfitting. Get more data, regularise, or stop earlier.
+
+Always go in this order. Many people try out remedies against overfitting, although their model hasn't learned anything yet.
+
 ```python
 small, big = run(width=2, epochs=60), run(width=256, epochs=60)
 for name, h in (("width 2", small), ("width 256", big)):
@@ -201,6 +225,16 @@ underfitting               good                       overfitting
 +-------------             +-------------             +-------------
 both remain high           both fall, close together  val rises again: stop at its lowest point
 ```
+
+**How to read this diagram**
+
+These are the three typical pictures, next to each other. Upwards is the loss, so lower is better.
+
+1. **On the left, underfitting:** both curves soon stay level, high up. More training doesn't help here. The model needs more possibilities or better data.
+2. **In the middle, good:** both fall, and the validation curve stays just above the training curve. A small distance is normal.
+3. **On the right, overfitting:** the training curve goes on falling, but the validation curve turns round and rises. From there on, the model learns by heart.
+
+With the third one, you don't have to throw everything away. Take the state at the lowest point of the validation curve. This is called early stopping, and for that you have to save the state regularly during training.
 
 ## 6. Regularisation
 

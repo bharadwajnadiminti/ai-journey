@@ -138,7 +138,7 @@ You need a login and don't know which method fits. Answer the questions from top
 4. **A person who already has an account elsewhere,** for example with their company or with Google: OpenID Connect. They log in there, and you never see a password.
 5. **A person without one:** then you need a login of your own with a session.
 
-And the most important advice of the whole subject: **don't build the login yourself** if you can avoid it. Password reset, MFA, locked accounts, leaked passwords: there are finished solutions for all of this, such as Amazon Cognito, Auth0, Keycloak (open source) or Microsoft Entra ID.
+And the most important advice of the whole subject: **don't build the login yourself** if you can avoid it. Password reset, MFA, locked accounts, leaked passwords: there are finished solutions for all of this, such as Amazon Cognito, Auth0, Keycloak (open source), Clerk, Supabase Auth. You should understand how it works, and leave the operation to them.
 
 **Authorisation**, on the other hand, you always write yourself. No service knows that Asha may only see her own conversations.
 

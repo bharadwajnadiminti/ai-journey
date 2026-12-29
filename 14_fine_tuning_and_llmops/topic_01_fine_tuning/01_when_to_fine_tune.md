@@ -42,6 +42,16 @@ flowchart LR
     Q --> B["it doesn't BEHAVE as it should:<br/>format, tone, narrow task"] --> P["better prompt first"] -->|"still not enough"| F["fine-tuning"]
 ```
 
+**How to read this diagram**
+
+Before you think about fine-tuning, ask what's wrong with the answers. There are two completely different cases.
+
+1. **Upper way, it doesn't KNOW something:** for example your price list. Then show it the text, so RAG. Fine-tuning is a bad way of teaching facts. It would mix them up, and with every new price you'd have to train again.
+2. **Lower way, it doesn't BEHAVE as it should:** the format isn't right, the tone doesn't fit, or it's a narrow task. Then first try a better prompt with examples.
+3. **Only if that isn't enough** does fine-tuning come into play.
+
+A simple test: write the missing information directly into the prompt. If the answer is right now, it was a lack of knowledge. If it's still wrong, it's about the behaviour.
+
 ## 2. The order
 
 ```mermaid
@@ -56,6 +66,19 @@ flowchart TD
     E -->|"yes"| F["Fine-tune a small model"]
     D -->|"still not"| F
 ```
+
+**How to read this diagram**
+
+This is the order from cheap to expensive. "Done" on the right is reachable from nearly everywhere, and that's what you should aim for.
+
+1. **The task and an eval dataset.** Without this, you can't answer the question "good enough?" at any point.
+2. **A better prompt,** with examples and structured output. That's enough surprisingly often.
+3. **Knowledge is missing:** RAG or tools.
+4. **The behaviour isn't right:** a larger model or more thinking.
+5. **It's good now, but too expensive or too slow?** Then fine-tune a small model that does the same thing.
+6. **It's still not good:** also fine-tuning.
+
+So there are only two good reasons at the end: it can't be done any other way, or it has to be cheaper and faster.
 
 Each step is ten times as much work as the previous one. Without an eval dataset ([Building evaluation datasets](../../08_evals_and_observability/topic_01_measuring_quality/02_eval_datasets.md)), you can't go down this path at all, because you wouldn't notice whether anything has become better.
 

@@ -50,6 +50,18 @@ flowchart LR
     P -->|"new data"| D
 ```
 
+**How to read this diagram**
+
+This is the way of an ML project from left to right. There are two arrows going back.
+
+1. **The question and a success number:** what do we want to predict, and from when on is it useful?
+2. **Data:** collect and clean them.
+3. **Split** them into training, validation and test.
+4. **Baseline:** the simplest solution. If you always answer "no" and are right 95 percent of the time, your model has to be better than that.
+5. **Train and evaluate.** The first arrow back: you do this many times.
+6. **The test data, exactly once.**
+7. **Operate and watch.** The second arrow back: the world changes, and new data come in.
+
 A beginner thinks of "train". In practice, most of the time goes into the question, the data, and the evaluation.
 
 ## 3. An example: which support tickets will escalate?
@@ -124,6 +136,18 @@ all the data     [ training 60%                      | validation 20% | test 20%
                    the model learns from these          compare 50       open it
                                                         versions         ONCE, at the end
 ```
+
+**How to read this diagram**
+
+The bar is all of your data. It's divided into three parts, and each has a different task.
+
+1. **Training, 60 percent:** the model learns from these.
+2. **Validation, 20 percent:** you use these to compare. Which settings are better? You can look at them as often as you like.
+3. **Test, 20 percent:** these are opened once, at the very end.
+
+Why aren't two parts enough? If you compare 50 versions on the validation data and take the best, some luck is involved in that. This version fits these data particularly well. So its number is a little too good. Only the test data, which nobody has used for a decision, give you an honest number.
+
+If you go back after the test and improve something, the test data have been used up.
 
 ## 5. The baseline first
 
@@ -215,6 +239,18 @@ quality
   +------------------|--------------------------> power of the model (depth of the tree)
      too simple      best         too powerful
 ```
+
+**How to read this diagram**
+
+To the right, the model gets more and more powerful, and upwards it gets better. There are two curves.
+
+1. **Training:** it keeps on rising. A powerful enough model knows all the examples by heart in the end.
+2. **Validation, so new data:** it rises at first and then **falls**.
+3. **On the left,** both are low. The model is too simple and hasn't even understood the training data. That's underfitting.
+4. **On the right,** they're far apart. It has learned the chance details of the examples, and these don't exist in new data. That's overfitting.
+5. **The best place** is where the validation curve is at its highest.
+
+So never judge a model by its training number. The distance between the two curves tells you more than either of them alone.
 
 ## 8. Data leakage: too good to be true
 

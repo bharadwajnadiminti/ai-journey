@@ -33,6 +33,14 @@ flowchart LR
     end
 ```
 
+**How to read this diagram**
+
+The upper box is a direct call, and the lower one goes through a queue.
+
+1. **Direct:** the API calls the processing and waits 40 seconds. The user waits too. If the processing fails, everything is lost.
+2. **Queue:** the API only puts the work down, and that takes 5 milliseconds. The user gets an answer immediately: "we're working on it".
+3. **The workers** take the work when they have time.
+
 **Advantages:** the API answers immediately. Peaks are smoothed out. If the worker fails, the work remains. More workers = more throughput.
 
 **Price:** the result comes later, so the user needs a status. Mistakes are harder to find. One more system. Messages can arrive twice or in a different order.
@@ -68,6 +76,16 @@ flowchart LR
         L -->|"still at 3"| B3["reader B"]
     end
 ```
+
+**How to read this diagram**
+
+All three transport messages. The difference is who gets a message and what happens to it afterwards.
+
+1. **Queue:** exactly **one** of the workers gets the message, and then it's gone. For work that has to be done once, such as "read in document 17".
+2. **Publish/subscribe:** **everyone** who's interested gets a copy. For news, such as "an order was placed". Billing and the search index both need it, and the sender doesn't know either of them.
+3. **Stream:** the messages stay there in order. Each reader has a place of its own and can also start again from the beginning. For data that you might want to evaluate again later.
+
+A simple question for deciding: is it a **task**, a **piece of news** or a **record**?
 
 ## 3. Once, at least once, at most once
 
@@ -152,6 +170,20 @@ flowchart LR
     N -->|"5"| X["dead letter queue:<br/>a person looks at it"]
 ```
 
+**How to read this diagram**
+
+Follow a message that causes problems.
+
+1. **A worker takes it.** It isn't deleted yet, only invisible to the others.
+2. **It confirms:** done, and the message is deleted.
+3. **No confirmation comes,** because the worker has crashed. After some time, the message becomes visible again, and the attempts are counted.
+4. **Fewer than 5:** back into the queue. Another worker tries it.
+5. **5 attempts:** into the dead letter queue. A person has to look at it.
+
+So no work gets lost, even if a worker crashes at the worst moment. The price is that a message can be processed twice, for example if the worker crashes **after** the work but **before** the confirmation. So it must do no harm to do it twice.
+
+Set an alarm for the last box. A dead letter queue that nobody looks at is only a slow way of throwing things away.
+
 ## 5. Back pressure
 
 If 100 come in per second and 80 go out, the queue grows by 72,000 an hour. A queue solves **peaks**, not a lasting shortage.
@@ -206,6 +238,15 @@ flowchart LR
     B -.->|"3 failed attempts"| F["failed,<br/>with a reason"]
     D -.-> F
 ```
+
+**How to read this diagram**
+
+A document goes through five states, from left to right. Between each two of them, there's a job of its own.
+
+1. **If "embedded" fails,** only this step is repeated. The text has already been extracted and divided, and doesn't have to be done again.
+2. **The dotted arrows:** after 3 failed attempts, the document goes into the state "failed", with a reason. Then the user reads "The file is protected with a password" and not only "Error".
+
+Because the state is in the database, you can also answer questions such as: how many are stuck at the moment, and at which step? If 200 documents are waiting in front of "embedded", you know where a worker is missing.
 
 For this, there are two ways:
 

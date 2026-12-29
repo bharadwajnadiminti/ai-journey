@@ -32,6 +32,19 @@ flowchart LR
     T --> A["accelerate:<br/>several GPUs"]
 ```
 
+**How to read this diagram**
+
+On the left is the Hub, the place where the models are. The arrows show which library builds on which.
+
+1. **`transformers`** loads models and runs them. That's the most important one.
+2. **`sentence-transformers`** is for embeddings and rerankers. You'll need it for RAG.
+3. **`datasets`** loads and processes data.
+4. **`peft`** builds on `transformers` and adds LoRA, so training with little memory.
+5. **`trl`** builds on that and contains finished procedures for fine-tuning.
+6. **`accelerate`** distributes the work among several graphics cards.
+
+You don't have to learn all of them. For using a model, the first is enough. The path `transformers`, `peft`, `trl` only becomes interesting when you train something yourself.
+
 A model on the Hub is a Git repository with these files:
 
 | File | Contents |
@@ -109,6 +122,18 @@ Qwen3ForCausalLM 111,232 parameters [286, 288, 272, 33]
 flowchart LR
     T["messages"] -->|"chat template"| S["one long text"] -->|"tokenizer"| I["numbers"] -->|"generate"| N["more numbers"] -->|"decode"| A["answer as text"]
 ```
+
+**How to read this diagram**
+
+A model only works with numbers. Read from left to right how a question becomes an answer.
+
+1. **The messages** are a list with roles, as you know it from the API.
+2. **The chat template** makes one single long text out of it, with special marks between the roles. Each model has its own ones.
+3. **The tokenizer** turns the text into numbers.
+4. **`generate`** produces more numbers.
+5. **`decode`** turns them back into text.
+
+The second step is the one where most mistakes happen. If you use the marks of a different model, or none at all, there's no error message. The answers are simply strangely bad. So always use `apply_chat_template`, and never build the text yourself.
 
 ## 5. The chat template
 
@@ -212,6 +237,18 @@ Always begin at the top, and only go down when the numbers demand it.
 flowchart LR
     T["your texts"] --> E["embedding model<br/>trained already, unchanged"] --> V["vectors"] --> C["small classifier<br/>learns in seconds"] --> L["label"]
 ```
+
+**How to read this diagram**
+
+You want to sort texts into categories and have only a few hundred examples. Read it from left to right.
+
+1. **Your texts,** for example support tickets.
+2. **A finished embedding model** turns each of them into a vector. It isn't changed. It already understands language.
+3. **The vectors** now contain the meaning as numbers.
+4. **A small classifier,** for example a logistic regression, only learns which area of these numbers belongs to which category. This takes seconds on a normal laptop.
+5. **The label** comes out.
+
+The difficult part, understanding language, has been done by somebody else with millions of texts. You only train the last, small step. This is called transfer learning, and it's often surprisingly close to the large solutions. So use it as your first comparison.
 
 ## 8. Security
 

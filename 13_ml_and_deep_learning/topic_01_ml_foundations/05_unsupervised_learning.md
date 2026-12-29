@@ -32,6 +32,20 @@ flowchart LR
     C -->|"nothing changed"| D["done"]
 ```
 
+**How to read this diagram**
+
+k-means divides points into k groups, and nobody has said beforehand which ones. Read it from left to right.
+
+1. **Place k centres** somewhere, for example 3.
+2. **Each point goes to its nearest centre.** That gives you three groups.
+3. **Each centre moves to the middle** of its group.
+4. **Has something changed?** Because the centres have moved, a different one may now be nearer for some points. So back to step 2.
+5. **If nothing changes any more,** it's done.
+
+Usually, 10 to 20 rounds are enough.
+
+There are two weak points: you have to say yourself how many groups there are, and the result depends on where the centres begin. That's why the library tries several beginnings by itself and takes the best.
+
 ```python
 import numpy as np
 
@@ -129,6 +143,16 @@ k-means: which centre is nearest?          DBSCAN: who has close neighbours?
 cuts straight through both shapes          follows the shapes
 ```
 
+**How to read this diagram**
+
+The same points are divided in two ways. There are two shapes that lie inside each other, like two half moons.
+
+1. **On the left, k-means:** it only asks which centre is nearer. The result is always a straight border. It cuts through both shapes, and points that belong together are separated.
+2. **On the right, DBSCAN:** it asks who has close neighbours. From one point, it goes on to the next, as long as they're close enough. So it follows the shape, however crooked it is.
+3. **The `x` on the right** has no neighbours. DBSCAN doesn't force it into a group but calls it noise, with the label -1.
+
+You don't have to give the number of groups either. Instead, you say what "close" means. For user questions, the noise is often interesting: these are the unusual ones that nobody has thought of.
+
 ## 4. Reducing dimensions: PCA
 
 Embeddings have hundreds of dimensions. In them, distances become less meaningful, and nobody can draw them. **PCA** looks for the directions in which the data vary most, and only keeps those:
@@ -161,6 +185,18 @@ two columns that say nearly the same        one new direction is enough
   |   . .                                        / .               direction 2, across: hardly any, leave it out
   +----------------
 ```
+
+**How to read this diagram**
+
+Each dot is a row with two columns, for example the length of a text in characters and in tokens. The two say nearly the same thing.
+
+1. **On the left:** the dots lie along a slanting line. If you know one value, you nearly know the other as well.
+2. **On the right:** PCA lays a new direction along this line. This is direction 1, and nearly all of the differences lie in it.
+3. **Direction 2 runs across it.** There, the dots hardly differ, so you can leave it out.
+
+Two columns become one, and hardly anything is lost.
+
+With embeddings, it's the same on a larger scale: from 1,000 numbers, you often only need 250. That saves memory and makes the search faster. How much is lost, you have to measure with your own test questions.
 
 ## 5. Grouping support tickets
 

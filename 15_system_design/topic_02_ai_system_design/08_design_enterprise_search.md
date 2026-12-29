@@ -83,6 +83,19 @@ flowchart LR
     V --> H
 ```
 
+**How to read this diagram**
+
+There are two boxes that run at different times. They meet at the index.
+
+1. **Upper box, reading in:** connectors fetch the documents from the sources. Through a queue, they go to the processing, and at the end they're in the index.
+2. **The second arrow from the sources to the index** carries the rights and groups. It's separate, because rights change without the document changing.
+3. **Lower box, asking:** the question is rewritten, searched for with a rights filter, reranked, and answered.
+4. **The line between them** is the index.
+
+Each has its own requirements. Reading in may take minutes, but it mustn't forget anything. Asking has to be finished in seconds.
+
+If somebody says "the search doesn't find my new document", you now know which box to look in first: the upper one.
+
 ## 5. Going deeper: connectors
 
 Each source needs a connector with three abilities:
@@ -179,6 +192,20 @@ flowchart LR
     W --> M
     M --> R["rerank 50"] --> K["context"] --> L["answer with<br/>sources"]
 ```
+
+**How to read this diagram**
+
+This is the lower box from before in detail. Think about the time while reading it: the user is waiting.
+
+1. **Rights** of the user, from a cache.
+2. **Rewrite the question** with a small model, if it's a follow-up question.
+3. **The embedding** of the question.
+4. **Vector search and word search at the same time.** Only the slower one counts for the duration.
+5. **Merge** the two lists.
+6. **Rerank the 50 best.**
+7. **Build the context, and answer with sources.**
+
+Everything before the answer together should take less than a second. The reranker and the rewriting are the expensive ones there. If it's too slow, first ask whether really every question has to be rewritten. For the first question in a conversation, it isn't necessary.
 
 ## 8. Quality
 

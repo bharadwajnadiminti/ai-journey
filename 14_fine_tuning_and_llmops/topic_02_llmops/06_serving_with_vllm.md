@@ -42,6 +42,17 @@ flowchart LR
     end
 ```
 
+**How to read this diagram**
+
+Each line is a place on the graphics card, and time runs to the right. `#` means "is writing", and a dot means "is empty".
+
+1. **Upper box, static:** A, B and C start together. A is finished after 4 steps and C after 2. But the next ones can only begin when B, the longest one, is finished as well. The dots are paid for, but nobody uses them.
+2. **Lower box, continuous:** as soon as A is finished, D moves into its place, and later E. After C come F and then G.
+
+In the same time, three requests are completed at the top, and seven at the bottom, on the same card.
+
+It's called **continuous batching**. You don't have to do anything for it, because vLLM does it by itself. But it's the reason why you shouldn't build your own little server around `model.generate()`.
+
 ```python
 import random
 
@@ -110,6 +121,17 @@ card with 24 GB, 10% kept free, conversations of 2,000 tokens each
 16 bit    [ model 16 GB ################################ | 5.6 GB: 18 conversations | free ]
 FP8       [ model 8 GB  ################ | 13.6 GB: 46 conversations              | free ]
 ```
+
+**How to read this diagram**
+
+Both lines are the same card with 24 GB. What's left after the model is loaded is used for the conversations.
+
+1. **Model with 16 bits:** it needs 16 GB. 5.6 GB are left. A conversation with 2,000 tokens takes up a certain amount in the KV cache, and so 18 conversations fit at the same time.
+2. **Model in FP8:** it needs only 8 GB. 13.6 GB are left, enough for 46 conversations.
+
+So half the model size doesn't mean twice as many users, but here about two and a half times as many, because **all** of the memory that's gained goes to the conversations.
+
+It works in the other direction too: if you allow conversations with 32,000 tokens instead of 2,000, only one or two fit in the upper case. So set the maximum length to what you really need.
 
 ## 3. Starting it
 

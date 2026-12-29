@@ -92,6 +92,18 @@ flowchart LR
     A -.->|"small difference:<br/>the loss of quality"| C
 ```
 
+**How to read this diagram**
+
+This is what happens to a single weight. Read it from left to right.
+
+1. **The original is 0.0128,** stored with 16 bits.
+2. **It's divided by the step size 0.0135** and rounded: 0.95 becomes 1. Only this 1 is stored, and 4 bits are enough for that.
+3. **When it's needed,** the 1 is multiplied by the step size again: 0.0135.
+
+It was 0.0128, and now it's 0.0135. The dotted arrow shows this small difference. It arises with every weight, and that's the loss of quality.
+
+Why does it still work? The differences go sometimes up and sometimes down, and over billions of weights, most of them cancel each other out. The step size decides everything: the smaller it is, the more precise. What makes it large is in the next section.
+
 ## 3. Outliers are the problem
 
 The largest value determines the step size. A single outlier, and nearly nothing is left for all the others:
@@ -146,6 +158,16 @@ with one outlier of 1.0  the same 15 steps now have to reach as far as 1.0
 
 in groups of 32          each group has its own step, the outlier only spoils its own group
 ```
+
+**How to read this diagram**
+
+With 4 bits, there are only about 15 steps. The question is how large a range they have to cover.
+
+1. **Without an outlier:** all the weights lie between -0.08 and 0.08. The 15 steps lie close together, and each weight finds one that fits well.
+2. **With one outlier of 1.0:** now the same 15 steps have to reach from -1 to 1. They lie far apart. All the normal weights are so small in comparison that they fall on step 0. Their differences are gone, because of one single number.
+3. **In groups of 32:** every 32 weights get a step size of their own. The outlier now only spoils its own group. The other groups stay precise.
+
+The third one is the trick that nearly all methods of today are based on. If you see "group size 32" or "128" in the settings, this is what's meant.
 
 ## 4. What do you gain?
 

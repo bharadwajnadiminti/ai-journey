@@ -40,6 +40,19 @@ flowchart LR
     A["First<br/>conversation"] --> B["Coding"] --> C["AI knowledge or<br/>practical task"] --> D["System design"] --> E["Project and<br/>manager"] --> F["Offer"]
 ```
 
+**How to read this diagram**
+
+This is the usual course of an application, from left to right. Not every company has all of the rounds, and the order can be different.
+
+1. **First conversation:** somebody from HR. It's about your background, your expectations and whether it fits.
+2. **Coding:** a task in Python, live or at home.
+3. **AI knowledge or a practical task:** questions about RAG, evals and agents, or you build something small.
+4. **System design:** "How would you build a chatbot for 10,000 employees?"
+5. **Project and manager:** you talk about your own work. Here it's about how you decide and how you work with others.
+6. **The offer.**
+
+Each round tests something different, so prepare for each one separately. Ask at the end of each conversation what comes next and what it's about. That's normal, and it helps you to prepare.
+
 ## 2. Different companies, different focuses
 
 - **Product companies**: strong emphasis on coding and system design, often in a fixed procedure with a scoring sheet.
@@ -99,6 +112,21 @@ What the interviewer writes down: asked about the empty question, sets instead o
 flowchart LR
     A["repeat the task,<br/>ask"] --> B["example<br/>by hand"] --> C["simple solution<br/>+ complexity"] --> D["improve it"] --> E["shall I<br/>write it?"] --> F["write<br/>and talk"] --> G["test,<br/>edge case"] --> H["name the<br/>complexity"]
 ```
+
+**How to read this diagram**
+
+Eight small steps for a coding task. Three of them come before you write the first line.
+
+1. **Repeat the task and ask:** "Can the list be empty?"
+2. **Go through an example by hand.**
+3. **Say the simple solution and how fast it is.**
+4. **Improve it,** if there's something to improve.
+5. **Ask: "Shall I write it?"** This sounds trivial, but the interviewer can now still steer you. Perhaps the simple version is enough for them.
+6. **Write and talk** at the same time.
+7. **Test it,** also with an edge case. Find your own mistake before somebody else does.
+8. **Name the complexity** once more at the end.
+
+If you get stuck, say what you're thinking about at the moment. Silence is the only thing that nobody can judge.
 
 ## 4. Knowledge questions: 90 seconds
 

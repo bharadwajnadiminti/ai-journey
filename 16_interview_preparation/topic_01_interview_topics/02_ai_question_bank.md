@@ -27,7 +27,17 @@ flowchart LR
     D -->|"no"| F["Read the note,<br/>again tomorrow"]
 ```
 
-Cover up the answer. **Don't learn it by heart**: replace the examples with your own. A small helper that asks what's due:
+**How to read this diagram**
+
+This is a cycle for practising, from left to right.
+
+1. **Read the question** and cover up the answer.
+2. **Answer aloud,** with a clock at 90 seconds. In your head, every answer sounds good. Only when you say it aloud do you notice where you get stuck.
+3. **Compare** it with the text.
+4. **Was it good?** Then again in two weeks. That's long enough for you to have to remember, and short enough for you not to have forgotten everything.
+5. **It wasn't?** Read the note that belongs to it, and try again tomorrow.
+
+So you spend your time on what you can't do yet. **Don't learn it by heart**: replace the examples with your own. A small helper that asks what's due:
 
 ```python
 from datetime import date, timedelta

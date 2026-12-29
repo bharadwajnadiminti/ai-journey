@@ -41,6 +41,17 @@ flowchart LR
     P --> Y["output"]
 ```
 
+**How to read this diagram**
+
+An input `x` goes along two ways at the same time. At the plus, they come together again.
+
+1. **Upper way, `W`:** the original weights of the model. They're frozen, so nothing about them changes.
+2. **Lower way, `A` and `B`:** two small matrices. A squeezes the 4,096 numbers down to 16, and B makes 4,096 out of them again. Only these two are trained.
+3. **The factor alpha / r** determines how strongly the addition counts.
+4. **At the plus,** both are added up: the old knowledge and the small correction.
+
+Look at the numbers above: 131,000 trainable values instead of 16.7 million, so less than one percent.
+
 Why does this work? The **change** that's necessary for a new task is simple in comparison with everything that the model can do. A few directions are enough. That's meant by **low rank**.
 
 `B` starts with zeros. So at the beginning, the addition is exactly 0, and the model behaves as before.
@@ -175,6 +186,17 @@ for size in (4, 8, 27, 70):
 LoRA                 16 bit  ################  frozen     16 bit, trained   ~ 21 GB
 QLoRA                 4 bit  ####              frozen     16 bit, trained   ~ 9 GB
 ```
+
+**How to read this diagram**
+
+Both train the same small addition. The difference is how the large, frozen model is stored. The bars show its size.
+
+1. **LoRA:** the base model is there with 16 bits per number. A model with 8 billion parameters needs about 21 GB in total for training.
+2. **QLoRA:** the same base model is squeezed to 4 bits. It takes up only a quarter, and you need about 9 GB in total.
+
+The addition itself is trained in 16 bits in both cases, because small changes need precise numbers.
+
+So with QLoRA, a normal graphics card with 12 or 16 GB is enough. The price: it's slower, because the numbers have to be unpacked again for every calculation, and the result can be slightly worse. If you have enough memory, take LoRA.
 
 ## 6. A real run
 

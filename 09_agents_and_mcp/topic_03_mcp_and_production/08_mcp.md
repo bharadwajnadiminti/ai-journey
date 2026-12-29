@@ -39,16 +39,15 @@ flowchart LR
 
 **How to read this diagram**
 
-The large box on the left is the application that you use. On the right are two servers, and behind them the real systems.
+The large box on the left is the application that you use. On the right are two servers, and behind them the real systems. Follow a question such as "Am I free on Tuesday?" from left to right.
 
-1. **The host** is the application with the model, for example Claude Desktop, VS Code or your own agent. It decides which tools the model gets, and asks the user for permission.
-2. **A client** is a small part inside the host. There's exactly one for each server, and it keeps the connection to it.
-3. **A server** offers tools. One knows the calendar, and the other the database.
-4. **Behind it is the actual system.**
+1. **The model** in the host decides that it needs the calendar.
+2. **Client 1** passes this wish on to the calendar server. There's exactly one client for each server.
+3. **The server** asks the real calendar system and sends the result back the same way.
 
 The double arrows with "MCP" are the standard. Both sides speak the same language there. So the calendar server that somebody else has written works in each of these applications, without anything being adapted.
 
-Without a standard, 5 applications and 10 systems would need 50 connections. With it, there are 15 parts: 5 clients and 10 servers.
+Without a standard, 5 applications and 10 systems would need 50 connections. With it, there are 15 parts: 5 clients and 10 servers. Here are the terms once more:
 
 - **Host:** the application with the model. It decides which tools the model gets, and asks the user for permission.
 - **Client:** the part of the host that talks to **one** server.

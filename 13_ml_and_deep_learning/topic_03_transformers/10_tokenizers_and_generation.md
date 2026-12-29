@@ -168,6 +168,19 @@ flowchart LR
     F -->|"attach it,<br/>next round"| A
 ```
 
+**How to read this diagram**
+
+The model has done its calculations, and now one token has to be chosen from it. Read it from left to right.
+
+1. **Logits:** one number for every token in the vocabulary, so perhaps 100,000 numbers. A high one means "fits well".
+2. **Divide by the temperature:** a low one makes the differences larger, and a high one makes them smaller.
+3. **Cut off:** the unlikely ones are removed. Top k keeps the k best, and top p keeps as many as are needed for, for example, 90 percent.
+4. **Softmax** turns the rest into probabilities that add up to 1.
+5. **Throw the dice:** one is chosen, and the likely ones win more often.
+6. **It's attached to the text,** and the next round begins.
+
+If the temperature is 0, there are no dice. The best one is always taken.
+
 ## 5. Generating: prefill and decode
 
 ```mermaid
@@ -178,6 +191,19 @@ flowchart LR
     D --> T2["token 2"]
     T2 --> D
 ```
+
+**How to read this diagram**
+
+There are two phases. They feel completely different, although it's the same model.
+
+1. **Prefill:** the prompt with 2,000 tokens is processed all at once. The intermediate results are put into the KV cache.
+2. **Token 1** comes out.
+3. **Decode:** now only this **one** new token goes in. Everything before it is in the cache and doesn't need to be calculated again.
+4. **Token 2,** then token 3, always one after the other.
+
+Without the cache, the model would have to read all 2,000 tokens again for every single new one.
+
+This explains why a long prompt mainly makes the beginning slower, and a long answer makes the rest longer. And it explains why the cache takes up memory: it grows with every token and for each user at the same time.
 
 - **Prefill**: the entire prompt is processed in parallel. It decides on the time to the first token (**TTFT**).
 - **Decode**: one token after the other. It decides on the tokens per second.

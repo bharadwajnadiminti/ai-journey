@@ -47,6 +47,20 @@ flowchart TD
     F --> G["7. Sharding"]
 ```
 
+**How to read this diagram**
+
+Your database is getting too slow. Go down the ladder one step at a time, and stop as soon as it's fast enough.
+
+1. **Indexes and better queries:** costs nothing and often makes it 100 times faster.
+2. **A bigger server:** a click and a higher bill.
+3. **A cache in front.**
+4. **Read replicas:** copies for reading.
+5. **Move out large, simple data,** such as traces.
+6. **Partition tables.**
+7. **Sharding:** several databases, each with a part of the data.
+
+In an interview, many people jump straight to number 7, because it sounds impressive. But it makes everything more difficult: queries across all the customers, transactions, backups. If you name the ladder and say why you stop at a certain step, that's the better answer.
+
 Each step costs more than the previous one. Most products stop at 4. Step 1 is described in [Indexes and query plans](../../04_sql_and_data/topic_02_postgres_for_applications/04_indexes_and_query_plans.md).
 
 ```python
@@ -79,6 +93,18 @@ flowchart LR
     A -->|"reads"| R1
     A -->|"reads"| R2
 ```
+
+**How to read this diagram**
+
+There's one database for writing and two copies for reading. Follow the arrows from the API.
+
+1. **Everything that's written goes to the primary.** There's only one, so there are no contradictions.
+2. **The primary sends its log to the replicas,** and they carry out the same changes a few milliseconds later.
+3. **Everything that's read is divided** among the replicas.
+
+So you can only scale reading in this way. If your problem is a lot of **writing**, it doesn't help.
+
+There's a typical mistake: the user saves something, the page loads again, and the change isn't there. They wrote to the primary, but read from a replica that's 50 milliseconds behind. So read from the primary right after writing.
 
 - **Asynchronous** (usual): the primary doesn't wait. Fast, but replicas lag behind, and if it fails, the last moments can be lost.
 - **Synchronous**: a write operation only counts when a replica has it. Safe, but slower.
@@ -135,6 +161,17 @@ table messages, one database
 "messages since 5 December"      only looks into [ 2026_12 ]
 "delete everything from October" throws away     [ 2026_10 ] as a whole
 ```
+
+**How to read this diagram**
+
+The table with the messages is divided into months, but it still lies in one single database. For your program, it's still one table.
+
+1. **"Messages since 5 December":** the database knows that they can only be in December. It doesn't even look at the other months.
+2. **"Delete everything from October":** the whole part is thrown away. That takes a moment. In a normal table, millions of rows would have to be deleted one by one, and that can take hours.
+
+It only helps if your queries contain the month. If you search for "all messages of Asha" without a date, every single part is searched, and that's even slower than before.
+
+So choose the division by what your queries nearly always contain, and by what you delete at some point.
 
 ## 5. Sharding
 
@@ -209,6 +246,18 @@ flowchart TB
     end
 ```
 
+**How to read this diagram**
+
+The data are divided among two databases. The key decides who goes where. The two boxes compare two keys.
+
+1. **Upper box, by company:** a single large company fills up shard 1. The ten small ones on shard 2 hardly cause any work. So you've got two databases, and still one of them is overloaded.
+2. **Lower box, by conversation:** the conversations of each company are spread evenly. Both are half full.
+3. **The dotted arrows are the price:** if you want to see all the conversations of one company, you have to ask every shard and put the results together.
+
+There's no key without a disadvantage. So ask which query is the most frequent. This one should only have to go to a single shard.
+
+Think about it carefully, because changing the key later means moving all the data.
+
 ## 6. CAP and consistency
 
 Two data centres, and the connection between them breaks. A user writes in A, another reads in B. There are only two possibilities:
@@ -238,6 +287,19 @@ flowchart LR
     B -->|"consistent"| X["no answer:<br/>might be out of date"]
     B -->|"available"| Y["the old value"]
 ```
+
+**How to read this diagram**
+
+There are two data centres, and the connection between them is broken. Asha has just written a new value in A. Ben reads in B.
+
+B only knows the old value, and it knows that the connection is broken. Now it has to decide:
+
+1. **Consistent:** it gives no answer, because it might be out of date. Ben sees an error.
+2. **Available:** it gives the old value. Ben gets an answer, but a wrong one.
+
+There's no third way. That's the whole CAP theorem: **when** the connection is broken, you have to choose.
+
+What's right depends on the data. With an account balance, an error is better than a wrong number. With the number of likes, the old value is better than an error. You can also decide this separately for each type of data.
 
 ## 7. Several databases without contradictions
 
@@ -286,6 +348,18 @@ flowchart LR
     end
     O --> W["worker, repeats<br/>until it works"] --> V[("vector database")]
 ```
+
+**How to read this diagram**
+
+You save a document in PostgreSQL, and the vector database should know about it as well. If your program crashes in between, one has it, and the other doesn't.
+
+1. **In one single transaction,** two things are written: the document itself, and a note in the table `outbox`: "update the index". Either both are there or neither.
+2. **A worker reads the notes** and writes to the vector database.
+3. **If that fails, it repeats it** until it works. The note is only ticked off after that.
+
+So nothing can be forgotten. The index is a few seconds behind, but it always catches up.
+
+Because of the repetition, the same thing can arrive twice. So write in such a way that this does no harm, with a fixed ID that overwrites the old entry.
 
 ## How an AI Engineer uses this
 

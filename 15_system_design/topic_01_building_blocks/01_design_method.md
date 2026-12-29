@@ -27,6 +27,20 @@ flowchart LR
     A["1 Clarify<br/>5 min"] --> B["2 Estimate<br/>3 min"] --> C["3 Interface<br/>3 min"] --> D["4 Data<br/>4 min"] --> E["5 Diagram<br/>7 min"] --> F["6 Go deeper<br/>13 min"] --> G["7 Weak points<br/>5 min"]
 ```
 
+**How to read this diagram**
+
+The seven steps with their times, from left to right.
+
+1. **Clarify, 5 minutes:** who uses it, how many, and what isn't included?
+2. **Estimate, 3 minutes:** requests per second, tokens, cost. Rough numbers are enough.
+3. **Interface, 3 minutes:** which calls are there?
+4. **Data, 4 minutes:** what's stored, and which queries are frequent?
+5. **Diagram, 7 minutes:** boxes and arrows.
+6. **Go deeper, 13 minutes:** one or two difficult places in detail. This is where you show what you can do.
+7. **Weak points, 5 minutes:** what fails first, and what then?
+
+Look at the largest number. Many people draw boxes for 25 minutes and have no time left for step 6.
+
 The times are for an interview of 40 minutes. At work, it's days instead of minutes, but the order is the same.
 
 Our example: **a service that summarises uploaded PDF contracts.**
@@ -156,6 +170,15 @@ flowchart LR
     W --> L["LLM"]
     W --> P
 ```
+
+**How to read this diagram**
+
+This is the diagram for the example, summarising documents. First look for the user, then follow the arrows.
+
+1. **The browser talks to the API.** That's where small things go, such as "give me the status".
+2. **The large file goes directly to S3** and not through the API. That's the arrow with the text.
+3. **The API puts a job into the queue.**
+4. **The worker** takes it, fetches the file from S3, calls the LLM, and writes the result into PostgreSQL.
 
 Then **walk through one request**: "The user asks for an upload address, uploads directly to S3 so that the API isn't burdened. The API creates a row and puts a message into the queue. A worker fetches the file, extracts the text, calls the model, checks the page numbers and saves. The browser asks for the status."
 

@@ -106,6 +106,19 @@ flowchart LR
     B["1 click"] --> A["app<br/>3 attempts"] --> S["service<br/>3 attempts each: 9"] --> M["model<br/>3 attempts each: 27 calls"]
 ```
 
+**How to read this diagram**
+
+A repetition is meant to help. Here you see how it multiplies when every layer does it. Read it from left to right.
+
+1. **One click** by a user.
+2. **The app** tries it up to 3 times.
+3. **The service** also tries each of these 3 times, so 9.
+4. **The model** is called up to 3 times for each of these, so 27.
+
+One click becomes 27 calls. And this happens at exactly the moment when the model is overloaded anyway. With 1,000 users, that's 27,000 calls. So it can't recover.
+
+**The solution:** only repeat in **one** layer, usually the one closest to the problem. All the others pass the error on. In addition, a limit helps: at most 10 percent of all calls may be repetitions.
+
 ## 4. Circuit breaker
 
 If a dependency keeps failing, you stop asking for a while. This spares the dependency and saves your users the timeout.
@@ -118,6 +131,20 @@ stateDiagram-v2
     HalfOpen --> Closed: trial request succeeds
     HalfOpen --> Open: trial request fails
 ```
+
+**How to read this diagram**
+
+There are three states, and the text on the arrows says when it changes.
+
+1. **Closed:** normal operation, and everything goes through.
+2. **Too many errors:** it changes to **Open**. For 30 seconds, no request is sent at all. Your code immediately takes plan B.
+3. **After 30 seconds: HalfOpen.** One single trial request may go through.
+4. **It succeeds:** back to normal operation.
+5. **It fails:** another 30 seconds.
+
+This helps both sides. Your users don't wait for something that isn't working anyway, and the service that's down gets time to recover.
+
+Use a separate breaker for each provider and each model. If there were only one for everything, a problem with the embedding model would also switch off the chat.
 
 ```python
 class Breaker:
@@ -166,6 +193,17 @@ one pool for everything          [ job job job job job job job job job job ]    
 separate pools         chat      [ chat chat .    .    .    ]                   goes on working
                        jobs      [ job  job  job  job  job  ]  full, jobs wait
 ```
+
+**How to read this diagram**
+
+A ship has separate chambers, so that a leak doesn't sink the whole ship. That's where the name bulkhead comes from. The brackets are places for work.
+
+1. **One pool for everything:** ten jobs have taken up all the places. The chat gets nothing, although a chat message would be finished in a second.
+2. **Separate pools:** the chat has five places, and the jobs have five. The jobs are full and wait. The chat still has three free and works normally.
+
+You give something up for this: when there are no chats, their places stay empty although jobs are waiting. That's the price for the chat always having room.
+
+Separate what's urgent from what can wait, and the healthy from the unreliable: a slow provider mustn't take away the connections to all the others.
 
 ## 6. Graceful degradation
 

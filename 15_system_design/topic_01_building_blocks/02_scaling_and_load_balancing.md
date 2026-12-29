@@ -59,6 +59,17 @@ flowchart LR
     end
 ```
 
+**How to read this diagram**
+
+You're logged in, and your next request happens to land on a different server.
+
+1. **Upper box, with state:** server A has stored your login in its own memory. Request 2 arrives at server B, and it doesn't know you. You suddenly have to log in again.
+2. **Lower box, stateless:** no server stores anything itself. The login is in Redis, and the histories are in the database. Any server can deal with any request.
+
+Only the second one lets you add a server when a lot is going on, and remove one when it's quiet. A crash isn't a problem either, because nothing is lost with it.
+
+A quick test: could you switch off any one of your servers right now without a user losing something? Look for global variables and files on the local disk. That's where state likes to hide.
+
 ## 3. The load balancer
 
 ```mermaid
@@ -70,6 +81,14 @@ flowchart LR
     A --> S[("Redis, database, S3")]
     B --> S
 ```
+
+**How to read this diagram**
+
+All the users only know one address, that of the load balancer. Read it from left to right.
+
+1. **The load balancer** accepts the requests and distributes them among the servers.
+2. **It regularly asks each server** whether it's healthy. Server C doesn't answer, so it gets nothing any more. That's the dotted arrow. The users don't notice anything.
+3. **Servers A and B** share the same Redis and the same database. So it doesn't matter who gets which request.
 
 It distributes requests, regularly checks whether the servers are healthy, takes over the encryption, and makes updates without interruption possible ([Deployment and releases](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/05_deployment_strategies.md)).
 
@@ -158,6 +177,20 @@ waiting time
          plan for this area  |      | one small peak is enough
 ```
 
+**How to read this diagram**
+
+To the right is how busy your server is, and upwards is how long a request has to wait.
+
+1. **Up to 70 percent,** the curve is nearly flat. There's hardly any waiting.
+2. **From 80 percent on,** it goes up.
+3. **At 90 percent,** it's steep, and at 99 percent it shoots up.
+
+Why? Requests don't come evenly. Sometimes there are five at once, and then nothing for a while. If there's a lot of room, this isn't noticeable. If the server is nearly full, each small peak makes a queue, and it hardly gets shorter again.
+
+It's like on a road: at 70 percent the traffic flows, and at 95 percent it stands still, although there's theoretically still room.
+
+So 90 percent isn't "well used". It's just before a traffic jam. Plan for 60 to 70 percent.
+
 ## 5. How many do I need?
 
 **Little's law**: simultaneous requests = arrivals per second x duration in seconds.
@@ -214,6 +247,18 @@ flowchart LR
     B -->|"no"| Y["process it"]
     B -->|"yes"| Z["503 with Retry-After<br/>1. nightly jobs, 2. free users,<br/>last: paying customers"]
 ```
+
+**How to read this diagram**
+
+There are two different questions here, and they're asked one after the other.
+
+1. **Has this customer used up their own limit?** Then they get a 429. It's about them alone, and the service is fine.
+2. **Is the whole service full?** If not, the request is processed.
+3. **If yes,** somebody has to be turned away, although they've done nothing wrong. They get a 503 with a hint about when it's worth trying again.
+
+Who's turned away first is determined beforehand: first the nightly jobs, because they have time. Then the free users. And last the paying customers.
+
+If you haven't decided this, chance decides. Then the most important customer gets an error, while a nightly job goes on running undisturbed.
 
 ## How an AI Engineer uses this
 

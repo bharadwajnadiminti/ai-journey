@@ -53,6 +53,18 @@ flowchart LR
     D --> G["test.jsonl"]
 ```
 
+**How to read this diagram**
+
+There are three sources on the left, and they all lead to the same filter.
+
+1. **Real cases** go directly to the filter. They're the best ones.
+2. **Experts** write ideal answers. Few, but good.
+3. **A large model** makes suggestions, and people check them first. This station is only here, because invented examples can sound convincing and still be wrong.
+4. **The filter** removes what's too long, broken or not allowed.
+5. **Deduplicate, balance, split:** nearly identical examples are removed. If 80 percent come from one category, it's reduced. Only then is everything divided into training and test.
+
+The order in the last step matters. If you divide first and look for duplicates afterwards, the same example can be in both parts.
+
 1. **From operation.** The best, because they're real. Only take answers that were verifiably good: ticket solved without an enquiry, corrected by a person, thumbs up. Remove personal data ([Personal data, budgets and audit logs](../../10_auth_and_ai_security/topic_03_api_and_ai_security/12_privacy_and_audit.md)).
 2. **From experts.** Expensive and valuable. First a guideline with borderline cases, or two experts will write two styles.
 3. **Synthetic.** A large model generates inputs or answers. Quick and cheap, but monotonous if you don't pay attention.
@@ -226,6 +238,17 @@ test       customer 7, message 2                test       customers 4, 7 ...
            nearly the same text:                           nobody is on both sides
            the model has seen the answer
 ```
+
+**How to read this diagram**
+
+You're dividing messages into training and test. The two halves show how it goes wrong, and how it's right.
+
+1. **On the left, by rows:** customer 7 wrote two messages about the same problem. One lands in the training, and the other in the test. The two are nearly the same. So the model has already seen the answer, and the test gives you a wonderful number that isn't true.
+2. **On the right, by customers:** all the messages of customer 7 are on the same side. The test consists only of customers that the model has never seen.
+
+The number on the right will be lower, but it's honest. It's exactly what will happen with a new customer.
+
+Always ask what belongs together: messages of a customer, passages of a document, several versions of a ticket. That's what you divide by.
 
 ## 7. Versions and origin
 

@@ -90,6 +90,19 @@ flowchart LR
     G --> U[("Usage")]
 ```
 
+**How to read this diagram**
+
+30 teams use the same models, and you're building the platform in between. Follow a request from left to right.
+
+1. **The gateway:** who are you, are you within your limit, and who pays?
+2. **The router** decides which copy of which model gets it. It looks at the load and at whether a copy already has the beginning of the prompt in its cache.
+3. **The models** run in several copies, depending on how much they're used.
+4. **Batch queue:** work that has time waits here until there's room.
+5. **Overflow:** if everything is full, an external provider helps out.
+6. **Metrics and autoscaler:** if the load rises, more copies are started.
+
+Why divide the gateway and the router? The gateway knows people and money, and the router knows graphics cards. They're changed for different reasons, and often by different people.
+
 - **Gateway**: stateless, CPU. Login, limits, counting, logging, retries, switching over. Ready-made: LiteLLM, Envoy AI Gateway, Kong and others.
 - **Router**: knows the state of the GPUs.
 - **Model copies**: vLLM or SGLang.
@@ -178,6 +191,18 @@ flowchart LR
     G -->|"yes"| Y["GPU 3: a tenth of<br/>the prefill time"]
     G -->|"no"| N["the emptiest GPU:<br/>calculate again"]
 ```
+
+**How to read this diagram**
+
+A request comes in, and there are several graphics cards. Which one should get it?
+
+1. **Which GPU already has the prompt in its cache?** Team A always sends the same long system prompt. GPU 3 calculated it a moment ago.
+2. **Is there still room on GPU 3?** If yes, it goes there, and reading the prompt only takes a tenth of the time.
+3. **If not:** to the emptiest one. The prompt is then calculated again there. That costs more, but nobody has to wait in line.
+
+A normal load balancer distributes evenly and doesn't know anything about this. Then every GPU has to calculate every prompt once.
+
+The second question is just as important as the first. If you only looked at the cache, all the requests of the largest team would end up on a single card, while the others have nothing to do.
 
 ## 7. Going deeper: scaling
 
