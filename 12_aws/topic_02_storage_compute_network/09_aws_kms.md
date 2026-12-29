@@ -136,6 +136,18 @@ key "documents"                     the name and the address stay the same
   material 2027   ---> encrypts everything new, decrypts everything from 2027
 ```
 
+**How to read this diagram**
+
+From the outside, it's one key with the name "documents". Your programs only know this name. Inside, there are several versions of the actual key material, one below the other.
+
+1. After the rotation in 2027, everything **new** is encrypted with the material from 2027.
+2. The material from 2026 is **kept**. It's needed to read what was encrypted in 2026.
+3. When decrypting, KMS finds the right version by itself. It's noted in the encrypted data.
+
+So after a rotation, you don't have to do anything: no file is encrypted again, no address changes, no code changes.
+
+**Remember:** rotation limits how much is encrypted with the same material. It doesn't protect old data any better. If you believe a key has been stolen, rotation alone isn't enough.
+
 ### 8. Aliases: a readable name
 
 A key has an ID such as `1234abcd-12ab-34cd-56ef-1234567890ab`. Nobody can remember that. So you give it a name, an **alias**: `alias/rag-docs-prod`. Use it in your code. If you ever switch to a completely different key, you only change what the alias points to.
@@ -162,6 +174,17 @@ stateDiagram-v2
     Wait --> Off: cancel
     Wait --> Gone: time is over
 ```
+
+**How to read this diagram**
+
+Each box is a state of the key, and each arrow is something you can do.
+
+1. **On:** normal operation.
+2. **Off:** nothing that was encrypted with this key can be read any more. But one arrow leads back. You can switch it on again at any time, and everything works as before.
+3. **Waiting time:** you've asked for the key to be deleted. For 7 to 30 days, nothing happens except waiting. During this time, you can still cancel.
+4. **Deleted:** no arrow leads away from here. All the data encrypted with it are lost for ever.
+
+**How to do it safely:** switch the key off first and wait for a few weeks. If a program still needs it, you'll see errors, and you can switch it on again within a second. Only delete it when nobody has complained.
 
 ### 10. Keys belong to a Region
 
@@ -207,9 +230,25 @@ sequenceDiagram
     App->>App: Decrypt the file
 ```
 
-Official explanation and AWS diagram: [Envelope encryption (AWS KMS concepts)](https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html#enveloping)
+**How to read this diagram**
 
-**How to read it:** the file itself never appears on an arrow to KMS. Only the small data key travels. And in each reading, KMS is asked for permission.
+Time runs from top to bottom, and there are two parts: writing and reading. On the right is KMS, which never gives away its main key.
+
+**Writing a file:**
+
+1. Your program asks KMS for a data key.
+2. KMS returns the same small key twice: once readable, once encrypted with the main key.
+3. Your program encrypts the file with the readable one. This happens on your side and is fast, even with 5 GB.
+4. It throws the readable key away. It stores the file together with the **encrypted** key.
+
+**Reading it again:**
+
+5. Your program sends the small encrypted key to KMS. KMS checks whether you're permitted to, and returns it readable.
+6. With this, your program decrypts the file.
+
+Look at the arrows to KMS: the file itself never appears on them. Only the small key travels. And since KMS is asked with each reading, you can stop access at any time, and each use is recorded.
+
+Official explanation and AWS diagram: [Envelope encryption (AWS KMS concepts)](https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html#enveloping)
 
 ### Diagram 2: Why reading a file from S3 needs two permissions
 
@@ -221,9 +260,20 @@ flowchart LR
     KMS -->|"not allowed"| NO["AccessDenied,<br/>although S3 is right"]
 ```
 
-Official reference: [Using SSE-KMS with S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html) and [S3 Bucket Keys](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html)
+**How to read this diagram**
 
-**How to read it:** S3 asks KMS **in your name**. So it isn't enough that S3 may use the key. You must be allowed to.
+You want to read one file, but the picture shows two questions.
+
+1. Your role asks S3: `s3:GetObject`. This is the first permission.
+2. The file is encrypted. So S3 asks KMS to decrypt the key for the file, and it does so **in the name of your role**. This is the second permission, `kms:Decrypt`.
+3. If KMS says yes, you get the file.
+4. If KMS says no, you get `AccessDenied`, although your permission for S3 is completely right.
+
+This is one of the most confusing errors in AWS. You're reading from S3, so you check the S3 policy again and again, and it's correct.
+
+**Remember:** if a file is encrypted with your own key and you see `AccessDenied`, look for the letters `kms` in the error message. It isn't enough that S3 may use the key. You must be allowed to.
+
+Official reference: [Using SSE-KMS with S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html) and [S3 Bucket Keys](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html)
 
 ### Diagram 3: Who decides on the use of a key?
 
@@ -237,9 +287,19 @@ flowchart TB
     I -->|"no"| NO
 ```
 
-Official reference: [Key policies in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html)
+**How to read this diagram**
 
-**How to read it:** always start with the key policy. If it says nothing about you and doesn't trust IAM, your IAM policy isn't considered at all.
+Begin at the top with the key policy. It decides which of the three ways is taken.
+
+1. **Left: "this role may use the key."** The role is named directly. Finished, it's allowed (in the same account).
+2. **Middle: "trust the IAM policies of this account."** The key policy passes the decision on. Now the second question counts: does the role's own IAM policy allow it? Yes means allowed, no means `AccessDenied`.
+3. **Right: nothing about it.** Then it's over. Whatever is in the role's IAM policy isn't considered at all.
+
+The third way is what makes KMS different from most services. With S3 in your own account, an Allow on the role is enough. With KMS, the key policy has to agree first.
+
+**Remember:** always start with the key policy. The middle way is the standard when you create a key in the console.
+
+Official reference: [Key policies in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html)
 
 ---
 
@@ -267,6 +327,17 @@ flowchart TB
     D --> KA
     KA --> CT["CloudTrail<br/>records each use"]
 ```
+
+**How to read this diagram**
+
+Read it from top to bottom. The picture shows the key for **one** customer, Acme. Each further customer has their own.
+
+1. The application knows from the login which customer is asking. It never takes this from the text of the question.
+2. It reads documents, vectors and chat history. These are three different storage places.
+3. All three are encrypted with the **same** key, the one for Acme.
+4. KMS records each use in CloudTrail. So you can show the customer who used their data and when.
+
+Why one key per customer? If Acme leaves, you delete one key, and their documents, vectors and chats are unreadable at once, in backups too. And if there's a mistake in the code and the wrong customer's file is requested, the key is another barrier.
 
 ### Building it, decision by decision
 

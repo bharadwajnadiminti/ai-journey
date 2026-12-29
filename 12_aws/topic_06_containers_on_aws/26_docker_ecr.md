@@ -125,6 +125,19 @@ flowchart LR
     A -.-> X["thrown away"]
 ```
 
+**How to read this diagram**
+
+There are two boxes, two images. Only one of them is delivered.
+
+1. **Stage 1** contains everything you need for building: compilers, caches, tools. It's large, about 2 GB. The libraries are installed here.
+2. The arrow "copy only the result" takes over the finished libraries.
+3. **Stage 2** begins with a clean, small Python. Only the libraries and your code are added. It's about 300 MB.
+4. Only stage 2 goes to ECR. Stage 1 is thrown away after building (dotted arrow).
+
+You gain two things from it. The container starts faster, because less has to be downloaded. And it's safer: a compiler that isn't in the image can't be used by an attacker.
+
+In the Dockerfile, you recognise the pattern by two lines with `FROM`, and by `COPY --from=builder`.
+
 ### 6. `.dockerignore`: what must never go into an image
 
 `COPY . .` copies everything in your folder, including things you forgot about: `.git`, your virtual environment, test data and, worst of all, your `.env` file with secrets. Anyone who can download the image can read these files. Deleting them in a later line doesn't help, because they still exist in the earlier layer.
@@ -179,6 +192,18 @@ sha256:9b2c  is always exactly the image from Monday
 rag-api:3f9c2ab      always the same one too, if tag immutability is on
 ```
 
+**How to read this diagram**
+
+On the left is the name (tag), on the right the actual content (digest). The arrow says what the name points to.
+
+1. **Monday:** `rag-api:latest` points to the image `9b2c`.
+2. **Next week:** somebody has pushed a new image with the same name. Now `rag-api:latest` points to `41fe`. The name is the same, but the content is a different one.
+3. If a container is replaced at night, it gets the new image, although nobody has deployed anything.
+
+The two lines at the bottom show the solution. The **digest** is calculated from the content. It can never mean anything else. And a tag with the **Git commit** is just as reliable, if you've turned on tag immutability in ECR.
+
+**Remember:** `latest` doesn't mean "the newest", but "somebody didn't write a tag". Never use it in production.
+
 ### 10. The parts of ECR
 
 A **registry** belongs to your account and Region. Its address looks like `123456789012.dkr.ecr.ap-south-1.amazonaws.com`. Inside it, you create one **repository** for each application, for example `rag-api` and `ingest-worker`. A repository contains the different versions of one image.
@@ -218,9 +243,19 @@ flowchart LR
     E -->|"pull"| K["EKS / SageMaker / AgentCore"]
 ```
 
-Official reference: [Scan images for software vulnerabilities in Amazon ECR](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html)
+**How to read this diagram**
 
-**How to read it:** you build once, and all services use the same image. If you build again for each environment, you're testing one thing and running another.
+Follow your code from left to right.
+
+1. In your folder are the code, the `Dockerfile` and the `requirements.txt`.
+2. `docker build` turns them into an **image**. It gets a name with the Git commit, `rag-api:3f9c2ab`. So you know later exactly which code is in it.
+3. `docker push` uploads it to Amazon **ECR**, the storage place for images.
+4. There, it's scanned for known security problems.
+5. The three arrows with "pull" show who fetches it: ECS Fargate, Lambda, or EKS and SageMaker.
+
+All of them fetch the **same** image. You build once and use it everywhere. If you built it again for each environment, you'd be testing one thing and running another, because a library could've changed in the meantime.
+
+Official reference: [Scan images for software vulnerabilities in Amazon ECR](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html)
 
 ### Diagram 2: Layers, and what is built again after a code change
 
@@ -233,7 +268,16 @@ flowchart TB
     Y["You change requirements.txt"] -.->|"layers 2, 3 and 4<br/>are built again"| B
 ```
 
-**How to read it:** follow the dotted arrows. A change makes everything below it new, so slow steps belong at the top.
+**How to read this diagram**
+
+On the left are the layers of an image, stacked in the order of the lines in the Dockerfile. The dotted arrows show what a change does.
+
+1. **You change `main.py`:** only layer 4 is built again. Docker takes the first three from the cache. That takes seconds.
+2. **You change `requirements.txt`:** layer 2 is new, and so everything after it has to be built again too. The packages are installed again, and that takes minutes.
+
+The rule behind it: a change makes everything that comes after it new.
+
+So the order in the Dockerfile matters. Put what changes rarely at the top and what changes often at the bottom. If you copied your code **before** installing the packages, every small change in the code would install all the packages again.
 
 ---
 
@@ -261,6 +305,18 @@ flowchart LR
     T -->|"passed"| P["Production<br/>same image"]
     P -->|"problem?"| R["Deploy the previous tag"]
 ```
+
+**How to read this diagram**
+
+Follow a commit from left to right.
+
+1. A developer makes the commit `3f9c2ab`.
+2. The CI builds an image from it and gives it the same name.
+3. It goes to ECR and from there into the test environment. The evaluation set runs there.
+4. **Passed:** exactly the same image goes into production. It isn't built again.
+5. **A problem in production?** Then you deploy the previous tag. That image is still in ECR, so it only takes a minute.
+
+The whole picture only works because each image has its own unchangeable name. With `latest`, you couldn't go back, because you wouldn't know which image was there before.
 
 ### What can go wrong
 

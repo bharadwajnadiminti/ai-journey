@@ -117,6 +117,20 @@ flowchart LR
     B -->|"waiting time is over,<br/>stream still running"| X["cut off: choose<br/>the time long enough"]
 ```
 
+**How to read this diagram**
+
+A container is to be removed, for example because there's less going on. Follow the upper way first.
+
+1. The load balancer puts it into the state **draining**. From now on, it gets no new requests.
+2. The answers that are already running may finish.
+3. Only then does the container stop. No user has noticed anything.
+
+**The arrow downwards** is the bad case: the waiting time (deregistration delay) is over, but an answer is still being streamed. Then it's cut off in the middle.
+
+So you need two numbers that fit your longest answer: the waiting time of the load balancer, and the stop timeout of the container. If your answers take 60 seconds at most, 90 to 120 seconds is suitable.
+
+**And why not simply choose a very long time?** Because then every update takes that long too. The default of 300 seconds is often too much.
+
 ### 7. Sticky sessions: always to the same container?
 
 An ALB can make sure that a user always reaches the same container. This is called **sticky sessions**. Some use it because their application keeps the conversation in memory.
@@ -173,6 +187,17 @@ LLM API: 200 users are waiting for the model
 CPU                     #                       5 percent     "everything's fine", nothing happens
 open requests per task  ####################    100 of 20     add containers now
 ```
+
+**How to read this diagram**
+
+Both lines show the same moment: 200 users are waiting for an answer from the model. The length of the bar shows how busy the container **seems** to be.
+
+1. **CPU:** 5 percent. Your container isn't calculating anything. It has sent the requests to Bedrock and is waiting. For the automatic scaling, everything looks fine, so it does nothing. Meanwhile, the users wait longer and longer.
+2. **Open requests per task:** 100, although 20 would be the target. Here, you see immediately that five times as many containers are needed.
+
+The load is the same in both. Only the measured value is different.
+
+**Remember:** ask yourself what your container spends its time on. If it calculates (reading PDFs), measure the CPU. If it waits (calling an LLM), measure the open requests. A worker with a queue measures the length of the queue.
 
 ### 12. Scaling workers by the queue
 
@@ -233,9 +258,20 @@ flowchart LR
     TG1 -.->|"gets nothing"| C["Task 3<br/>unhealthy"]
 ```
 
-Official reference: [What is an Application Load Balancer?](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html)
+**How to read this diagram**
 
-**How to read it:** follow the arrows from the left. The rule decides on the group, and the group on the container. With "least outstanding requests", the next request goes to task 2, because only three are open there. With round robin, it could just as well be task 1.
+Follow the request from the left.
+
+1. The user calls the address with HTTPS. The **listener** on port 443 receives it.
+2. The **rules** look at the path. `/admin/...` goes to one group, everything else to the group "chat".
+3. In the group, there are three tasks. The load balancer chooses one of them.
+4. **Task 3** has a dotted arrow: it's unhealthy and gets nothing until its health check works again.
+
+Now look at the numbers in the boxes. Task 1 has 12 open requests, task 2 only 3. With "least outstanding requests", the next request goes to **task 2**. With "round robin", it's simply taken in turn, so it could just as well be task 1.
+
+For LLM applications, the first is better, because one answer takes 2 seconds and another 40. Taking turns would be fair with the number but not with the work.
+
+Official reference: [What is an Application Load Balancer?](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html)
 
 ### Diagram 2: How the number of containers follows the load
 
@@ -254,9 +290,20 @@ sequenceDiagram
     Note over AS: Later: load drops, tasks are removed slowly
 ```
 
-Official reference: [Use a target metric to scale Amazon ECS services](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-autoscaling-targettracking.html)
+**How to read this diagram**
 
-**How to read it:** auto scaling never starts a container itself. It only changes a number, and ECS does the rest. Pay attention to the note in the middle. For these minutes, the three old containers have to carry the load alone.
+Time runs from top to bottom.
+
+1. Every minute, your API reports: 60 open requests per task.
+2. CloudWatch compares this with the target, 30. That's twice as much.
+3. Auto scaling calculates: twice as much load, so twice as many tasks. It changes the desired number from 3 to 6.
+4. ECS sees that three are missing and starts them.
+5. Now there are 30 per task again.
+6. Later, when less is going on, tasks are removed, but slowly, so that it doesn't go up and down all the time.
+
+Two things are important here. Auto scaling never starts a container itself. It only changes a **number**, and ECS does the rest. And pay attention to the note in the middle: it takes two to five minutes. For this time, the three old containers have to carry the load alone. So choose the target so that they have some room left.
+
+Official reference: [Use a target metric to scale Amazon ECS services](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-autoscaling-targettracking.html)
 
 ---
 
@@ -286,6 +333,16 @@ flowchart TB
     U -->|"upload"| S3 --> Q["Queue"] --> W["Worker<br/>0 to 20 tasks<br/>by queue length"]
     W -->|"with its own limit"| BR
 ```
+
+**How to read this diagram**
+
+Two parts scale here, and each by its own measured value.
+
+**The chat (left):** students ask questions through the load balancer. It's set to "least outstanding requests", and the idle timeout is 300 seconds, so that long answers don't break off. The chat API has 4 to 40 tasks, and the number follows the **open requests**.
+
+**The documents (right):** students upload scripts. They wait in a queue, and the worker has 0 to 20 tasks. The number follows the **length of the queue**.
+
+Now look at the two arrows to Bedrock. Both have a limit, and each has its **own**. Why? Both share one quota. If the worker suddenly processes 20 documents at the same time, it could use up everything, and the chat would get errors. With its own limit, a part always remains for the students who are waiting.
 
 ### Building it, decision by decision
 

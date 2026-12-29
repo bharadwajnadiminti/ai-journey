@@ -82,6 +82,19 @@ SESSION#a91       MSG#09:15:31      user         /   already in the right order
 SESSION#b07       MSG#09:15:03      user             another session, isn't touched
 ```
 
+**How to read this diagram**
+
+On the left are the keys, on the right the messages. DynamoDB stores items with the same partition key next to each other and sorts them by the sort key.
+
+1. The first three lines have the same partition key, `SESSION#a91`. So they form one block.
+2. Within the block, they're in the order of their time, because the time is at the beginning of the sort key.
+3. **One query** for `SESSION#a91` fetches the whole block, in the right order. Nothing has to be sorted.
+4. The last line belongs to another session. It isn't read and not paid for, although its time lies in between.
+
+That's exactly what a chatbot needs: "give me the last messages of this conversation". You read the block from the back and stop after 20.
+
+**Remember:** the partition key says **which** block, the sort key says **in which order**.
+
 ### 3. Start from the questions, then design the table
 
 In SQL you usually start with the things you store: users, sessions, messages. In DynamoDB you start with a list of questions your application will ask. These are called **access patterns**.
@@ -120,6 +133,18 @@ Query       [ . . . X X X X . . . . . ]      neighbours with the same partition 
 Scan        [ X X X X X X X X X X X X ]      reads and pays for everything
 ```
 
+**How to read this diagram**
+
+Each line is the same table with twelve items. An `X` is an item that's being read. You pay for every `X`.
+
+1. **GetItem:** you know the complete key. DynamoDB goes straight to this one item. One `X`.
+2. **Query:** you know the partition key and get the neighbours that belong together, here four. You also pay for only four.
+3. **Scan:** you don't know a key. DynamoDB reads the whole table from beginning to end.
+
+The dangerous thing about Scan: with twelve items, you don't notice any difference. With ten million, it takes minutes and costs you ten million reads. And a filter doesn't help, because it's only applied **after** reading.
+
+**Remember:** if you need a Scan in your application, the key doesn't fit the question. Change the key or add an index.
+
 ### 5. Secondary indexes: when you need to ask a second question
 
 Your jobs table has `job_id` as its key. Now the support team wants to see all failed jobs. You can't change the key, but you can add a **global secondary index (GSI)**. That's a copy of the table, kept up to date by DynamoDB, with a different key. For example, use `status` as the partition key and `created_at` as the sort key. A Query on the index then returns failed jobs, newest first.
@@ -157,6 +182,18 @@ sequenceDiagram
     B->>D: write job 7, only if it doesn't exist
     D-->>B: ConditionalCheckFailed, skip it
 ```
+
+**How to read this diagram**
+
+Worker A is on the left and worker B on the right. Both have received the same message and want to begin with job 7.
+
+1. Worker A writes "job 7" under the condition: only if it doesn't exist yet. It doesn't. So it's written, and A does the work.
+2. Worker B tries exactly the same a moment later. Now the item exists. DynamoDB refuses with `ConditionalCheckFailed`.
+3. For B, this isn't an error but a piece of information: somebody else is already doing it. So it skips the job.
+
+Why not simply read first and then write? Because both could read "doesn't exist" at the same moment and then both write. Here, checking and writing are **one** step, and DynamoDB only lets one through.
+
+**Remember:** in your code, you catch this exception and treat it as the normal case "already done".
 
 ### 8. Atomic counters: counting tokens correctly
 
@@ -229,9 +266,20 @@ sequenceDiagram
     L-->>U: Answer
 ```
 
-Official reference: [Querying tables in DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.html)
+**How to read this diagram**
 
-**How to read it:** the model is called once and the database four times. Each database step takes only a few milliseconds, which the user won't notice next to a model call that takes seconds.
+Time runs from top to bottom. This is what happens behind a single question in a chat.
+
+1. The user asks, "And for contractors?" By itself, this makes no sense. The model needs what was said before.
+2. The function first reads how many tokens the user has already used today: 41,200 of 100,000. There's still room.
+3. It fetches the newest 20 messages of this session.
+4. It sends the history **and** the new question to Bedrock. Now the model knows that it's about leave policy.
+5. It saves the question and the answer, so that they're there next time.
+6. It adds the used tokens to today's count.
+
+Count the arrows: the model is called once and the database four times. Each database step takes only a few milliseconds, which the user won't notice next to a model call that takes seconds.
+
+Official reference: [Querying tables in DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.html)
 
 ### Diagram 2: How the partition key decides where data lives
 
@@ -245,9 +293,19 @@ flowchart LR
     H --> P3["Partition 3<br/>all messages of b07, in time order"]
 ```
 
-Official reference: [Designing and using partition keys effectively](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html)
+**How to read this diagram**
 
-**How to read it:** different keys spread over different partitions, and that's how DynamoDB handles more traffic. If every item had the same `pk`, they'd all go to one partition and the others wouldn't help.
+On the left are three keys, on the right three partitions. A partition is a piece of storage with its own limited speed.
+
+1. DynamoDB sends each partition key through a **hash function**. This is a calculation that makes a seemingly random number out of a text.
+2. The number decides in which partition the item is stored.
+3. All the items with the **same** key get the same number, so they're together: all the messages of session a91 are in partition 1.
+
+Different keys spread over different partitions, and that's how DynamoDB handles more traffic. More sessions, more partitions, more speed.
+
+**The mistake to avoid:** if every item had the same `pk`, such as `MESSAGES`, they'd all go to one partition, and the others would have nothing to do. This is called a **hot partition**, and you'd be throttled although the table as a whole has hardly any load. So choose something with many different values: the session, the user, the document.
+
+Official reference: [Designing and using partition keys effectively](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html)
 
 ---
 
@@ -275,6 +333,20 @@ flowchart TB
     T -->|"TTL removes items after 30 days"| X["Deleted"]
     SCH["Job that runs when a chat ends"] -->|"short summary + embedding"| V
 ```
+
+**How to read this diagram**
+
+The numbers show the order in which the chat function works.
+
+1. **Budget check:** has this customer got any tokens left today? It's the first step because it's the cheapest. If not, you're finished without paying for a model.
+2. **The last 20 messages** of this conversation, from the same table.
+3. **Similar past cases:** here, a second table with a vector index is asked. It doesn't look for an exact key but for similar meaning.
+4. **The answer** from Bedrock, with all of that in the prompt.
+5. **Save** the messages and the usage.
+
+Two arrows aren't numbered, because they run by themselves. **TTL** deletes chat messages after 30 days, without a program. And when a chat ends, a job writes a **short summary** with its embedding into the second table.
+
+So there are two kinds of memory: the exact recent conversation, which disappears, and the short summaries, which remain.
 
 ### Building it, decision by decision
 

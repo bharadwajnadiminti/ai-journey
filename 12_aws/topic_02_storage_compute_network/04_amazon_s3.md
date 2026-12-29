@@ -142,6 +142,16 @@ policy.pdf without versioning       policy.pdf with versioning
                                       -> v1 is still there and can be fetched back
 ```
 
+**How to read this diagram**
+
+Compare the left and the right column. The same thing happens in both: somebody overwrites `policy.pdf` by mistake, and then somebody deletes it.
+
+1. **Left, without versioning:** there's only ever one state. As soon as the file has been overwritten, v1 is gone. Nobody can bring it back.
+2. **Right, with versioning:** S3 keeps every state. The empty file simply becomes v2. Even deleting only adds a marker as v3, which says "please pretend that the file doesn't exist".
+3. To rescue the file, you remove the marker or fetch v1. Nothing has been lost.
+
+Two things to know: you pay for all the versions, so add a lifecycle rule that removes old ones after some time, for example after 90 days. And versioning has to be switched on **before** the accident.
+
 ### 7. Who can read your files?
 
 When you create a bucket, it's private. Three protections are active from the beginning:
@@ -187,6 +197,19 @@ sequenceDiagram
     B->>S: 80 MB directly to S3
     Note over A: the file never goes through your server
 ```
+
+**How to read this diagram**
+
+Time runs from top to bottom. There are three participants, and the important question is who talks to whom.
+
+1. The browser asks **your API**: "I'd like to upload a contract." This message is tiny. There's no file in it.
+2. Your API checks who's asking and whether they may do that.
+3. It creates a link that's valid for this one file and for 5 minutes. It signs it with its own role.
+4. The browser sends the 80 MB **directly to S3** with this link.
+
+Look at which arrow is missing: the file never goes from the browser to your API. That's the whole point. API Gateway only accepts up to 10 MB, and your server doesn't have to receive and pass on large files.
+
+**Remember:** whoever has the link can use it. That's why it's only valid for a short time and only for one name.
 
 ### 10. Events: starting work when a file arrives
 
@@ -238,9 +261,17 @@ flowchart TB
     B --> O3["tenant-b/raw/contract.pdf"]
 ```
 
-Official explanation: [What is Amazon S3?](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html)
+**How to read this diagram**
 
-**How to read it:** all three files are directly in the bucket. There are no folders between them. But because the names begin with the customer, you can give a role access to `tenant-a/*` only.
+The arrows show what the bucket contains.
+
+1. At the top is the bucket `acme-rag-docs`.
+2. All three files are **directly** in it. It looks like folders, but `tenant-a/raw/policy.pdf` is simply one long name with slashes in it. There's no folder object between them.
+3. The first two names begin with `tenant-a/`, the third one with `tenant-b/`. This beginning is called the **prefix**.
+
+The prefix is what you work with every day. You can list all the files of one customer (`Prefix="tenant-a/"`), give a role access to `tenant-a/*` only, or start a function only for files in `raw/`. So think about the names before you store the first file. Renaming later means copying every file.
+
+Official explanation: [What is Amazon S3?](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html)
 
 ### Diagram 2: From upload to searchable text
 
@@ -255,9 +286,19 @@ flowchart LR
     L --> S3P["S3: processed/"]
 ```
 
-Official reference: [Amazon S3 Event Notifications](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html)
+**How to read this diagram**
 
-**How to read it:** nobody presses a button after the upload. The arrival of the file starts everything. The queue in the middle keeps the messages if 5,000 files arrive at once. Note that the event is limited to `raw/`, so writing to `processed/` doesn't start the function again.
+Follow the document from left to right. After the first arrow, nobody has to do anything.
+
+1. The browser uploads the file with a presigned URL into the area `raw/`.
+2. S3 notices the new file and puts a message into the **SQS queue**: "new file: raw/policy.pdf". The message contains only the name, not the file.
+3. The Lambda function takes the message, reads the file, and divides it into chunks.
+4. It sends the text of the chunks to Bedrock and gets vectors back. That's why there's an arrow in each direction.
+5. It stores the vectors in the vector store and the prepared text in `processed/`.
+
+Why the queue in the middle? If 5,000 files arrive at once, they wait there, and the function works them off at a speed that Bedrock can take. And why only `raw/`? The event is limited to this area. If it applied to the whole bucket, writing to `processed/` would start the function again, and again, without end.
+
+Official reference: [Amazon S3 Event Notifications](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html)
 
 ### Diagram 3: The life of a file
 
@@ -269,9 +310,21 @@ flowchart LR
     GDA -->|"after 7 years"| DEL["deleted"]
 ```
 
-Official reference: [Managing the lifecycle of objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html) and [storage classes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html)
+**How to read this diagram**
 
-**How to read it:** the days count from the creation of the file. This is only one example. For documents that your chatbot must quote at any time, don't use the last step, because the file couldn't be opened immediately.
+Each box is a storage class, and on each arrow is the age at which the file moves on. The days always count from the **creation** of the file.
+
+1. **Day 0 to 30, Standard:** the file is used often. Storage is the most expensive here, reading is the cheapest.
+2. **From day 30, Standard-IA:** used rarely. Storage costs less, but you pay for each read.
+3. **From day 90, Glacier Instant Retrieval:** an archive that still answers immediately.
+4. **From day 365, Glacier Deep Archive:** by far the cheapest, but you wait hours until you can read the file.
+5. **After 7 years:** deleted, for example because the law requires it to be kept that long.
+
+You write this as a rule once, and S3 moves the files by itself.
+
+This is only one example. For documents that your chatbot must quote at any time, don't use the step to Deep Archive, because the file couldn't be opened immediately.
+
+Official reference: [Managing the lifecycle of objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html) and [storage classes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html)
 
 ---
 
@@ -303,6 +356,18 @@ flowchart LR
     IL -->|"7. vectors with tenant_id"| V["Vector store"]
     Q -.->|"after several failures"| DLQ["Dead-letter queue"]
 ```
+
+**How to read this diagram**
+
+The numbers on the arrows are the order. Two things happen here one after the other: first the upload, then the processing.
+
+**The upload (1 to 3):** the browser asks for a link, the API answers with one that's valid for 5 minutes, and the browser sends the file straight to S3.
+
+**The processing (4 to 7):** S3 reports the new file to the queue. The ingest function takes the message, reads the file (5), gets the embeddings from Bedrock (6), and writes the vectors (7). It stores the `tenant_id` with each vector, so that a customer later only finds their own documents.
+
+**The dotted arrow** is the way for problem cases. If a file fails several times, for example because the PDF is damaged, its message goes into the dead-letter queue. There, it doesn't block anybody, and you can look at it in peace.
+
+**Remember:** the user is only waiting for steps 1 to 3. Everything after that happens in the background.
 
 ### Building it, decision by decision
 

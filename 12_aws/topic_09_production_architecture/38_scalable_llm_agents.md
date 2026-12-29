@@ -86,6 +86,17 @@ flowchart LR
     end
 ```
 
+**How to read this diagram**
+
+Compare the two boxes. In both, a user asks their second question.
+
+1. **State in the container (left):** the first question landed in container A, and the conversation is stored there in a Python variable. The load balancer sends the second question to container B. It has never seen this user: "Who are you?"
+2. **State outside (right):** the container stores nothing. With each question, it loads the conversation from DynamoDB. So it doesn't matter which one gets the question.
+
+With the right version, you can add ten containers, remove five, or restart one in the middle of the day, and nobody notices.
+
+**On your laptop, you never see this mistake**, because only one container is running there. It appears on the first day with two. The test: start two containers and restart one of them while you're chatting.
+
 ### 5. Scale by the right signal
 
 Automatic scaling needs a measured value: "If X is above Y, start another container." Almost all instructions use the processor load. For LLM applications, that's the wrong value. With 100 waiting requests, the load is 6 percent, and the automatic system thinks that everything is fine.
@@ -114,6 +125,16 @@ flowchart LR
     B -->|"yes, at most 5 s"| A
     B -->|"no"| X["429 or 503 at once,<br/>with Retry-After"]
 ```
+
+**How to read this diagram**
+
+A request arrives, and the container has two questions for it.
+
+1. **Is one of the 50 places free?** A place is a permission to call the model. If yes, the model answers.
+2. **No: is there still room on the waiting list?** There are 20 places on it. Whoever waits there gets the next free place, but waits for at most 5 seconds. That's the arrow that leads back.
+3. **No room there either:** an honest answer at once, 429 or 503. In the `Retry-After` header, it says when it's worth trying again.
+
+Isn't it unfriendly to refuse somebody? Think of the other possibility: you accept everybody. Then all of them share the model, everything gets slower, and in the end all of them get a timeout. You've paid for the calls nevertheless. It's better that 70 are served well and the others know after a moment where they stand.
 
 ### 7. Shorter waiting without a faster model
 
@@ -216,9 +237,20 @@ flowchart TD
     AS -. "starts another one" .-> LB
 ```
 
-Official reference: [Capacity best practices for Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/scaling-throughput-best-practices.html)
+**How to read this diagram**
 
-**How to read it:** The containers are all the same and interchangeable, because everything that must be remembered is in DynamoDB. You can add as many as you like. But all the arrows end at the same place: Bedrock, with **one** quota for everybody. That's why the limit for places in the containers and the quota have to match. 3 containers with 50 places are 150 requests at the same time. Can your quota handle that?
+Read from top to bottom.
+
+1. 1,000 users reach the load balancer, which distributes them to three containers.
+2. The containers are all the same. Each has 50 places and a waiting list. Everything that has to be remembered is in **DynamoDB**, so they're interchangeable.
+3. All three call **Bedrock**.
+4. **The dotted arrows:** the containers report how many requests are open, and the automatic scaling starts another one if necessary.
+
+You can add as many containers as you like. But look at where all the arrows end: at Bedrock, with **one** quota for everybody. 3 containers with 50 places are 150 requests at the same time. With 10 containers, it would be 500. Can your quota handle that? If not, more containers only produce more errors.
+
+**Remember:** scaling moves the bottleneck. Always ask what comes behind it.
+
+Official reference: [Capacity best practices for Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/scaling-throughput-best-practices.html)
 
 ### Diagram 2: An agent with its own microVM for each conversation
 
@@ -243,9 +275,21 @@ sequenceDiagram
     V->>M: Load the state again
 ```
 
-Official reference: [How AgentCore Runtime works](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-how-it-works.html)
+**How to read this diagram**
 
-**How to read it:** As long as the conversation is going on, everything stays in the same closed-off environment. After the break, it's gone, and so is everything that was only stored there. That's why the agent loads its state from outside, at the beginning as well as the next day. The microVM is a workplace and not an archive.
+Time runs from top to bottom. A **microVM** is a tiny closed-off computer. Each conversation gets its own.
+
+1. The first message of conversation 17 arrives. A microVM is started, and the agent loads what it knows from outside.
+2. The second message goes to the **same** microVM. Files that the agent has created are still there.
+3. For 15 minutes, nothing comes. The microVM is destroyed, and its memory is wiped.
+4. On the next day, the user carries on writing. A **new** microVM is started. It's empty.
+5. That's why the agent loads its state from outside again.
+
+The advantage is safety: two customers never share an environment, and nothing is left behind.
+
+The consequence for your code: what isn't stored outside is gone after the break. The microVM is a workplace and not an archive.
+
+Official reference: [How AgentCore Runtime works](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-how-it-works.html)
 
 ---
 

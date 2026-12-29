@@ -150,6 +150,18 @@ flowchart LR
     R --> P["permission policy<br/>WHAT may it do?<br/>read one bucket, call one model"]
 ```
 
+**How to read this diagram**
+
+Read it from left to right. The role is in the middle, and it has one question on each side.
+
+1. **Left, the trust policy: who may use this role?** Here it's `lambda.amazonaws.com`, so the Lambda service may put it on. An EC2 server or a person can't.
+2. **Right, the permission policy: what may somebody do who's wearing it?** Here: read one bucket and call one model. Nothing else.
+
+Think of the usual mistakes, because they fit the two sides:
+
+- The function can't even be started with the role: look on the **left**.
+- The function runs, but a call ends with `AccessDenied`: look on the **right**.
+
 ### 5. How to read a policy
 
 A **policy** is a JSON document with rules. Read the second example above aloud as sentences:
@@ -194,6 +206,18 @@ flowchart LR
     C -->|"yes"| Y["yes"]
     C -->|"no"| N2["no<br/>add a permission"]
 ```
+
+**How to read this diagram**
+
+The diamonds are questions that IAM asks in exactly this order, for every single request.
+
+1. **Is there a Deny anywhere?** If yes, it's over immediately. No Allow can change that, however many there are.
+2. **Is there an Allow?** If yes, the request goes through.
+3. **Neither of them?** Then the answer is also no. In AWS, everything that nobody has allowed is forbidden.
+
+**Example:** your role has an Allow for `s3:GetObject`, and a company-wide rule has a Deny for everything outside Mumbai. You read a bucket in Virginia. IAM finds the Deny at the first question and stops. The Allow isn't looked at any more.
+
+**Remember:** "no" at the bottom is repaired by adding a permission. "No" at the top isn't. There, you have to find the Deny.
 
 ### 8. How your Python code finds its credentials
 
@@ -306,9 +330,18 @@ flowchart LR
     A -->|"yes"| OK["Bedrock runs the model"]
 ```
 
-Official reference: [Policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
+**How to read this diagram**
 
-**How to read it:** there are two ways to end at `AccessDenied`. Either something forbids the request, or nothing allows it. The solution is different for each, so find out which one it is.
+Follow one call of your code from left to right.
+
+1. Your code calls `bedrock.converse()`. boto3 signs the request with the credentials of the role.
+2. **"Who is this?"** AWS checks the signature. Now it knows which role is asking.
+3. **"Does any policy DENY it?"** If yes, the arrow leads straight to `AccessDenied`.
+4. **"Does any policy ALLOW it?"** If no, it also ends at `AccessDenied`. If yes, Bedrock runs the model.
+
+Notice that **two arrows** end at `AccessDenied`. Either something forbids the request, or nothing allows it. The error looks similar, but the solution is different: in the first case, you have to remove or change a Deny, and in the second, you have to add an Allow. So read in the message which one it is. "No identity-based policy allows" means the second.
+
+Official reference: [Policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
 
 ### Diagram 2: How a Lambda function gets access without a key
 
@@ -327,9 +360,19 @@ sequenceDiagram
     B-->>F: Answer
 ```
 
-Official reference: [IAM identities](https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html)
+**How to read this diagram**
 
-**How to read it:** the trust policy is checked once at the beginning. The permissions policy is checked for every call after that.
+This is a sequence diagram. The columns are the participants, time runs from top to bottom, and each arrow is a message.
+
+1. Before your function starts, the Lambda service goes to **STS** and says, "I want to use `rag-lambda-role`."
+2. STS looks into the **trust policy**: is Lambda permitted to do that? This is the only moment at which the trust policy is used.
+3. STS returns **temporary credentials**. They expire after some hours.
+4. Lambda starts your function and gives it these credentials. boto3 finds them by itself. That's why there's no key in your code.
+5. Your function calls Bedrock. Now IAM checks the **permissions policy**, and it does so again for every further call.
+
+**Remember:** the trust policy is checked once at the beginning, the permissions policy for every call after that.
+
+Official reference: [IAM identities](https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html)
 
 ---
 
@@ -354,6 +397,21 @@ flowchart LR
     Q -->|"embeddings and answer"| B
     Q -->|"search"| V
 ```
+
+**How to read this diagram**
+
+There are two separate ways through this picture. Read them one after the other.
+
+**The way of a question (top):** the employee asks through API Gateway. The query function creates an embedding of the question with Bedrock, searches in the vector store, and lets Bedrock write the answer. It uses the role `rag-query-role`.
+
+**The way of a document (bottom):** a new file in S3 starts the ingest function. It reads the file, creates embeddings, and writes the vectors. It uses the role `rag-ingest-role`.
+
+Now compare the arrows of the two functions, because every arrow is one permission:
+
+- Only the ingest function has an arrow to S3 and may **write** to the vector store.
+- The query function may only **search**.
+
+So if somebody tricks the query function, which is the one that receives text from outside, they still can't read the original files or change the vectors. That's the reason for two roles instead of one.
 
 ### How you would decide on the permissions
 

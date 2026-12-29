@@ -116,6 +116,20 @@ flowchart LR
     G -->|"below the limit"| X["block it, show<br/>the prepared text"]
 ```
 
+**How to read this diagram**
+
+Three things go into the check. The guardrail needs all three to be able to judge.
+
+1. **The passages found** are the source, for example the card conditions.
+2. **The question** of the user.
+3. **The answer** that the model has written.
+
+Then it asks two things. **Grounding:** is what's in the answer really in the passages? **Relevance:** does the answer fit the question? For each, there's a number between 0 and 1, and you set the limit, for example 0.7.
+
+If both are above the limit, the user sees the answer. If one is below it, the answer is blocked, and your prepared text is shown, such as "I couldn't find a reliable answer to this."
+
+**Example:** the source says 500 rupees, and the model writes "free of charge". The answer fits the question very well (relevance high), but it isn't in the source (grounding low). So it's blocked.
+
 ### 7. Checking with logic
 
 Some rules are so precise that you can calculate them. "Whoever has worked here for less than a year gets 12 days of leave. Whoever has worked longer gets 20." With **Automated Reasoning checks**, you upload such a document. Bedrock turns it into logical rules, and you check whether it understood them correctly. After that, each answer can be checked against them.
@@ -161,6 +175,15 @@ asynchronous    text -> show at once
                      -> check at the same time -> stop           fast, but something may have been seen already
 ```
 
+**How to read this diagram**
+
+Both lines show how a piece of text gets from the model to the screen. Look at where "check" is.
+
+1. **Synchronous:** the text is collected until there's enough of it to judge. Then it's checked, and only then shown. The user never sees anything that hasn't been checked. In return, they wait a little longer.
+2. **Asynchronous:** the text is shown at once, and the check runs alongside. If it finds something, the rest is stopped. But the beginning has already been on the screen.
+
+**How to choose:** ask what would happen if somebody saw a forbidden sentence for two seconds and took a screenshot. In a bank, that's a problem, so take synchronous. With an internal tool for developers, it doesn't matter, so take the faster one.
+
 ### 12. Time and money
 
 Each check costs a little time and money. It's calculated per 1,000 characters and per kind of rule. If you check the input and the output with five kinds of rules, that's ten checks for each question.
@@ -195,9 +218,22 @@ flowchart LR
     H --> R
 ```
 
-Official reference: [How Amazon Bedrock Guardrails works](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-how.html)
+**How to read this diagram**
 
-**How to read it:** if the question is stopped, the model isn't called at all, and you save its costs. If only the answer is stopped, you've already paid for the model.
+The model is in the middle, and there's a check on each side of it.
+
+1. **The question is checked.** If it breaks a rule, the user immediately gets a friendly message. The model isn't called at all.
+2. If it's fine, the model answers.
+3. **The answer is checked.** There are three possible results:
+   - It breaks a rule: the user gets a friendly message instead.
+   - It contains a phone number: the number is hidden, and the rest is shown.
+   - It's fine: the user sees it as it is.
+
+Why two checks? A harmless question can lead to a bad answer, for example because there's a phone number in a document. And a dangerous question should be stopped before it costs anything.
+
+**The costs:** if the question is stopped, you save the price of the model. If only the answer is stopped, you've already paid for it.
+
+Official reference: [How Amazon Bedrock Guardrails works](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-how.html)
 
 ### Diagram 2: Checking any text on its own
 
@@ -215,9 +251,19 @@ sequenceDiagram
     A->>A: Show the replacement message
 ```
 
-Official reference: [Use the ApplyGuardrail API](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-independent-api.html)
+**How to read this diagram**
 
-**How to read it:** here, your program determines the order. That's more work but gives you more freedom. In the second check, three things are sent, because otherwise it isn't possible to compare the answer with the source.
+Time runs from top to bottom. Here, the guardrail is a service of its own that you ask, like any other API.
+
+1. Your program sends the question to `ApplyGuardrail`, with the note INPUT. The result: fine.
+2. Your program calls the model. It can be any model, also one outside AWS or one that you run yourself.
+3. The answer comes back.
+4. Your program sends the answer **together with the source and the question** to the guardrail, with the note OUTPUT. All three are needed, because otherwise it isn't possible to compare the answer with the source.
+5. The result: not supported by the source. So your program shows the replacement message.
+
+Compare this with Diagram 1. There, Bedrock does the checks automatically around its own model. Here, your program determines the order. That's more work but gives you more freedom.
+
+Official reference: [Use the ApplyGuardrail API](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-independent-api.html)
 
 ---
 
@@ -242,6 +288,20 @@ flowchart TB
     IAM["IAM: no model call<br/>without this guardrail"] -.-> API
     G2 -.-> CW["Number of interventions<br/>in CloudWatch"]
 ```
+
+**How to read this diagram**
+
+Follow the question of a customer from top to bottom and back again.
+
+1. The API searches for suitable passages in the card conditions.
+2. It sends the question and the passages to Bedrock. The passages are **marked as source**. This is what makes the later check possible.
+3. The guardrail checks the input, the model answers, and the guardrail checks the output.
+4. The checked answer goes back to the API.
+
+The two dotted lines aren't part of the request:
+
+- **IAM:** a rule forbids every model call without this guardrail. So nobody can forget it, not even in a new function.
+- **CloudWatch:** counts how often the guardrail has intervened. If the number suddenly rises, either somebody is attacking, or a rule is too strict and is annoying normal customers.
 
 ### Building it, decision by decision
 

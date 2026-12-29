@@ -164,6 +164,17 @@ during the search    looks on, counts only acme     [ A A A A A A A A A A ]     
 A = belongs to acme      x = belongs to another customer
 ```
 
+**How to read this diagram**
+
+Each line shows the ten results that a search works with. `A` belongs to the customer acme, and `x` belongs to somebody else.
+
+1. **Afterwards:** first, the ten most similar are searched for among all the customers. Only one of them belongs to acme. Then the filter throws away the other nine. The user sees one result, although acme perhaps has a hundred suitable documents.
+2. **During the search:** the filter already applies while searching. Vectors that don't belong to acme aren't counted. The search goes on until ten from acme have been found.
+
+You notice the mistake most with **small** customers. A large one has many documents, so there are always some among the first ten. A small one gets empty results, and nobody understands why.
+
+**Remember:** in OpenSearch, write the filter **into** the `knn` part of the query, not next to it.
+
 ### 7. The word search: BM25
 
 The classic search is sorted by a formula called **BM25**. You don't need to know the formula, but you should know the three ideas behind it:
@@ -229,6 +240,19 @@ flowchart LR
     N -.->|"switched in one step"| V2["documents-v2<br/>new model, tested"]
 ```
 
+**How to read this diagram**
+
+Your application doesn't know the real name of the index. It only knows the alias `documents`.
+
+1. **Today (solid arrow):** the alias points to `documents-v1`.
+2. You need a new index, for example because you're changing the embedding model. You build `documents-v2` next to it, fill it, and test it. This may take hours. The users don't notice any of it.
+3. **The switch (dotted arrow):** in one single step, the alias points to v2. The next search already uses the new index.
+4. If something is wrong, you switch back just as quickly. v1 is still there.
+
+Without an alias, you'd have to change the name in the code and deploy all the applications at the same moment.
+
+**Remember:** give every index a version number, and only ever use the alias in the code. Do this from the first day on.
+
 ---
 
 ---
@@ -254,9 +278,19 @@ flowchart TB
     D1 -.->|"go down"| D0
 ```
 
-Official reference: [Approximate k-NN search (OpenSearch documentation)](https://docs.opensearch.org/docs/latest/vector-search/vector-search-techniques/approximate-knn/)
+**How to read this diagram**
 
-**How to read it:** the numbers are the names of vectors. With only five jumps, the search arrived at number 33, without comparing all the others.
+The numbers are the names of vectors. The question is, "Which vector is the most similar to my search?" The search goes down through three levels.
+
+1. **Top level:** there are only a few vectors here, far apart. The search jumps from the start to 7, because that's the closest one here.
+2. **Middle level:** it continues at 7. There are more vectors here, and it gets closer: 12, then 30.
+3. **Lowest level:** all the vectors are here. In small steps, it goes from 30 to 31 to 33. None of the neighbours is closer. Finished.
+
+It's like a journey: first the motorway, then the country road, and at the end the small street.
+
+With only five jumps, the search arrived at number 33, without comparing all the others. That's why it's so fast. The price: it's an approximation. In rare cases, there's an even better vector somewhere else that it passed by.
+
+Official reference: [Approximate k-NN search (OpenSearch documentation)](https://docs.opensearch.org/docs/latest/vector-search/vector-search-techniques/approximate-knn/)
 
 ### Diagram 2: Two searches, one list
 
@@ -269,9 +303,20 @@ flowchart LR
     N --> R["One common list"]
 ```
 
-Official reference: [The next generation of Amazon OpenSearch Serverless (AWS Big Data blog)](https://aws.amazon.com/blogs/big-data/the-next-generation-of-amazon-opensearch-serverless-built-from-the-ground-up-for-agents/)
+**How to read this diagram**
 
-**How to read it:** only the lower way needs an embedding. The page that explains E-4012 when uploading is near the top in both lists, and so it comes first in the common one.
+One question goes two ways at the same time.
+
+1. **Above, the word search:** it finds the pages in which exactly `E-4012` appears. It doesn't understand what uploading is about.
+2. **Below, the search for meaning:** Titan turns the question into numbers, and the search finds pages about problems with uploading. But for it, `E-4012` and `E-4013` look nearly the same.
+3. The two return scores on different scales, for example 14.2 and 0.83. So they first have to be brought to one scale.
+4. Then they're put together into one common list.
+
+The page that explains E-4012 when uploading is near the top in **both** lists, and so it comes first in the common one.
+
+**Remember:** codes, names and product numbers need the word search. Descriptions in one's own words need the search for meaning. Real questions contain both.
+
+Official reference: [The next generation of Amazon OpenSearch Serverless (AWS Big Data blog)](https://aws.amazon.com/blogs/big-data/the-next-generation-of-amazon-opensearch-serverless-built-from-the-ground-up-for-agents/)
 
 ---
 
@@ -294,6 +339,22 @@ flowchart TB
     OS -->|"30 candidates"| RR["Sort more precisely"]
     RR -->|"the best 5"| LLM["LLM answers"]
 ```
+
+**How to read this diagram**
+
+There are two ways again: files on the left, questions on the right.
+
+**Files:** a customer uploads files. They wait in a queue, and a function divides them, creates the embeddings, and writes them into the index. It writes the **`tenant_id`** with each chunk.
+
+**Questions:**
+
+1. The user is signed in, so the API knows which company they belong to.
+2. It searches for words and meaning at the same time, with the filter `tenant_id`. The value comes from the login.
+3. OpenSearch returns 30 candidates.
+4. A reranker looks at them more closely and keeps the best 5.
+5. The LLM answers with these.
+
+All the customers are in **one** index. Only the `tenant_id` separates them. That's cheap, but the filter must never be missing. So write it in one single place in the code that every search has to go through.
 
 ### Building it, decision by decision
 

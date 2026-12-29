@@ -59,6 +59,16 @@ flowchart TB
     D -->|"no, but the right<br/>answer has changed"| F["concept drift"]
 ```
 
+**How to read this diagram**
+
+You've noticed that the results look different from before. Go through the questions from top to bottom, and don't change the order.
+
+1. **Is something technically broken?** An empty field, or amounts in paise instead of rupees. This is the most frequent cause. You repair the source. A new training would be wrong here, because the model would learn from broken data.
+2. **Do the inputs look different?** Customers write in a new language or about a new product. That's **data drift**. You can recognise it without knowing the right answers.
+3. **The inputs look the same, but the right answer has changed:** since a reorganisation, "Where's my order?" goes to a different department. That's **concept drift**. You only notice it if you know the right answers.
+
+In the last two cases, new training with new data helps.
+
 ### 2. The problem of the right answers
 
 To know whether the model was right, you need the correct answer. It's called **ground truth**. Unfortunately, it usually comes late or never:
@@ -161,6 +171,20 @@ flowchart LR
     C -->|"no"| S["stop, nothing<br/>is changed"]
 ```
 
+**How to read this diagram**
+
+Read from left to right. The diamond is what makes the pipeline safe.
+
+1. A new model is trained.
+2. It's evaluated with test data.
+3. **Is it better than the model in use?** Both are tested with the same current data. Otherwise, you're comparing two different exams.
+4. **Yes:** it's entered in the registry and waits for a person's approval.
+5. **No:** the pipeline stops. The old model simply continues to run.
+
+Why might a newer model be worse? Perhaps there was a mistake in last month's data. Without the diamond, a bad model would replace a good one automatically at night, and you'd only find out from the customers' complaints.
+
+**Remember:** "no" is a normal result here, and not an error.
+
 ### 12. The model registry and approval
 
 A model that passes is entered in the **registry**. It's given a version number in a group, for example "ticket-classifier, version 7". Stored with it are the measured values, the data used and the pipeline run.
@@ -200,9 +224,19 @@ flowchart LR
     C -->|"no"| F["Stop with<br/>an explanation"]
 ```
 
-Official reference: [Pipelines overview](https://docs.aws.amazon.com/sagemaker/latest/dg/pipelines-overview.html)
+**How to read this diagram**
 
-**How to read it:** note that the test data goes directly from "Prepare" to "Evaluate". The training never sees it. That's the only reason why the result can be trusted.
+Follow the data from the left. After "Prepare", the way divides.
+
+1. New data arrive in S3 and are prepared.
+2. **Training data** go to the training, and a model comes out.
+3. **Test data** go directly to the evaluation, past the training.
+4. The evaluation gets both: the model and the test data. It calculates how good the model is.
+5. **Good enough?** Yes: it's registered and waits for approval. No: the pipeline stops and explains why.
+
+Note the two arrows after "Prepare". The training never sees the test data. That's the only reason why the result can be trusted. If they got into the training by mistake, the model would have wonderful numbers and be bad in reality.
+
+Official reference: [Pipelines overview](https://docs.aws.amazon.com/sagemaker/latest/dg/pipelines-overview.html)
 
 ### Diagram 2: The cycle of monitoring and improving
 
@@ -218,9 +252,20 @@ flowchart TB
     PL -->|"approved"| EP
 ```
 
-Official reference: [Amazon SageMaker Model Monitor availability change (with the recommended replacements)](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html)
+**How to read this diagram**
 
-**How to read it:** the question in the middle, asked by a person, is the most important point. Without it, every bug in the app would lead to a new and worse model.
+It's a circle. Begin at the top with the model in production.
+
+1. Each prediction is recorded with an **ID**.
+2. The **right answers** often only come days later, for example when an employee has corrected the department. Through the ID, they can be put together with the prediction.
+3. A nightly job calculates: have the inputs changed? How many predictions were right?
+4. If a limit is exceeded, the team gets an alarm.
+5. **A person looks:** are the data broken, or has the world changed?
+6. **Broken:** repair the source. **Changed:** start the pipeline and train again. After approval, the new model goes into production, and the circle begins again.
+
+The question in the middle, asked by a person, is the most important point. Without it, every bug in the app would lead to a new and worse model.
+
+Official reference: [Amazon SageMaker Model Monitor availability change (with the recommended replacements)](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html)
 
 ---
 
@@ -241,6 +286,19 @@ flowchart LR
     SNS -.->|"after checking"| PIPE["Pipeline"]
     PIPE --> REG["Registry"] -->|"approved"| DEP["Deployment<br/>with canary"] --> EP
 ```
+
+**How to read this diagram**
+
+There are two things that come together at the box "Records", and that's the key to the picture.
+
+1. **What the model said:** the API writes down each prediction, with ID, text, label, certainty and version.
+2. **What was right:** the ticket system reports which department really solved the case in the end.
+3. The nightly job compares the two and sends the numbers to CloudWatch.
+4. If something is wrong, the team gets a message.
+5. **The dotted arrow, "after checking":** a person decides whether the pipeline is started. It doesn't start by itself.
+6. The new model goes through the registry and the approval into the deployment, first with a small part of the traffic (canary), and then replaces the classifier.
+
+The version in the records is important. When accuracy falls, you can see whether it began exactly with a new version.
 
 ### Building it, step by step
 

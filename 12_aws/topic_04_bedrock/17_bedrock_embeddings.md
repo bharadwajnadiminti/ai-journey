@@ -110,6 +110,17 @@ question with model B    ->  [0.9, 0.1, ...]     another map: the numbers mean s
                                                  no error message, only bad results
 ```
 
+**How to read this diagram**
+
+Each line is a text that has been turned into numbers.
+
+1. **Lines 1 and 2:** the documents and the question were converted by the **same** model, A. So their numbers are on the same map. `[0.2, 0.8]` and `[0.3, 0.7]` lie close together, and that really means that the texts are similar.
+2. **Line 3:** the question was converted by model B. It also returns a list of numbers, but its map is a different one. The first number may mean "about leave" in A and "about technology" in B.
+
+The database doesn't notice this. It compares the numbers and returns results. They're simply random. That's why this mistake is so unpleasant: no error, only bad answers.
+
+**Remember:** when you change the embedding model, convert **all** the documents again, and not only the questions.
+
 ### 5. Chunks: why you don't embed whole documents
 
 Titan can accept up to 8,192 tokens, which is about 6,000 words. So why not simply give it the entire document?
@@ -160,6 +171,18 @@ binary vector     1,024 numbers x  1 bit    =   128 bytes
 all vectors  -- binary, very fast -->  200 candidates  -- exact, only for these -->  the best 5
 ```
 
+**How to read this diagram**
+
+The upper part shows the size of a single vector, and the last line shows how it's used in a search.
+
+1. **Normal:** 1,024 numbers with 32 bits each make 4 KB per vector. With 100 million vectors, that's 400 GB.
+2. **Binary:** only one bit is stored for each number, "positive or negative". That's 128 bytes, a 32nd of it, so about 13 GB.
+3. **The search has two steps:** first, all the vectors are compared with the small version. This is very fast but a little imprecise, so you take 200 candidates. Then only these 200 are compared exactly, and the best 5 remain.
+
+It's like searching through applications: a quick look at all of them, and then a careful look at the few that fit.
+
+You don't need this for your first projects. It becomes interesting when the memory for the vectors gets expensive.
+
 ### 9. How the search stays fast
 
 With 1,000 vectors, you can compare the question with each one. With ten million, that would take too long for each question.
@@ -208,9 +231,27 @@ flowchart LR
     V --> S
 ```
 
-Official reference: [Amazon Titan Text Embeddings models](https://docs.aws.amazon.com/bedrock/latest/userguide/titan-embedding-models.html)
+**How to read this diagram**
 
-**How to read it:** Titan appears twice, and both times it must be the same model with the same settings. The upper part takes minutes or hours but happens only once. The lower one happens with each question and takes only a fraction of a second up to the search.
+There are two boxes: one happens in advance, the other with each question.
+
+**Preparation (once per document):**
+
+1. The document is divided into chunks.
+2. Titan turns each chunk into a list of numbers.
+3. The numbers are stored in the vector store.
+
+**For each question:**
+
+4. Titan turns the question into numbers too.
+5. The vector store looks for the chunks whose numbers are the most similar. The arrow from the upper box shows where they come from.
+6. The LLM gets the 5 best chunks and writes the answer.
+
+Titan appears twice, and both times it must be the same model with the same settings.
+
+Look at the time as well. The upper part takes minutes or hours but happens only once. The lower one happens with each question and only takes a fraction of a second up to the search.
+
+Official reference: [Amazon Titan Text Embeddings models](https://docs.aws.amazon.com/bedrock/latest/userguide/titan-embedding-models.html)
 
 ### Diagram 2: Similar meaning lies close together
 
@@ -230,9 +271,20 @@ flowchart TB
     Q -.->|"far away"| b1
 ```
 
-Official reference: [Nova Multimodal Embeddings model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-amazon-nova-multimodal-embeddings.html)
+**How to read this diagram**
 
-**How to read it:** "locked out" doesn't appear in any of the other sentences. Still, the question lands in the right group. In reality, there aren't two dimensions as on paper but 1,024. The idea is the same.
+Imagine a map on which every sentence has a place. Sentences with a similar meaning are close to each other.
+
+1. On the map, there are two groups: sentences about access, and sentences about payments.
+2. Now a question comes: "I'm locked out of my account." It gets a place on the map too.
+3. The solid arrows show its neighbours: "can't sign in" is very close, "forgot my login" is close.
+4. The dotted arrow shows "refund my payment". It's far away.
+
+Notice that the word "locked" doesn't appear in any of the other sentences. A search for words would have found nothing. Still, the question lands in the right group, because the meaning is compared and not the letters.
+
+In reality, there aren't two dimensions as on paper but 1,024. The idea is the same.
+
+Official reference: [Nova Multimodal Embeddings model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-amazon-nova-multimodal-embeddings.html)
 
 ---
 
@@ -259,6 +311,20 @@ flowchart TB
     S --> LLM["LLM answers"]
     LLM --> R2["Return the answer<br/>and save it"]
 ```
+
+**How to read this diagram**
+
+There are two ways that come from above, one for documents and one for questions.
+
+**A new PDF (left):** the function reads and divides it. It compares a fingerprint of each chunk with the stored one. Only what's new or changed goes to Titan. If one sentence has changed in a document with 200 chunks, you pay for one chunk and not for 200.
+
+**A question (right):**
+
+1. Titan turns the question into numbers.
+2. **The diamond:** has something very similar already been answered? "How many days of leave?" and "How much leave do I get?" lie nearly at the same place. If yes, the saved answer is returned. No search, no LLM.
+3. If no, everything runs normally: search for chunks, the LLM answers, and the answer is saved for next time.
+
+So embeddings are used for two things here: to find passages, and to recognise a question that has been asked before. For the second, choose a strict limit, because "leave in India" and "leave in Germany" are also similar, but the answer is different.
 
 ### Building it, decision by decision
 

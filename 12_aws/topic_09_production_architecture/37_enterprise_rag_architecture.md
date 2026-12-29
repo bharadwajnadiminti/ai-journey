@@ -87,6 +87,18 @@ rights per group          document: [claims-team]                          someb
                           at login: Asha is in [claims-team, managers-india]
 ```
 
+**How to read this diagram**
+
+Both blocks describe the same document, which 5,000 people may read. The difference is what's stored with it.
+
+1. **Per person:** 5,000 names are stored with each passage. If somebody joins the department, every passage of every document has to be changed. And if this is forgotten once, somebody sees too much or too little.
+2. **Per group:** only `[claims-team]` is stored. If Asha joins the team, only her membership in the login system changes. The index remains as it is.
+3. **When she asks a question**, her groups come fresh from the login: `[claims-team, managers-india]`. The search compares them with the groups of the document.
+
+This is why a change of department takes effect immediately, although not a single document has been touched.
+
+**Remember:** in the index is **which group** may read it. In the login is **who's in the group**.
+
 ### 5. Changes: only do what's necessary
 
 Suppose you have 500,000 documents, and each night, 2,000 of them change. If you process everything again every night, you pay for 500,000 instead of 2,000, and it takes hours.
@@ -116,6 +128,19 @@ flowchart LR
     E -->|"no"| F["delete them"]
     E -->|"yes"| G["stop, ask a person"]
 ```
+
+**How to read this diagram**
+
+Every night, a program compares the source with the index. Tonight, something is wrong.
+
+1. **The source returns 0 documents.** In reality, only the password for SharePoint has expired. But the program doesn't see an error, only an empty list.
+2. **The index has 80,000.** The program compares: 80,000 are there that no longer exist in the source. So delete them all?
+3. **The diamond is the protection:** would more than 20 percent disappear? 80,000 of 80,000 is 100 percent. So stop, and ask a person.
+4. On a normal night, perhaps 30 documents have disappeared. That's far below the limit, and they're deleted without a question.
+
+Without this one question, the assistant would know nothing on the next morning, and loading everything again would take days.
+
+**Remember:** build such a limit into **every** automatic process that can delete something.
 
 ### 7. Quality of the documents: the uncomfortable truth
 
@@ -225,9 +250,23 @@ flowchart TD
     IDX --> SE
 ```
 
-Official reference: [Retrieval-augmented generation options and architectures on AWS](https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/introduction.html)
+**How to read this diagram**
 
-**How to read it:** At the top, documents flow into the index, and at the bottom, questions flow out of it. The two halves meet only in the index in the middle. Look at the three ways out of the comparison. Only one of them is expensive. On the read side, all applications go through the same door, the knowledge API. That's why the permissions only have to be programmed correctly in **one** place.
+At the top, documents flow into the index, and at the bottom, questions flow out of it. The two halves meet only in the index.
+
+**The write side, in the background:**
+
+1. Connectors fetch the state of SharePoint, Confluence and the tickets.
+2. The comparison with the document list decides on one of three ways:
+   - **New or changed:** read, divide, calculate embeddings. That's the only expensive way.
+   - **Only the permissions have changed:** only the groups are updated. The text stays, and no embedding is necessary.
+   - **Gone:** delete, but with a limit.
+
+**The read side, immediately:** three applications want to know something, and all of them go through the same door, the **knowledge API**. It checks the identity, searches with a filter, sorts the results, and has the answer written.
+
+Because there's only one door, the permissions only have to be programmed correctly in **one** place. If each application searched in the index itself, there'd be three places in which somebody can forget the filter.
+
+Official reference: [Retrieval-augmented generation options and architectures on AWS](https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/introduction.html)
 
 ### Diagram 2: Two people, the same question
 
@@ -251,9 +290,21 @@ sequenceDiagram
     P-->>B: Only what the general policy says
 ```
 
-Official reference: [Access control lists in Bedrock Managed Knowledge Base](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-acl.html)
+**How to read this diagram**
 
-**How to read it:** Both ask exactly the same thing. The difference arises in the **second** step of each conversation, before anything has been searched for. Rahul's answer also doesn't say "There's another document that you may not see". Even the existence of a document can be confidential.
+Anita and Rahul ask exactly the same question. Compare the two halves line by line.
+
+1. The question is the same.
+2. **Here's the difference:** the API looks up the groups in the login. Anita is in `hr`, Rahul in `sales`. The model has nothing to do with this.
+3. The search only looks in documents for these groups.
+4. For Anita, it finds the salary bands. For Rahul, it only finds the general policy.
+5. The answers are written from what was found. The model can't tell Rahul anything secret, because it has never seen it.
+
+The difference arises before anything has been searched for. That's much safer than telling the model, "Don't mention the salary bands."
+
+Rahul's answer also doesn't say, "There's another document that you may not see." Even the existence of a document can be confidential.
+
+Official reference: [Access control lists in Bedrock Managed Knowledge Base](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-acl.html)
 
 ---
 

@@ -114,6 +114,18 @@ flowchart LR
     C -->|"no"| X["AccessDenied"]
 ```
 
+**How to read this diagram**
+
+A call to a model is made, and IAM checks one condition before it gets through.
+
+1. **Is the right guardrail there?** The policy compares the guardrail ID in the call with the one that's prescribed.
+2. **Yes:** the model answers.
+3. **No:** `AccessDenied`. The call never reaches the model.
+
+Why with IAM and not simply with a rule for the team? Because people forget things. A colleague writes a new function and leaves out the parameter. With this policy, they notice it at the first test, during development. Without it, nobody would notice, until a dangerous text gets through.
+
+**Remember:** what **must** always happen shouldn't depend on somebody remembering it. Build it so that it can't be done any other way.
+
 ### 6. The confused deputy, and why agents make it worse
 
 Here's a problem with a strange name. A **deputy** is someone who acts on behalf of somebody else. A **confused** deputy has a lot of power and is tricked into using it for the wrong person.
@@ -130,6 +142,15 @@ flowchart LR
     A -->|"wrong: asks in its own name"| D["the salary is told"]
     A -->|"right: asks in the employee's name"| N["refused"]
 ```
+
+**How to read this diagram**
+
+An ordinary employee asks the agent, "What does Priya earn?" The agent has a powerful role, because it also helps the HR department. Now there are two ways.
+
+1. **Wrong (left):** the agent asks the HR system **in its own name**. It's allowed to see everything, so it gets the salary and tells it to the employee. Nobody broke in. The agent was simply used by somebody who has fewer rights than it has itself. That's the "confused deputy".
+2. **Right:** the agent asks **in the employee's name**. The HR system checks the employee's rights and refuses.
+
+In the code, this means that every tool receives the identity of the user from the login, and checks with it. It must never come from the text of the conversation, because there, anybody can claim to be somebody else.
 
 ### 7. Prompt injection: the attack without code
 
@@ -248,9 +269,22 @@ flowchart TD
     R --> K[Data, encrypted with KMS]
 ```
 
-Official reference: [Security best practices in IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)
+**How to read this diagram**
 
-**How to read it:** Go from top to bottom and imagine at each step that this layer fails. If the guardrail misses an attack, the model perhaps wants to call a forbidden tool. But the check in front of the tool stops it. If your code has a mistake there, the IAM role limits what can be reached. That's the point of layers: no single one has to be perfect.
+Go from top to bottom. Each diamond is a layer that can stop a request, and next to it is what the caller then sees.
+
+1. **WAF:** known attacks and too many requests are stopped at the door (403).
+2. **Login:** without a valid token, it goes no further (401).
+3. **Your code:** may this user do this? (403)
+4. **Guardrail:** dangerous content gets a friendly refusal.
+5. **Model:** only now is it called.
+6. **Tool call:** if the model wants to do something, the user's rights are checked **again**.
+7. **IAM role:** the program itself has only the necessary permissions.
+8. **KMS:** the data are encrypted.
+
+Now imagine at each step that this layer fails. The guardrail misses an attack, and the model wants to call a forbidden tool. The check in front of the tool stops it. If there's a mistake there too, the IAM role limits what can be reached. That's the point of layers: no single one has to be perfect.
+
+Official reference: [Security best practices in IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)
 
 ### Diagram 2: Who may read a document?
 
@@ -270,9 +304,22 @@ sequenceDiagram
     S-->>C: Content of the file
 ```
 
-Official reference: [AWS Key Management Service](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html)
+**How to read this diagram**
 
-**How to read it:** There are two independent checks. Your container doesn't notice this, because S3 talks to KMS in the background. But if one of the two permissions is missing, you get `AccessDenied`. That's why this error with encrypted buckets often has nothing to do with S3, but with the key.
+Time runs from top to bottom.
+
+1. Your container wants to read `contract.pdf` from S3.
+2. **Check 1, by S3:** may this role read the file?
+3. The file is encrypted. So S3 asks KMS for the key.
+4. **Check 2, by KMS:** may this role use the key?
+5. KMS returns the key and makes a record in CloudTrail: who used which key.
+6. S3 decrypts the file and delivers it.
+
+Your container doesn't notice steps 3 to 5, because S3 talks to KMS in the background. But if one of the two permissions is missing, you get `AccessDenied`. That's why this error with encrypted buckets often has nothing to do with S3 but with the key.
+
+The second check is also useful: even if somebody makes the bucket public by mistake, strangers can't read the files, because they don't have a permission for the key.
+
+Official reference: [AWS Key Management Service](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html)
 
 ---
 
@@ -296,6 +343,17 @@ flowchart LR
     ING[Document job<br/>role: ingestion] --> DB
     S3[(Documents<br/>own KMS key)] --> ING
 ```
+
+**How to read this diagram**
+
+Follow the employee's question from left to right, and pay attention to the word "role" in the boxes.
+
+1. The question goes through the WAF and the load balancer to the API. The API has the role `chat-api`.
+2. With it, it may call **one** model with a mandatory guardrail, and search in the vector database. It can't reach the HR system.
+3. When the model needs a tool, the API calls the **tool service**. It has its own role, `hr-tools`, and only it can reach the HR system. The user's rights are checked there.
+4. **At the bottom:** the document job has a third role, `ingestion`. It alone may read the original documents and write into the vector database.
+
+Three parts, three roles. If somebody takes over the chat API, which is the part that everybody can talk to, they can neither read the original documents nor change anything in the HR system.
 
 ### Building it, decision by decision
 

@@ -87,6 +87,16 @@ request 2   user: "I'm Asha" / assistant: "Hello Asha" / user: "My name?"   -> "
             YOU send the history along
 ```
 
+**How to read this diagram**
+
+There are three requests in this picture, and the important thing is what's in each of them.
+
+1. **Request 1:** the user says their name, and the model greets them.
+2. **Request 2, first version:** your program only sends the new question. The model has never heard the name, because after request 1, it forgot everything.
+3. **Request 2, second version:** your program sends the first message, the first answer **and** the new question. Now the model can read the name in the text, and answers rightly.
+
+So the "memory" of a chatbot is a list in **your** program. With each message, it gets longer, and you send all of it again and pay for it again. That's why long chats become slow and expensive, and why real applications only send the last ten messages or a summary.
+
 ### 3. The system prompt: the permanent instructions
 
 In addition to the messages, there's a separate field, `system`. Here, you say who the model is and which rules it should follow:
@@ -222,6 +232,18 @@ flowchart TB
     E --> F
 ```
 
+**How to read this diagram**
+
+An error has occurred. The question in the diamond is: whose fault is it?
+
+1. **Left: throttled, overloaded, timeout.** Your request was all right, only the moment was bad. Wait a little and send the same thing again.
+2. **Middle: `ValidationException`.** Something in the request is wrong, for example a wrong parameter, or the text is too long. Repair the request.
+3. **Right: `AccessDeniedException`.** The role isn't permitted to use the model. Repair the permission.
+
+The middle and right arrows end at the same box: repeating brings nothing. The hundredth attempt fails exactly like the first.
+
+**In your code**, this becomes a short list of error names that may be repeated. Everything else is passed on immediately, so that you see the real cause.
+
 ### 13. Remembering the constant part
 
 If you have a long system prompt and ten tools, you send the same thing each time. With a **cache point**, you mark the end of the constant part. Bedrock remembers it for some minutes, and you pay much less for it. In `usage`, you see how many tokens came from the cache. If this number is always zero, something at the beginning of your prompt changes each time.
@@ -246,9 +268,19 @@ flowchart TD
     W -->|"no"| CN["converse"]
 ```
 
-Official reference: [Carry out a conversation with the Converse API operations](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html)
+**How to read this diagram**
 
-**How to read it:** start at the top with the task, not with the model. In most projects, you'll use Converse for the answers and InvokeModel for the embeddings, both in the same program.
+Begin at the top with the task, not with the model.
+
+1. **Answer, summarise, use tools:** Converse. It looks the same for all models, so you can change the model later without rewriting your code.
+2. **Embeddings or images:** InvokeModel. Here, each model has its own format for the request.
+3. **Your code already uses the OpenAI library:** then there's an address that understands this format, and you hardly have to change anything.
+
+Under Converse, there's a second question: is a person waiting? If yes, take `converse_stream`, so that the first words appear quickly. If no, for example in a nightly job, the simple `converse` is enough.
+
+In most projects, you'll use Converse for the answers and InvokeModel for the embeddings, both in the same program.
+
+Official reference: [Carry out a conversation with the Converse API operations](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html)
 
 ### Diagram 2: Tool use, step by step
 
@@ -269,9 +301,21 @@ sequenceDiagram
     P-->>U: Your order arrives tomorrow.
 ```
 
-Official reference: [Tool use with the Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html)
+**How to read this diagram**
 
-**How to read it:** there's no arrow between the model and the order system. Everything goes through your program. And for one answer, the model was called twice, so you pay for two calls.
+Time runs from top to bottom. Pay attention to the column "Your program", because everything goes through it.
+
+1. The user asks, "Where is my order 1234?"
+2. Your program sends the question to the model, together with a **description** of the tools that exist.
+3. The model doesn't answer the question. It says, "Please call `get_order_status` with 1234." It has only written text. Nothing has been executed.
+4. Your program checks: may this user see this order? This check mustn't be left to the model.
+5. Your program asks the order system and gets the result.
+6. It sends the whole conversation and the result to the model **again**.
+7. Now the model writes the sentence for the user.
+
+Look at what's missing: there's no arrow between the model and the order system. The model proposes, your program does it. And for one answer, the model was called twice, so you pay for two calls.
+
+Official reference: [Tool use with the Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html)
 
 ### Diagram 3: Why streaming feels faster
 
@@ -285,7 +329,16 @@ flowchart LR
     end
 ```
 
-**How to read it:** the total time is the same. But in the lower case, the user has been reading for seven seconds already. The time until the first word is called **time to first token**, and it's an important number for chat applications. The seconds here are only an example.
+**How to read this diagram**
+
+Both boxes show the same answer, which takes 8 seconds to be created.
+
+1. **Without streaming:** the user looks at an empty screen for 8 seconds. Then the whole text appears at once.
+2. **With streaming:** after 1 second, the first words appear. The user begins to read, while the rest is still being written. After 8 seconds, it's finished here too.
+
+The total time is the same. But in the second case, the user has been reading for seven seconds already, and it feels quick. The time until the first word is called **time to first token**, and it's an important number for chat applications.
+
+The seconds here are only an example. And streaming isn't always right: if your program has to process the answer as JSON, half a text is of no use to it.
 
 ---
 
@@ -308,6 +361,17 @@ flowchart LR
     F -->|"converse + JSON schema"| S["Small model"]
     S --> CRM["Customer system"]
 ```
+
+**How to read this diagram**
+
+The FastAPI application is in the middle, and it has four neighbours. Begin with the chat window on the left.
+
+1. The customer writes a message. The answer comes back piece by piece.
+2. FastAPI sends the conversation to the **medium model** and offers it tools. If the model asks for an order, FastAPI looks in the **order system**, never the model itself.
+3. The conversation is stored in **DynamoDB**, because the model remembers nothing.
+4. When the chat is over, FastAPI gives the whole text to a **small model**, with a JSON schema. It returns fixed fields, such as topic and satisfaction, and they go into the customer system.
+
+Why two models? The conversation is difficult and the customer is waiting for it, so it gets the better model with streaming. Filling in fields is easy and nobody is waiting, so the cheap one is enough.
 
 ### Building it, decision by decision
 

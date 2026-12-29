@@ -95,6 +95,20 @@ Bedrock reports `TimeToFirstToken` itself for streaming calls. But it only measu
              |                                                total time
 ```
 
+**How to read this diagram**
+
+The line is one request, from the click to the last word.
+
+1. **0 to 0.5 s:** your application searches for passages.
+2. **0.5 to 1.2 s:** the prompt is with the model, but nothing has come back yet.
+3. **At 1.2 s,** the first word appears. This is the **time to first word**. Up to here, the user looks at an empty screen.
+4. **1.2 to 6 s:** the text flows, and the user reads along.
+5. **At 6 s**, it's finished. This is the **total time**.
+
+The two values have different causes. If the first one is too long, look at the search and the length of the prompt. If only the second is too long, the answer is simply long, and you can ask the model to be more concise.
+
+Bedrock measures `TimeToFirstToken` too, but only from 0.5 s on. The user also waits for your search. So measure it in your application.
+
 ### 5. Tokens and costs for each answer
 
 Your AWS bill says: "Bedrock, 840 dollars." That's correct but useless, because you can't do anything with it. You want to know: which feature costs what? Which users? Is it the input or the output?
@@ -175,6 +189,18 @@ after it                      leave ####        IT #####      new departments ##
 Your system hasn't changed. The questions have.
 ```
 
+**How to read this diagram**
+
+Each line shows what people ask about. More `#` signs mean more questions on this topic.
+
+1. **Before:** most ask about leave, some about IT.
+2. **After the reorganisation:** a third topic appears, new departments, and it's asked about nearly as often as leave used to be.
+3. **Under it is the problem:** there are no documents about it yet. So the assistant answers badly or not at all.
+
+You haven't changed anything in your system. No new version, no error in the logs. Nevertheless, the users are less satisfied than last month.
+
+**How you notice it:** count how often the search finds nothing suitable. If this share rises, read 20 of these questions. You'll usually see the new topic immediately, and the solution is a new document and not a new model.
+
 ### 10. What AWS offers ready-made
 
 You don't have to build everything yourself. AWS has four building blocks:
@@ -241,9 +267,20 @@ flowchart TD
     H --> TS[New question for the test set]
 ```
 
-Official reference: [Generative AI observability in CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/GenAI-observability.html)
+**How to read this diagram**
 
-**How to read it:** The user has already received the answer at the top. Everything below happens afterwards, so it doesn't slow anybody down. Notice the fork in the middle: numbers and texts go different ways, because they need different protection. And look at the last box. A bad answer becomes a test question. This way, the same mistake can't return unnoticed.
+The user has already received the answer at the top. Everything below happens afterwards, so it doesn't slow anybody down.
+
+1. For each answer, **one record** is created with everything that belongs to it.
+2. **It divides:** numbers go to CloudWatch, for dashboards and alarms. Texts go into a separate encrypted bucket and are deleted after 30 days. They can contain personal things, so they need better protection.
+3. **Check it?** Suspicious answers are always checked, for example those with a thumbs down. Of the others, 5 percent.
+4. A second model judges as a **judge**. Its score goes to CloudWatch as a number.
+5. If it says "bad", a person looks at it.
+6. The case becomes a new question in the test set.
+
+Look at this last box. A bad answer becomes a test question. This way, the same mistake can't return unnoticed.
+
+Official reference: [Generative AI observability in CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/GenAI-observability.html)
 
 ### Diagram 2: From "bad answer" to the cause
 
@@ -260,9 +297,18 @@ flowchart TD
     Q4 -- No --> F5[Improve the prompt<br/>or test another model]
 ```
 
-Official reference: [Monitor model invocation using CloudWatch Logs and Amazon S3](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html)
+**How to read this diagram**
 
-**How to read it:** Start at the top with a specific bad answer and its trace. The prompt comes right at the bottom, and that's on purpose. Most people begin there, although the cause is often further up.
+Start at the top with **one** specific bad answer and its trace. Then answer the questions one after the other.
+
+1. **Was the right passage among the results?** If not: does the document exist in the index at all? If it's missing, add it. If it's there but wasn't found, improve the search.
+2. **It was found: was it outdated or contradictory?** Then the model did its job and the document is wrong. Clean it up.
+3. **It was right: was the answer cut off?** Then raise `maxTokens` or ask for shorter answers.
+4. **None of these?** Only now do you work on the prompt or try another model.
+
+The prompt comes right at the bottom, and that's on purpose. Most people begin there, although the cause is often further up. If the right passage wasn't found, the best prompt doesn't help.
+
+Official reference: [Monitor model invocation using CloudWatch Logs and Amazon S3](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html)
 
 ---
 
@@ -287,6 +333,18 @@ flowchart LR
     CW --> D[One dashboard<br/>four areas]
     U -- "thumbs up or down" --> API
 ```
+
+**How to read this diagram**
+
+The upper row is what the customer notices: question, assistant, Bedrock, answer. The rest runs behind it.
+
+1. The assistant puts a **record** for each answer into a queue. This only takes a moment, and the customer doesn't wait for it.
+2. A function fetches it and separates it: numbers to CloudWatch, texts into an encrypted bucket.
+3. **Every night,** a job takes a sample from the bucket, has it judged, and reports the scores to CloudWatch.
+4. Everything comes together on **one** dashboard with four areas.
+5. **The thumb** of the customer goes back to the assistant and is stored with the record of this answer.
+
+Why the queue? If CloudWatch or the bucket has a problem, the records wait there. The customers still get their answers. Monitoring must never be the reason why the application fails.
 
 ### Building it, decision by decision
 

@@ -109,6 +109,19 @@ flowchart LR
     S -->|"continue there"| N
 ```
 
+**How to read this diagram**
+
+Your training runs on a cheap Spot machine. AWS may take it away at any time.
+
+1. While it's training, your script writes a **checkpoint** to S3 every 10 minutes. That's the state of the model at this moment.
+2. AWS needs the machine and takes it away.
+3. SageMaker AI waits for a new one and starts your job again.
+4. The script looks into the checkpoint folder first, finds the last state, and continues there.
+
+So you've lost at most 10 minutes. Without checkpoints, a training of 20 hours that's interrupted after 19 would begin again from the start.
+
+**Two things you have to do yourself:** write the checkpoint into `/opt/ml/checkpoints`, and look at the start whether there's one there. SageMaker only copies the folder. The second one is often forgotten.
+
 ### 6. Finding good settings automatically
 
 A training has settings that you choose beforehand, for example how quickly the model learns. They're called **hyperparameters**. Which values are best? Nobody knows this in advance.
@@ -201,6 +214,17 @@ finished                                  100% -> new
 alarm        100% -> old, automatically back
 ```
 
+**How to read this diagram**
+
+Each line shows how the requests are divided between the old and the new model.
+
+1. **Shadow:** all the users get the answer of the old one. The new one receives a copy of the requests, but its answers are only recorded. You compare them in peace. No risk at all.
+2. **Canary:** now 10% of the users really get the answer of the new one. You watch the errors and the response time.
+3. **Finished:** everything looks good, and all the users get the new one.
+4. **Alarm:** if the errors rise during the canary, it goes back to the old one automatically.
+
+The difference between the first two: shadow shows you whether the new model **works technically** and answers differently. Canary shows you how **real users** react to it. With important models, you do both one after the other.
+
 ---
 
 ## PART C: Visual Learning
@@ -225,9 +249,23 @@ sequenceDiagram
     Note over Y,S: You pay only for this time
 ```
 
-Official reference: [Train a Model with Amazon SageMaker](https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-training.html)
+**How to read this diagram**
 
-**How to read it:** the two arrows with S3 are the whole connection with the outside world. Everything in between is an ordinary Python script that reads files and writes files. A processing job looks the same, only with different folders.
+Time runs from top to bottom.
+
+1. You start the job and say: this script, these data, this type of machine.
+2. SageMaker AI starts the machine and loads the container image.
+3. The data are copied from S3 to the folder `/opt/ml/input/data/train`.
+4. Your `train.py` runs. It reads normal files and knows nothing about S3.
+5. It writes the finished model to `/opt/ml/model`.
+6. SageMaker packs this folder as `model.tar.gz` and copies it to S3.
+7. The machine is switched off.
+
+The two arrows with S3 are the whole connection with the outside world. Everything in between is an ordinary Python script that reads and writes files. That's why you can test it on your laptop first.
+
+You only pay for the time in which the machine is running. A processing job looks the same, only with different folders.
+
+Official reference: [Train a Model with Amazon SageMaker](https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-training.html)
 
 ### Diagram 2: Which way of deployment?
 
@@ -241,9 +279,18 @@ flowchart TD
     C -->|"no"| SL["Serverless endpoint"]
 ```
 
-Official reference: [Inference options in Amazon SageMaker AI](https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html)
+**How to read this diagram**
 
-**How to read it:** go from top to bottom, and stop at the first box that fits. If you can draw this diagram in an interview and give an example for each of the four ends, you've answered the question completely.
+Go from top to bottom, and stop at the first box that fits.
+
+1. **Is all the data already there?** For example, 100,000 invoices that have to be processed tonight. Then **batch transform**: the machine starts, does everything, and disappears.
+2. **Is somebody waiting, and is it finished within 60 seconds?** If not, for example with a long video, **asynchronous endpoint**. The request goes into a queue, and the result into S3.
+3. **Constant traffic, or do you need a GPU?** Then **real-time endpoint**. It's always running and answers immediately, but it also costs money when nobody asks.
+4. **Otherwise**, so with little and irregular traffic: **serverless endpoint**. You only pay per request. In return, the first request after a pause takes longer.
+
+If you can draw this diagram in an interview and give an example for each of the four ends, you've answered the question completely.
+
+Official reference: [Inference options in Amazon SageMaker AI](https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model-options.html)
 
 ---
 
@@ -266,6 +313,18 @@ flowchart LR
     REG["Model registry"] --> EP
     REG --> BT
 ```
+
+**How to read this diagram**
+
+Two models work here, and each has the form that suits it.
+
+**Above, somebody is waiting:** the assistant sends a question and 30 passages to the reranker. It returns the right order within milliseconds. This happens with each question, all day long. That's why it's a **real-time endpoint** with a small GPU.
+
+**Below, nobody is waiting:** at night, new documents are checked for personal data. A **batch transform** starts, works through everything, writes the results to S3, and switches itself off. You only pay for this one hour.
+
+**The model registry** has an arrow to both. Both models come from there, with a version number. If one of them causes problems, you know which version was used and can go back.
+
+If you ran the lower model as an endpoint too, you'd pay for it for 24 hours, although it only works for one.
 
 ### Building it, decision by decision
 

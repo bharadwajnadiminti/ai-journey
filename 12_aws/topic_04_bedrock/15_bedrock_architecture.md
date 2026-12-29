@@ -146,6 +146,19 @@ flowchart LR
     C -->|"no"| E["next larger one"] --> C
 ```
 
+**How to read this diagram**
+
+Follow the arrows from left to right.
+
+1. You collect 50 real examples of your task, with the right answers. This is the most important step, because without it, you can only guess.
+2. You try a **small** model with them.
+3. **Good enough?** If yes, take it. You save money with each request and have shorter waiting times.
+4. If no, take the next larger one and test it with the same 50 examples.
+
+Why do you begin at the bottom and not at the top? If you begin with the largest one, it works, and you never find out that a model at a tenth of the price would've been enough.
+
+**Remember:** "good enough" has to be fixed **before** the test, for example "45 of 50 right".
+
 ### 8. Four speeds, four prices
 
 Not every task is equally urgent. Bedrock lets you choose:
@@ -188,6 +201,18 @@ request 3     [ read from the cache: much cheaper ][ question 3 ]
 One changed character at the beginning, and everything behind it is new.
 ```
 
+**How to read this diagram**
+
+Each line is one request. The square brackets are the parts of the prompt.
+
+1. **Request 1:** Bedrock processes the 3,000 tokens of instructions for the first time and stores them in the cache. This time, it's slightly more expensive than normal.
+2. **Request 2:** the beginning is exactly the same. Bedrock takes it from the cache, and you pay only a small part of the price for it. Only question 2 is really new.
+3. **Request 3:** the same again.
+
+The last line is the trap. The cache compares **from the beginning**, character by character. If the first line contains the current time, it's different in every request, and everything behind it counts as new. So put what never changes at the front, and the question and the date at the end.
+
+**Remember:** the cache is only kept for a few minutes. It's worthwhile if many requests come one after the other.
+
 ### 11. What Bedrock stores, and what it doesn't
 
 By default, Bedrock doesn't keep your prompts and answers for you. You can turn on **model invocation logging**. Then complete requests and answers are written to S3 or CloudWatch. That's useful for finding mistakes.
@@ -224,9 +249,18 @@ flowchart TB
     CU["Customisation<br/>train with your examples"] -.-> FM
 ```
 
-Official overview: [What is Amazon Bedrock?](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html)
+**How to read this diagram**
 
-**How to read it:** the models are at the centre. Everything else either uses them or helps you to improve them. You can also go directly from your application to a model, and you'll begin that way.
+Your application is at the top, and the models are in the centre. Everything else is grouped around them.
+
+1. **Guardrails:** they stand between your application and the model. They check what goes in and what comes out.
+2. **Knowledge Bases:** they search in your documents and then ask a model to write the answer. That's why they have an arrow to the models.
+3. **Agents / AgentCore:** they use tools and decide with the help of a model what to do next.
+4. **The dotted lines:** evaluation and customisation aren't part of a request. You use them beforehand, to choose or improve a model.
+
+You see that everything either uses the models or helps to improve them. You can also go directly from your application to a model. You'll begin that way, and only add the other boxes when you need them.
+
+Official overview: [What is Amazon Bedrock?](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html)
 
 ### Diagram 2: The way of a request
 
@@ -244,7 +278,16 @@ sequenceDiagram
     B-->>A: Answer + number of tokens used
 ```
 
-**How to read it:** with each answer, you also get the number of tokens. Save this number. It's the basis for controlling your costs.
+**How to read this diagram**
+
+Time runs from top to bottom.
+
+1. Your application sends the question and the **model ID**. boto3 signs it with the role. There's no API key.
+2. Bedrock asks IAM: may this role use this model? The permission applies to each model separately. So you may be allowed to use Nova but not Claude.
+3. If yes, the model processes the request. It creates the answer token by token.
+4. Bedrock returns the answer together with the number of tokens used.
+
+You'll need the last part more often than you think. With each answer, you also get the number of tokens. Save it, together with the user and the feature. Then you can answer the question "why was the bill twice as high this month?" without guessing.
 
 ### Diagram 3: A request that may use several Regions
 
@@ -255,9 +298,19 @@ flowchart LR
     S -->|"otherwise"| R2["processed in another<br/>Region in Asia Pacific"]
 ```
 
-Official reference: [Cross-Region inference](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html) and [Data protection in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html)
+**How to read this diagram**
 
-**How to read it:** your code calls only Mumbai. Where it's processed is decided by Bedrock. If that isn't allowed for your data, use a model ID without a prefix.
+Follow the request from left to right.
+
+1. Your code calls Bedrock in **Mumbai**, but with a model ID that begins with `apac`. The prefix says: any Region in Asia Pacific may process this.
+2. If Mumbai has free capacity, it's processed there.
+3. If not, Bedrock passes it on to another Region of this group.
+
+For your code, nothing changes. You always get the answer from Mumbai. The advantage is that you're refused less often when it's busy.
+
+But there's a question that you have to answer first: may these data leave India? Your text is processed in the other Region, although it isn't stored there. With a bank or a hospital, that may be forbidden. If it isn't allowed for your data, use a model ID without a prefix.
+
+Official reference: [Cross-Region inference](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html) and [Data protection in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html)
 
 ---
 
@@ -283,6 +336,18 @@ flowchart TB
     end
     OUT --> DB["Claims database"]
 ```
+
+**How to read this diagram**
+
+There are two separate parts in this picture: what happens during the day, and what happens at night.
+
+**During the day (top):** an employee opens a claim. The FastAPI application asks a medium model for a summary and shows it piece by piece. Somebody is waiting, so speed matters.
+
+**At night (the box):** all the new claims are collected in a file in S3. A batch job sends them to a **small** model, and the results are written to S3 and from there to the claims database. Nobody is waiting, so it may take hours. In return, a batch job costs about half.
+
+**The box "Configuration"** says which model is used. It isn't in the code. So you can try a new model without a new deployment.
+
+**Remember:** for each task, ask first, "is somebody waiting?" It decides between streaming and batch, and often the size of the model as well.
 
 ### Building it, decision by decision
 

@@ -51,6 +51,18 @@ flowchart LR
     A["1 understand"] --> B["2 requirements"] --> C["3 calculate"] --> D["4 simplest<br/>version"] --> E["5 hard parts"] --> F["6 what was<br/>given up"] --> G["7 the way there"]
 ```
 
+**How to read this diagram**
+
+These are the seven steps from the list above, in their order. Think of them in three groups.
+
+1. **Steps 1 to 3, thinking:** who needs it, what must it be able to do, and how many users, tokens and dollars is that? No technology yet.
+2. **Steps 4 to 6, designing:** first the simplest system that solves the problem. Then the hard parts: permissions, quality, failure. Then what you've decided against, and why.
+3. **Step 7, the way there:** what do you build first, and how do you find out whether it works?
+
+Most people jump straight to step 4 and draw boxes. Then they have to change everything when it turns out at step 3 that there are only 200 users.
+
+**In an interview:** draw these seven boxes small in the corner of the whiteboard and tick them off. Then you don't forget anything, and the interviewer sees that you have a plan.
+
 ### 2. Step 1: understand what's really wanted
 
 "We want an AI assistant" isn't a requirement. Ask until you can see a person in front of you who's doing something concrete with it.
@@ -193,9 +205,19 @@ flowchart TD
     WK -.-> O
 ```
 
-Official reference: [AWS Well-Architected Generative AI Lens](https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html)
+**How to read this diagram**
 
-**How to read it:** Don't look at all the boxes at once. There are three separate paths. The first path answers questions and has to be fast. The second carries out tasks and has to be careful. The third works in the background and has to be thorough. They only meet at the index and in monitoring. Because of this separation, a large import never slows down the chat, and an error in the agent doesn't break the search.
+Don't look at all the boxes at once. There are three separate paths, one for each frame.
+
+1. **Answer questions:** the employees come through CloudFront and WAF to FastAPI. Guardrails check the question, the search finds permitted documents, the reranker sorts them, and Bedrock writes the answer. DynamoDB remembers the conversation. This path has to be **fast**.
+2. **Carry out tasks:** the agent uses tools and reaches the HR system, on behalf of the user. This path has to be **careful**.
+3. **Keep documents up to date:** from SharePoint through S3 and a queue to the workers, and from there into OpenSearch. This path has to be **thorough**. Nobody is waiting.
+
+They only meet in two places: at the index (OpenSearch), and at the bottom in monitoring, where the dotted arrows end.
+
+Because of this separation, a large import never slows down the chat, and an error in the agent doesn't break the search.
+
+Official reference: [AWS Well-Architected Generative AI Lens](https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html)
 
 ### Diagram 2: One question on its way
 
@@ -217,9 +239,23 @@ flowchart TD
     H -->|yes| I[Answer with sources]
 ```
 
-Official reference: [Agentic AI Lens, AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentic-ai-lens.html)
+**How to read this diagram**
 
-**How to read it:** The straight line from top to bottom is the good case. But look at how many exits there are on the side. Each one is a situation that will happen, and for each one, somebody has thought about what the user sees. This is the difference between a demo and a product. Also notice the order: everything that's cheap comes **before** the expensive model call.
+The straight line from top to bottom is the good case. Every exit at the side is a case in which something isn't right.
+
+1. **Token valid?** Otherwise 401, log in.
+2. **Limit reached?** Then a friendly message.
+3. **Question safe?** Otherwise refuse.
+4. Search, only in permitted documents. **Anything found?** Otherwise say so honestly.
+5. The model writes the answer. If it isn't available, show the documents that were found.
+6. **Answer safe and supported by sources?** Otherwise, don't show it.
+7. Only now does the user see the answer with sources.
+
+Count the exits: there are six. Each one is a situation that will happen, and for each one, somebody has thought about what the user sees. This is the difference between a demo and a product.
+
+Also notice the order: everything that's cheap comes **before** the expensive model call.
+
+Official reference: [Agentic AI Lens, AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentic-ai-lens.html)
 
 ---
 

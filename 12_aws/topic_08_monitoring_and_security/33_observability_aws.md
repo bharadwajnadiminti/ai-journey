@@ -112,6 +112,16 @@ ten answers, sorted
 average 4.8 s: nobody waited this long
 ```
 
+**How to read this diagram**
+
+Ten people have asked something. The numbers are their waiting times, sorted from short to long.
+
+1. **p50** is the value in the middle. Half of them were at least this fast. Here: 2 seconds. That's what a typical user experiences.
+2. **At the end** is the one with 30 seconds. They probably think your application is broken.
+3. **The average** is 4.8 seconds. Look for a person in the line who waited 4.8 seconds. There isn't one. The average mixes nine good experiences with one terrible one, and the result describes nobody.
+
+That's why you look at two values: p50 for the normal case, and **p95** or p99 for the bad ones. If only p95 rises, there's a problem with certain requests, for example very long documents. If both rise, everything has become slower.
+
 ### 7. Alarms: CloudWatch watches so that you don't have to
 
 Nobody looks at a chart all day. An **alarm** checks a metric every minute and does something when a limit is exceeded. Usually, it sends a message to an SNS topic, which then sends an email or a message to the team chat.
@@ -200,6 +210,17 @@ flowchart TB
     A -->|"who changed something<br/>in the account?"| E["CloudTrail"]
 ```
 
+**How to read this diagram**
+
+There are four tools, and each answers a different kind of question. Begin with your question.
+
+1. **Is something wrong?** Metrics and alarms. They're numbers over time, and they report by themselves.
+2. **Where in the request is the problem?** Traces. They show the steps of a single request with their durations.
+3. **What exactly happened?** Logs. They have the details: the error message, the ID, the values.
+4. **Who changed something in the account?** CloudTrail. It records the calls to AWS itself, for example who deleted a bucket.
+
+In practice, you use them in this order: the alarm wakes you, the trace shows the step, the log shows the reason, and if nothing was changed in your code, CloudTrail shows who changed a setting.
+
 ---
 
 ## PART C: Visual Learning
@@ -227,9 +248,19 @@ flowchart LR
     CT --> S3[(S3 for long-term storage)]
 ```
 
-Official reference: [What is Amazon CloudWatch?](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html)
+**How to read this diagram**
 
-**How to read it:** The top row is the way of the question. Everything below is what's written down in the process. Notice that your application only has to do two things itself: print JSON lines and send spans. The load balancer and Bedrock report their numbers on their own. CloudTrail stands apart at the bottom, because it isn't watching your users but the people and programs who change something in AWS.
+Look at the top row first: user, load balancer, FastAPI, and from there to the vector database and Bedrock. That's the way of a question. Everything below it is what's written down in the process.
+
+1. **JSON log lines** go from your application to CloudWatch Logs. From the numbers in them, metrics are created.
+2. **The load balancer and Bedrock** report their numbers to CloudWatch Metrics automatically. You don't have to do anything.
+3. **Spans** go to X-Ray. They become the trace.
+4. If a metric exceeds its limit, the **alarm** sends a message to the team through SNS.
+5. **CloudTrail** stands apart at the bottom. It isn't watching your users but the people and programs that change something in AWS.
+
+Your application itself only has to do two things: print JSON lines and send spans. The rest is already there or is set up once.
+
+Official reference: [What is Amazon CloudWatch?](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html)
 
 ### Diagram 2: One request with its trace
 
@@ -251,9 +282,19 @@ sequenceDiagram
     A-)X: All spans, in the background
 ```
 
-Official reference: [Migrating from X-Ray instrumentation to OpenTelemetry instrumentation](https://docs.aws.amazon.com/xray/latest/devguide/xray-sdk-migration.html)
+**How to read this diagram**
 
-**How to read it:** Follow the arrows from top to bottom. Each pair of arrows, there and back, becomes a span with its duration. The last arrow is different: the spans are sent in the background, collected in small packages. So your user doesn't wait for monitoring.
+Time runs from top to bottom. This is one single request.
+
+1. The question arrives. FastAPI creates a **request ID** and starts the trace.
+2. It searches in the database. The passages come back after 6.3 seconds.
+3. It sends the prompt to Bedrock. The answer comes after 2.5 seconds.
+4. The user gets the answer together with the request ID. If they complain later, they can tell you this number, and you find exactly this request.
+5. The last arrow has a different shape: the spans are sent **in the background**. The user doesn't wait for monitoring.
+
+Each pair of arrows, there and back, becomes a span with its duration. So you see at once: the database took 6.3 of the 8.8 seconds. Without the trace, you'd probably have suspected the model.
+
+Official reference: [Migrating from X-Ray instrumentation to OpenTelemetry instrumentation](https://docs.aws.amazon.com/xray/latest/devguide/xray-sdk-migration.html)
 
 ---
 
@@ -276,6 +317,20 @@ flowchart TD
     T --> C[CloudTrail:<br/>did somebody change something?]
     C --> F[Fix or go back]
 ```
+
+**How to read this diagram**
+
+This is what happens at night when something goes wrong. Read it from top to bottom.
+
+1. **The question at the top:** is the limit exceeded in 3 of 5 minutes? One single bad minute doesn't wake anybody. That prevents false alarms.
+2. The person on duty gets a message, with a link to the dashboard and to a guide. At 3 AM, nobody wants to search for them.
+3. **Dashboard:** since when, and what's affected?
+4. **Logs Insights:** which requests exactly?
+5. **Trace:** which step is slow in one of them?
+6. **CloudTrail:** did somebody change something at that time?
+7. Now you know the cause and can repair it or go back.
+
+With each step, the view gets narrower: from the whole system to a group of requests, to one request, to one step. If you jump straight to the logs, you're searching among millions of lines without knowing for what.
 
 ### Building it, decision by decision
 

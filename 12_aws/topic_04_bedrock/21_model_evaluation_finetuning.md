@@ -165,6 +165,18 @@ all examples   [ training ~80%                     | validation ~10% | test ~10%
                                                      training          at the very end
 ```
 
+**How to read this diagram**
+
+The long bar is all of your examples. It's cut into three parts before you do anything else.
+
+1. **Training, about 80%:** the model learns from these.
+2. **Validation, about 10%:** you look at these during the training to see whether it's still getting better. The model doesn't learn from them, but **you** make decisions with them, for example when to stop.
+3. **Test, about 10%:** you look at these once, right at the end.
+
+Why isn't one test set enough? If you try ten settings and take the best on the validation data, you've chosen the one that fits **these** examples best, partly by luck. Only examples that have had no influence at all tell you how good the model really is with new ones.
+
+**Remember:** if you've looked at the test results and then change something, it's no longer a test set.
+
 ### 11. Learning too much: overfitting
 
 If you train for too long, the model learns the examples by heart instead of understanding the principle. It's then perfect on the training data and poor on new inputs. This is called **overfitting**.
@@ -184,6 +196,18 @@ error
 
 From that point on, the model only learns the examples by heart.
 ```
+
+**How to read this diagram**
+
+To the right is time, upwards is the error. Lower is better. There are two curves.
+
+1. **The lower curve, training:** it always continues to fall. The model gets better and better with the examples that it knows.
+2. **The upper curve, validation:** these are examples that the model isn't learning from. At first, this curve falls too. The model is really learning something.
+3. **At the marked point**, the upper curve begins to rise. From here on, the model only learns the training examples by heart. With new examples, it gets worse.
+
+So the best model isn't the one at the end but the one at the marked point. That's why you save intermediate states during training and take the best one afterwards.
+
+**Remember:** as long as both fall, carry on. When they separate, stop.
 
 ### 12. Running the trained model
 
@@ -220,9 +244,20 @@ flowchart LR
     M -->|"new mistakes become<br/>new test questions"| D
 ```
 
-Official reference: [Evaluate the performance of Amazon Bedrock resources](https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html)
+**How to read this diagram**
 
-**How to read it:** there's no way from "Change" to "Publish" that goes past "Measure". And the arrow at the bottom right is what makes the system better every month.
+Follow the arrows round. It's a circle that you go through again and again.
+
+1. You have an evaluation set: questions with good answers.
+2. You change something: the prompt, the model, or the search.
+3. You **measure** the new version with the evaluation set.
+4. **Better than before?** If no, back to the change. If yes, publish it.
+5. You observe real users. They ask things that you hadn't thought of.
+6. New mistakes become new test questions, and the circle begins again.
+
+Two things are worth noticing. There's no way from "Change" to "Publish" that goes past "Measure". And the arrow at the bottom right is what makes the system better every month, because the test set grows with exactly those cases that went wrong in reality.
+
+Official reference: [Evaluate the performance of Amazon Bedrock resources](https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html)
 
 ### Diagram 2: What's wrong, and what helps?
 
@@ -235,9 +270,21 @@ flowchart TD
     S -->|"good, but too expensive"| DI["Smaller model,<br/>perhaps distillation"]
 ```
 
-Official reference: [Customize your model to improve its performance](https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html)
+**How to read this diagram**
 
-**How to read it:** the answer depends on the **kind** of mistake. That's why you read 30 wrong answers first and sort them by cause before you decide on a solution.
+Begin with the question, "What exactly is wrong?" Each answer leads to a different solution.
+
+1. **It doesn't know a fact:** RAG. Give it the document.
+2. **It needs current data**, such as a stock level: a tool that asks the system.
+3. **It misunderstands the task:** a better prompt, with two or three examples.
+4. **The style or format is wrong, although the prompt is good:** now fine-tuning is worth considering.
+5. **It's good but too expensive:** a smaller model, perhaps taught by the large one.
+
+Fine-tuning is only one of five ends. Many teams begin with it, although a better prompt would've been enough.
+
+**How to use it:** the answer depends on the **kind** of mistake. So read 30 wrong answers first and sort them by cause. If 25 of them are missing facts, you know what to do.
+
+Official reference: [Customize your model to improve its performance](https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html)
 
 ---
 
@@ -264,6 +311,19 @@ flowchart TB
     D -->|"yes"| PR["Nightly batch job"]
     D -->|"no"| X["Keep the old one,<br/>look for the cause"]
 ```
+
+**How to read this diagram**
+
+Follow the old e-mails from top to bottom.
+
+1. The company has old e-mails for which employees have chosen the right category. That's the treasure.
+2. Personal data is removed, and everything is divided into three parts.
+3. **The left way:** training and validation data go into the training of a small model.
+4. **The right way:** the 1,000 test e-mails go past the training, directly to the comparison.
+5. In the comparison, **all** the candidates are tested with the same e-mails: the trained model, and also the present one and a large one with a good prompt.
+6. **The question at the end** has two parts: good enough **and** cheaper. Only if both are true does it go into the nightly job.
+
+The way "no" isn't a failure. You keep the old one, look for the cause, and have saved yourself a bad change.
 
 ### Building it, decision by decision
 

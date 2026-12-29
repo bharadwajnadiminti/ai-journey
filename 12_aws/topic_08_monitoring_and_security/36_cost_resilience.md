@@ -180,6 +180,17 @@ with jitter       |||||||||| | |  || |  | | |   | |  |  ||  |   |  | |   |     t
                   second 0
 ```
 
+**How to read this diagram**
+
+Each vertical line `|` is a client that tries again after an error at second 0.
+
+1. **All at once:** all 1,000 clients wait exactly one second and try again at the same moment. The service receives 1,000 requests in one instant, is overloaded again, and everybody gets an error again. This repeats itself.
+2. **With jitter:** each client waits a **random** time. So the same 1,000 attempts are spread out. The service can work them off one after the other.
+
+It's the same number of requests in both cases. Only the distribution decides whether the service recovers.
+
+In code, it's one single word: instead of `sleep(2)`, you write `sleep(random.uniform(0, 2))`. Together with growing pauses (1, 2, 4, 8 seconds) and a maximum number of attempts, this is the right way to repeat.
+
 ### 11. Repeating without doing it twice
 
 There's a trap with repeating. The agent submits a leave request. The HR system enters it, but the answer gets lost on the way. Your program thinks that it failed and tries again. Now there are two requests.
@@ -206,6 +217,19 @@ stateDiagram-v2
     Half --> Closed: it works again
     Half --> Open: still broken
 ```
+
+**How to read this diagram**
+
+Imagine a fuse in the electricity box. The three boxes are its states.
+
+1. **Closed:** normal operation. Every request goes through to the model.
+2. **Open:** the model has failed several times in a row. For 30 seconds, nothing is sent to it any more. Your application goes to plan B immediately, for example to a second model.
+3. **Half open:** the 30 seconds are over. **One** request may try it.
+4. If it works, everything goes back to normal. If not, it's open for another 30 seconds.
+
+The names confuse everybody at first. **Closed** is good here: the circuit is closed, and the current flows.
+
+**What's the use of it?** Without the breaker, each user waits 20 seconds for a timeout before plan B begins. With it, only the first few have to. And the overloaded service gets time to recover.
 
 ### 13. Plan B: what do you offer when the model is missing?
 
@@ -259,9 +283,22 @@ flowchart TD
     D --> H[Honest message:<br/>the assistant is currently limited]
 ```
 
-Official reference: [Capacity best practices for Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/scaling-throughput-best-practices.html)
+**How to read this diagram**
 
-**How to read it:** There are several ways, but each ends with something useful for the user. The arrow back to the main model is the retry. It's limited by the number of attempts **and** by the time. The box "is the model available?" saves you the wait if it's already known that the model isn't answering.
+Follow the question from the top.
+
+1. **Circuit breaker:** is the model available? If it's already known that it isn't answering, the way leads directly to the second model. Nobody waits in vain.
+2. **Main model:** normally, it answers, and you're finished.
+3. **429 or 503:** are there still attempts **and** time left? Then wait a little and try again. That's the arrow that leads back.
+4. **No:** on to the second model.
+5. If that fails too, show the **documents that were found**. The user can read them themselves.
+6. And an **honest message** that the assistant is limited at the moment.
+
+There are several ways, but each ends with something useful for the user. No arrow ends at an empty error page.
+
+The retry is limited in two ways. Three attempts sound harmless, but if each takes 20 seconds, the user is long gone.
+
+Official reference: [Capacity best practices for Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/scaling-throughput-best-practices.html)
 
 ### Diagram 2: Brakes for costs on four levels
 
@@ -273,9 +310,20 @@ flowchart LR
     A --> AL["80 percent: alarm<br/>100 percent: block or decide"]
 ```
 
-Official reference: [Blocking Amazon Bedrock usage with an AI cost budget](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-action-block-bedrock.html)
+**How to read this diagram**
 
-**How to read it:** The brakes become slower and rougher from left to right. `maxTokens` works immediately and affects only one answer. The budget takes effect after minutes and affects everybody. If the brakes on the left work well, you'll never need the one on the right. But it should be there.
+The four boxes are four brakes, from the smallest to the largest.
+
+1. **One call:** `maxTokens` limits the length of an answer. It works immediately.
+2. **One request:** an agent may do at most 8 steps. Otherwise, a confused agent would go round and round.
+3. **One user:** a daily limit in DynamoDB. A single person, or a script in their name, can't use up everything.
+4. **The whole account:** a budget for all the AI costs. At 80 percent, there's an alarm, and at 100 percent, it's blocked, or somebody decides.
+
+The brakes become slower and rougher from left to right. The first one affects only one answer and nobody notices it. The last one takes effect only after hours, because AWS reports costs with a delay, and it affects everybody.
+
+If the brakes on the left work well, you'll never need the one on the right. But it should be there.
+
+Official reference: [Blocking Amazon Bedrock usage with an AI cost budget](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-action-block-bedrock.html)
 
 ---
 
@@ -298,6 +346,23 @@ flowchart TD
     ART[New articles] --> BATCH[Batch job at night]
     BATCH --> S3[(Results in S3)]
 ```
+
+**How to read this diagram**
+
+Follow the solid arrows first. That's the normal day.
+
+1. A small model decides: is this a simple question?
+2. **Yes, 65 percent:** the small model answers. That's cheap.
+3. **No:** the large model answers. Because its instructions are always the same, prompt caching saves a part of the costs.
+
+Now the **dotted** arrows. They're for the bad day:
+
+4. The large model isn't available: the small one takes over. The answers are perhaps a little worse.
+5. The small one isn't available either: only the documents that were found are shown.
+
+**At the bottom:** new articles are processed at night as a batch job, because nobody is waiting for them. That costs about half.
+
+So one drawing contains both topics: the solid arrows save money, and the dotted ones keep the system running.
 
 ### Building it, decision by decision
 

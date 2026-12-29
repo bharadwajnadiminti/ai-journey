@@ -154,6 +154,21 @@ step 3                           [ 8 ] [ 8 ] [ 8 ]      the old ones finish thei
 version 8 crashes at the start: the circuit breaker goes back, version 7 was never away
 ```
 
+**How to read this diagram**
+
+Each pair of square brackets is a container, and the number in it is the version.
+
+1. **Start:** three containers with version 7 are running.
+2. **Step 1:** ECS starts new ones with version 8 next to them. For a moment, there are six. The users are still talking to version 7.
+3. **Step 2:** the new ones are healthy. The load balancer now sends requests to them too.
+4. **Step 3:** the old ones get no new requests. They finish the answers that they've begun, and then they stop.
+
+At no moment are there fewer than three. That's why nobody notices the update.
+
+**The last line** is the bad case. If version 8 crashes at the start, it never becomes healthy and never gets requests. After several attempts, the circuit breaker gives up and goes back. Version 7 was running all the time. The only thing you notice is a message.
+
+**Remember:** for a while, both versions run at the same time. So a new version must be able to cope with data that the old one has written.
+
 ### 11. Stopping politely
 
 When ECS stops a task, for example during an update, it first sends a signal called `SIGTERM`. It means: "Please finish." Then it waits, by default 30 seconds. After that, the container is stopped by force.
@@ -171,6 +186,18 @@ sequenceDiagram
     C-->>E: ended
     Note over E,C: After 30 seconds (can be changed), SIGKILL cuts everything off
 ```
+
+**How to read this diagram**
+
+Time runs from top to bottom.
+
+1. ECS wants to stop the container, for example during an update. It sends the signal **SIGTERM**. That means: "Please finish."
+2. The container accepts no new work and finishes the running answers.
+3. When it's finished, it ends by itself. That's the good case.
+
+The note at the bottom is the bad case. If the container is still working after 30 seconds, ECS sends **SIGKILL**. This ends it immediately, in the middle of a sentence.
+
+So compare two numbers: how long is your longest answer, and how long does ECS wait? If an answer can take 60 seconds, set `stopTimeout` to 90, for example. With Fargate, 120 is the maximum. A worker that processes a document should do the same: finish the current one and not fetch a new one.
 
 ### 12. Fargate Spot: cheaper, but it can be taken away
 
@@ -209,9 +236,20 @@ flowchart TB
     ALB --> T3
 ```
 
-Official reference: [Architect for AWS Fargate for Amazon ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html)
+**How to read this diagram**
 
-**How to read it:** start at the top. The description is written once. The service creates three running copies from it and spreads them over three zones. If the task in zone B disappears, the service creates a new one, and the load balancer sends traffic to the two others until then.
+Start at the top and go down.
+
+1. **Task definition:** the description. Which image, how much memory, which roles, where the logs go. The `:7` is the version of the description.
+2. **Service:** it says, "I want 3 of these." It constantly compares how many should be running with how many are really running.
+3. **Tasks:** the three running copies. The service spreads them over three zones.
+4. **Load balancer:** it distributes the users' requests to the three.
+
+The relationship is like that between a class and its objects in Python: the task definition is written once, and the tasks are created from it.
+
+**Try it in your head:** the task in zone B disappears. The service counts two, wants three, and starts a new one. Until then, the load balancer sends the traffic to the two others. You don't have to do anything.
+
+Official reference: [Architect for AWS Fargate for Amazon ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html)
 
 ### Diagram 2: Which role is used when?
 
@@ -230,9 +268,20 @@ sequenceDiagram
     B-->>T: Answer
 ```
 
-Official reference: [Amazon ECS task IAM role](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html)
+**How to read this diagram**
 
-**How to read it:** the line "Start the container" is the border. Everything above it happens with the execution role and before your code exists. Everything below it happens with the task role. If you remember this border, you'll find permission errors in ECS in a minute.
+Time runs from top to bottom. The two notes, "Task execution role" and "Task role", divide the picture into two parts.
+
+**The upper part, before your code exists:** ECS itself fetches the image from ECR and the secrets from Secrets Manager. For this, it uses the **task execution role**. Then it starts the container.
+
+**The lower part, your code is running:** your program calls Bedrock or S3. For this, it uses the **task role**.
+
+The line "Start the container" is the border. If you remember this border, you'll find permission errors in ECS in a minute:
+
+- The container doesn't start, "can't pull image" or "can't fetch secret": look at the **execution role**.
+- The container runs, but a call ends with `AccessDenied`: look at the **task role**.
+
+Official reference: [Amazon ECS task IAM role](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html)
 
 ---
 
@@ -257,6 +306,18 @@ flowchart LR
     API --> DB[("Aurora with pgvector")]
     W --> DB
 ```
+
+**How to read this diagram**
+
+There are two services in the private subnets, and each has its own way.
+
+**The chat (top):** the customer reaches the chat API through the load balancer. 3 to 12 tasks run there. At least 3, because somebody can ask at any time.
+
+**The documents (bottom):** the customer uploads a file to S3. A message goes into the queue, and the document worker takes it. 0 to 20 tasks run there. If there's nothing to do, there are none, and it costs nothing. It uses Spot, because nobody is waiting, and an interrupted document is simply processed again.
+
+Both use Bedrock and write to or read from the same Aurora database.
+
+**Why two services instead of one?** If somebody uploads 1,000 documents, only the worker grows. The chat doesn't get slower. In one common service, a customer's question would be waiting behind 1,000 PDFs.
 
 ### Building it, decision by decision
 

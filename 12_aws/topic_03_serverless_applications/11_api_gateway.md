@@ -174,6 +174,18 @@ flowchart LR
     C -->|"no"| Z["403"]
 ```
 
+**How to read this diagram**
+
+There are two diamonds, two different questions. Many people forget the second.
+
+1. A request arrives with a token. The **authoriser** checks it: is the signature right, is it still valid? This is about **who** you are.
+2. If not, the answer is 401. Your code doesn't run at all, so it costs you nothing.
+3. If the token is right, Lambda receives the user's ID, already checked.
+4. Now **your code** asks the second question: may this user do exactly this? For example, does chat 4711 belong to them? This is about **what** you may do.
+5. If not, the answer is 403.
+
+**Remember:** API Gateway can answer the first question for you. It can't answer the second, because it doesn't know whose chat 4711 is. Someone who's logged in properly still isn't allowed to see everything.
+
 ### 8. Protecting your model budget: throttling and usage plans
 
 Throttling uses two numbers. The **rate** is how many requests per second are allowed over time. The **burst** is how many can arrive at the same instant. With a rate of 10 and a burst of 20, twenty people can press Enter at the same moment, but a script that keeps sending 50 requests per second gets `429` errors.
@@ -199,6 +211,19 @@ sequenceDiagram
     B->>G: the real POST
     G-->>B: answer, also with the CORS header
 ```
+
+**How to read this diagram**
+
+Time runs from top to bottom. The browser is on a page from `app.mycompany.com` and wants to call an API at another address.
+
+1. Before the real request, the browser sends a small one by itself, with the method `OPTIONS`. It asks: "May this page send you a POST?" This is called a **preflight**.
+2. API Gateway answers: yes, this page is on the list, with these headers.
+3. Only now does the browser send the real POST.
+4. The answer has to contain the CORS header again. If it's missing, the browser throws the answer away and shows the error, although your API worked properly.
+
+This explains why it works with `curl`: `curl` doesn't ask first. The rule is only in the browser.
+
+**When searching for the mistake,** open the network tab in the browser. If the `OPTIONS` request is red, the setting in API Gateway is missing. If the POST is red, your function isn't returning the header.
 
 ### 10. Stages, custom domains and deployments
 
@@ -234,9 +259,18 @@ sequenceDiagram
     end
 ```
 
-Official reference: [API Gateway HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api.html)
+**How to read this diagram**
 
-**How to read it:** look at the first two branches. Rejected requests stop at API Gateway, so they never cost you Lambda time or model tokens.
+Time runs from top to bottom. The box marked **alt** contains three possible outcomes, and exactly one of them happens.
+
+1. The browser sends a question with its login token.
+2. **First case:** the token is missing or expired. API Gateway answers with 401 by itself.
+3. **Second case:** the user has sent too many requests. API Gateway answers with 429.
+4. **Third case:** everything's fine. Only now does your Lambda function run. It receives the question and the verified user ID, looks up the suitable chunks, asks the model, and returns the answer.
+
+Compare how long the three cases are. In the first two, the arrow turns back at API Gateway. Rejected requests never reach Lambda or Bedrock, so they never cost you Lambda time or model tokens. If someone sends you 10,000 requests without a token, your model bill stays at zero.
+
+Official reference: [API Gateway HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api.html)
 
 ### Diagram 2: Choosing a pattern by how long the answer takes
 
@@ -248,9 +282,18 @@ flowchart TD
     A -->|"Both sides send messages<br/>at any time"| E["WebSocket API"]
 ```
 
-Official reference: [Stream the integration response in API Gateway](https://docs.aws.amazon.com/apigateway/latest/developerguide/response-transfer-mode.html)
+**How to read this diagram**
 
-**How to read it:** start from the slowest answer, not the average one. An endpoint that takes 8 seconds on average and 45 seconds on a bad day will still return 504 errors on the bad day.
+There's one question at the top: how long can the **slowest** answer take? Each arrow leads to a different design.
+
+1. **A few seconds:** HTTP API and Lambda. Request, answer, finished. The simplest one, so take it if it's enough.
+2. **Ten seconds to a few minutes, and the user is watching:** streaming. The first words appear quickly, and the connection stays open while more text comes.
+3. **Minutes, and the user can come back later:** the API answers immediately with 202 and a job number. The work is done by a worker behind a queue. The browser asks later whether it's finished.
+4. **Both sides send messages at any time:** WebSocket, for example when several people work on one document.
+
+Start from the slowest answer, not the average one. An endpoint that takes 8 seconds on average and 45 seconds on a bad day will still return 504 errors on the bad day, because API Gateway normally waits for at most about 30 seconds.
+
+Official reference: [Stream the integration response in API Gateway](https://docs.aws.amazon.com/apigateway/latest/developerguide/response-transfer-mode.html)
 
 ---
 
@@ -279,6 +322,19 @@ flowchart LR
     W --> DB
     STAT --> DB
 ```
+
+**How to read this diagram**
+
+On the left are the two callers, in the middle is the API with four paths, and on the right is what's behind each path. Go through the paths one by one.
+
+1. **`POST /ask`:** a question. The function searches in the documents of this company and streams the answer from the model.
+2. **`POST /documents`:** an upload. The function only creates a presigned link. The file goes directly to S3.
+3. **`POST /comparisons`:** compare two long policies. This takes minutes. So the function only writes down a job in DynamoDB, puts it into the queue, and answers immediately with a job number. The worker does the comparison and writes the result to DynamoDB.
+4. **`GET /comparisons/id`:** "Is it finished?" This function only reads the status.
+
+Notice the difference between the callers: the client's own chatbot also sends an API key. With it, you can count and limit how much this one client uses.
+
+**Remember:** each path has the design that fits its duration: stream, link, or job.
 
 ### Building it, decision by decision
 

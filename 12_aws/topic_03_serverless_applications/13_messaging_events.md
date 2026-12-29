@@ -84,6 +84,17 @@ timeout long     worker 1   |============ 120 s ============| message deleted
 enough                      |-------------- hidden ----------------- - - -
 ```
 
+**How to read this diagram**
+
+The lines are workers, and their length is time. A document takes 120 seconds.
+
+1. **Timeout 30 s:** worker 1 begins. After 30 seconds, the queue thinks it has died and gives the message to worker 2, and after 60 seconds to worker 3. Nobody has died. Three workers are now doing the same thing, and you pay for the embeddings three times.
+2. **Timeout long enough:** worker 1 begins, and the message stays hidden for the whole time. After 120 seconds, the worker is finished and deletes it. Nobody else has ever seen it.
+
+The dashed end of the last line shows: if the worker finishes early, the rest of the time doesn't matter. The message has been deleted. The long timeout only has an effect if the worker really crashes. Then you wait longer until somebody else takes over.
+
+**Remember:** choose the timeout by the longest normal processing time, not by the average.
+
 ### 3. Dead-letter queues: what to do with messages that never succeed
 
 A customer uploads a damaged PDF. The worker fails to read it, the message returns, the next worker fails too, and this continues for days. Engineers call this a **poison message**. It wastes money, and it hides real problems in a flood of error logs.
@@ -194,6 +205,16 @@ flowchart TB
     D -->|"often together"| B
 ```
 
+**How to read this diagram**
+
+Begin at the question at the top and take the arrow that describes your task.
+
+1. **Work that somebody has to do once:** SQS. Example: embed this document. Ten workers may look into the queue, but each message goes to only one of them.
+2. **The same message for many receivers:** SNS. Example: "document is ready". The search, the statistics and the notification all want to know.
+3. **Rules, who gets which event:** EventBridge. Example: only PDFs from the folder `contracts/` go to the contract service.
+
+Now look at the two arrows that lead back to SQS, "often together". SNS and EventBridge distribute messages, but they don't keep them for long. If a receiver is slow or broken, it might miss one. So you put a queue in front of each receiver. The distributor decides **who**, and the queue makes sure that it **arrives**.
+
 ---
 
 ## PART C: Visual Learning
@@ -213,9 +234,19 @@ stateDiagram-v2
     DLQ --> Waiting: redrive after the bug is fixed
 ```
 
-Official reference: [Amazon SQS visibility timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)
+**How to read this diagram**
 
-**How to read it:** the arrow from Hidden back to Waiting is what makes SQS reliable. It's also why your worker must be ready to see the same message twice.
+These are the states of one message. The black dot at the top is the beginning.
+
+1. **Waiting:** the message has been sent and is in the queue.
+2. **Hidden:** a worker has received it. It isn't deleted, only invisible to the others.
+3. **Deleted:** the worker is finished and has deleted it explicitly. That's the normal end.
+4. **Back to Waiting:** the worker crashed or was too slow. The message becomes visible again, and somebody else takes it.
+5. **DLQ:** after five attempts without success, it's put aside. Once you've repaired the bug, you send it back with a **redrive**.
+
+The arrow from Hidden back to Waiting is what makes SQS reliable: no message is lost when a worker dies. But it has a price. The worker could've finished everything and crashed just before deleting. Then the work is done a second time. That's why your worker must be ready to see the same message twice.
+
+Official reference: [Amazon SQS visibility timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)
 
 ### Diagram 2: Fan-out with one queue for each consumer
 
@@ -227,9 +258,19 @@ flowchart LR
     T --> Q3["SQS: notifications"] --> W3["Lambda: tell the user"]
 ```
 
-Official reference: [Fanout Amazon SNS notifications to Amazon SQS queues](https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html)
+**How to read this diagram**
 
-**How to read it:** cover the notification worker with your hand and imagine it's broken. Its queue grows, and the other two services don't notice anything.
+On the left, something happens once: a document has been indexed. On the right, three services want to know.
+
+1. The indexing worker sends **one** message to the SNS topic. It doesn't know who's listening.
+2. The topic copies the message into each of the three queues.
+3. Behind each queue is its own function, which works at its own speed.
+
+Cover the notification worker with your hand and imagine it's broken. Its queue grows, and the other two services don't notice anything. When it's repaired, it works through what has been waiting.
+
+**And if you need a fourth service?** You add a queue and a function and connect them to the topic. The indexing worker isn't touched. Without the topic, you'd have to change its code for each new receiver.
+
+Official reference: [Fanout Amazon SNS notifications to Amazon SQS queues](https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html)
 
 ---
 
@@ -263,6 +304,18 @@ flowchart TB
     QU --> D
     D --> AL["CloudWatch alarm"] --> OPS["SNS topic: ai-team"]
 ```
+
+**How to read this diagram**
+
+Begin at the top with a new file, and follow the three arrows from EventBridge.
+
+1. **"Any PDF":** each PDF goes into the index queue and becomes searchable.
+2. **`contracts/*.pdf`:** contracts **also** go into the contract queue, where a model extracts the facts. So one contract starts two processes.
+3. **`inspections/*.pdf`:** inspection reports also go into the urgent queue. If the model says "urgent", for example because of a gas leak, SNS sends an SMS to the person on duty.
+
+Each worker has its own upper limit (10, 5 and 5), so that together they stay below the Bedrock quota, and a rush of ordinary documents doesn't slow down the urgent ones.
+
+**At the bottom:** all three queues have a dead-letter queue, and it leads through an alarm to the team. **At the side:** the scheduler starts the evaluation at 1 AM. It has nothing to do with the files. It's only the time that triggers it.
 
 ### Following one file through the system
 

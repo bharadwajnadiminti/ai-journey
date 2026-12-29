@@ -140,6 +140,18 @@ readiness     no                           ->  no more requests, the pod lives o
 liveness      no                           ->  restart the pod
 ```
 
+**How to read this diagram**
+
+Each line is a question that Kubernetes asks the container regularly. In the middle is the answer, and on the right is what Kubernetes does then.
+
+1. **startup:** "Are you still starting?" If the model is still being loaded, Kubernetes waits. The other two questions aren't asked yet.
+2. **readiness:** "Can you take requests right now?" With a no, the pod gets no requests, but it **goes on living**. For example, because its waiting list is full. When it says yes again, it gets requests again.
+3. **liveness:** "Are you still working at all?" With a no, the pod is **restarted**.
+
+The difference between 2 and 3 is important. A restart throws away all the running answers, and the model has to be loaded again. So only use liveness for "the program is stuck".
+
+**The dangerous mistake:** checking in liveness whether Bedrock can be reached. If Bedrock is away for a minute, Kubernetes restarts all your pods, although nothing is wrong with them.
+
 ### 11. Access to AWS: EKS Pod Identity
 
 Your pod wants to call Bedrock. It needs an IAM role for that but no access keys. In ECS, this was the task role.
@@ -174,6 +186,19 @@ flowchart LR
     C -->|"yes"| D["they start in seconds"]
     C -->|"no"| E["level 2: a new machine<br/>takes a minute or more"] --> D
 ```
+
+**How to read this diagram**
+
+There are two levels: pods (your containers) and machines (the computers that they run on).
+
+1. More requests arrive. The Horizontal Pod Autoscaler wants more pods. That's **level 1**.
+2. **Is there still room on the machines?** If yes, the pods start in a few seconds.
+3. If no, the pods have to wait. Now **level 2** starts: a new machine is ordered. That takes a minute or more.
+4. When the machine is there, the pods start on it.
+
+So sometimes scaling is very quick and sometimes slow, and the reason is always the diamond in the middle.
+
+**With GPUs**, it's even slower, because after the machine starts, the image and the model still have to be loaded. That's why you usually keep one machine more than necessary running if the users mustn't wait.
 
 ### 14. Helm: installing larger things
 
@@ -212,9 +237,19 @@ flowchart TB
     P1 -->|"http://embeddings:8080"| P3
 ```
 
-Official reference: [What is Amazon EKS?](https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html)
+**How to read this diagram**
 
-**How to read it:** there are two separate ways in. You talk to the control plane and tell it how things should be. Users talk to the load balancer and never touch the control plane. The line at the bottom shows two pods talking to each other through a fixed name.
+There are two separate ways into this picture, one for you and one for the users.
+
+**Your way (top):** with `kubectl apply`, you send a description to the **control plane**: "2 pods of rag-api, 1 of the embedding model". The control plane is run by AWS. It distributes the pods to the machines (nodes) and watches over them.
+
+**The users' way (bottom):** they reach the load balancer, and it passes the requests on to the `rag-api` pods. They never touch the control plane. Even if it had a problem, the running pods would go on answering.
+
+Now look at the machines. Node 1 is a normal one, node 2 has a GPU. The pod with your own embedding model is on node 2, because it needs the GPU.
+
+**The last arrow:** a `rag-api` pod calls the embedding pod by the name `http://embeddings:8080`. It's a fixed name. The address behind it may change when the pod is restarted, and your code doesn't have to know.
+
+Official reference: [What is Amazon EKS?](https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html)
 
 ### Diagram 2: What happens when a GPU pod needs a machine
 
@@ -234,9 +269,20 @@ sequenceDiagram
     A->>E: Later: nothing is running any more, machine is removed
 ```
 
-Official reference: [Deploy an accelerated workload with EKS Auto Mode](https://docs.aws.amazon.com/eks/latest/userguide/auto-accelerated.html)
+**How to read this diagram**
 
-**How to read it:** "Pending" isn't an error at first. The pod is waiting for a machine. If it stays like this for ten minutes, though, something is wrong, for example your account's limit for GPU machines is at zero.
+Time runs from top to bottom.
+
+1. You order one pod that needs a GPU.
+2. Kubernetes doesn't find a free GPU. The pod gets the state **Pending**. It's waiting.
+3. EKS Auto Mode sees the waiting pod and starts a suitable GPU machine.
+4. The new machine reports to Kubernetes, and the pod is started there.
+5. The image and the model still have to be loaded. With large models, this takes minutes.
+6. Later, when nothing is running on it any more, Auto Mode removes the machine again, and you stop paying.
+
+"Pending" isn't an error at first. But if it stays like this for ten minutes, something is wrong, for example your account's limit for GPU machines is at zero, which is normal for new accounts. `kubectl describe pod` tells you the reason.
+
+Official reference: [Deploy an accelerated workload with EKS Auto Mode](https://docs.aws.amazon.com/eks/latest/userguide/auto-accelerated.html)
 
 ---
 
@@ -261,6 +307,18 @@ flowchart LR
     S3["Model files in S3"] -.-> M1
     S3 -.-> M2
 ```
+
+**How to read this diagram**
+
+There are two applications that use the same model. Begin with the employee.
+
+1. The employee's question goes through the load balancer to the chat API. It runs on normal, cheap machines.
+2. The chat API calls the service `llm`. This is one fixed address for all the model servers behind it.
+3. Behind it are two pods on GPU machines. The service distributes the requests to them.
+4. **At the bottom:** reports are waiting in a queue. A worker with 0 to 30 pods processes them and uses the **same** service `llm`.
+5. The dotted arrows: when they start, the model servers load the model files from S3.
+
+The expensive part is the box "GPU machines", and both applications share it. That's the advantage. The danger: at night, 30 workers could take up all the GPUs. So give the worker an upper limit, so that there's always something left for the chat.
 
 ### Building it, decision by decision
 

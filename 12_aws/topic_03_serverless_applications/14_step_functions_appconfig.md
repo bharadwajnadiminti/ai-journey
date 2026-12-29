@@ -116,6 +116,18 @@ flowchart LR
     A -->|"still an error"| C["Catch: another way"] --> D["note it, inform somebody"]
 ```
 
+**How to read this diagram**
+
+Read it from left to right. There are three ways out of "call the model".
+
+1. **ok:** on to the next step. This happens nearly always.
+2. **ThrottlingException:** the model is overloaded. `Retry` waits 2 seconds and goes back, then 4 seconds, then 8. The growing pauses give the model time to recover.
+3. **Still an error:** the attempts are used up, or it was an error for which repeating makes no sense. Now `Catch` takes over and leads to another way, for example to a step that makes a note and informs somebody.
+
+The difference: **Retry** hopes that the same thing works the next time. **Catch** has given up on that and has a plan for what happens now.
+
+You write all this in the definition of the workflow, not in your Python code. Your function only has to do its work and raise an error if it doesn't succeed.
+
 ### 5. Waiting for a person
 
 This is something ordinary code can't do well. A step can pause the workflow until someone outside answers, for up to a year.
@@ -133,6 +145,17 @@ sequenceDiagram
     P-->>W: approved, with the same token
     W->>W: continues exactly there
 ```
+
+**How to read this diagram**
+
+Two participants, time runs from top to bottom.
+
+1. The workflow comes to the approval step. It sends the person a message, together with a **task token**. This is a long random text that belongs to exactly this place in exactly this run.
+2. Then it waits. No server is running and no function. That's why it costs nothing, even if it takes three days.
+3. The person clicks "approve". Your program sends the answer to Step Functions, with the **same** token.
+4. From the token, Step Functions knows which of the perhaps thousand waiting workflows is meant. It continues exactly there.
+
+**Remember:** always set a timeout. If the person is ill, the workflow should go somewhere after three days, and not wait for up to a year.
 
 ### 6. Three ways to call another service
 
@@ -181,6 +204,18 @@ flowchart LR
     M --> C["... up to your limit"] --> E
     E --> F{"more failures<br/>than allowed?"}
 ```
+
+**How to read this diagram**
+
+Begin with the long list on the left and follow it to the right.
+
+1. In S3, there's a list with 100,000 documents.
+2. The **Distributed Map** reads it and starts a small separate workflow for each document, or for each group of them.
+3. Many of them run at the same time, but never more than your limit. Without a limit, it could be up to 10,000, and your Bedrock quota would be used up immediately.
+4. All write their results to S3.
+5. **The question at the end:** have more failed than you allow? With a limit of 2%, 50 damaged PDFs don't matter. But if 5,000 fail, something is wrong in general, and the job stops instead of spending more money.
+
+**Remember:** two values decide whether this goes well: how many at the same time, and how many may fail.
 
 ### 10. Step Functions, durable functions or LangGraph?
 
@@ -252,9 +287,19 @@ stateDiagram-v2
     MarkAsFailed --> [*]
 ```
 
-Official reference: [Service integration patterns, including waiting for a callback](https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html)
+**How to read this diagram**
 
-**How to read it:** every arrow is something that can really happen, including the bad cases. Drawing the failure arrows before you start coding is one of the main benefits of this way of working.
+The boxes are the steps of the workflow, and the texts on the arrows are the conditions. The black dot at the top is the start.
+
+1. The text is extracted from the contract, the model analyses it, and then the risk is judged.
+2. **Low risk:** the result is saved. No person was needed.
+3. **High risk:** the workflow waits for a lawyer. If they answer, the result is saved.
+4. **Nobody answers for three days:** it's marked as failed, so that somebody notices.
+5. **The analysis fails** even after several attempts: also marked as failed.
+
+Count the arrows that lead to `MarkAsFailed`. Every arrow is something that can really happen, including the bad cases. Drawing the failure arrows before you start coding is one of the main benefits of this way of working. With normal code, you usually only notice them when they happen for the first time.
+
+Official reference: [Service integration patterns, including waiting for a callback](https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html)
 
 ### Diagram 2: How a new prompt reaches users
 
@@ -269,9 +314,19 @@ flowchart LR
     E -->|"no"| P
 ```
 
-Official reference: [Deploying feature flags and configuration data in AWS AppConfig](https://docs.aws.amazon.com/appconfig/latest/userguide/deploying-feature-flags.html)
+**How to read this diagram**
 
-**How to read it:** there are two checks. The evaluation finds bad answers, and the alarm finds technical problems. Neither one can replace the other.
+Follow a new prompt from left to right. The two question points are where it can be stopped.
+
+1. Somebody has written a new version of the prompt.
+2. **First check, the evaluation set:** are the answers to your test questions good enough? If not, it goes back to the beginning. No user has seen it.
+3. If yes, AppConfig starts to distribute it, but only to a **small part** of the application at first.
+4. **Second check, the alarm:** do errors, response times or costs go up during this time?
+5. **No alarm:** everybody gets the new prompt. **Alarm:** AppConfig goes back to the old one automatically, without anybody having to get up at night.
+
+There are two checks because they find different things. The evaluation finds bad answers, and the alarm finds technical problems. Neither one can replace the other.
+
+Official reference: [Deploying feature flags and configuration data in AWS AppConfig](https://docs.aws.amazon.com/appconfig/latest/userguide/deploying-feature-flags.html)
 
 ---
 
@@ -299,6 +354,19 @@ flowchart TB
     H --> Z["Save the decision and tell the customer"]
     O --> Z
 ```
+
+**How to read this diagram**
+
+Follow one insurance claim from top to bottom.
+
+1. The customer sends a claim, and a workflow begins.
+2. **Three things happen at the same time:** one step reads the description, one looks at the photos, and one finds the matching rules in the policy. None of them needs the result of another. So you only wait for the slowest, not for the sum of all three.
+3. When all three are finished, a model writes a recommendation with reasons.
+4. **The question:** more than 50,000 rupees, a rejection, or an uncertain model? Then a person decides, and the workflow waits for them.
+5. Otherwise, it's approved automatically.
+6. Both ways meet again at the end: save the decision and tell the customer.
+
+Look at the condition in the diamond. A **rejection** always goes to a person. The model may say yes to small amounts by itself, but it may never say no by itself.
 
 ### Building it, decision by decision
 

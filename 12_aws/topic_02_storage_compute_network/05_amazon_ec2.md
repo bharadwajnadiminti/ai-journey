@@ -117,6 +117,16 @@ GPU with 24 GB
 70B, 16 bit        [ model 140 GB ###############################################################...    doesn't fit
 ```
 
+**How to read this diagram**
+
+Each line is one attempt to load a model onto the same card with 24 GB. The `#` signs show the memory that the model itself takes up, and to the right of it is what remains for the conversations (the KV cache).
+
+1. **8B with 16 bit:** the model needs 16 GB. 8 GB remain. That works.
+2. **8B with 4 bit:** each number takes up only a quarter of the space, so the model needs 4 GB. 20 GB remain. So many more users can talk to it at the same time.
+3. **70B with 16 bit:** 140 GB. The line is longer than the card. The model doesn't start at all.
+
+So you calculate in two steps. First: does the model fit? (Billions of parameters x 2 = GB with 16 bit.) Then: is there enough left for the number of conversations that I expect?
+
 ### 5. The disk: EBS
 
 The disk of an instance is called an **EBS volume**. It isn't inside the machine but connected through the network. You don't notice this, but it has a practical result: the disk can exist without the instance. You can switch the machine off, start it tomorrow, and your files are still there.
@@ -162,6 +172,17 @@ flowchart TB
     A -->|"may be interrupted"| D["Spot"]
     A -->|"large GPUs<br/>on fixed days"| E["Capacity Blocks"]
 ```
+
+**How to read this diagram**
+
+Begin at the question at the top, and follow the arrow that describes your work.
+
+1. **A short test:** On-Demand. You pay the normal price per second and can stop at any time. For learning, this is always right.
+2. **Runs day and night for a year:** a Savings Plan. You promise to use a certain amount per hour, and in return you pay clearly less. If you use less, you pay nevertheless.
+3. **May be interrupted:** Spot. You get unused servers with a large discount, but AWS can take them back with two minutes' notice. This suits embedding a million documents, but not a chatbot.
+4. **Large GPUs on fixed days:** Capacity Blocks. You reserve them like a hotel room, for example for a training run of three days.
+
+In a real system, you mix them: the basic load with a Savings Plan, the peaks On-Demand, and the nightly jobs on Spot.
 
 ### 9. Giving the server permissions
 
@@ -228,9 +249,25 @@ flowchart TB
     R["IAM role<br/>what it may do in AWS"] --- I
 ```
 
-Official reference: [What is Amazon EC2?](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html)
+**How to read this diagram**
 
-**How to read it:** the two boxes at the top are used when the instance starts. The four boxes below belong to it while it runs. These are the same six questions as in the launch form.
+The instance is in the middle. Everything around it is one decision that you make in the launch form.
+
+**Above it is what's used when it starts:**
+
+1. The **AMI** is the template for the disk: operating system and installed programs.
+2. The **user data** are your script. It runs once, at the first start, for example to install packages.
+
+**Around it is what belongs to it while it runs:**
+
+3. The **EBS disk** keeps its contents when you stop the instance.
+4. The **instance store** is very fast, but it's empty after stopping. Only put things there that you can create again, such as a downloaded model.
+5. The **security group** decides who may connect to it.
+6. The **IAM role** decides what the programs on it may do in AWS.
+
+The last two are often confused. The security group is about the network **into** the server, and the role is about the calls **from** the server to AWS.
+
+Official reference: [What is Amazon EC2?](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html)
 
 ### Diagram 2: The states of an instance
 
@@ -247,9 +284,18 @@ stateDiagram-v2
     terminated --> [*]
 ```
 
-Official page: [Amazon EC2 instance state changes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html)
+**How to read this diagram**
 
-**How to read it:** there's a way back from "stopped" to "running". There's no way back from "terminated".
+The boxes are the states of an instance, and the words on the arrows are what triggers the change. The black dot at the top is the beginning.
+
+1. After **launch**, it's `pending` for a moment and then `running`. From now on, you pay.
+2. **Stop** leads through `stopping` to `stopped`. You no longer pay for the server, but still for the EBS disk.
+3. From `stopped`, an arrow leads back: **start again**. The disk is as you left it.
+4. **Terminate** is possible from `running` and from `stopped`. After that, the instance is gone.
+
+Now look at `terminated`: no arrow leads back from there. That's the difference that you have to know. Stop is "switch off", terminate is "throw away". By default, the root disk is deleted along with it.
+
+Official page: [Amazon EC2 instance state changes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html)
 
 ### Diagram 3: A group of servers that adjusts itself
 
@@ -264,9 +310,19 @@ flowchart TB
     ASG -.-> I3
 ```
 
-Official reference: [What is Amazon EC2 Auto Scaling?](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html)
+**How to read this diagram**
 
-**How to read it:** the solid lines are the path of the users' requests. The dotted lines show who manages the servers. The load balancer doesn't start servers, and the Auto Scaling group doesn't distribute requests. They work together.
+There are two kinds of lines, and each kind tells its own story.
+
+**Solid lines at the top, the way of the requests:** a user's request arrives at the load balancer. It sends it to one of the three servers, each in a different zone.
+
+**Solid and dotted lines at the bottom, the management:** CloudWatch measures how many requests are waiting. The Auto Scaling group reads this value and decides. Too many are waiting? It starts another server. Hardly anybody? It removes one. It always stays between 2 and 10.
+
+The two don't do each other's work. The load balancer doesn't start any servers, and the Auto Scaling group doesn't distribute any requests. But they work together: a new server is automatically registered with the load balancer.
+
+**Why at least 2?** So that one remains when the other one, or its whole zone, fails.
+
+Official reference: [What is Amazon EC2 Auto Scaling?](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html)
 
 ---
 
@@ -291,6 +347,17 @@ flowchart LR
     G2 --> CW
     CW --> ASG["Auto Scaling"]
 ```
+
+**How to read this diagram**
+
+Read the upper way first, from left to right, and then what happens underneath.
+
+1. The FastAPI application sends the prompt to an **internal** load balancer. It can't be reached from the internet.
+2. The load balancer distributes the requests to two GPU servers in two zones. vLLM runs on both, with the same model.
+3. The arrows from **S3** are only used at the start: a new server loads the model files from there. It's several gigabytes, so it takes minutes and not seconds.
+4. Both servers report to **CloudWatch** how many requests are waiting. If the number rises, Auto Scaling starts another server.
+
+**Remember:** because the start takes minutes, scaling has to begin early, before the users notice anything. That's why the number of waiting requests is measured and not the processor load, which says little with a GPU model.
 
 ### Building it, decision by decision
 

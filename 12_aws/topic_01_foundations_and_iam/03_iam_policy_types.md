@@ -121,6 +121,17 @@ two accounts          role: Allow   bucket: (nothing)     ->  AccessDenied
                       role: Allow   bucket: Allow         ->  works
 ```
 
+**How to read this diagram**
+
+Each line is one attempt. "Role" is the policy on the role, "bucket" is the policy on the bucket, and at the end is the result.
+
+1. **The upper block, same account:** it's enough if **one** of the two sides says Allow. Lines 1 and 2 both work, although one side is empty.
+2. **The lower block, two accounts:** one side is no longer enough. In the first two lines, there's an Allow, and you still get `AccessDenied`. Only the last line, with Allow on **both** sides, works.
+
+The reason is simple. In your own account, you decide about both. But another company can't give itself access to your bucket, and you can't force your data on somebody else's role. So both owners have to agree.
+
+**Remember:** if access works within the account but not from another one, one of the two sides is almost always missing.
+
 ### 5. The exception that surprises everyone: KMS keys
 
 For encryption keys, the rule "one Allow is enough" doesn't quite work. A key trusts **only its own key policy**. If that policy doesn't mention you, and doesn't say that the account's IAM policies count, then nobody can use the key. Not even an administrator.
@@ -168,6 +179,17 @@ the boundary                 S3   Bedrock         Logs
                              ---  -------
 what it can really do        S3   Bedrock                  only what's in both
 ```
+
+**How to read this diagram**
+
+Read the columns, not the lines. Each column is one service, and you compare the two policies in it.
+
+1. **S3:** is in the role's policy and in the boundary. So it's permitted.
+2. **Bedrock:** is in both as well. Permitted.
+3. **IAM:** the role's policy allows it, but the boundary doesn't. So it's not permitted.
+4. **Logs:** the boundary would allow it, but nobody has given it to the role. So it's not permitted either.
+
+The bottom line shows what's left: only what's in **both**. A boundary therefore never gives permissions. It only sets the outer limit. This lets you allow a team to create its own roles without the risk that somebody gives themselves administrator rights.
 
 ### 9. SCPs and RCPs: rules for the whole company
 
@@ -256,9 +278,18 @@ flowchart LR
     end
 ```
 
-Official reference: [Identity-based policies and resource-based policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html)
+**How to read this diagram**
 
-**How to read it:** in one account, either note is enough. Between two accounts, you need both.
+The two boxes describe the **same** permission, but written in two different places.
+
+1. **On the left**, the note hangs on the role: "I may read bucket X." This is an identity-based policy. Whoever manages the role writes it.
+2. **On the right**, the note hangs on the bucket: "`rag-query-role` may read me." This is a resource-based policy. Whoever owns the bucket writes it.
+
+In one account, either note is enough. Between two accounts, you need both.
+
+**How this helps in practice:** when you want to know who can read a bucket, it isn't enough to look at the bucket. You also have to look at all the roles, because the permission may be written on the other side.
+
+Official reference: [Identity-based policies and resource-based policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html)
 
 ### Diagram 2: Access between two accounts
 
@@ -275,9 +306,23 @@ flowchart LR
     R -->|"2. decrypt it"| K
 ```
 
-Official reference: [Cross-account policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html)
+**How to read this diagram**
 
-**How to read it:** count the permissions. There are two on the left side (read and decrypt) and two on the right. If one of the four is missing, the file can't be read.
+The two large boxes are two AWS accounts. Your application is in account B, and the data are in account A.
+
+1. Arrow 1: the role reads the file from the bucket.
+2. Arrow 2: the file is encrypted, so the role also has to use the key in KMS. S3 alone isn't enough.
+
+Now count the permissions. For each arrow, you need one on each side:
+
+| | Written on your role (B) | Written at the data team's (A) |
+|---|---|---|
+| Read the file | Allow on the bucket | Bucket policy |
+| Decrypt it | Allow on the key | Key policy |
+
+That makes four. If one of the four is missing, the file can't be read. The most frequently forgotten one is the key policy, because the error message appears when you're reading from S3, and everybody looks for the mistake there.
+
+Official reference: [Cross-account policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html)
 
 ---
 
@@ -305,6 +350,17 @@ flowchart LR
     ORG["Company-wide rules:<br/>only approved Regions,<br/>nobody from outside"] -.-> APP
     ORG -.-> DATA
 ```
+
+**How to read this diagram**
+
+Begin with the two boxes at the top and bottom, the two accounts, and then look at the dotted lines.
+
+1. The Knowledge Base in the application account uses the role `kb-role`.
+2. With it, it lists and reads the documents in the **data team's** bucket. For this, the bucket policy has to name the role.
+3. It also needs the KMS key there, to decrypt them. For this, the key policy has to name the role.
+4. **The dotted lines** come from the company-wide rules. They don't give anybody access. They're a frame around both accounts: only approved Regions, and nobody from outside the company. Even if somebody writes a much too generous bucket policy, this frame still holds.
+
+**Remember:** solid arrows are access that somebody has granted. Dotted ones are limits that apply to everybody.
 
 ### Building it step by step
 

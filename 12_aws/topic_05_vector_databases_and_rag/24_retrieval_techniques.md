@@ -127,6 +127,16 @@ only above 0.4            0.92  0.88                        two texts that fit
 question off topic        0.18  0.12  0.08                  nothing left: "I couldn't find anything about this."
 ```
 
+**How to read this diagram**
+
+The numbers are the scores of the passages found, from the best to the worst.
+
+1. **Always the best five:** two passages fit well (0.92 and 0.88). The other three hardly fit, but they go into the prompt nevertheless. They cost tokens and confuse the model.
+2. **Only above 0.4:** the two good ones remain. The prompt is shorter, and the answer is better.
+3. **A question off topic**, for example about the weather: all the scores are low. With the limit, nothing remains, and your application can honestly say, "I couldn't find anything about this." Without it, the model would've received three wrong passages and tried to make an answer out of them.
+
+The value 0.4 is only an example. Each embedding model has different scores. So take 30 real questions, look at the scores of right and wrong passages, and put the limit in between.
+
 ### 7. Rewriting the question
 
 In a chat, people write like this:
@@ -177,6 +187,18 @@ found                       [ 4 ]
 sent                   [ 3 ][ 4 ][ 5 ]                     the neighbours give the context
 ```
 
+**How to read this diagram**
+
+The three lines show the same document, divided into seven chunks.
+
+1. **The first line** is the complete document.
+2. **"Found":** the search returns chunk 4. The sentence with the answer is in it.
+3. **"Sent":** the model receives chunk 4 **and** its neighbours 3 and 5.
+
+Why the neighbours? Chunk 4 perhaps says, "In this case, it's 10 days." In which case? That's in chunk 3. And the exception to it is in chunk 5. Without the neighbours, the model gives half an answer, and it even sounds convincing.
+
+**What you need for it:** store the document and the position with each chunk. Then you can simply fetch position - 1 and position + 1. This costs you some more tokens, but the search itself remains as precise as before.
+
 ### 11. Too much of the same
 
 If your documents contain five versions of the same guideline, you may get the same paragraph five times. Four of your five places are wasted.
@@ -223,9 +245,19 @@ flowchart LR
     T --> L["LLM answers"]
 ```
 
-Official reference: [Use a reranker model in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/rerank-use.html)
+**How to read this diagram**
 
-**How to read it:** from left to right, there are fewer and fewer texts, and each is examined more thoroughly. A million become 80, then 5. Only these five cost you tokens with the LLM.
+Read from left to right, and pay attention to how the number of texts gets smaller.
+
+1. **Rewrite:** in a chat, "And for contractors?" becomes "How many days of leave do contractors get?" Without a chat, this step isn't needed.
+2. **Two searches at the same time**, by meaning and by words. Each returns 40 results.
+3. **Combine:** one list is made out of the two.
+4. **Reranker:** a model reads each candidate together with the question and gives an exact score.
+5. **The best 5** that are above the limit remain. The LLM only gets these.
+
+From left to right, there are fewer and fewer texts, and each is examined more thoroughly. A million become 80, then 5. The fast methods go first because they have to look at everything. The slow and precise one only gets what's left. Only the last five cost you tokens with the LLM.
+
+Official reference: [Use a reranker model in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/rerank-use.html)
 
 ### Diagram 2: Reading separately or together
 
@@ -242,9 +274,16 @@ flowchart TB
     end
 ```
 
-Official reference: [Supported Regions and models for reranking in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/rerank-supported.html)
+**How to read this diagram**
 
-**How to read it:** in the upper part, the numbers of the text are already finished before anyone asks. That's why it's fast. In the lower part, nothing can be prepared, but the model sees how the question and the text fit together.
+Both boxes answer the same question: does this text fit the question? But they do it in different ways.
+
+1. **Above, the embedding model:** the question and the text are turned into numbers **separately**. Then the numbers are compared. The numbers for the text have been calculated long before anybody asks. That's why the search through a million texts is so fast.
+2. **Below, the reranker:** the question and the text go into the model **together**. It reads both and sees, for example, that the text is about the exception and not about the rule. Nothing can be prepared, because the question isn't known beforehand.
+
+So the first is fast but superficial, and the second is slow but precise. That's exactly why you use both one after the other: the first for the million, the second for the best 50.
+
+Official reference: [Supported Regions and models for reranking in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/rerank-supported.html)
 
 ---
 
@@ -267,6 +306,18 @@ flowchart TB
     RR -->|"up to 6 above the limit"| LLM["Large model answers<br/>with sources"]
     API -.->|"record every step"| LOG["Logs for evaluation"]
 ```
+
+**How to read this diagram**
+
+Follow the question of a scientist from top to bottom.
+
+1. They're signed in. The search service knows their location and their role.
+2. A **small** model rewrites follow-up questions so that they can be understood by themselves. For this easy job, the small one is enough.
+3. OpenSearch looks for words and meaning at the same time. The filter by location and role applies during the search.
+4. 50 candidates come back. The reranker sorts them, and at most 6 above the limit remain.
+5. The large model writes the answer from them, with sources.
+
+**The dotted arrow:** the service records each step, so what the rewritten question was, which 50 were found, and which 6 remained. If an answer is wrong, you can see where the right document was lost: not found at all, or thrown out by the reranker. Without these logs, you'd have to guess.
 
 ### Building it, step by step, and measuring each time
 

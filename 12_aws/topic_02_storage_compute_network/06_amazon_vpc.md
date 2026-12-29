@@ -67,6 +67,18 @@ Choose addresses that start with `10.`, `172.16.` to `172.31.` or `192.168.`. Th
                  fixed | free
 ```
 
+**How to read this diagram**
+
+Each line is a network address followed by a slash and a number. The number says how much of the address is **fixed**, counted from the left. The vertical line `|` shows where the free part begins.
+
+1. **`/16`:** the first two numbers (`10.0`) are fixed, the last two are free. This gives about 65,000 addresses, `10.0.0.0` to `10.0.255.255`.
+2. **`/24`:** the first three numbers are fixed, only the last one is free. This gives 256 addresses, `10.0.1.0` to `10.0.1.255`.
+3. **`/32`:** everything is fixed. This is exactly one device.
+
+So a **larger** number after the slash means a **smaller** network. This is what confuses everybody at the beginning.
+
+You can also see that the second line lies within the first: `10.0.1.x` begins with `10.0`. That's how a subnet fits into the VPC.
+
 ### 2. Subnets: dividing the network
 
 You divide the VPC into smaller parts called **subnets**, for example `10.0.1.0/24` and `10.0.2.0/24`. There are two reasons.
@@ -124,6 +136,19 @@ flowchart LR
     I -->|"the answer"| N -->|"passes it on"| C
     X["a stranger"] -.->|"new connection: refused"| N
 ```
+
+**How to read this diagram**
+
+There are two stories in this picture. First, follow the solid arrows.
+
+1. Your container is in the private subnet. It has no public address. It would like to download a package.
+2. It sends the request to the **NAT gateway** in the public subnet.
+3. The NAT gateway passes it on to the internet, with its own public address.
+4. The answer comes back to the NAT gateway. It remembers who had asked, and passes it on to the container.
+
+Now the **dotted arrow**: a stranger on the internet wants to open a connection by themselves. The NAT gateway hasn't got a matching request, so it refuses. There's no way to the container.
+
+**Remember:** what counts is who **begins** the conversation. From inside to outside is possible, and the answer may come back. From outside to inside isn't.
 
 ### 6. VPC endpoints: a private way to AWS services
 
@@ -229,9 +254,22 @@ flowchart TB
     PRIB --> EP
 ```
 
-Official example with AWS's own diagram: [VPC with servers in private subnets and NAT](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html)
+**How to read this diagram**
 
-**How to read it:** go from top to bottom, and with each level, it gets harder to reach. The internet reaches only the load balancer. The load balancer reaches the containers. Only the containers reach the database. The right side is the same again in a second zone.
+Go from top to bottom. With each level, it gets harder to reach.
+
+1. **The internet** comes in through the internet gateway, the only door of the VPC.
+2. **Public subnet:** only the load balancer and the NAT gateway are here. Nothing that belongs to your application.
+3. **Private subnet:** your containers. The load balancer reaches them, the internet doesn't.
+4. **Isolated subnet:** the database. Only the containers reach it, and it has no way to the internet at all, not even outwards.
+
+**The left and right halves are the same.** They're two Availability Zones. If zone a fails, everything is still there in zone b.
+
+**The box "Endpoints"** is the private way to S3 and Bedrock. The containers use it instead of going through the internet.
+
+When you design a network yourself, ask for each part: who has to reach it? Then put it on the lowest level at which this still works.
+
+Official example with AWS's own diagram: [VPC with servers in private subnets and NAT](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html)
 
 ### Diagram 2: Lambda in a VPC
 
@@ -243,9 +281,19 @@ flowchart LR
     L -.->|"without endpoint and NAT:<br/>timeout"| X["Public address of Bedrock"]
 ```
 
-Official reference: [Access Amazon Bedrock using an interface VPC endpoint](https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html)
+**How to read this diagram**
 
-**How to read it:** both ways lead to the same Bedrock. The lower one has no route in this network, so the packets go nowhere.
+The function is on the left. It's in a private subnet and has three possible destinations.
+
+1. **The upper arrow, database:** it's in the same VPC. This works immediately.
+2. **The middle arrow, interface endpoint:** this is an entrance to Bedrock with an address **within** your network. The function reaches it, and from there it goes on to Bedrock over AWS's network.
+3. **The dotted arrow, the public address of Bedrock:** it lies outside. Without an endpoint and without a NAT gateway, there's no route. The packets go nowhere.
+
+Both of the lower ways want to go to the same Bedrock. The code is even the same. What decides is only whether the network has a way there.
+
+**How you recognise this mistake:** no error message, only a timeout after a long wait. `AccessDenied` is a problem with permissions. A timeout is nearly always a problem with the network.
+
+Official reference: [Access Amazon Bedrock using an interface VPC endpoint](https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html)
 
 ### Diagram 3: Which way for which destination?
 
@@ -258,9 +306,18 @@ flowchart TB
     Q -->|"another server in the VPC"| L["nothing needed"]
 ```
 
-Official overview: [AWS PrivateLink and VPC endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html) and [Gateway endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html)
+**How to read this diagram**
 
-**How to read it:** make a list of everything your program calls and answer the question for each entry. The result is your network design.
+Make a list of everything your program calls, and answer the question at the top for each entry.
+
+1. **S3 or DynamoDB:** gateway endpoint. It's free, so there's no reason not to use it.
+2. **Bedrock, Secrets Manager, ECR, CloudWatch:** interface endpoint. You pay per hour for each one and each zone.
+3. **Another company's API**, such as an external LLM provider: this is only possible through the internet, so through a NAT gateway. You pay per hour and per gigabyte.
+4. **Another server in the VPC:** nothing is needed. They can already reach each other, if the security groups permit it.
+
+**Example:** a RAG container reads files from S3, asks Bedrock, and writes logs. So you need one gateway endpoint and two interface endpoints, and no NAT gateway at all. The result of the list is your network design.
+
+Official overview: [AWS PrivateLink and VPC endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html) and [Gateway endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html)
 
 ---
 
@@ -285,6 +342,17 @@ flowchart TB
     ECS --> E4["Endpoints: ECR"]
     ECS --> E5["Gateway endpoint: S3"]
 ```
+
+**How to read this diagram**
+
+Follow the request from top to bottom, and then look at the row at the bottom.
+
+1. The employees come through a **private line** from the bank's network. There's no internet in this picture at all, and that's intentional.
+2. They reach the **internal** load balancer, which passes the request on to containers in three zones.
+3. The containers search in Aurora. It's in isolated subnets and is only reachable from the containers.
+4. **The five endpoints** at the bottom are the only ways out of the network. Each is for one AWS service: Bedrock for the model, Secrets Manager for passwords, CloudWatch for logs, ECR for downloading the container image, and S3 for files.
+
+There's no NAT gateway. So even if somebody managed to run their own program in a container, it couldn't send data to a server on the internet. That's what a bank wants to be able to prove.
 
 ### Building it, decision by decision
 

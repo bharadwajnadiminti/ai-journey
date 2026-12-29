@@ -78,6 +78,18 @@ access token      for the API              may this request be made?    short-li
 refresh token     for the login service    please give me new ones      long-lived, guard it best
 ```
 
+**How to read this diagram**
+
+After the login, your frontend gets three tokens. Each line says who it's for, which question it answers, and how long it's valid.
+
+1. **ID token, for your application:** "Who is this?" With it, the frontend shows "Hello Dana".
+2. **Access token, for the API:** "May this request be made?" It's sent with each request.
+3. **Refresh token, for the login service only:** with it, the application gets new tokens when the others have expired. So Dana doesn't have to log in again every hour.
+
+The first two are only valid for a short time, usually an hour. If somebody steals one, it's soon worthless. The refresh token is valid for a long time. Whoever has it can keep on getting new tokens. That's why you guard it best and never send it to your API.
+
+**The most frequent mistake:** sending the ID token to the API. It's genuine and signed, but it's meant for somebody else. Your API should only accept the access token.
+
 ### 5. What exactly has to be checked
 
 This list is short, but every point on it has already led to a security hole somewhere:
@@ -158,6 +170,19 @@ flowchart LR
     D -->|"no"| F["stop, read the<br/>broken cases"]
 ```
 
+**How to read this diagram**
+
+A change passes through two different kinds of tests.
+
+1. **Normal tests:** is the token checked, does the filter work? The result is clear, right or wrong. They run with a fake model, take seconds, and cost nothing.
+2. **Evals:** 100 questions to the real model. The result is a **rate**: 89 percent right. Last time, it was 91.
+3. **The question:** is this within the permitted range? You've determined it beforehand, for example "at least 85 percent and at most 3 points worse than before".
+4. **Yes:** it goes on. **No:** stop, and read the broken cases.
+
+Why a range? If the same questions run twice, a model gives slightly different answers. 89 instead of 91 may be chance. 78 isn't.
+
+**Remember:** when the gate says no, don't look at the number but at the questions that have become wrong. They usually have something in common.
+
 ### 11. Prompts are code
 
 A changed sentence in the prompt can change the behaviour of the application more than 500 lines of Python. So prompts deserve the same treatment: they're in the repository, are reviewed by a second person, go through the evaluation, and can be rolled back.
@@ -213,9 +238,23 @@ sequenceDiagram
     A-->>U: Answer
 ```
 
-Official reference: [Verifying JSON web tokens in Amazon Cognito](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html)
+**How to read this diagram**
 
-**How to read it:** The password only goes to Cognito, and your API never sees it. Notice that permissions are checked **twice**: once in your API and once more in the HR system. This is possible because Dana's identity is passed on, and not a technical account that may do everything. The model doesn't appear in this drawing at all, because it isn't involved in any of these decisions.
+Time runs from top to bottom.
+
+1. Dana logs in **at Cognito**, with a confirmation on the phone. The password only goes there. Your API never sees it.
+2. Dana's browser gets an access token, valid for one hour.
+3. It sends the question together with the token to your API.
+4. The API checks the token: genuine, from the right issuer, not expired, the right type, for this application.
+5. It reads from it who it is and which company and groups they belong to.
+6. It only searches in permitted documents.
+7. It asks the HR system **in Dana's name**. The HR system checks again: is Dana allowed to do this?
+
+So the permissions are checked twice. This is possible because Dana's identity is passed on, and not a technical account that may do everything.
+
+The model doesn't appear in this drawing at all, because it isn't involved in any of these decisions.
+
+Official reference: [Verifying JSON web tokens in Amazon Cognito](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html)
 
 ### Diagram 2: The path of a change into production
 
@@ -237,9 +276,22 @@ flowchart TD
     A -. "bad answers become new questions" .-> E
 ```
 
-Official reference: [Gradual deployments in Amazon ECS with linear and canary strategies](https://aws.amazon.com/blogs/containers/gradual-deployments-in-amazon-ecs-with-linear-and-canary-strategies/)
+**How to read this diagram**
 
-**How to read it:** Each diamond is a place where a bad version is stopped. The further up, the cheaper the mistake: in the normal test, it costs a minute, and with the customers, it costs trust. The dotted arrow at the bottom is what makes the system better over time. It takes real problems and turns them into tests.
+Follow a change from the top. Each diamond is a place where a bad version is stopped.
+
+1. Somebody changes code or a prompt and opens a pull request.
+2. **Normal tests** with a fake model. Failed: stop, after a minute.
+3. **Evaluation** with 100 questions and a real model. Not good enough or worse than before: stop.
+4. **A person** reviews it. Then it's merged, and exactly one image is built.
+5. **5 percent of the customers** get the new version.
+6. **Are the alarms calm?** If not, it goes back automatically. If yes, all the customers get it.
+
+The further up something is stopped, the cheaper the mistake. In the normal test, it costs a minute, and with the customers, it costs trust.
+
+**The dotted arrow** makes the system better over time: bad answers from reality become new questions in the evaluation.
+
+Official reference: [Gradual deployments in Amazon ECS with linear and canary strategies](https://aws.amazon.com/blogs/containers/gradual-deployments-in-amazon-ecs-with-linear-and-canary-strategies/)
 
 ---
 

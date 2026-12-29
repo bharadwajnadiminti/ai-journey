@@ -100,6 +100,19 @@ flowchart LR
     D -->|"no: drift"| A["either write it into the code,<br/>or let the code correct it"]
 ```
 
+**How to read this diagram**
+
+On the left are two descriptions of the same system, and they're compared.
+
+1. **The code** says: only port 443 is open.
+2. **The reality:** 443 and 22. Somebody opened port 22 by hand at night, during an emergency, and forgot it.
+3. **The same? No.** This difference is called **drift**.
+4. Now there are two ways. If the change was right, write it into the code. If it was only meant for the emergency, let the code correct the reality.
+
+Doing nothing is the worst choice. At the next deployment, the emergency fix might be overwritten by surprise, or port 22 stays open for years without anybody knowing.
+
+**Remember:** let the comparison run automatically once a day. And have a rule: whoever changes something by hand writes it into the code on the same day.
+
 ### 6. High availability: no single point may bring everything down
 
 Go through your architecture and ask about every box: **what happens if this one is gone?** If the answer is "Then nothing works any more", you've found a **single point of failure**.
@@ -159,6 +172,17 @@ copy in a second Region      deleted there too, seconds later
 backup from 13:00            still has everything
 ```
 
+**How to read this diagram**
+
+At 14:00, somebody deletes the documents by mistake. There were two kinds of protection. Look at what each is worth now.
+
+1. **The copy in a second Region:** it's always up to date. That's its job. So it copies the deletion too, within seconds. The documents are gone there as well.
+2. **The backup from 13:00:** it's a picture of the past. It knows nothing about the deletion, and everything is still in it. You lose at most one hour.
+
+So the two protect against different things. The copy helps when a **place** fails: a zone or a Region. The backup helps when the **content** is wrong: deleted, overwritten, or encrypted by an attacker.
+
+You need both. And try out once whether you can really restore the backup. A backup that nobody has ever restored is only a hope.
+
 ### 11. A backup that has never been tested isn't one
 
 You only know whether a backup works when you've restored it. In reality, there are always surprises: the key for decryption is missing, the restore takes 9 hours instead of 1, or a new table has a different name and no application knows about it.
@@ -210,9 +234,20 @@ flowchart LR
     CF -. "in an emergency" .-> E3[Second region]
 ```
 
-Official reference: [Best practices for the AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html)
+**How to read this diagram**
 
-**How to read it:** The same code creates all environments, and only a few settings differ. That's why development and production fit together. The dotted arrow is the point where IaC becomes disaster recovery: the second region is just one more environment that you can create from the same description.
+Follow your code from left to right.
+
+1. `ask_docs_stack.py` describes the whole system in Python.
+2. **Tests** check the description: are the data protected against deletion? Are the permissions narrow? Nothing has been created yet.
+3. CDK turns it into a template.
+4. **`cdk diff`** shows what would change. Read this before you say yes, above all the lines with "destroy" or "replace".
+5. **CloudFormation** creates everything.
+6. The same code creates two environments: a small one for development and a large one for production. Only a few settings differ. That's why they fit together, and "it worked in the test" really means something.
+
+**The dotted arrow** is the point where infrastructure as code becomes disaster recovery. The second Region is just one more environment that you can create from the same description. Without the code, you'd have to remember every click.
+
+Official reference: [Best practices for the AWS CDK](https://docs.aws.amazon.com/cdk/v2/guide/best-practices.html)
 
 ### Diagram 2: The four recovery strategies
 
@@ -223,9 +258,20 @@ flowchart LR
     C --> D["Active-active<br/>Loss: almost none<br/>Back in: almost immediately<br/>Cost: very high"]
 ```
 
-Official reference: [Use defined recovery strategies to meet the recovery objectives](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html)
+**How to read this diagram**
 
-**How to read it:** Every step to the right buys time with money. Start on the left and only go to the right if the business really needs it and is willing to pay for it. Different parts of the same system may be at different levels: the login at warm standby, the evaluation of old conversations at backup and restore.
+Four strategies, from cheap to expensive. In each box are three values: how much data is lost, how long you're away, and what it costs.
+
+1. **Backup and restore:** only the backups are in the second Region. Everything else has to be built first.
+2. **Pilot light:** the data are up to date there, and the servers are prepared but switched off.
+3. **Warm standby:** a small version is always running and only has to grow.
+4. **Active-active:** both Regions work all the time.
+
+Every step to the right buys time with money. Start on the left and only go to the right if the business really needs it and is willing to pay for it.
+
+You don't have to choose one strategy for everything. Different parts of the same system may be at different levels: the login at warm standby, because without it nothing works, and the evaluation of old conversations at backup and restore.
+
+Official reference: [Use defined recovery strategies to meet the recovery objectives](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html)
 
 ---
 

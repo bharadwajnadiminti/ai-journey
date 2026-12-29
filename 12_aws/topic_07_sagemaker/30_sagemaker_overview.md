@@ -173,6 +173,16 @@ flowchart TB
     B -->|"not offered there,<br/>or full control needed"| C
 ```
 
+**How to read this diagram**
+
+Begin at the question at the top.
+
+1. **Is there a finished model that solves it?** For texts and images, the answer is nearly always yes. Then take **Bedrock**. You call an API and pay per token.
+2. **No, because it's about your own tables**, for example "which customer will cancel?" No finished model knows your customers. You have to train one yourself, and that's what **SageMaker AI** is for.
+3. **The arrow from Bedrock to SageMaker:** sometimes, you begin with Bedrock and notice that the model you want isn't offered there, or that you need full control over it. Then you run it yourself on SageMaker.
+
+In a real system, you often use both. SageMaker predicts which customer will cancel, and a model in Bedrock writes the friendly e-mail to them.
+
 ---
 
 ## PART C: Visual Learning
@@ -193,9 +203,22 @@ flowchart LR
     M -->|"has become worse"| P
 ```
 
-Official reference: [What is Amazon SageMaker AI?](https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html)
+**How to read this diagram**
 
-**How to read it:** the arrow at the end that goes back is the most important one. A model isn't finished when it's deployed. The world changes, and then the cycle starts again.
+Follow the life of a model from left to right. Under each step is the tool for it.
+
+1. The **data** are in S3.
+2. You **look at** them in a notebook: what's missing, what looks strange?
+3. You **prepare** them with a processing job.
+4. You **train** with a training job.
+5. You **evaluate** the model with data that it has never seen.
+6. You **store the version** in the model registry, with its results.
+7. You make it **available** as an endpoint that your application can call.
+8. You **watch** it.
+
+The arrow at the end that goes back is the most important one. A model isn't finished when it's deployed. The world changes, and the model gets worse. Then you begin again with new data, at "prepare".
+
+Official reference: [What is Amazon SageMaker AI?](https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html)
 
 ### Diagram 2: Who works where?
 
@@ -209,9 +232,20 @@ flowchart TB
     APP["Your application<br/>FastAPI on ECS"] -->|"request"| EP
 ```
 
-Official reference: [Amazon SageMaker Studio](https://docs.aws.amazon.com/sagemaker/latest/dg/studio-updated.html)
+**How to read this diagram**
 
-**How to read it:** the small machine for writing and the large one for calculating are separate. This saves a lot of money. You write for hours on a cheap machine, and the expensive one runs for only 20 minutes. Your application at the bottom has nothing to do with Studio. It knows only the endpoint.
+There are two people or programs on the left: the data scientist at the top, and your application at the bottom.
+
+1. The data scientist opens **Studio** in the browser and gets their own space with a **small** machine. They write and try things out there.
+2. When something large has to be calculated, they start a **job**. It runs on a large machine that only exists for this job and is switched off afterwards.
+3. The result goes to S3, and an **endpoint** is created from it.
+4. **Your application** sends requests to the endpoint.
+
+The small machine for writing and the large one for calculating are separate, and this saves a lot of money. You write for hours on a cheap machine, and the expensive one only runs for 20 minutes.
+
+Your application at the bottom has nothing to do with Studio. It only knows the endpoint.
+
+Official reference: [Amazon SageMaker Studio](https://docs.aws.amazon.com/sagemaker/latest/dg/studio-updated.html)
 
 ---
 
@@ -248,6 +282,21 @@ flowchart TB
     EP -->|"sure"| DEP["Department"]
     EP -->|"unsure"| LLM["Bedrock decides"] --> DEP
 ```
+
+**How to read this diagram**
+
+The left side is the training, the right side is the daily work.
+
+**The training:** old tickets with the right department are exported to S3. Somebody looks at them in Studio, a training job makes a model out of them, the registry stores it, and the endpoint offers it.
+
+**The daily work:**
+
+1. A new message arrives at the API.
+2. The API asks the endpoint: which department?
+3. **The model is sure:** the message goes directly to the department. This takes milliseconds and costs almost nothing.
+4. **The model is unsure:** Bedrock takes a look. The large model understands difficult cases better but costs more.
+
+Perhaps 90 percent go the cheap way and 10 percent the expensive one. That's a pattern that you can use again and again: small and quick for the normal case, large and thorough for the rest.
 
 ### Building it, step by step
 

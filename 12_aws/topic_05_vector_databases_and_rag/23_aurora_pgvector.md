@@ -189,6 +189,20 @@ flowchart LR
     C --> S
 ```
 
+**How to read this diagram**
+
+Look at the arrows from the left: they decide which server gets the work.
+
+1. **New documents** go to the writer. There's only one.
+2. **Searches** go to the readers. There can be up to 15 of them.
+3. All of them have an arrow to the **same storage** at the bottom. The readers don't have their own copy. That's why a new document can be found there after a few milliseconds.
+
+In your code, these are two addresses: the writer endpoint and the reader endpoint. You only have to choose the right one for each query.
+
+What's the use of it? A vector search needs a lot of processor time. If it runs on a reader, your orders on the writer don't get slower. And if more people search, you add another reader.
+
+**Remember:** if you want to read something directly after writing it, ask the writer. The reader may be a moment behind.
+
 ### 10. Aurora Serverless: paying for what you use
 
 Instead of choosing a fixed server size, you can let the size grow and shrink with the load. This is measured in **ACUs**. One ACU has about 2 GB of memory. You set a lower and an upper limit. (Until April 2026, this was called "Aurora Serverless v2". You'll still see the old name in many texts.)
@@ -207,6 +221,17 @@ flowchart LR
     P -->|"50 connections"| D[("Aurora")]
     L -.->|"directly: too many<br/>connections"| D
 ```
+
+**How to read this diagram**
+
+On the left are 500 copies of a Lambda function, on the right the database. The numbers on the arrows are what matters.
+
+1. **The dotted arrow:** each copy opens its own connection. That's 500 at once. Each one takes up memory in the database, and from a certain number on, it refuses new ones.
+2. **The way through RDS Proxy:** the functions connect to the proxy instead. It keeps only about 50 connections to the database open and lends them out: as soon as one function has finished its query, the next one gets the same connection.
+
+This works because a function only needs the connection for a few milliseconds, and doesn't use it for the rest of the time.
+
+**Remember:** you need this with Lambda, because it can suddenly start hundreds of copies. With a few containers that run all the time, a normal connection pool in your code is enough.
 
 ### 12. Protection within the database: row-level security
 
@@ -237,9 +262,20 @@ flowchart LR
     R --> ST
 ```
 
-Official reference: [Using Aurora PostgreSQL as a Knowledge Base for Amazon Bedrock](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraPostgreSQL.VectorDB.html)
+**How to read this diagram**
 
-**How to read it:** the application has two ways. What changes something goes up to the writer. What only searches goes to the reader. Both see the same data, with a delay of usually only milliseconds.
+Your application is on the left, and the common storage is on the right.
+
+1. **Orders and changes** go to the writer.
+2. **Searches** go to the reader.
+3. **The function that creates embeddings** also writes, so it goes to the writer too.
+4. Writer and reader use the same storage, with six copies in three zones. If a zone fails, nothing is lost.
+
+The advantage of this picture is what's **not** there: a second database for the vectors. The product, its price, its stock and its vector are in the same row. So one query can ask, "similar to this, in stock, and under 2,000 rupees". And if a product is deleted, its vector is gone too. Nothing has to be kept in step.
+
+Both see the same data, with a delay of usually only milliseconds.
+
+Official reference: [Using Aurora PostgreSQL as a Knowledge Base for Amazon Bedrock](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraPostgreSQL.VectorDB.html)
 
 ### Diagram 2: Which index do I need?
 
@@ -253,9 +289,19 @@ flowchart TD
     F -->|"no"| OK["Done"]
 ```
 
-Official reference: [Running pgvector in production on Amazon Aurora PostgreSQL (AWS Database blog)](https://aws.amazon.com/blogs/database/running-pgvector-in-production-on-amazon-aurora-postgresql/)
+**How to read this diagram**
 
-**How to read it:** the first question isn't how large the table is, but how many rows **one query** has to look at. With ten million rows from 2,000 customers, there are only 5,000 per customer, and no vector index is needed at all.
+Begin at the top. The first question isn't how large the table is, but how many rows **one query** has to look at.
+
+1. **Up to about 50,000:** you don't need a vector index. PostgreSQL compares all of them, and this only takes milliseconds. The result is even exact.
+2. **More, and the data change often:** HNSW.
+3. **More, but the data hardly change:** IVFFlat. It's built faster and needs less memory.
+
+Under HNSW, there's another question: do you use a filter such as `tenant_id`? Then switch on the iterative scan. Otherwise, it may find ten neighbours, the filter throws away nine, and only one remains.
+
+**Example:** ten million rows from 2,000 customers. That sounds as if you need an index. But each query only looks at one customer, so 5,000 rows. With a normal index on `tenant_id`, you're finished, and no vector index is needed at all.
+
+Official reference: [Running pgvector in production on Amazon Aurora PostgreSQL (AWS Database blog)](https://aws.amazon.com/blogs/database/running-pgvector-in-production-on-amazon-aurora-postgresql/)
 
 ---
 
@@ -279,6 +325,22 @@ flowchart TB
     U["Customer searches"] --> API["FastAPI"]
     API -->|"one SQL query:<br/>similar + in stock + price"| R["Aurora reader"]
 ```
+
+**How to read this diagram**
+
+There are two ways: a product is changed (left), and a customer searches (bottom).
+
+**A product is changed:**
+
+1. The change is written into Aurora.
+2. A message goes into the queue: "product 815 has changed".
+3. The function fetches the text, gets the vector from Titan, and saves it in the same row.
+
+Why not calculate the vector immediately when saving? Because then the employee would have to wait for Titan, and if Titan had a problem, they couldn't save the product.
+
+**A customer searches:** FastAPI sends **one** SQL query to the reader: similar, in stock, and with the right price. All three conditions in one step.
+
+**Remember:** there's a short time in which a new product already exists but doesn't have a vector yet. Your search has to cope with that, for example with `WHERE embedding IS NOT NULL`.
 
 ### Building it, decision by decision
 

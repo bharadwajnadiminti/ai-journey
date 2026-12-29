@@ -109,6 +109,16 @@ flowchart TB
     R --> B["zone b<br/>YOU arrange the second copy"]
 ```
 
+**How to read this diagram**
+
+Read it from top to bottom. Each level is smaller than the one above it, and you have more to do yourself.
+
+1. **The top box, global.** IAM users and roles, Route 53 and CloudFront exist once for your whole account. You create a role once, and it's valid in Mumbai and in Virginia.
+2. **The middle box, one Region.** You create an S3 bucket or a DynamoDB table in Mumbai, and AWS itself spreads the data over several zones. If one zone fails, you don't have to do anything.
+3. **The two boxes at the bottom, one zone each.** An EC2 server or a disk is in exactly one zone. If zone a fails, that server is gone. The second copy in zone b only exists if you've created it.
+
+**Remember:** for each service that you use, ask which of the three levels it's on. For services at the bottom level, protection against a failed zone is your job.
+
 ### 6. Edge locations
 
 Your chatbot has a web page with images and JavaScript files. These are the same for all users. It would be a waste to send them from Mumbai to Berlin each time.
@@ -153,6 +163,16 @@ midnight                 6 PM                                10 PM
           18 hours                        4 hours
           RPO: how much may that be?      RTO: how much may that be?
 ```
+
+**How to read this diagram**
+
+The line is time, from left to right. There are three moments on it.
+
+1. **Midnight:** the last backup was made. Everything up to this point is safe.
+2. **6 PM:** the system fails. All the data that was written between midnight and 6 PM isn't in any backup. That's the left arrow: **18 hours of data are lost**.
+3. **10 PM:** the system runs again. Between 6 PM and 10 PM, nobody could work. That's the right arrow: **4 hours of interruption**.
+
+RPO looks **back** from the failure (how much data may I lose?), and RTO looks **forward** (how long may I be down?). The two have different solutions. More frequent backups make the left arrow shorter, but they don't help the right one. For that, you need prepared servers or a practised recovery.
 
 ### 10. Four ways to prepare a second Region
 
@@ -230,9 +250,18 @@ flowchart TB
     end
 ```
 
-Official interactive map: [AWS Regions and Availability Zones](https://aws.amazon.com/about-aws/global-infrastructure/regions_az/)
+**How to read this diagram**
 
-**How to read it:** the large box is what you choose in your code. The three smaller boxes fail independently of each other. The edge locations are outside, because they don't belong to one Region.
+Begin with the large box and then look at what's inside and outside it.
+
+1. **The large box is the Region**, here Mumbai. It's what you write in your code: `region_name="ap-south-1"`.
+2. **The three boxes in it are the Availability Zones.** Each has its own data centres, power supply and network. So a fire or a power failure in zone a doesn't reach zone b.
+3. **The arrows between the zones** are fast private cables. They're so quick that a database in zone a can keep its copy in zone b up to date all the time.
+4. **The box at the top, outside the Region**, stands for the edge locations. They're in many cities and hold copies of files close to the users. The dotted line means: when something isn't there, it's fetched from the Region over AWS's own network.
+
+**Example:** a user in Chennai opens your chat page. The page itself comes from an edge location in Chennai. The question goes to your containers in Mumbai, which run in two or three of the zones.
+
+Official interactive map: [AWS Regions and Availability Zones](https://aws.amazon.com/about-aws/global-infrastructure/regions_az/)
 
 ### Diagram 2: The same name can mean different places
 
@@ -252,9 +281,19 @@ flowchart LR
     B2 --> ID1
 ```
 
-Official explanation: [AZ IDs](https://docs.aws.amazon.com/global-infrastructure/latest/regions/az-ids.html)
+**How to read this diagram**
 
-**How to read it:** both accounts have a zone called `ap-south-1a`, but the arrows lead to different places. This is only an example. Your own mapping may be different, and the lab in [Part F](#part-f-practical-implementation) shows you how to see it. AWS assigns names in this way only in older Regions, opened up to November 2012. In newer Regions, the names are the same for all.
+On the left are two accounts, and on the right the real places. Follow one arrow at a time.
+
+1. In your account, `ap-south-1a` leads to the real place `aps1-az1`.
+2. In your colleague's account, a zone with the **same name** leads to `aps1-az2`, another place.
+3. So if you both say "we're using zone 1a", you may be in different data centres.
+
+Why does it matter? Traffic between two zones costs money and takes a little longer. If you want to put your server next to your colleague's, compare the **AZ IDs** (`aps1-az1`), not the names.
+
+This is only an example. Your own mapping may be different, and the lab in [Part F](#part-f-practical-implementation) shows you how to see it. AWS assigns names in this way only in older Regions, opened up to November 2012. In newer Regions, the names are the same for all.
+
+Official explanation: [AZ IDs](https://docs.aws.amazon.com/global-infrastructure/latest/regions/az-ids.html)
 
 ### Diagram 3: How much preparation do you need?
 
@@ -263,9 +302,18 @@ flowchart LR
     BR["Backup and restore<br/>back in hours<br/>cheapest"] --> PL["Pilot light<br/>back in tens of minutes"] --> WS["Warm standby<br/>back in minutes"] --> AA["Active in both Regions<br/>almost no interruption<br/>most expensive"]
 ```
 
-Official whitepaper with AWS's own diagrams: [Disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)
+**How to read this diagram**
 
-**How to read it:** with each step to the right, you're back faster and pay more. Start on the left and move right only until your RTO is met.
+These are four ways to prepare for the failure of a whole Region. From left to right, you're back faster, and you pay more.
+
+1. **Backup and restore:** in the second Region, there are only copies of the data. When something happens, you first have to build everything. That takes hours.
+2. **Pilot light:** the database is already running there and is kept up to date. The servers are prepared but switched off.
+3. **Warm standby:** a small version of the complete system is always running. You only have to make it larger and send the users there.
+4. **Active in both Regions:** both serve users all the time. If one fails, the other simply carries on.
+
+**How to use it:** begin on the left and ask, "Is this fast enough for my RTO?" If yes, stop there. Only move one step to the right if the answer is no, because each step costs money every month, even if nothing ever happens.
+
+Official whitepaper with AWS's own diagrams: [Disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)
 
 ---
 
@@ -302,6 +350,19 @@ flowchart TB
     end
     D1 -->|"copied continuously"| D2
 ```
+
+**How to read this diagram**
+
+Begin at the top with the employee, and follow the solid arrows first. That's a normal day.
+
+1. The browser loads the web page from **CloudFront**, from a location close to the employee.
+2. **Route 53** answers the question "where's the application?" On a normal day, it always says Mumbai.
+3. In **Mumbai**, the load balancer distributes the requests to containers in three zones. They fetch documents and chat history and ask Bedrock.
+4. The arrow at the bottom from Mumbai to Hyderabad, "copied continuously", runs all the time, on normal days too. That's why the data in Hyderabad are nearly up to date.
+
+Now the **dotted arrow**: it's only used when Mumbai fails. Then Route 53 sends everybody to Hyderabad. A few containers are already running there, and more are added.
+
+**Remember:** this is the warm standby from the diagram above. The second Region isn't empty, but it's small.
 
 ### Building it, decision by decision
 

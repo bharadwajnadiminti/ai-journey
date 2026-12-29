@@ -142,6 +142,18 @@ flowchart LR
     L -->|"443"| E["endpoint for Bedrock<br/>must allow 443 from sg-lambda<br/>often forgotten"]
 ```
 
+**How to read this diagram**
+
+The Lambda function is on the left, and it makes two connections. Look at each one: which side needs a rule?
+
+1. **The function itself needs no inbound rule.** Nobody opens a connection **to** a function. It's started by the Lambda service, not through the network.
+2. **Upper arrow, database on port 5432:** the rule belongs to the database. Its group must allow `sg-lambda` on 5432.
+3. **Lower arrow, Bedrock endpoint on port 443:** the endpoint has a security group too! It must allow `sg-lambda` on 443.
+
+The third point is the one that's often forgotten, because an endpoint doesn't look like a server. The result is a timeout when calling Bedrock, although the role and the endpoint are right.
+
+**Remember:** always look for the rule at the **destination** of the arrow.
+
 ### 9. The "default" group
 
 Every VPC has a group with the name `default`. It allows all connections between its members. If you don't choose any group when creating a server, it gets this one.
@@ -184,9 +196,18 @@ flowchart LR
     I -.->|"no rule: rejected"| DB
 ```
 
-AWS's own example rules for this pattern: [Security group rules for different use cases](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html)
+**How to read this diagram**
 
-**How to read it:** look at the source in each box. Except for the first, it's always the name of the group before it. That's the chain. No IP address appears after the load balancer.
+Read it from left to right. On the arrows is the port, and in each box is the rule of this group.
+
+1. The internet reaches the **load balancer** on port 443. It's the only part that allows "from everywhere".
+2. The load balancer reaches the **containers** on port 8000. Their rule doesn't name an address but the group `sg-alb`.
+3. The containers reach the **database** on port 5432. Its rule names the group `sg-api`.
+4. **The dotted arrow:** if somebody tries to go from the internet directly to the database, no rule fits. The connection is rejected.
+
+Look at the source in each box. Except for the first, it's always the name of the group before it. That's the chain. No IP address appears after the load balancer. So when a new container starts with a new address, it's in `sg-api` and can reach the database immediately. You don't have to change anything.
+
+AWS's own example rules for this pattern: [Security group rules for different use cases](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html)
 
 ### Diagram 2: Two controls on the way
 
@@ -199,9 +220,18 @@ flowchart LR
     S -->|"a rule fits"| OK["Reaches the program"]
 ```
 
-Official comparison with AWS's diagram: [Control traffic to your AWS resources using security groups](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html) and [Network ACLs](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html)
+**How to read this diagram**
 
-**How to read it:** the network ACL comes first because it stands at the border of the subnet. As it normally allows everything, the second question is almost always the one that decides.
+A connection from outside has to pass two controls, one after the other. The diamonds are the controls.
+
+1. **Network ACL:** it stands at the border of the **subnet** and applies to everything in it. If it forbids the connection, that's the end.
+2. **Security group:** it stands directly in front of the **server**. If one of its rules fits, the connection reaches the program. If none fits, it's rejected.
+
+There's a small difference in the arrows. The network ACL can say "forbidden", because it knows rules with Allow and Deny. The security group can't forbid anything. It only knows "a rule fits" or "no rule fits".
+
+In practice, the network ACL is normally left as it is and allows everything. So when something doesn't work, look at the security group first. It's almost always the one that decides.
+
+Official comparison with AWS's diagram: [Control traffic to your AWS resources using security groups](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html) and [Network ACLs](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html)
 
 ### Diagram 3: Why the answer needs no rule
 
@@ -215,7 +245,18 @@ sequenceDiagram
     Note over App: No rule needed. The connection is known.
 ```
 
-**How to read it:** port 49152 is a random number that the container chose for this connection. You never have to write it in a security group.
+**How to read this diagram**
+
+Time runs from top to bottom. The container is on the left, the database on the right.
+
+1. The container opens a connection to port 5432. The rule in `sg-db` allows this, because it comes from `sg-api`.
+2. The security group **remembers** this connection. That's what "stateful" means.
+3. The database answers, and the answer goes to port 49152 of the container.
+4. There's no rule for port 49152 in `sg-api`, and none is needed. The group sees that this is the answer to a connection that it already knows.
+
+Port 49152 is a random number that the container chose for this connection. With the next connection, it's a different one. You never have to write it in a security group.
+
+**Remember:** you only write a rule for the side that **receives** the first message. The way back is free.
 
 ---
 
@@ -246,6 +287,18 @@ flowchart LR
     API -->|"6379"| RD["Redis cache<br/>sg-cache"]
     API -->|"443"| EP["Bedrock endpoint<br/>sg-vpce"]
 ```
+
+**How to read this diagram**
+
+This is the chain from Diagram 1, but now the API has several neighbours. Begin on the left.
+
+1. Internet to the load balancer: port 443.
+2. Load balancer to the API: port 8000.
+3. From the API, **four arrows** go out, each to its own part with its own port: the reranker on 8080, the vector database on 5432, the Redis cache on 6379, and the Bedrock endpoint on 443.
+
+Each of the four boxes has its **own** group, and each allows exactly one source: `sg-api`. So the reranker can't reach the database, and the cache can't reach the reranker. There are no arrows between them.
+
+**How to turn this into rules:** each arrow is exactly one inbound rule, at the end where the arrowhead is. Six arrows, six rules. If you add a new part, draw its arrow first, and then you know which rule is missing.
 
 ### Building it, step by step
 

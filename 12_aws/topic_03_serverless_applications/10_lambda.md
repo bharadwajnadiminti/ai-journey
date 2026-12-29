@@ -128,6 +128,16 @@ flowchart LR
     end
 ```
 
+**How to read this diagram**
+
+There are three boxes, one for each way of starting a function. Look at who's waiting.
+
+1. **Synchronous:** the arrow has two heads. API Gateway calls the function and **waits** for the answer. If an error occurs, the caller gets it and has to decide whether to try again.
+2. **Asynchronous:** S3 reports an event and doesn't wait. Lambda puts it into its own internal queue and starts the function from there. If the function fails, Lambda repeats it twice by itself.
+3. **Polling:** nobody calls the function. Lambda itself looks into your SQS queue and fetches messages in batches. If the function fails, the messages become visible again in the queue.
+
+**Why this matters:** the question "what happens if my function fails?" has three different answers. So for each function, you should first know which of the three boxes it's in.
+
 ### 4. Concurrency: how Lambda scales, and how you stop it scaling too much
 
 **Concurrency** is the number of copies of your function running at the same moment. If 300 messages arrive and each takes 2 seconds, Lambda may run many environments in parallel to keep up. By default an AWS account can run 1,000 concurrent executions per Region (new accounts can start lower), and you can request more.
@@ -140,6 +150,17 @@ For AI work, unlimited scaling is often a problem rather than a benefit. Bedrock
 no limit               800 copies  ->  Bedrock  ->  ThrottlingException, retries, chaos
 reserved: 20            20 copies  ->  Bedrock  ->  works steadily, the rest waits in the queue
 ```
+
+**How to read this diagram**
+
+The starting point is the same in both lines: 800 documents are waiting in the queue, and the embedding model can process about 20 at the same time.
+
+1. **Without a limit:** Lambda is eager and starts more and more copies, up to 800. All of them call Bedrock at once. Bedrock refuses most of them with a `ThrottlingException`. The functions try again, and that makes it worse.
+2. **With a reserved concurrency of 20:** Lambda starts at most 20 copies. Bedrock can manage that. The other 780 messages simply wait in the queue until it's their turn.
+
+It sounds strange, but with fewer copies, you're finished sooner, because no work is wasted on errors.
+
+**Remember:** the limit isn't there to protect Lambda. It protects whatever comes **behind** it.
 
 ### 5. Retries, and why your code must be idempotent
 
@@ -225,9 +246,20 @@ sequenceDiagram
     Note over ENV: Environment stays ready for the next event, then is shut down when idle
 ```
 
-Official reference: [Understanding the Lambda execution environment lifecycle](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html)
+**How to read this diagram**
 
-**How to read it:** the first event that finds no ready environment pays the init cost. Every later event that reuses the environment goes straight to your handler. This is why boto3 clients are created at the top of the file.
+Time runs from top to bottom. The columns are the event source, the Lambda service, and the environment in which your code runs.
+
+1. An event arrives, for example a request from API Gateway.
+2. **The box "alt"** means: this part only happens in one case, here when no environment is ready. Then Lambda has to create one and download your code.
+3. **INIT:** the code outside the handler runs, so the imports and `boto3.client(...)`. This is the **cold start**, and it takes some hundred milliseconds or longer.
+4. **INVOKE:** now `handler(event, context)` runs. If an environment was already there, everything begins here, and the box above is skipped.
+5. The result goes back.
+6. The environment stays ready for the next event for some time. Then it's removed.
+
+The first event pays for the init. Every later one that finds the environment ready goes straight to your handler. That's why you create boto3 clients at the top of the file: once, and not again with every request.
+
+Official reference: [Understanding the Lambda execution environment lifecycle](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html)
 
 ### Diagram 2: The ingestion pattern you will build most often
 
@@ -240,9 +272,19 @@ flowchart LR
     Q -->|"after 5 failed attempts"| DLQ["Dead-letter queue + CloudWatch alarm"]
 ```
 
-Official reference: [Using Lambda with Amazon SQS](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html)
+**How to read this diagram**
 
-**How to read it:** S3 never calls Lambda directly in this design. It drops events into a queue. The queue absorbs bursts, Lambda reads it at a controlled speed (protecting Bedrock quotas), and anything that keeps failing ends up in the dead-letter queue, where you can inspect it.
+Follow one PDF from left to right.
+
+1. A user uploads a PDF to S3. S3 sends a message to the **SQS queue**. It never calls Lambda directly in this design.
+2. Lambda fetches the messages in batches of 5 and starts your function with them.
+3. The function reads the PDF, divides it into chunks, and gets a vector for each chunk from Bedrock.
+4. It writes the vectors into the vector store. "Upsert" means: insert, or overwrite if it's already there. So nothing is stored twice when a message comes a second time.
+5. **The arrow at the bottom:** if a message has failed 5 times, it goes to the dead-letter queue, and an alarm tells you.
+
+What's the queue for? It takes in the rush. If 1,000 files arrive in one minute, they wait there, and Lambda works them off at a controlled speed, so that your Bedrock limit isn't exceeded. And nothing is lost if something fails for a moment.
+
+Official reference: [Using Lambda with Amazon SQS](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html)
 
 ---
 
@@ -269,6 +311,18 @@ flowchart TB
     SUM --> DDB
     Q --> DLQ["Dead-letter queue + alarm"]
 ```
+
+**How to read this diagram**
+
+The numbers show the order. The picture has two halves, connected by queues.
+
+**Upload (1 and 2):** the browser asks a small Lambda function for an upload link and then sends the PDF directly to S3.
+
+**Processing (3 and 4):** S3 reports the file to the `ingest-queue`. The worker takes batches from it. The four arrows going out of the worker are its tasks: Textract if the PDF is only a scan, Bedrock for the embeddings, the vector store for the result, and DynamoDB for the note "INDEXED". So the user interface can show when the document is ready.
+
+**The summary (5):** the worker doesn't write it itself. It puts a message into a second queue, and another function does it. Why separate? A summary takes longer and may fail. If it does, the document can be searched nevertheless, and only the summary is repeated.
+
+**On the left at the bottom** is the dead-letter queue for files that keep failing.
 
 ### Walking through it step by step
 

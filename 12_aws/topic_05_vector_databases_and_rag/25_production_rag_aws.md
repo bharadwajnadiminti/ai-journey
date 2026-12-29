@@ -97,6 +97,20 @@ flowchart LR
     C -->|"no"| D["read, divide"] --> E{"which chunks<br/>are really new?"} --> F["embed only those"]
 ```
 
+**How to read this diagram**
+
+A file arrives. The two diamonds make sure that only what's necessary is done.
+
+1. You calculate a **hash** of the file. That's a short fingerprint. If a single letter changes, it's completely different.
+2. **First question:** is it the same as the stored one? Then the file hasn't changed. Finished. This costs you nothing.
+3. If it's different, the file is read and divided into chunks.
+4. **Second question:** which chunks are really new? You compare a hash for each chunk too. If only one paragraph has changed, only one or two are new.
+5. Only these are embedded.
+
+With 50,000 documents, of which 100 change each day, you save almost all the work.
+
+**Remember:** also put the name of the embedding model into the fingerprint. If you change the model, everything has to be calculated again, although the text is the same.
+
 ### 5. Answering a question: the way of a request
 
 Here too, there's a fixed sequence. Learn it, because with it you can explain any RAG system:
@@ -203,6 +217,16 @@ flowchart TB
     C["model fails"] --> C1["second model,<br/>or show the passages found"]
 ```
 
+**How to read this diagram**
+
+There are three separate cases here. On the left is what fails, on the right is what the system does then.
+
+1. **The reranker fails:** use the order of the first search. The answer becomes a little worse, but nobody has to wait.
+2. **The search fails:** say so honestly. This is the only case in which you mustn't simply carry on. Without passages, the model would answer from its memory, and that would sound just as convincing as a real answer.
+3. **The model fails:** take a second one. If that doesn't work either, show the passages that were found. The user can then read for themselves.
+
+You see a rule in it: every part can be left out, **except** the one that delivers the truth. An answer that's a little worse is all right, and an invented one isn't.
+
 ### 13. Everything has a version
 
 An answer depends on many things: the prompt, the model, the guardrail, the search settings and the index. If you change one of these and the answers get worse, you want to go back. So each has a version number, and with each answer, you store which ones were used. AppConfig ([sub-topic 14](../topic_03_serverless_applications/14_step_functions_appconfig.md)) can change these settings without a new deployment.
@@ -235,9 +259,24 @@ flowchart TB
     VS --> R
 ```
 
-Official reference: [Retrieval-augmented generation options and architectures on AWS (Prescriptive Guidance)](https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/introduction.html)
+**How to read this diagram**
 
-**How to read it:** the only connection between the two halves is the store in the middle. In an interview, draw exactly this first. Then add details depending on what's asked.
+The picture has two halves, and between them is the vector store.
+
+**Half 1, in the background:** a new file waits in the queue, is read, checked and divided. The embeddings go into the vector store. At the same time, the document is entered into a list, so that you know what's in the index and in which version.
+
+**Half 2, somebody is waiting:**
+
+1. The login is checked.
+2. The search only looks in what this user may see, and sorts the results more precisely.
+3. The model writes the answer, and the guardrail checks it.
+4. The user gets the answer with sources.
+
+The only connection between the two halves is the store in the middle. That's an advantage: if the upper half stops, questions can still be answered, only with slightly older documents.
+
+In an interview, draw exactly this first. Then add details depending on what's asked.
+
+Official reference: [Retrieval-augmented generation options and architectures on AWS (Prescriptive Guidance)](https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/introduction.html)
 
 ### Diagram 2: Where does the time go?
 
@@ -259,9 +298,22 @@ sequenceDiagram
     A->>A: Check sources, record
 ```
 
-Official reference: [Fully managed RAG option with Amazon Bedrock Knowledge Bases (Prescriptive Guidance)](https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/rag-fully-managed-bedrock.html)
+**How to read this diagram**
 
-**How to read it:** each step has its own time limit. If the total is too slow, you immediately see which one exceeds its share. The numbers are targets for an example, not guaranteed values.
+Time runs from top to bottom. In brackets is how long each step may take at most.
+
+1. Your application checks the login and rewrites the question: up to 400 ms.
+2. The search with a filter: up to 150 ms. 40 candidates come back.
+3. Sorting more precisely: up to 400 ms. 5 passages remain.
+4. The prompt goes to the model, and the first words appear after less than 2 seconds in total.
+5. The rest of the answer follows, piece by piece.
+6. Only **after** that are the sources checked and everything recorded. The user no longer has to wait for this.
+
+If you add up steps 1 to 3, it's nearly a second before the model even begins. So if the first words come late, it isn't always the model's fault. Each step has its own time limit, and so you immediately see which one exceeds its share.
+
+The numbers are targets for an example, not guaranteed values.
+
+Official reference: [Fully managed RAG option with Amazon Bedrock Knowledge Bases (Prescriptive Guidance)](https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/rag-fully-managed-bedrock.html)
 
 ---
 
@@ -294,6 +346,21 @@ flowchart LR
     API --> BR["Bedrock + guardrail"]
     API --> D["DynamoDB: conversations,<br/>feedback"]
 ```
+
+**How to read this diagram**
+
+Above is the way of the documents, below is the way of the questions. They meet at OpenSearch.
+
+**The documents:** the compliance department uploads a circular. A Step Functions workflow reads, divides and embeds it and writes it into OpenSearch, together with **role** (who may see it) and **status** (valid or outdated).
+
+**The questions:** an employee reaches the FastAPI application through the load balancer. Four arrows go out from it:
+
+1. to OpenSearch, to search with the filter for role and status
+2. to its own reranker on SageMaker, to sort more precisely
+3. to Bedrock with a guardrail, for the answer
+4. to DynamoDB, for the conversation and the feedback
+
+The status is important in a bank. If a new circular replaces an old one, the old one isn't deleted but marked as outdated. Then the search doesn't find it any more, but you can still show later what was valid at that time.
 
 ### Building it, decision by decision
 

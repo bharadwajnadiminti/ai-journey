@@ -87,6 +87,19 @@ flowchart LR
     B -->|"Globex's data"| N["refused anyway"]
 ```
 
+**How to read this diagram**
+
+A request from the customer Acme comes from the left and has to pass two locks.
+
+1. **Lock 1 is your code:** the query contains the filter `tenant_id = 'acme'`. It usually works.
+2. **The arrow "forgotten in one place"** is the reality after some years: among hundreds of queries, there's one without a filter. This query would like to read everything.
+3. **Lock 2 is outside your code:** IAM or the database only permits rows of Acme, whatever the query says.
+4. If the query wants data of Globex, it's refused, although your code made a mistake.
+
+If you only have lock 1, one single forgotten line is enough, and a customer sees somebody else's data. With both, two things have to go wrong at the same time.
+
+**Remember:** the second lock must be somewhere that a developer can't simply forget it in the daily work.
+
 ### 5. How the second lock works with IAM
 
 You know from [2: IAM](../topic_01_foundations_and_iam/02_iam_fundamentals.md) that a program can assume a role and receives temporary credentials. When doing so, it can attach a label to the session, such as `TenantID = acme`. This is called a **session tag**.
@@ -174,6 +187,18 @@ visibility timeout   |======================= 60 min =======================|
 Each one has to be longer than the one above it.
 ```
 
+**How to read this diagram**
+
+Each line is a period of time, and all three begin at the same moment: when a worker takes on the job.
+
+1. **Worker, 10 minutes:** it may work for this long at most. Then Lambda stops it.
+2. **Lease, 15 minutes:** the note in the database, "I'm working on this". It's valid for longer than the worker can live. So nobody takes over a job that's still being worked on.
+3. **Visibility timeout, 60 minutes:** for this long, the queue hides the message from the others.
+
+Now imagine that the worker crashes after 3 minutes. The message reappears after 60 minutes. The lease expired long before that, so the next worker may take on the job.
+
+**If the order were wrong**, for example with a lease of 90 minutes: the message comes back after 60, the new worker sees "somebody's already working on it", throws the message away, and the job is never finished. That's why each time has to be longer than the one above it.
+
 ### 12. Fair queues
 
 A normal queue doesn't care who a message is from. If Acme submits 4,000 jobs and Globex submits one afterwards, Globex waits behind them. With 40 seconds per job and 20 workers, that's more than two hours.
@@ -226,9 +251,19 @@ flowchart LR
     end
 ```
 
-Official reference: [Pool isolation, SaaS tenant isolation strategies](https://docs.aws.amazon.com/whitepapers/latest/saas-tenant-isolation-strategies/pool-isolation.html)
+**How to read this diagram**
 
-**How to read it:** On the left, there's no way from Acme to the data of Globex. In the middle, everything is in one pot, and only the label on each row separates them. On the right, the application is shared, but the most sensitive part is separate. The further to the left, the more expensive and safer.
+There are three boxes, three ways to separate two customers.
+
+1. **Silo:** Acme and Globex each have their own database. There's no way from one to the other. The safest and the most expensive.
+2. **Pool:** both are in one database. Only the label `tenant_id` on each row separates them. The cheapest, but one forgotten filter is enough for a mistake.
+3. **Bridge:** the application is shared, but the most sensitive part, here the search index, is separate for each.
+
+The further to the left, the safer and more expensive.
+
+**How it's done in practice:** you mix them. Hundreds of small customers are in the pool. The bank that wants to have it in the contract gets a silo and pays for it. So build the application so that it looks up where a customer's data are, and doesn't assume that everybody is in the same place.
+
+Official reference: [Pool isolation, SaaS tenant isolation strategies](https://docs.aws.amazon.com/whitepapers/latest/saas-tenant-isolation-strategies/pool-isolation.html)
 
 ### Diagram 2: A job in the background
 
@@ -254,9 +289,23 @@ sequenceDiagram
     A-->>U: done, with the result
 ```
 
-Official reference: [Amazon SQS fair queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fair-queues.html)
+**How to read this diagram**
 
-**How to read it:** The user gets an answer after a few milliseconds, even though the work hasn't started yet. The database is the memory of the process, and the queue is only the bell that wakes up the worker. Notice the order at the end: first save the result, and then delete the message. If the worker crashes in between, the message comes back, but the job is already marked as `done`, and nothing is done twice.
+Time runs from top to bottom. The important moment is the answer with 202.
+
+1. The user wants to have a contract analysed.
+2. The API writes down the job with the status `queued` and puts a message into the queue.
+3. It answers immediately: **202, job number**. That means, "accepted, but not finished yet". This only takes milliseconds.
+4. The worker gets the message, marks the job as `running`, and does the work.
+5. It saves the result and sets the status to `done`.
+6. Only then does it delete the message.
+7. The user asks from time to time, "Is it finished?" At some point, the result comes back.
+
+The database is the memory of the process, and the queue is only the bell that wakes up the worker.
+
+Notice the order of 5 and 6. If the worker crashes in between, the message comes back, but the job is already marked as `done`, and nothing is done twice. The other way round, the result would be lost.
+
+Official reference: [Amazon SQS fair queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fair-queues.html)
 
 ---
 

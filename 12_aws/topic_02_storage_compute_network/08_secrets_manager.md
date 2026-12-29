@@ -146,6 +146,16 @@ rotation 2    gets password D       password C valid         rag_app
 Only the one that's not in use is changed, so programs with the old value go on working.
 ```
 
+**How to read this diagram**
+
+Each line is a moment in time. In the two middle columns are the two database users, and on the right is the one that your programs are using at the moment.
+
+1. **Before:** the secret points to `rag_app` with password A.
+2. **Rotation 1:** `rag_app_clone`, the one that nobody is using, gets the new password C. Only then does the secret point to it. `rag_app` with password A **remains valid**.
+3. **Rotation 2:** now it's the other way round. `rag_app` gets password D, and the secret points to it again. Password C remains valid.
+
+What's this good for? Your containers remember the password for some minutes. A container that still has the old value can go on working with it, because it hasn't been changed. If there were only one user, all the programs would have wrong passwords for a moment, and you'd see errors with every rotation.
+
 ### 7. Keys that nobody can change automatically
 
 For the key of an external LLM provider, there's often no way for AWS to create a new one. Then you do it by hand, but in the right order:
@@ -215,9 +225,19 @@ sequenceDiagram
     App->>App: Remember it for 10 minutes
 ```
 
-Official overview: [What is AWS Secrets Manager?](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html)
+**How to read this diagram**
 
-**How to read it:** the first line contains no password. The application identifies itself with its role. The last line is the cache: for the next ten minutes, none of the steps above are repeated.
+Time runs from top to bottom. There are three participants: your program, Secrets Manager and KMS.
+
+1. Your program asks for the secret by its **name**. There's no password in this request. It identifies itself with its IAM role.
+2. Secrets Manager asks IAM: may this role read this secret? If not, it ends here with `AccessDenied`.
+3. The value is stored encrypted. So Secrets Manager has it decrypted by KMS.
+4. Your program receives the value over an encrypted connection.
+5. It remembers the value for 10 minutes. For the next requests, none of the steps above are repeated.
+
+The last line saves time and money: without it, there'd be a call for every question that a user asks. But don't remember it for ever, because then your program wouldn't notice when the password has been changed.
+
+Official overview: [What is AWS Secrets Manager?](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html)
 
 ### Diagram 2: A password is changed
 
@@ -230,9 +250,20 @@ flowchart LR
     S3 -->|"no"| BACK["Password 1 stays<br/>AWSCURRENT, alarm"]
 ```
 
-Official explanation: [How rotation works](https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html)
+**How to read this diagram**
 
-**How to read it:** the test comes **before** the change. A password that doesn't work never becomes the current one.
+Read it from left to right. AWSPENDING, AWSCURRENT and AWSPREVIOUS are labels that are attached to a version of the password.
+
+1. At the start, password 1 is being used.
+2. A function creates password 2. It gets the label **AWSPENDING**: it exists, but nobody uses it yet.
+3. The function sets it in the database.
+4. **The diamond:** it tries to log in with the new password.
+5. **It works:** password 2 becomes AWSCURRENT. From now on, programs that ask get this one. Password 1 becomes AWSPREVIOUS.
+6. **It doesn't work:** password 1 stays AWSCURRENT, and you get an alarm. For the users, nothing has changed.
+
+The important thing is the order. The test comes **before** the change. A password that doesn't work never becomes the current one.
+
+Official explanation: [How rotation works](https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html)
 
 ### Diagram 3: Two ways into a container
 
@@ -243,9 +274,17 @@ flowchart TB
     S -->|"way 2: the program asks itself<br/>task role"| A
 ```
 
-Official reference: [Pass Secrets Manager secrets to ECS containers](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data.html)
+**How to read this diagram**
 
-**How to read it:** the name of the role on each arrow is the important part. For way 1, you give the permission to the execution role, for way 2 to the task role.
+The secret is at the top, your program at the bottom. There are two ways between them.
+
+**Way 1, on the left:** ECS reads the secret **before** your program starts, and puts it into an environment variable. Your code only reads `os.environ`. This needs a permission on the **task execution role**. The disadvantage: if the secret changes, the container still has the old value until it's restarted.
+
+**Way 2, on the right:** your program asks Secrets Manager itself while it's running. This needs a permission on the **task role**. A bit more code, but a changed password arrives without a restart.
+
+The name of the role on each arrow is the important part. If you give the permission to the wrong one, the container doesn't start (way 1) or you get `AccessDenied` in your program (way 2).
+
+Official reference: [Pass Secrets Manager secrets to ECS containers](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data.html)
 
 ---
 
@@ -270,6 +309,18 @@ flowchart LR
     ECS -->|"no key needed, IAM role"| BR["Bedrock"]
     ECS --> EXT["External LLM provider"]
 ```
+
+**How to read this diagram**
+
+Begin at the containers on the left. Five things go on from there.
+
+1. They ask **Secrets Manager** for the values and remember them for 10 minutes.
+2. Secrets Manager holds two secrets: the database login, which changes every 30 days by itself, and the key for the external provider, which has to be changed by hand, because AWS can't create a key at another company.
+3. The **rotation function** belongs to the database login. It sets the new password in Aurora, so that the secret and the database always fit together.
+4. With the login, the containers connect to **Aurora**. With the key, they call the **external LLM provider**.
+5. **Bedrock** has no secret at all. The IAM role is enough.
+
+Look at the last point again: it's the best kind of secret, one that doesn't exist. What isn't stored can't be stolen and doesn't have to be changed.
 
 ### Building it, decision by decision
 

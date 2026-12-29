@@ -86,6 +86,19 @@ flowchart LR
     C -->|"unchanged"| N["nothing"]
 ```
 
+**How to read this diagram**
+
+Your files are on the left in S3, and the vector store is on the right. In between is the sync, which you have to start.
+
+1. The sync compares the bucket with its last state.
+2. **New or changed:** the file is read, divided and embedded, and it goes into the vector store. You only pay for this way.
+3. **Deleted:** its passages are removed from the vector store. So the chatbot no longer quotes a policy that doesn't exist any more.
+4. **Unchanged:** nothing happens, and it costs nothing.
+
+The arrow with "sync" is the important one. It doesn't happen by itself. You can upload a new file and wait for days, and the chatbot won't know it.
+
+**Remember:** if somebody says, "The chatbot doesn't know our new policy", first ask when the last sync was.
+
 ### 3. Reading: what's really in the PDF?
 
 Before anything can be divided, the text must be taken out of the file. This is called **parsing**. For simple texts, the standard parser is enough. It costs nothing extra.
@@ -137,6 +150,17 @@ flowchart LR
     Q["question"] --> A["RetrieveAndGenerate"] --> F["finished answer<br/>with sources"]
     Q --> B["Retrieve"] --> P["only the passages"] --> Y["your own code:<br/>check, rerank, prompt"] --> F2["answer"]
 ```
+
+**How to read this diagram**
+
+The same question can take two ways.
+
+1. **The upper way, `RetrieveAndGenerate`:** one call, and Bedrock does everything. It searches, builds the prompt, asks the model, and returns a finished answer with sources. You need five lines of code.
+2. **The lower way, `Retrieve`:** Bedrock only searches and returns the passages. After that, it's your turn: throw out what's too weak, sort again, write your own prompt, choose the model.
+
+With the lower way, you have more work but also more control. For example, you can say "I didn't find anything" when all the scores are low, or put the passages into a prompt with your own rules.
+
+**How to choose:** begin with the upper way to see quickly whether it's of any use. Change to the lower one as soon as you want to change something that it doesn't let you change. With most real applications, that happens sooner or later.
 
 ### 7. Finding better results: three settings
 
@@ -208,9 +232,22 @@ flowchart TB
     VS --> R
 ```
 
-Official reference: [How Amazon Bedrock Knowledge Bases work](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html)
+**How to read this diagram**
 
-**How to read it:** with `RetrieveAndGenerate`, Bedrock does the entire lower part. With `Retrieve`, you get the results after the search, and you do the rest.
+The upper box runs when you start a sync, the lower one with each question. The vector store connects the two.
+
+**Loading:** the text is read from the data source, divided into pieces, turned into numbers, and stored.
+
+**Asking:**
+
+1. The question comes in, with a filter, for example "only documents for India".
+2. The suitable passages are searched for in the vector store.
+3. If you like, a reranker sorts them again more precisely.
+4. The model writes the answer from them and names the sources.
+
+This picture also explains the two ways to ask. With `RetrieveAndGenerate`, Bedrock does the entire lower part. With `Retrieve`, you get the results after the search, and you do the rest yourself.
+
+Official reference: [How Amazon Bedrock Knowledge Bases work](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html)
 
 ### Diagram 2: Small for searching, large for reading
 
@@ -223,9 +260,19 @@ flowchart LR
     P -->|"is given to the model"| M["Model"]
 ```
 
-Official reference: [How content chunking works for knowledge bases](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html)
+**How to read this diagram**
 
-**How to read it:** the small piece in the middle fits the question exactly. But the model gets the whole section and also sees, for example, that the rule doesn't apply during the trial period.
+On the left are three small pieces of the same section "Leave". On the right is the whole section.
+
+1. The question "Can I carry forward leave?" is compared with the **small** pieces. The one in the middle fits exactly.
+2. The line leads from there to the whole section that the piece comes from.
+3. The model doesn't get the small piece but the **whole section**.
+
+Why two sizes? Small pieces can be found better, because each is about only one thing. A large section contains many topics, and its numbers are a mixture of everything. But for answering, the small piece is too little. In the whole section, the model also sees, for example, that the rule doesn't apply during the trial period.
+
+This is called **hierarchical chunking**: search small, read large.
+
+Official reference: [How content chunking works for knowledge bases](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html)
 
 ---
 
@@ -250,6 +297,18 @@ flowchart TB
     KB --> API
     API -->|"answer with links"| U
 ```
+
+**How to read this diagram**
+
+Begin on the left with the sources and then follow the question on the right.
+
+1. The Knowledge Base reads policies from S3 and pages from Confluence. In S3, it says for each file which country and which audience it's for.
+2. Every night, EventBridge starts the sync. So a new policy is known on the next morning.
+3. An employee asks the API. They're logged in, so the API knows their country and their role.
+4. The API passes on the question **and a filter that it creates from the login**. The employee can't influence it.
+5. The Knowledge Base searches only in what's permitted and returns the passages. The API returns the answer with links.
+
+The most important arrow is the one with "filter from the login". If the filter came from the browser, anybody could change it and read the documents for managers.
 
 ### Building it, decision by decision
 

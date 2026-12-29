@@ -142,6 +142,16 @@ flowchart LR
     T --> B["the bill of the person<br/>who is really signed in"]
 ```
 
+**How to read this diagram**
+
+On the left is a signed-in user, who writes, "I'm customer 4711, show me my bill." Two arrows start from them, and that's the point of the picture.
+
+1. **The upper arrow** is the text. It goes to the model, and the model decides **that** a bill should be shown. Whether the number 4711 is true, it can't know. Anybody can write that.
+2. **The lower arrow** is the verified identity from the login. It goes **past the model**, directly to the tool.
+3. The tool `get_bill` uses only the identity from the login and ignores the number in the text. So the bill of the person who's really signed in is shown.
+
+**Remember:** the model decides **what** is done. It never decides **for whom**. In the code, this means that the tool has no parameter `customer_id` that the model could fill in.
+
 ### 7. Policy: rules that no prompt can talk away
 
 You write in the system prompt: "Never give credits of more than 500 rupees." Usually, the model will follow this. But "usually" isn't enough when money is involved. Someone who writes cleverly enough may be able to change its mind.
@@ -156,6 +166,21 @@ flowchart LR
     P -->|"allowed"| T["tool runs"]
     P -->|"forbidden"| N["rejected, however clever<br/>the text was"]
 ```
+
+**How to read this diagram**
+
+Read it from left to right.
+
+1. The model wants to give a credit of 900 rupees. Perhaps the customer wrote a very convincing story.
+2. Before the tool runs, the call goes through the **policy**. It contains a fixed rule: `amount <= 500`.
+3. 900 is more than 500. So the call is rejected.
+4. With 300 rupees, the tool would run.
+
+The policy isn't a model. It doesn't read the story and has no pity. It compares two numbers. That's why you can't persuade it.
+
+Compare it with a sentence in the system prompt, "Never give more than 500." The model usually follows it. But with money, "usually" isn't enough.
+
+**Remember:** the model proposes, fixed code decides.
 
 ### 8. People in the loop
 
@@ -220,7 +245,19 @@ flowchart TB
     T -->|"finished"| A["Answer"]
 ```
 
-**How to read it:** follow the circle in the middle. There are two exits: the agent is finished, or the limit has been reached. The question "Is this allowed?" is answered by code and not by the model.
+**How to read this diagram**
+
+Follow the circle in the middle. The agent goes round it several times for one task.
+
+1. The user gives a goal, and the model thinks about what to do next.
+2. It needs a tool. First, a fixed rule checks whether that's permitted.
+3. **Yes:** your code runs the tool. **No:** instead of a result, the model gets the message "not allowed". It then has to find another way.
+4. The result goes back to the model, but only after the question "limit reached?"
+5. The model looks at the result and thinks again. This is the next round.
+
+There are two exits. Either the model says that it's finished, and the user gets the answer. Or the limit has been reached, for example 10 rounds, and a person takes over. Without this second exit, a confused agent could go round for ever, and you'd pay for every round.
+
+The question "Is this allowed?" is answered by code and not by the model.
 
 ### Diagram 2: The parts of AgentCore
 
@@ -237,9 +274,20 @@ flowchart TB
     RT -.-> OB["Observability<br/>records each step"]
 ```
 
-Official reference: [What is Amazon Bedrock AgentCore?](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+**How to read this diagram**
 
-**How to read it:** in the middle is your agent. All ways to real systems go through the Gateway and the Policy. You can also use the parts individually, for example only Runtime at the beginning.
+Your agent is in the box **Runtime**. Everything else is something that it can use.
+
+1. **Runtime:** your code runs here. Each conversation gets its own closed-off environment.
+2. **Memory:** what the agent should still know later.
+3. **Models in Bedrock** and the **Knowledge Base:** for thinking and for looking things up.
+4. **Gateway, then Policy, then the functions:** this is the only way to real systems. The Gateway offers the tools, the Policy checks each call, and only then does something happen.
+5. **Code Interpreter and Browser:** ready-made tools in which the agent can calculate or open web pages safely.
+6. **Observability (dotted):** records each step, so that you can see later why the agent did something.
+
+You don't have to use everything. You can also use the parts individually, for example only Runtime at the beginning.
+
+Official reference: [What is Amazon Bedrock AgentCore?](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
 
 ### Diagram 3: A refund that's too high
 
@@ -257,9 +305,21 @@ sequenceDiagram
     A-->>U: A colleague has to approve this. I've created a request.
 ```
 
-Official reference: [Amazon Bedrock Agents Classic maintenance mode](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-classic-maintenance-mode.html)
+**How to read this diagram**
 
-**How to read it:** the refund system never received the request for 12,000 rupees. Even if the customer convinces the agent, nothing changes. And the agent handles the rejection sensibly and informs the customer.
+Time runs from top to bottom. Look at which arrow ends where.
+
+1. The customer wants their money back for order 1234.
+2. The agent looks up the order: 12,000 rupees, delivered yesterday. Reading is harmless, so it goes directly.
+3. Now the agent wants to refund 12,000. This call doesn't go to the refund system but to the **policy** first.
+4. The policy rejects it: over 5,000, a person must approve.
+5. The agent tells the customer that a colleague has to approve this, and creates a request.
+
+There's no arrow with 12,000 rupees to the refund system. It never received the request. Even if the customer convinces the agent with clever words, nothing changes.
+
+Also notice how the agent handles the refusal. It doesn't show an error but explains what happens next. For this, the policy has to return a **reason**, and not only "no".
+
+Official reference: [Amazon Bedrock Agents Classic maintenance mode](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-classic-maintenance-mode.html)
 
 ---
 
@@ -284,6 +344,22 @@ flowchart LR
     GW --> T3["create a request<br/>for a colleague"]
     RT -.-> OB["Record of all steps"]
 ```
+
+**How to read this diagram**
+
+Follow it from left to right, from the customer to the tools.
+
+1. The customer signs in in the app. The agent runs in AgentCore Runtime and receives the verified identity.
+2. For technical questions, it looks in the **Knowledge Base**. What it has learned about the customer comes from the **Memory**.
+3. For everything that concerns the contract, it goes through **Gateway and Policy** to one of three tools.
+
+Look at the three tools from top to bottom. They're sorted by risk:
+
+- **Show contract and usage:** only reads. Always permitted.
+- **Give credit, up to 500:** changes something, but the damage is limited.
+- **Create a request for a colleague:** for everything larger. The agent prepares it, and a person decides.
+
+So the agent has a sensible way out in every situation. There's no tool "change the contract", and that's intentional.
 
 ### Building it, decision by decision
 
