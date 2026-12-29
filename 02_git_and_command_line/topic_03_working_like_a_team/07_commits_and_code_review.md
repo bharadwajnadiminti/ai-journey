@@ -79,7 +79,17 @@ flowchart TD
     D --> E["5. Formatting<br/>Leave this to a tool"]
 ```
 
-If the answer to the first question is no, you don't need to read any further, and you save both of you time.
+**How to read this diagram**
+
+Read it from top to bottom. The important questions come first, and the small things last.
+
+1. **Why?** Is the problem clear, and is this the right solution for it? If the answer is no, you don't need to read any further, and you save both of you time.
+2. **Does it work?** Are there tests and evals? What happens with an empty question or a very long document?
+3. **Is it safe?** Is input checked, are there any keys in the code, could the cost explode?
+4. **Is it understandable?** Will somebody who has never seen it know in half a year what it does?
+5. **Formatting:** spaces and quotes. Leave this to a tool such as Ruff.
+
+Beginners often start at the bottom, because it's easy. Then there are ten comments about spaces, and nobody has noticed that the prompt contains a customer's name.
 
 While you read, ask yourself: what happens with an empty list? With a very long text? If the network fails in the middle? If two users do this at the same time?
 
@@ -150,6 +160,19 @@ good [ . . . . . . . . . . . . . . . ? . . . . . . . . . . . . . . ] bad      te
 
 60 -> 30 -> 15 -> 8 -> 4 -> 2 -> 1        about 6 tests instead of 60
 ```
+
+**How to read this diagram**
+
+Each row is one test. The question mark is the commit that you're testing at the moment.
+
+1. **At the start,** you know two things: the oldest commit was good, and the newest one is bad. The guilty one is somewhere among the 60 in between.
+2. **Git takes the one in the middle.** You test it and say `good` or `bad`.
+3. **It was good.** So everything to the left of it is also good, and the culprit must be on the right. Half of the commits are gone with a single test.
+4. **This repeats** until one is left.
+
+The last line shows the numbers: from 60 to 30, 15, 8, 4, 2 and 1. That's about 6 tests instead of up to 60. With 1,000 commits, it would be only 10.
+
+For an AI application, "test" can mean running your eval set and looking at whether the score is under a limit.
 
 ## How an AI Engineer uses this
 

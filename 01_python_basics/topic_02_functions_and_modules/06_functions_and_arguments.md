@@ -31,7 +31,16 @@ flowchart LR
     M --> E["evals.py<br/>score()"]
 ```
 
-This is roughly what a real RAG project looks like. Each file has one topic, and each function has one job. If the search gives bad results, you know at once where to look.
+**How to read this diagram**
+
+This is roughly what a real RAG project looks like. On the left is `main.py`, which connects everything. On the right are four files with one function each.
+
+1. **`prompts.py`:** `build_prompt()` puts together the text for the model.
+2. **`retrieval.py`:** `search()` finds the passages that fit the question.
+3. **`llm_client.py`:** `ask_model()` sends the prompt and returns the answer.
+4. **`evals.py`:** `score()` measures how good the answer is.
+
+Each file has one topic, and each function has one job. If the search gives bad results, you know at once where to look. And if you change the model provider, you change `ask_model()` and nothing else. The arrows only go from `main.py` to the others. The four don't need to know anything about each other.
 
 ## 1. Writing code once
 
@@ -71,7 +80,18 @@ sequenceDiagram
     M->>M: goes on with the value 3
 ```
 
-Your program waits while the function works. After that, it continues exactly where it stopped, and the call is replaced by the result.
+**How to read this diagram**
+
+Time runs from top to bottom. On the left is your program, and on the right is the function `estimate_tokens`.
+
+1. **The call:** your program passes in the text "What is RAG?".
+2. **A fresh private area is created.** In it are the two parameters: `text` with your value, and `chars_per_token` with the default value 4, because you didn't pass anything for it.
+3. **The function calculates:** the text has 12 characters, 12 divided by 4 is 3.
+4. **`return 3`:** the dotted arrow carries the result back.
+5. **The private area is thrown away.** That's why you can't use `text` or other variables of the function outside it.
+6. **Your program goes on with the 3.** The call is replaced by the result.
+
+Your program waits while the function works. After that, it continues exactly where it stopped.
 
 ## 3. return isn't print
 
@@ -99,6 +119,17 @@ flowchart LR
     F["function calculates 42"] -->|"print(42)"| S["screen<br/>a person can read it,<br/>the program can't use it"]
     F -->|"return 42"| V["back to the caller<br/>result = f() holds 42<br/>and can be used further"]
 ```
+
+**How to read this diagram**
+
+The function has calculated 42. The two arrows show what can happen to it.
+
+1. **`print(42)`, upper way:** the number appears on the screen. You can read it, but it's lost for the program. `result = f()` then contains `None`.
+2. **`return 42`, lower way:** the number goes back to the caller. `result` holds 42, and you can calculate with it, save it or pass it on.
+
+In the exercises, you often don't notice the difference, because in both cases you see a 42. You notice it as soon as another function needs the result: `f() + 1` fails with a `TypeError`, because `None + 1` isn't possible.
+
+**Remember:** `print` is for people, `return` is for the program.
 
 ## 4. return ends the function immediately
 
@@ -200,6 +231,17 @@ args = (1, 2)            kwargs = {"model": "small", "stream": True}
 without a name: tuple    with a name: dict
 ```
 
+**How to read this diagram**
+
+The upper line is the call. The brackets below it show how Python sorts the arguments.
+
+1. **Arguments without a name,** here `1` and `2`, go to the left. Python packs them into a tuple called `args`, in the order in which you wrote them.
+2. **Arguments with a name,** here `model="small"` and `stream=True`, go to the right. Python packs them into a dict called `kwargs`. The name becomes the key.
+
+Inside the function, you use them like a normal tuple and a normal dict, for example `args[0]` or `kwargs["model"]`.
+
+You'll see this often in wrappers around a model call. The wrapper doesn't need to know all the settings. It accepts `**kwargs` and passes them on unchanged with `client.generate(prompt, **kwargs)`.
+
 ## 8. The trap with lists as a default value
 
 A favourite question in interviews:
@@ -221,6 +263,18 @@ flowchart LR
     C1["call 1"] --> L
     C2["call 2"] --> L
 ```
+
+**How to read this diagram**
+
+Three boxes on the left, and all the arrows lead to the same list on the right. That's the whole problem.
+
+1. **The `def` line runs only once,** when Python reads the file. At that moment, the default value `[]` is created, one single list.
+2. **Call 1** uses the default value and adds a message to this list.
+3. **Call 2** also uses the default value. It gets the same list, and the message from call 1 is still in it.
+
+You'd expect a new empty list with each call. But the default value belongs to the function and not to the call.
+
+The solution is always the same: `None` as the default, and create a new list inside.
 
 The solution is always the same: `None` as the default, and create a new list inside.
 
@@ -271,6 +325,17 @@ return [system] + messages    builds a second list, the first one stays as it wa
     chat     ------->  ["Hi"]
     longer   ------->  [system, "Hi"]
 ```
+
+**How to read this diagram**
+
+There are two cases. In both, you've passed your list `chat` to a function, and inside it's called `messages`.
+
+1. **Upper case, `messages.insert(0, ...)`:** both names point to one list. The function puts the system message into it, and your `chat` outside has changed as well. If you call the function twice, there are two system messages in it.
+2. **Lower case, `return [system] + messages`:** the plus sign builds a second list. Your `chat` still contains only "Hi", and the longer version comes back as the result.
+
+The lower version is nearly always better. Whoever calls it doesn't get a surprise, because nothing changes that they didn't change themselves.
+
+**Remember:** passing a list doesn't make a copy. Methods such as `append`, `insert` and `sort` change the original.
 
 ## 10. A first look at type hints
 

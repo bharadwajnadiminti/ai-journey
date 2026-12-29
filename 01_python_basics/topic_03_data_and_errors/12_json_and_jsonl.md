@@ -27,7 +27,18 @@ flowchart LR
     F -->|"json.load"| P
 ```
 
+**How to read this diagram**
+
+In the middle is your Python object, for example a dict. There are two ways to turn it into JSON, and each one has a way back.
+
+1. **`json.dumps`** makes a text out of it that you have in memory. You need this for an API, for example.
+2. **`json.loads`** goes the other way, from a text to a Python object.
+3. **`json.dump`** writes it straight into an open file.
+4. **`json.load`** reads it from an open file.
+
 The `s` at the end stands for **string**. With `s`, you work with text in memory. Without it, with a file.
+
+`dump` always leads away from Python, and `load` always leads back to it. With these two rules, you never have to look it up again.
 
 ## 1. What is JSON?
 
@@ -85,7 +96,14 @@ flowchart LR
     F -->|"load"| P
 ```
 
-The **s** at the end stands for **string**. Without it, you're working with a file.
+**How to read this diagram**
+
+Here are the same four functions on two levels. The upper pair works with a text, and the lower pair with a file.
+
+1. **To the right (dumps and dump):** from Python to JSON. `True` becomes `true`, and `None` becomes `null`.
+2. **To the left (loads and load):** from JSON to Python. Everything is turned back.
+
+A typical situation at work: a model returns its answer as JSON text. You have a string in memory, so you need the one with the `s`: `json.loads(answer)`. If you use `json.load(answer)` by mistake, you get the error "'str' object has no attribute 'read'". Now you know what it means: the function expected a file and got a text.
 
 ## 4. Strings: dumps and loads
 
@@ -202,6 +220,17 @@ data.json                         data.jsonl
 the whole file is one object      each line can be read by itself
 one mistake, and all is lost      one bad line, the others still work
 ```
+
+**How to read this diagram**
+
+On the left is a normal JSON file, and on the right the same data as JSON Lines.
+
+1. **On the left,** the whole file is one single list. It begins with `[` and ends with `]`, and there are commas between the records. To read the first question, your program has to load the whole file.
+2. **On the right,** each line is complete by itself. There are no outer brackets and no commas at the end of the line. You can read one line, process it, and then take the next one.
+3. **Adding something:** on the right, you just add a line at the end. On the left, you'd have to read everything, extend the list and write it all again.
+4. **A mistake in the file:** on the left, a missing comma makes everything unreadable. On the right, only one line is lost.
+
+That's why test questions, logs and training data for models nearly always come as `.jsonl`.
 
 ## 8. What JSON can't store
 

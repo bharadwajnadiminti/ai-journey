@@ -59,6 +59,16 @@ flowchart LR
     S --> V["value: 0.7"]
 ```
 
+**How to read this diagram**
+
+Read it from left to right. You want the value for the key `'temperature'`.
+
+1. **The key goes into the hash function.** This is a small calculation that turns any text into a number. The same text always gives the same number.
+2. **The number says where the value is stored,** in this example at place 5.
+3. **Python goes straight to place 5** and takes the 0.7.
+
+The function that turns the key into a number is called a **hash function**. In a list, Python would have to look at one element after the other. Here, it calculates the place and goes there directly.
+
 The function that turns the key into a number is called a **hash function**. This is why a search takes about the same time with 10 entries as with 10 million.
 
 It also explains a rule: keys have to be **immutable**, so text, numbers or tuples. If a key could change, the calculation would give a different place, and Python would no longer find the value.
@@ -80,7 +90,17 @@ It also explains a rule: keys have to be **immutable**, so text, numbers or tupl
                                             +---+-------+
 ```
 
-The diagram shows why a dict with a million entries is as fast as one with ten. Python doesn't search. It **calculates** from the key where the value is.
+**How to read this diagram**
+
+On the left is the key, in the middle the calculation, and on the right a part of the memory with numbered places (slots).
+
+1. You ask for `prices["small"]`.
+2. `hash()` turns the text `"small"` into a number, and from that number follows slot 3.
+3. Python looks in slot 3 and finds 0.5. That was one single step.
+
+Slot 1 holds the value of another key, 3.0. Python never looked at it. The empty slots are there on purpose: they leave room, so that two keys rarely land in the same place.
+
+The diagram shows why a dict with a million entries is as fast as one with ten. Python doesn't search. It **calculates** from the key where the value is. It's also the reason why keys must not change: a changed key would lead to a different slot, and the value could never be found again.
 
 ## 3. Dicts within dicts: the answer of a model
 
@@ -129,6 +149,18 @@ response            a dict
         "content"   the text of the answer
 ```
 
+**How to read this diagram**
+
+The first line is the code. Below it is the same path, one level deeper with each line. Read it from top to bottom.
+
+1. **`response`** is a dict, the complete answer from the model provider.
+2. **`["choices"]`** takes the value for this key. It's a list, because you can ask for several answers at once.
+3. **`[0]`** takes the first element of this list. It's a dict again.
+4. **`["message"]`** is another dict, with the role and the content.
+5. **`["content"]`** is finally the text that you want to show.
+
+**The trick for long paths:** go one step at a time, and print the type after each one, for example `print(type(response["choices"]))`. If it's a dict, continue with a name in quotes. If it's a list, continue with a number.
+
 ## 4. Counting and grouping
 
 Two patterns that appear in nearly every coding interview. **Counting:**
@@ -167,6 +199,15 @@ Counting:                               Grouping:
 
 the value is a number that grows        the value is a list that grows
 ```
+
+**How to read this diagram**
+
+Both halves build a dict step by step. On the left of each arrow is what comes in, and on the right is the state of the dict after that.
+
+1. **Counting:** the value is a number. "rag" comes in for the first time, so it starts at 1. "evals" also starts at 1. When "rag" comes a second time, its number goes up to 2.
+2. **Grouping:** the value is a list. `doc1` belongs to "hr", so a list with `doc1` is created. `doc2` belongs to "it" and gets its own list. `doc3` belongs to "hr" again and is added to the list that's already there.
+
+In both cases, there's one special moment: the first time a key appears, there's nothing there yet. For this, you use `counts.get(word, 0)` when counting, and `groups.setdefault(key, [])` or a `defaultdict` when grouping.
 
 ## 5. Merging
 
@@ -244,6 +285,17 @@ a - b  =  {1, 2}          only in a
 a ^ b  =  {1, 2, 4}       in exactly one
 ```
 
+**How to read this diagram**
+
+The box shows two sets that overlap. `a` covers the left and the middle part, and `b` covers the middle and the right part. The 3 lies in the middle because it's in both.
+
+1. **`a & b`** is only the middle: what both have. Here `{3}`.
+2. **`a | b`** is everything together. The 3 appears only once, because a set has no duplicates.
+3. **`a - b`** is the left part: what's in `a` but not in `b`. The order matters here, because `b - a` would be `{4}`.
+4. **`a ^ b`** is everything except the middle: what's in exactly one of them.
+
+You need this when testing a search. If `a` is the set of documents that should be found, and `b` the set that was found, then `a - b` shows at once which ones are missing.
+
 ## 8. Which one do I use?
 
 ```mermaid
@@ -253,6 +305,17 @@ flowchart TD
     Q -->|"an order, and it changes"| L["list"]
     Q -->|"a small fixed group"| T["tuple"]
 ```
+
+**How to read this diagram**
+
+Start at the diamond with the question "What do you need?" and take the arrow that describes your situation.
+
+1. **You look something up by its name:** a dict. Example: the price for a model name.
+2. **You only want to know whether something is in there, or you want no duplicates:** a set. Example: the IDs of documents that you've already processed.
+3. **The order matters, and elements are added or removed:** a list. Example: the messages of a chat.
+4. **A small fixed group that belongs together and doesn't change:** a tuple. Example: a document ID with its score, `("doc_12", 0.87)`.
+
+If two of them fit, ask what you'll do with it most often. If you look things up a thousand times, a dict or a set is worth it, even if a list would also work.
 
 | | list | tuple | dict | set |
 |---|---|---|---|---|

@@ -28,6 +28,15 @@ flowchart TD
     L --> J
 ```
 
+**How to read this diagram**
+
+On the left are two files with functions, and on the right are the three programs that use them. An arrow means "is imported by".
+
+1. **`prompts.py`** with `build_prompt` is used by all three: the web service, the nightly job and the tests.
+2. **`llm_client.py`** with `generate` is used by two of them. The tests don't import it, because they shouldn't call a real model.
+
+One function, three users. If you improve the prompt, you change one file, and all three get the new version. If you had copied the function into each of the three programs, you'd have to remember all three places. After a few weeks, one of them would be forgotten, and the nightly job would work with an old prompt.
+
 One function, three users. If you improve the prompt, you change one file, and all three get the new version.
 
 ## 1. A module is a file
@@ -67,6 +76,17 @@ flowchart LR
     T -->|"from text_tools import shorten"| B["you write<br/>shorten(...)"]
 ```
 
+**How to read this diagram**
+
+On the left is the file `text_tools.py` with a function and a constant. The two arrows show the two ways of importing it.
+
+1. **`import text_tools`:** you get the whole module under its name. You then write `text_tools.shorten(...)`. It's a little longer, but every reader sees at once where the function comes from.
+2. **`from text_tools import shorten`:** you get only this one function, and you write `shorten(...)`. Shorter, but if you have a function of your own with the same name, one replaces the other without a warning.
+
+In both cases, Python runs the whole file `text_tools.py` once. The second way doesn't load less, it only gives you fewer names.
+
+**A common rule:** use the long form for modules with many functions, and the short one if you need one or two names often.
+
 ## 2. What does `if __name__ == "__main__"` mean?
 
 When you import a file, Python runs it **once from top to bottom**. If there were a loose `print` or even an API call in it, that would happen with every import.
@@ -80,7 +100,16 @@ flowchart TD
     Q -->|"import text_tools"| B["__name__ is 'text_tools'<br/>only the functions are created"]
 ```
 
+**How to read this diagram**
+
+The same file can be used in two ways. Python tells you which one it is through the variable `__name__`.
+
+1. **Left way, `python text_tools.py`:** you start the file directly. Python sets `__name__` to `'__main__'`. The condition at the bottom of the file is true, and the block runs, for example a short test.
+2. **Right way, `import text_tools`:** another file wants to use the functions. Now `__name__` is `'text_tools'`. The condition is false, and the block is skipped. Only the functions are created.
+
 So the block at the bottom is the place for "only when started directly".
+
+Without this line, an import would also run your test, and in the worst case it would call a model and cost money.
 
 ## 3. Packages: folders of modules
 
@@ -145,6 +174,18 @@ flowchart LR
     D -->|"yes"| OK
     D -->|"no"| E["ModuleNotFoundError"]
 ```
+
+**How to read this diagram**
+
+You write `import text_tools`. Python goes through these questions from left to right and stops at the first yes.
+
+1. **Already imported?** Then it uses the one in memory. That's why a module only runs once, even if ten files import it.
+2. **In the folder of the file you started?** That's how it finds your own modules.
+3. **In the standard library?** That's where `json` and `math` come from.
+4. **Installed in the `.venv`?** That's where libraries such as `httpx` are.
+5. **Nowhere?** `ModuleNotFoundError`.
+
+This explains two common problems. If you get the error although you installed the library, the wrong `.venv` is usually active. And if you call your own file `json.py`, Python finds it in step 2 and never gets to the real one in step 3. So don't name your files after modules.
 
 ## 6. What belongs in which file?
 

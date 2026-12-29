@@ -45,6 +45,16 @@ flowchart LR
     X["nothing"] --> S["static method<br/>a helper function"]
 ```
 
+**How to read this diagram**
+
+There are three rows, one for each kind of method. The word on the arrow is what the method receives as its first argument.
+
+1. **Top row, normal method:** you call it on an object, such as `config`. Python passes that object in as `self`, so the method can read and change the data of this one object.
+2. **Middle row, class method:** you call it on the class, such as `LLMConfig`. Python passes in the class itself as `cls`. There's no object yet, and that's exactly the point: the method uses `cls` to create one.
+3. **Bottom row, static method:** nothing is passed in automatically. It's a normal helper function that lives inside the class only because it belongs to the same subject.
+
+**Remember:** first ask what the method needs. The object, the class, or neither of them.
+
 And when a class has several parents, Python needs a rule for which method to take. That's the second half of this sub-topic.
 
 ## 1. The normal method belongs to an object
@@ -112,6 +122,16 @@ Class.from_file(...)    cls = the class              yes, with cls(...)
 Class.is_valid(...)     nobody                       no, it's only a helper
 ```
 
+**How to read this diagram**
+
+Read it as a small table. Each line is one kind of call, and the two columns answer two questions about it.
+
+1. **`obj.method()`:** Python passes the object in first, as `self`. You're working with an object that exists already.
+2. **`Class.from_file(...)`:** Python passes the class in first, as `cls`. The method can create a new object with `cls(...)`. If a child class calls it, `cls` is the child class, so you get an object of the right kind without changing the code.
+3. **`Class.is_valid(...)`:** Python passes in nothing. The function only sees the arguments that you wrote. It can't know which class it was called on.
+
+This is why ways of creating an object, such as "read the settings from a file" or "read them from the environment", are written as class methods.
+
 ## 3. `@staticmethod`: just a function that lives here
 
 ```python
@@ -141,6 +161,16 @@ flowchart TD
     Q -->|"only the class, e.g.<br/>to create an object"| C["@classmethod<br/>def f(cls)"]
     Q -->|"neither"| S["@staticmethod or a<br/>normal function"]
 ```
+
+**How to read this diagram**
+
+Start at the diamond at the top and ask yourself what the code inside your method really uses.
+
+1. **It uses data of one object**, such as `self.model` or `self.temperature`: write a normal method. This is by far the most common case.
+2. **It only needs the class**, for example to create an object from a dict or a file: write a `@classmethod`.
+3. **It uses neither of them**, for example a check whether a temperature lies between 0 and 1: write a `@staticmethod`, or simply a function outside the class.
+
+**A practical check:** if you never use `self` in a method that you've written, you're on the wrong path in this diagram, and one of the other two fits better.
 
 | | Normal | `@classmethod` | `@staticmethod` |
 |---|---|---|---|
@@ -183,7 +213,17 @@ flowchart LR
     A["MyModel"] --> B["Logging"] --> C["Caching"] --> D["Model"] --> E["object"]
 ```
 
-Python goes through this list from left to right and takes the first class that has the method.
+**How to read this diagram**
+
+Read it from left to right. It's the list in which Python searches when you call a method on a `MyModel` object.
+
+1. Python first looks in `MyModel` itself.
+2. If the method isn't there, it looks in `Logging`, then in `Caching`, then in `Model`.
+3. The last stop is `object`, the parent of every class in Python. If the method isn't there either, you get an `AttributeError`.
+
+Python takes the **first** class that has the method and stops searching. If both `Logging` and `Caching` have a `generate` method, the one in `Logging` runs, because it's further to the left.
+
+This list is called the **MRO** (method resolution order). You can print it at any time with `MyModel.__mro__`, so you never have to guess.
 
 ## 6. What `super()` really means
 
@@ -213,6 +253,17 @@ Such small classes, which add only one ability, are called **mixins**. The order
 Python searches in the order 1, 2, 3, 4.
 ```
 
+**How to read this diagram**
+
+The arrows point upwards, from a child to its parents. The numbers in brackets show the order in which Python searches.
+
+1. **(1) Both** is the class of your object, so Python starts here.
+2. **(2) Left** comes next, because it's written first in `class Both(Left, Right)`.
+3. **(3) Right** comes after that. This is the surprise: Python goes sideways to `Right` before it goes up to `Base`.
+4. **(4) Base** comes last, because a parent is only searched when all of its children have had their turn.
+
+Now `super()`. Inside `Left`, it doesn't mean "my parent". It means "the next one in this list". So for an object of `Both`, `super()` in `Left` leads to `Right`, and not to `Base`.
+
 ## 7. The diamond
 
 ```mermaid
@@ -222,6 +273,16 @@ flowchart BT
     D["Agent"] --> B
     D --> C
 ```
+
+**How to read this diagram**
+
+The arrows go from the child up to the parent. Start at the bottom.
+
+1. `Agent` has two parents: `Search` and `Memory`.
+2. Both of them have the same parent, `Base`. That gives the shape of a diamond.
+3. So there are two ways from `Agent` to `Base`, one on the left and one on the right.
+
+The question is whether `Base.__init__` runs twice, once for each way. That would be bad if it opened a connection or reset a counter. The answer is no, as long as every class calls `super().__init__()`. Python then goes through one list, `Agent`, `Search`, `Memory`, `Base`, and each class appears in it only once.
 
 `Agent` has two parents, and both have the same grandparent. Is `Base` run twice?
 

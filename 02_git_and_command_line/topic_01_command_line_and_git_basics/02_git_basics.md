@@ -33,6 +33,17 @@ flowchart LR
     R -->|"git restore"| W
 ```
 
+**How to read this diagram**
+
+There are three places, and the commands on the arrows move your changes between them.
+
+1. **Working folder:** here you edit your files as usual. Git sees the changes, but hasn't saved anything.
+2. **`git add`** puts a change into the **staging area**. This is the selection for the next commit.
+3. **`git commit`** takes exactly this selection and stores it permanently in the **repository**.
+4. **`git restore`** goes backwards: it fetches the last saved version and throws away your current changes in the file.
+
+Why is there a place in between? Suppose you've changed the prompt and also corrected a typing mistake in the README. With the staging area, you can make two separate commits out of this. If the new prompt turns out to be bad, you take back only that one, and the corrected README stays.
+
 - The **working folder** holds the normal files that you open in VS Code.
 - The **staging area** is a list of changes that you've chosen for the next commit.
 - The **repository** is the collection of all commits. It lives in the hidden folder `.git` inside your project. If you delete `.git`, the files stay, but the whole history is gone.
@@ -179,6 +190,20 @@ flowchart TD
     E --> F["git commit -m '...'"]
     F --> A
 ```
+
+**How to read this diagram**
+
+This is what you do several times a day. Start at the top and follow the circle.
+
+1. **Change something small.** One thought, not five.
+2. **`git status`:** which files have changed? You'll notice here if a file is included that shouldn't be, such as `.env`.
+3. **`git diff`:** what exactly has changed? You'll often find a forgotten `print` here.
+4. **Run the tests.**
+5. **`git add`** only the files that belong together.
+6. **`git commit`** with a message that says what it's about.
+7. Then the next small change begins.
+
+Steps 2 and 3 take half a minute, and they're skipped most often. They're what prevents a key from ending up on GitHub.
 
 A good commit contains **one** thought. "Limit answers to one sentence" is one. "Various changes" is five, and in three weeks nobody will know which of the five made the answers worse. Several small commits a day are normal.
 

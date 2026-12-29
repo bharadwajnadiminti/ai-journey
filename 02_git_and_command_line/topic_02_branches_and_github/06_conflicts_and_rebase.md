@@ -71,6 +71,18 @@ flowchart TD
     A -.->|"not now"| G["git merge --abort"]
 ```
 
+**How to read this diagram**
+
+Read it from top to bottom. You're in the middle of a merge, and Git has stopped.
+
+1. **Understand both changes.** What did each side want? If you don't know, ask the person who made the other one. That's the most important step, and it's skipped most often.
+2. **Write the version that does justice to both.** It's often neither the upper nor the lower one, but a third.
+3. **Delete all marks:** `<<<<<<<`, `=======` and `>>>>>>>`. If one stays in, it's a syntax error in code, and in a prompt file nobody notices it.
+4. **Run the tests and evals.** Two good changes can be bad together.
+5. **`git add` and `git commit`** finish the merge.
+
+The dotted arrow is your emergency exit. With `git merge --abort`, you're back where you were before, and you can start again in peace.
+
 The right result here contains both wishes:
 
 ```python
@@ -105,6 +117,16 @@ Your branch and `main` have moved apart:
 |/
 * 221c8e6 Add first prompt
 ```
+
+**How to read this diagram**
+
+Read this output from `git log` from the bottom upwards.
+
+1. **At the bottom, `221c8e6`:** the last commit that both sides share.
+2. **There, the line splits.** On the right, `main` continues with `528873e Fix empty question`.
+3. **On the left is your branch** with two commits: "Add reranker" and "Log the scores".
+
+So `main` has something that you don't have, and you have something that `main` doesn't have. There are two ways of bringing this together.
 
 A **merge** would create a commit with two parents. A **rebase** does something else. It lifts up your commits and puts them on top of the newest state of `main`, as if you'd only started now:
 
@@ -145,6 +167,17 @@ merge             A --- B --- D --- M    M has two parents, nothing else changes
 
 rebase            A --- B --- D --- C1' --- C2'    a straight line, but C1' and C2' are new commits
 ```
+
+**How to read this diagram**
+
+At the top is the start: `main` has moved on to D, and your branch has the commits C1 and C2. Below it are the two results.
+
+1. **Merge:** all commits stay exactly as they are. A new one, M, is added, and it has two parents. You can still see later that there were two lines.
+2. **Rebase:** your two commits are lifted up and put on top of D. The result is a straight line. But notice the marks: C1' and C2' aren't C1 and C2. They have the same changes, but different IDs, because their predecessor is a different one.
+
+From this follows the most important rule: use rebase only for commits that nobody else has. If a colleague is working with the old C1 and you replace it with C1', the same change exists twice, and it gets confusing.
+
+**In short:** merge keeps the history as it was, and rebase makes it easier to read.
 
 ## 5. Conflicts during a rebase
 
@@ -207,6 +240,18 @@ experiment:   B --- X --- FIX --- Y          the branch isn't finished
                            v
 main:         B --- D --- FIX'               only the correction, with a new ID
 ```
+
+**How to read this diagram**
+
+At the top is a branch with an experiment, and at the bottom is `main`. There's one commit on the branch, FIX, that you need right now.
+
+1. **The branch isn't finished.** X and Y are half-done, so you can't merge it.
+2. **`git cherry-pick`** takes only the changes of FIX and applies them on `main`.
+3. **On `main`, FIX' is created.** It has the same change but a new ID, because it has a different predecessor.
+
+A typical case: while trying out a new search, you find a mistake that also affects the users of the current version. The correction must go out today, and the experiment stays where it is.
+
+If you merge the branch later, Git usually notices that the change is already there. This only works well if FIX contains nothing but the correction. That's another reason for small commits.
 
 ## How an AI Engineer uses this
 

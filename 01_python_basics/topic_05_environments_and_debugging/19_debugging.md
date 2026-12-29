@@ -111,6 +111,17 @@ flowchart TD
     F --> G["Step 6: Write a test that would<br/>have found the bug"]
 ```
 
+**How to read this diagram**
+
+Go through it from top to bottom. The six steps are numbered.
+
+1. **Reproduce it:** find the input that triggers the bug every time. As long as you can't do that, you can't know later whether it's really gone.
+2. **Make it smaller:** take away everything that isn't needed, until about 10 lines are left. Often you'll see the cause while doing this.
+3. **Have one guess:** write it down as a sentence, such as "the list is empty because the filter is too strict".
+4. **Test the guess:** change only one thing. If you change three things and the bug is gone, you don't know which of them it was.
+5. **The diamond:** was the guess wrong? Then go back to step 3 with a new one. That's normal and not a failure.
+6. **Fix the cause and write a test.** The test makes sure that the same bug never comes back unnoticed.
+
 - **Halving:** if you don't know where it goes wrong, check in the middle. Is the data still right there? Then the bug is in the second half. After 10 steps, you've narrowed 1,000 lines down to one.
 - **What's changed?** It worked yesterday. What's different today: code, data, library versions, settings? `git diff` often gives the answer.
 - **Explain it to somebody**, even if it's only a rubber duck on your desk. While you're explaining, you notice what you had silently assumed.
@@ -177,7 +188,16 @@ flowchart LR
     D -->|"no"| D1["instructions<br/>or model"]
 ```
 
-The first "no" from the left is where you repair. Everything to the right of it is only a consequence.
+**How to read this diagram**
+
+Your assistant gave a wrong answer. Before you change anything, ask these four questions from left to right.
+
+1. **Is the right information in the documents at all?** If not, no prompt will help. Add the document.
+2. **Did the search find it?** If not, look at how the text was cut into chunks, at the embeddings, and at the filter.
+3. **Is it in the finished prompt?** Print the complete prompt. Sometimes the text was found, but it was cut off because the prompt was too long.
+4. **Did the model use it?** Only now is it about the instructions or about the model itself.
+
+The first "no" from the left is where you repair. Everything to the right of it is only a consequence. Many people start on the far right and change the prompt for hours, although the document was never found.
 
 ## How an AI Engineer uses this
 

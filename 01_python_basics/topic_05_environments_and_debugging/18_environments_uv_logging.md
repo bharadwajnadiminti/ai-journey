@@ -54,6 +54,18 @@ flowchart TD
     H --> R["Code that a team can rely on"]
 ```
 
+**How to read this diagram**
+
+Read it from top to bottom. Your code works on your laptop, and that's only the beginning. Each box is a question that somebody will ask you later, and below it is the tool that answers it.
+
+1. **Does it run on another computer?** uv and the lock file make sure that everybody has the same versions.
+2. **What happened last night at 3?** You weren't there. Only the log knows.
+3. **Does it still work after your change?** pytest tells you within seconds.
+4. **What if the model returns nonsense?** Pydantic checks the data before your program uses it.
+5. **What if the service doesn't answer?** With a timeout, you don't wait for ever, and with a retry, you try again.
+
+At the bottom is the result: code that a team can rely on. This sub-topic deals with the first two boxes.
+
 In interviews for people with some professional experience, it's often this part that decides, and not the knowledge of the newest model.
 
 ## 1. Why every project needs its own environment
@@ -161,7 +173,17 @@ flowchart LR
     B -->|"uv sync"| E[".venv on the server"]
 ```
 
-Both files go into Git, `.venv` never does.
+**How to read this diagram**
+
+Read it from left to right, from your wish to the finished installation.
+
+1. **`pyproject.toml`** contains what you **want**. You write it yourself, or `uv add` does it for you. "httpx, at least 0.29" leaves some room.
+2. **`uv lock`** works out which versions fit together and writes the result into **`uv.lock`**. Here, every library has one exact version, including the ones that your libraries need themselves.
+3. **`uv sync`** reads the lock file and installs exactly that into `.venv`. On your computer, on a colleague's and on the server, the result is the same.
+
+Without the lock file, your colleague would perhaps get a newer version next month, and it would break only on their computer.
+
+Both files go into Git, `.venv` never does. It's large, and everybody can create it again in seconds.
 
 ## 5. Secrets don't belong in the code
 
@@ -239,6 +261,17 @@ DEBUG  <  INFO  <  WARNING  <  ERROR  <  CRITICAL
 level=INFO         DEBUG is dropped     | INFO, WARNING, ERROR, CRITICAL appear
 level=WARNING      DEBUG, INFO dropped  | WARNING, ERROR, CRITICAL appear
 ```
+
+**How to read this diagram**
+
+The first line sorts the levels from unimportant on the left to serious on the right. Below it are two settings.
+
+1. **`level=INFO`:** think of it as a fence. Everything to the left of INFO is dropped, so only DEBUG. INFO and everything to the right of it appears.
+2. **`level=WARNING`:** the fence stands further to the right. Now DEBUG and INFO are both dropped, and only problems appear.
+
+You don't change your code for this. The lines `logger.debug(...)` stay where they are, and you only move the fence. While looking for a mistake, you set it to DEBUG and see everything. In operation, INFO is common, so that the important messages don't drown.
+
+**The usual mistake:** without any setting, the fence stands at WARNING. Then your `logger.info(...)` lines seem to do nothing.
 
 ## 8. The right way in a real project
 
@@ -329,6 +362,17 @@ flowchart LR
     D --> C["You know the cause<br/>without guessing"]
     P --> C
 ```
+
+**How to read this diagram**
+
+A user says: "The answer at 14:05 was wrong." You weren't there and can't repeat the moment. Read from left to right how the log helps.
+
+1. **Look for the request ID.** Every request got its own number when it came in, and this number is in every log line that belongs to it. So out of thousands of lines, you get only those of this one request.
+2. **Which documents were found?** (upper way) If the right one isn't among them, the search is to blame.
+3. **Which prompt version and which model?** (lower way) Perhaps a new prompt had gone live at 14:00.
+4. **Both together tell you the cause**, without guessing.
+
+This only works if you wrote these things into the log beforehand. So think about it while building: what would I want to know if somebody complained tomorrow?
 
 ## Common mistakes
 

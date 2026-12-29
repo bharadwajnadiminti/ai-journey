@@ -27,6 +27,18 @@ flowchart LR
     D --> E["__eq__<br/>comparing by content"]
 ```
 
+**How to read this diagram**
+
+On the left is what you write, and on the right is what you get for it.
+
+1. **You write only the fields and their types**, for example `title: str` and `pages: int`.
+2. **`@dataclass`** reads this list and writes three methods for you.
+3. **`__init__`** lets you create objects with `Document("Leave policy", 12)`.
+4. **`__repr__`** gives you a readable output when you print the object, with all the fields and values.
+5. **`__eq__`** compares the content. Two documents with the same title and the same number of pages are equal.
+
+Without `@dataclass`, you'd write these three methods by hand, and you'd have to change all of them whenever a field is added. With it, you change one line.
+
 ## 1. The boilerplate problem
 
 Lots of classes are mainly **containers for data**. Writing them by hand is repetitive:
@@ -76,6 +88,16 @@ flowchart LR
     D --> B["__repr__<br/>readable when printed"]
     D --> C["__eq__<br/>compares the contents"]
 ```
+
+**How to read this diagram**
+
+This is the same idea with a concrete example. The box on the left is your complete code: two lines.
+
+1. **`__init__` stores the values.** Python creates the method with the parameters `title` and `pages`, in exactly the order in which you wrote the fields.
+2. **`__repr__` makes it readable.** `print(doc)` shows `Document(title='Leave policy', pages=12)`. Without it, you'd see something like `<Document object at 0x7f3a>`, which doesn't help you when you're looking for a mistake.
+3. **`__eq__` compares the contents.** Without it, two objects with the same values would count as different, because they're two separate objects in memory. In tests, you nearly always want to compare the contents.
+
+**One thing to know:** the types are only a note for people and for tools. `@dataclass` doesn't check them. `Document("Leave policy", "twelve")` works without an error.
 
 ## 3. Default values
 
@@ -146,6 +168,18 @@ flowchart LR
     C -->|"yes"| D["finished object"]
     C -->|"no"| E["ValueError<br/>no broken object gets out"]
 ```
+
+**How to read this diagram**
+
+Read it from left to right. The example is a document without a title.
+
+1. **You write `Document('', 5)`.**
+2. **The generated `__init__`** stores both values. It doesn't check anything.
+3. **Your `__post_init__`** runs automatically right after that. Here, you write your own rules, for example "the title mustn't be empty".
+4. **If everything fits,** you get the finished object.
+5. **If not,** you raise a `ValueError`. The object never gets out, so nobody can go on working with it.
+
+**Why check it so early?** Without the check, the empty title would travel through your program and cause a strange error somewhere else, perhaps in the search index. With the check, the error message appears exactly where the wrong value came from.
 
 ## 6. Frozen (read-only) dataclasses
 

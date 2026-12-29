@@ -35,7 +35,17 @@ flowchart LR
     H --> P
 ```
 
-Look at the words in brackets. String, float, int, list: those are the basic data types of Python, and you'll meet them in the first three sub-topics. So even though the examples are small, you're already learning the parts that a chatbot is made of.
+**How to read this diagram**
+
+This is a complete chatbot in one picture. In brackets is the Python data type of each part. Start at the top left.
+
+1. **The question** is a string.
+2. **The prompt** is a longer string, joined together from several texts.
+3. **The settings** are a string (the model name), a float (the temperature) and an int (the maximum number of tokens).
+4. **The model** gets the prompt and the settings and returns the answer, again a string.
+5. **The chat history** is a list. The answer is added to it, and the arrow goes back to the prompt. That's how the bot knows at the next question what was said before.
+
+String, float, int, list: those are the basic data types of Python, and you'll meet them in the first three sub-topics. So even though the examples are small, you're already learning the parts that a chatbot is made of.
 
 ## 1. What happens when you run a Python file
 
@@ -47,6 +57,17 @@ flowchart LR
     I --> V["Python runs the bytecode<br/>line by line"]
     V --> O["Output in the terminal"]
 ```
+
+**How to read this diagram**
+
+You type `python ex1.py` and press Enter. Read from left to right what happens then.
+
+1. **Your file is only text.** The computer can't run it directly.
+2. **Python translates it into bytecode.** At this point, it also checks the spelling. If a bracket or a colon is missing, you get a `SyntaxError`, and not a single line has run yet.
+3. **Python runs the bytecode line by line,** from top to bottom. A mistake such as dividing by zero only shows up when this line is reached. Everything before it has already been done.
+4. **The output appears in the terminal.**
+
+So there are two kinds of errors. A `SyntaxError` comes before the start, and all the others come while the program is running.
 
 **Bytecode** is an in-between form that Python can read faster than your text. You never have to touch it. It explains the `__pycache__` folders that appear next to your files: Python stores the bytecode of imported files there, so that the next start is faster.
 
@@ -87,6 +108,17 @@ flowchart TB
         B1[".venv<br/>library X, version 2"] --> B2["app.py uses version 2"]
     end
 ```
+
+**How to read this diagram**
+
+At the top is the Python that's installed on your computer. Below it are two projects, each with its own `.venv`.
+
+1. **`project_chatbot`** needs version 1 of library X. It's in the `.venv` of this project, and `app.py` uses exactly this one.
+2. **`project_rag`** needs version 2 of the same library. It's in the other `.venv`.
+
+Both projects work at the same time, because they don't share their libraries. Without virtual environments, there'd be only one place for X. If you installed version 2 for the new project, the old one could stop working, although you didn't change a line in it.
+
+**In practice:** one `.venv` for each project. If a library seems to be missing although you installed it, look at which environment is active in the terminal.
 
 ## 4. Three ways to run Python
 
@@ -166,6 +198,17 @@ value ---> 5         value -+     5        (nobody needs it any more)
                                  (str)
 ```
 
+**How to read this diagram**
+
+On the left is the state after `value = 5`, and on the right after `value = "five"`.
+
+1. **On the left,** the name `value` points to the number 5. The type `int` belongs to the 5, not to the name.
+2. **On the right,** the name now points to the text "five", which has the type `str`. The 5 is no longer needed by anybody, and Python removes it from memory.
+
+So a name is only a label that you can stick on something else at any time. In other languages, you have to fix the type of a variable in advance. Python doesn't do that.
+
+It's convenient, but it's also a source of mistakes. If `value` was a number at the top and is a text further down, `value + 1` suddenly fails. So use a new name if the content becomes something different.
+
 ## 8. Converting between types
 
 Text from a file, from a website, or typed in by a person always arrives as a string. If you want to calculate with it, you have to convert it first.
@@ -196,6 +239,18 @@ flowchart LR
     Q -->|"decimal number"| F["float(text)"]
     Q -->|"yes or no"| B["text.lower() == 'true'<br/>never bool(text)"]
 ```
+
+**How to read this diagram**
+
+Everything that comes from outside arrives as text: input from the keyboard, environment variables, web forms. Then ask what it should be.
+
+1. **A whole number:** `int("500")` gives 500. You can then calculate with it.
+2. **A decimal number:** `float("0.7")` gives 0.7. `int("0.7")` would be an error.
+3. **Yes or no:** compare the text, so `text.lower() == "true"`. This gives you a real `True` or `False`.
+
+**Never `bool(text)` for the third case.** `bool("false")` is `True`, because every text that isn't empty counts as true. So a setting `DEBUG=false` would switch the debug mode on, and in the worst case this stays unnoticed on a server.
+
+If you forget to convert, `"500" + 1` gives you a `TypeError`. That's the harmless case, because you see it immediately.
 
 ## 9. Giving good names
 

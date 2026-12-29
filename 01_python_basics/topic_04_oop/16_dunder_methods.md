@@ -33,6 +33,20 @@ model(text)    ------->   model.__call__(text)
 with x:        ------->   x.__enter__()  and at the end  x.__exit__()
 ```
 
+**How to read this diagram**
+
+On the left is what you write every day. On the right is what Python really does with it.
+
+1. `len(data)` calls the method `__len__` of the object.
+2. `data[0]` calls `__getitem__` with the 0.
+3. `x in data` calls `__contains__`.
+4. `a == b` calls `__eq__` on the left object and passes the right one in.
+5. `a + b` calls `__add__` in the same way.
+6. `model(text)` calls `__call__`. So an object can behave like a function. That's how PyTorch models work.
+7. `with x:` calls `__enter__` at the beginning and `__exit__` at the end.
+
+You don't have to memorise the list. The idea is enough: every bit of short syntax in Python is a call to a method with two underscores on each side.
+
 ## 1. What they are
 
 You've been using them since [13: Classes and objects](13_classes_and_objects.md). `__init__`, `__str__`, `__repr__` and `__post_init__` all have two underscores at the front and two at the end. "Dunder" is short for **d**ouble **under**score. They're also called **special methods** or **magic methods**, but there's no magic in them.
@@ -55,6 +69,16 @@ flowchart LR
     P -->|"found"| C["calls it and gives you the result"]
     P -->|"not found"| E["TypeError: object of type 'Chat'<br/>has no len()"]
 ```
+
+**How to read this diagram**
+
+Read it from left to right. You've written a class `Chat` and now call `len(chat)`.
+
+1. **Python takes the object** and looks in its class for a method called `__len__`.
+2. **If it's there (upper way),** Python calls it and gives you the number that it returns.
+3. **If it isn't there (lower way),** you get a `TypeError`: object of type 'Chat' has no len().
+
+So the error message really means "you haven't written `__len__` for this class".
 
 And here's what matters to you: if **your own** class has a method with this name, the normal syntax works with your objects as well. You never call dunder methods directly. You write them, and Python calls them.
 
@@ -227,7 +251,15 @@ flowchart LR
     C -->|"yes"| D["__eq__<br/>really the same?"] --> E["yes or no"]
 ```
 
-So objects that are equal must have the same hash. Otherwise Python looks in the wrong drawer.
+**How to read this diagram**
+
+The question is whether `x` is in a set. Python answers it in two steps.
+
+1. **`__hash__` finds the drawer.** Python calculates a number from `x` and looks only in the drawer with that number. All the others are skipped, and that's why a set is so fast.
+2. **Is the drawer empty?** Then the answer is no, and it's finished.
+3. **If something is in it, `__eq__` decides.** Different objects can have the same number by chance, so Python checks whether they're really equal.
+
+So objects that are equal must have the same hash. Otherwise Python looks in the wrong drawer, finds nothing there, and says no, although an equal object is in the set. That's why you always write both methods together and use the same fields in both of them.
 
 ## 5. Comparing and sorting: `__lt__`
 
@@ -347,7 +379,18 @@ flowchart LR
     D --> E["continue below,<br/>or the error travels up"]
 ```
 
-Both ways lead through `__exit__`. That's the whole point of `with`.
+**How to read this diagram**
+
+Follow the arrows from left to right.
+
+1. **`with Timer() as t:`** creates the timer.
+2. **`__enter__`** runs first. It starts the clock and returns the object that you then know as `t`.
+3. **Your indented block** runs. This is the code that you want to measure.
+4. **There are two ways out of the block.** Either it reaches its end normally, or an error occurs in the middle.
+5. **Both ways lead through `__exit__`.** It stops the clock in every case. That's the whole point of `with`.
+6. After a normal end, your program continues below. After an error, the error travels up to the caller once everything is tidied up.
+
+The same thing happens with files: they're closed, even if your code crashes while reading.
 
 ## 8. Access to attributes: `__getattr__`
 
@@ -381,6 +424,16 @@ Use this rarely. The editor can no longer suggest the attributes, and typing mis
 flowchart LR
     C["Chat()"] --> N["__new__<br/>creates the empty object"] --> I["__init__<br/>fills it with values"] --> O["finished object"]
 ```
+
+**How to read this diagram**
+
+The single call `Chat()` consists of two steps. Read it from left to right.
+
+1. **`__new__` creates the object.** After this, there's an object of the class `Chat`, but there's nothing in it.
+2. **`__init__` fills it.** It gets this empty object as `self` and sets the values, such as `self.messages = []`.
+3. **The finished object** comes back to you.
+
+So `__init__` doesn't create the object, although many people say so. When it runs, the object already exists. This is a popular interview question.
 
 You practically always write only `__init__`. `__new__` is needed in special cases, for example if a class should have only one object (a **singleton**):
 

@@ -33,6 +33,18 @@ flowchart TD
     M --> D["Finished: summary<br/>and changed files"]
 ```
 
+**How to read this diagram**
+
+Start at the top with your task. Below it is a loop that runs many times.
+
+1. **The model decides on the next step.** It has your task, the list of its tools, and everything that has happened so far.
+2. **The program carries it out:** it reads a file, searches, changes code or runs a command.
+3. **The result comes back,** for example the content of the file, an error message or the output of the tests.
+4. **The arrow goes back to the model.** With the new information, it decides again. If a test failed, it reads the message and tries a correction.
+5. **At some point, it considers the task done.** Then you get a summary and the changed files.
+
+Look at the third box: the agent only gets better through what it sees there. That's why tests are so valuable. Without them, it can't notice its own mistakes.
+
 A language model gets your task and a list of tools. It chooses a step, the program carries it out, and the result goes back to the model. This repeats until the model considers the task done. It's the same loop that you'll build yourself in [An agent without a framework](../../09_agents_and_mcp/topic_01_agent_foundations/02_agent_from_scratch.md).
 
 Two properties follow from this:
@@ -120,6 +132,19 @@ flowchart LR
     D -->|"no"| F["ask, correct,<br/>or throw it away"]
     F --> C
 ```
+
+**How to read this diagram**
+
+This is the process for a safe way of working with an agent. Read it from left to right.
+
+1. **Clean state:** `git status` shows no open changes. Otherwise, you can't tell later what came from you and what from the agent.
+2. **Own branch:** whatever happens, `main` stays as it is.
+3. **The agent works.**
+4. **You read the diff.** The question isn't "does it look good?", but "do I understand every line?".
+5. **Yes, and the tests pass:** commit.
+6. **No:** ask the agent, let it correct something, or throw everything away with one command. The arrow leads back to the agent.
+
+Because of steps 1 and 2, throwing it away costs nothing. That's what makes it relaxed to try something out. The commit is under your name, so you're responsible for it, no matter who wrote the lines.
 
 ## 5. What you have to look at closely
 

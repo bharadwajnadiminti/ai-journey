@@ -33,7 +33,17 @@ gitGraph
     commit id: "Log the tokens"
 ```
 
+**How to read this diagram**
+
+Each dot is a commit, and each line is a branch. Read it from left to right, so from old to new.
+
+1. **The first two commits,** "Add first prompt" and "Ask for source", are on `main`.
+2. **There, the branch `shorter-prompt` starts.** It begins with the same two commits and then gets one of its own, "One sentence".
+3. **Meanwhile, `main` goes on** with "Log the tokens". The branch doesn't know anything about this commit, and `main` doesn't know "One sentence".
+
 Both branches share the first two commits. After that, each goes its own way. When you make a commit, the name of the branch you're on moves along to the new commit. The other name stays where it is.
+
+So a branch isn't a copy of all your files. It's only a name that points to one commit. That's why creating one takes less than a second, even in a large project.
 
 `HEAD` tells Git which branch you're on. `git status` shows it in the first line, and VS Code shows it at the bottom left. Look at it before you commit. Commits on the wrong branch are the most common mistake with branches, and section 6 shows how to repair it.
 
@@ -91,6 +101,17 @@ before:   A --- B  main                 after:   A --- B --- C  main, shorter-pr
                   C  shorter-prompt
 ```
 
+**How to read this diagram**
+
+The letters are commits, and the words next to them are the names of branches.
+
+1. **Before:** `main` points to B. The branch `shorter-prompt` started there and is one commit further, at C.
+2. **After:** both names point to C.
+
+Look at what did **not** happen: no new commit was created. Nothing was changed on `main` since the branch started, so there was nothing to combine. Git only moved the name `main` one step forward. That's exactly what the word "fast-forward" means.
+
+This also shows why you can delete the branch afterwards without worry. Only the name disappears. Commit C stays, because `main` points to it.
+
 ## 4. Merging: both sides have moved on
 
 If there are new commits on `main` as well, Git has to combine two different states. It looks for the last commit that both have in common, and works out what each side has changed since then. If the changes are in different places, Git joins them and creates a **merge commit**. It has two parents:
@@ -121,7 +142,18 @@ gitGraph
     merge shorter-prompt id: "merge"
 ```
 
-`B` is the last commit that both have in common. The merge commit at the end has two parents, `D` and `C`.
+**How to read this diagram**
+
+Compare this with the simple case above. Here, both lines have something of their own.
+
+1. **A and B** are shared. `B` is the last commit that both have in common.
+2. **On the branch,** C was added.
+3. **On `main`,** D was added in the meantime, perhaps by a colleague.
+4. **The merge** brings both together. Moving the name forward isn't enough any more, because then either C or D would be lost.
+
+So Git creates a new commit. This merge commit at the end has two parents, `D` and `C`. To build it, Git compares both sides with `B` and takes over the changes of each.
+
+If C and D changed different places, this works by itself. If they changed the same line, Git asks you. That's a conflict, and it's the subject of the next sub-topic.
 
 ## 5. How teams use branches
 
@@ -134,6 +166,18 @@ flowchart LR
     P --> M2["Back into main"]
     M2 --> D["Deployment"]
 ```
+
+**How to read this diagram**
+
+Follow a single task from left to right, for example "limit the answers to one sentence".
+
+1. **`main` always works.** This is the version that users get, so nobody experiments there.
+2. **You create a branch for this one task.** It lives for a few hours or days. The longer it lives, the more `main` moves away from it, and the harder it gets to bring them together.
+3. **The pull request** is the checkpoint. The tests run, the evals measure whether the answers are still good, and a colleague reads the change.
+4. **Back into `main`:** only when all of this is fine.
+5. **Deployment:** the new version goes to the users.
+
+In AI projects, a changed prompt goes through exactly the same steps as changed code, because it can break just as much.
 
 This is called **trunk-based development** or GitHub flow. You'll also meet **Git flow**, with additional long-lived branches such as `develop` and `release`. It suits software that's delivered in fixed versions. For web services that are updated several times a week, it's usually more effort than it's worth.
 
@@ -162,6 +206,18 @@ This works because a branch is only a name. In step 1, a second name is put on t
                           \
                            C  my-feature
 ```
+
+**How to read this diagram**
+
+You wanted to work on a branch, but commit C landed on `main`. Three small steps repair this.
+
+1. **Now:** `main` points to C, and there's no other name.
+2. **Give C a second name:** `git branch my-feature`. Both names now point to C. This is the safety step, because from here on, C can't get lost.
+3. **Move `main` back:** it points to B again, as if nothing had happened. C is still there, under the name `my-feature`.
+
+You didn't move or copy any commit. Only the names were moved.
+
+**Important:** do this only as long as you haven't pushed `main` yet. And keep the order. If you moved `main` back first, C would have no name, and you'd have to look for it with `git reflog`.
 
 ## How an AI Engineer uses this
 

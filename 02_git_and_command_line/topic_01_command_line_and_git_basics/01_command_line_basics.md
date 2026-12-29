@@ -32,6 +32,18 @@ flowchart LR
     D --> E["The program writes text<br/>into the window"]
 ```
 
+**How to read this diagram**
+
+You type `python ex1.py --fast`. Between pressing Enter and seeing the output, five things happen. Read from left to right.
+
+1. **You type a line of text.** Nothing has happened yet.
+2. **The shell splits it at the spaces.** Now there are three parts: `python`, `ex1.py` and `--fast`. That's why a file name with a space in it needs quotes.
+3. **It takes the first part and looks for a program with this name.** If it finds none, you get "command not found".
+4. **It starts the program and passes on the other parts.** In Python, you find them in `sys.argv`.
+5. **The program writes text into the window.**
+
+This helps you with error messages. If the shell complains, the problem is in steps 2 or 3. If you see a Python traceback, the shell has already done its work.
+
 The **shell** is the program that reads your commands. PowerShell and Bash are two different shells. Take this command apart:
 
 ```text
@@ -78,6 +90,18 @@ projects/                    ..             one level up
       leave.pdf              data/leave.pdf
   other-project/             ../other-project
 ```
+
+**How to read this diagram**
+
+On the left are the folders, and on the right is how you write them. You're standing in `ask-docs`.
+
+1. **`.`** is the folder in which you are now.
+2. **`main.py`** lies directly in it, so its name is enough.
+3. **`data/leave.pdf`** goes one level down into the folder `data`, and there to the file.
+4. **`..`** is the folder one level up, here `projects`.
+5. **`../other-project`** goes up first and then down into the neighbouring folder.
+
+All of these paths are **relative**. They depend on where you're standing. If you start your program from `projects` and not from `ask-docs`, `data/leave.pdf` no longer exists from there. That's the most common reason for "file not found", although the file is there. First check with `pwd` where you are.
 
 ## 3. Files and folders
 
@@ -157,7 +181,17 @@ flowchart LR
     D -->|"no"| E["command not found"]
 ```
 
-The first match wins. When a `.venv` is switched on, its folder is put at the very front of the list, and that's why `python` then means the one of your project.
+**How to read this diagram**
+
+`PATH` is a list of folders. When you type `python`, the shell goes through it from left to right.
+
+1. **Is there a program called `python` in the first folder?** If yes, it's started, and the search is over.
+2. **If not, it looks in the second one,** and so on.
+3. **If it isn't even in the last one,** you get "command not found".
+
+So this message doesn't mean that the program isn't installed. It only means that it isn't in any of these folders.
+
+The first match wins. When a `.venv` is switched on, its folder is put at the very front of the list, and that's why `python` then means the one of your project. To see which one is used, type `which python` (in PowerShell: `Get-Command python`).
 
 ## 6. Connecting commands
 

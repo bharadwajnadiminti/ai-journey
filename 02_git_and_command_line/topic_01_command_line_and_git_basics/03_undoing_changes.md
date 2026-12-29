@@ -34,6 +34,18 @@ flowchart TD
     E -->|"yes"| G["git revert"]
 ```
 
+**How to read this diagram**
+
+Before you type a command, answer the questions from top to bottom.
+
+1. **Is it committed?** If you've only edited the file, `git restore file` brings back the last saved version. Be careful: your changes are then really gone.
+2. **It's not committed, but you've already used `git add`:** `git restore --staged file` takes it out of the selection. The file itself stays as it is.
+3. **It is committed. Is it already on GitHub?** This is the most important question.
+4. **No:** only you have this commit. You may change it with `git commit --amend` or take it away with `git reset`.
+5. **Yes:** others may have it already. Don't change it any more. `git revert` adds a new commit that takes it back.
+
+**Remember:** what others have is never rewritten. You only add something.
+
 The most important line is the one with GitHub. As long as a commit exists only on your computer, you may change it. As soon as others may have it, you don't change it any more. You add a new commit that takes it back.
 
 ## 2. Changes that aren't committed
@@ -110,6 +122,16 @@ git reset --hard  HEAD~1        gone           emptied          thrown away
                          the further down, the more is thrown away
 ```
 
+**How to read this diagram**
+
+There are three versions of the same command. The three columns on the right show what happens to each of the three places from sub-topic [2: Git basics](02_git_basics.md). `HEAD~1` means "one commit back".
+
+1. **`--soft`:** only the commit is gone. Your changes are still selected and still in your files. This is right if you only want to make the commit differently.
+2. **Without an addition:** the selection is emptied as well. Your files keep the changes. This is right if you want to divide one large commit into several.
+3. **`--hard`:** everything is thrown away, also in your files. Only use this if you're sure that you don't need the work any more.
+
+The further down in the table, the more is lost. So start at the top, and go down a line only if it isn't enough.
+
 ## 5. revert: taking back something that others have
 
 `git revert` creates a **new** commit that does the opposite of an old one. The history stays as it was, and everyone can see that something was taken back and why.
@@ -122,6 +144,18 @@ gitGraph
     commit id: "Log the tokens"
     commit id: "Revert: Always answer definitely"
 ```
+
+**How to read this diagram**
+
+Each dot is a commit, and time runs from left to right.
+
+1. **The third commit,** "Always answer definitely", was a mistake. Since then, the assistant invents answers.
+2. **After that, somebody made another commit,** "Log the tokens". That one is good and should stay.
+3. **At the end is the revert.** It's a new commit that contains the exact opposite of the third one: the lines that were added are removed, and the ones that were removed come back.
+
+The faulty commit is still there. Nothing was deleted, and everybody who already has it simply gets one more commit with their next `git pull`.
+
+That's also good for later: in half a year, the history still shows that this was tried, and why it was taken back.
 
 ```bash
 git log --oneline                # find the ID of the bad commit
@@ -248,6 +282,18 @@ flowchart TB
     A -->|"a commit that others have"| E["git revert"]
     A -->|"I've lost a commit"| F["git reflog"]
 ```
+
+**How to read this diagram**
+
+This is a summary for looking things up. Begin with the question at the top and choose the sentence that fits your situation.
+
+1. **A change in a file that isn't saved in Git:** `git restore`.
+2. **Something is in the staging area by mistake:** `git restore --staged`.
+3. **The last commit was wrong, and you haven't pushed it:** `git commit --amend` for small corrections, or `git reset`.
+4. **Others already have the commit:** `git revert`.
+5. **You've lost a commit,** for example after a `reset --hard`: `git reflog` shows where you were before.
+
+The last point is the comforting one: what was committed once can nearly always be found again for some weeks. What was never committed can't. So commit often, also things that are half finished, on your own branch.
 
 ## Quick self-check
 

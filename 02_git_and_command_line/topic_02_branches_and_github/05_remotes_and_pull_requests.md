@@ -41,6 +41,22 @@ flowchart LR
     L -->|"git push"| R
 ```
 
+**How to read this diagram**
+
+On the left is your computer with three things, and on the right is GitHub. Notice that `main` exists **twice**, and that there's also `origin/main`.
+
+1. **`main` on GitHub** is what everybody shares.
+2. **`origin/main` on your computer** is a note: this is how `main` looked on GitHub the last time you asked.
+3. **`main` on your computer** is where you work.
+
+Now the arrows:
+
+- **`git fetch`** only updates the note. Your own files aren't touched.
+- **`git merge`** brings what's in the note into your own `main`.
+- **`git push`** sends your commits to GitHub.
+
+There's no direct line from GitHub to your `main`. Everything comes in two steps. That gives you the chance to look at what the others have done before you take it over.
+
 `origin` is the usual name for the copy on GitHub. `origin/main` is a kind of note on your computer: "this is where `main` was on GitHub when I last asked". It gets out of date as soon as somebody else pushes. Many surprises come from forgetting this.
 
 ## 2. Downloading and connecting
@@ -96,6 +112,19 @@ flowchart LR
     M -->|"git push"| G
 ```
 
+**How to read this diagram**
+
+Here are the four commands in one picture. GitHub is on the left, and your branch is on the right.
+
+1. **`git fetch`, upper way, first part:** it gets the news and puts it into `origin/main`. Nothing changes in your files.
+2. **`git merge`, upper way, second part:** it brings it into your branch.
+3. **`git pull`** does both of these steps at once. That's why it can lead to a conflict: the merge is contained in it.
+4. **`git push`** goes in the other direction and sends your commits.
+
+Use `git pull` when you just want to be up to date. Use `git fetch` when you first want to see what's coming, for example with `git log main..origin/main`.
+
+**A good habit:** pull in the morning before you start. Then your branch begins at the newest state.
+
 ## 4. A pull request from start to finish
 
 ```mermaid
@@ -114,6 +143,18 @@ sequenceDiagram
     R-->>G: approve
     G->>G: merge into main
 ```
+
+**How to read this diagram**
+
+Time runs from top to bottom. There are four participants: you, GitHub, the automatic checks and a reviewer.
+
+1. **You push your branch and open the pull request.** With this you're saying: please look at this change before it goes into `main`.
+2. **GitHub starts the checks by itself.** The tests and evals run on a server. The dotted arrow brings back the result, green or red.
+3. **GitHub informs the reviewer.** They read the change and write comments.
+4. **You push corrections** to the same branch. The pull request updates itself, and you don't need a new one.
+5. **The reviewer approves it,** and GitHub merges it into `main`.
+
+Steps 3 and 4 often repeat a few times. That's normal, even among experienced people, and it isn't a judgement about you.
 
 **Step 1: a branch and a commit**
 
@@ -186,6 +227,19 @@ flowchart LR
     L -->|"3. push a branch"| F
     F -->|"4. pull request"| U
 ```
+
+**How to read this diagram**
+
+You want to correct a mistake in a library that belongs to somebody else. You aren't allowed to write to it, so you take a detour. Follow the numbers.
+
+1. **Fork:** GitHub creates a copy of the project in your account. You're allowed to do anything in it.
+2. **Clone:** you get this copy onto your computer.
+3. **Push:** you make a branch, correct the mistake and send the branch to **your** copy.
+4. **Pull request:** you ask the original project to take over your change. The owners read it and decide.
+
+The original is only changed in step 4, and only if the owners agree. So you can't break anything.
+
+At work, you'll rarely need a fork, because your team has write access to its own repositories. There, steps 2, 3 and 4 are enough.
 
 ## How an AI Engineer uses this
 

@@ -41,6 +41,20 @@ flowchart LR
     L["Local<br/>in this function"] --> E["Enclosing<br/>in the function around it"] --> G["Global<br/>at the top level of the file"] --> B["Built-in<br/>len, print, sum"] --> X["not found: NameError"]
 ```
 
+**How to read this diagram**
+
+You use a name in a function, for example `count`. Python looks for it from left to right in four places and takes the first one it finds.
+
+1. **Local:** in the function itself, so its parameters and the variables that are created in it.
+2. **Enclosing:** in the function around it, if one function is inside another.
+3. **Global:** at the top level of the file.
+4. **Built-in:** the names that Python brings along, such as `len`, `print` and `sum`.
+5. **If it's nowhere,** you get a `NameError`.
+
+The first letters give **LEGB**, and that's how it's asked in interviews.
+
+It also explains a common mistake: if you call a variable `list` or `sum`, Python finds yours first and no longer reaches the built-in one. Then `sum(numbers)` suddenly fails with "'int' object is not callable".
+
 ```python
 model = "global"
 
@@ -120,6 +134,18 @@ flowchart TB
     A -->|"in the function around it"| C["nonlocal count"]
     A -->|"at the top of the file"| D["global count<br/>better: pass it in and return it"]
 ```
+
+**How to read this diagram**
+
+You want to **change** a name inside a function, so `count = count + 1`. The question is only where this name lives.
+
+1. **In this function:** you don't need anything special.
+2. **In the function around it:** write `nonlocal count` first. Without it, Python would create a new local variable, and you'd get an `UnboundLocalError`.
+3. **At the top of the file:** `global count` would work. But it's better to pass the value in and return the new one.
+
+Why is `global` avoided? If ten functions can change the same variable, you can't tell from the code which of them did it. In a web service with many users at the same time, they'd even change each other's values.
+
+**Remember:** for **reading**, you need neither of the two words. Only for assigning a new value.
 
 ## 5. Passing a function to another one
 
@@ -210,6 +236,15 @@ button 3 ---+     looked up when called   button 3 ---> "send"
                                           fixed when created
 ```
 
+**How to read this diagram**
+
+Three buttons are created in a loop, and each should do its own action: search, delete, send. On the left is the mistake, and on the right the solution.
+
+1. **On the left,** the three lambdas haven't stored the value, only the name of the variable, `name`. They look it up when somebody presses the button. By then, the loop is finished, and `name` is "send". So all three do the same thing.
+2. **On the right,** each lambda has a parameter with a default value: `lambda name=name: ...`. A default value is fixed at the moment when the function is created. So each button gets its own value in its own round.
+
+You meet this whenever functions are created in a loop, for example for the tools of an agent. If all the tools suddenly do what the last one does, this is the reason.
+
 ## 8. How an agent calls its tools
 
 Now you have everything you need for the core of an agent:
@@ -246,7 +281,17 @@ sequenceDiagram
     M-->>C: final answer
 ```
 
-The important point: the model never runs anything itself. It only says **what it would like**. Your code decides whether that happens. If the name isn't in `TOOLS`, nothing is run. This is an essential part of the security of an agent.
+**How to read this diagram**
+
+Time runs from top to bottom. There are three participants: the model, your code in the middle, and the tool function on the right.
+
+1. **Your code asks the model** and sends along a list of the tools that exist.
+2. **The model answers** "call `count_words` with text = ...". This is only a text. Nothing has been run yet.
+3. **Your code looks up the name** in the dict `TOOLS`. The values in this dict are functions.
+4. **Your code calls the function,** `tool(**arguments)`, and gets the 4.
+5. **Your code sends the result to the model,** and the model writes the final answer with it.
+
+Notice that there's no arrow from the model to the tool. The model never runs anything itself. It only says **what it would like**. Your code decides whether that happens. If the name isn't in `TOOLS`, nothing is run. This is an essential part of the security of an agent.
 
 And now it's clear why names, docstrings and type hints matter so much. Frameworks turn them into the description that the model uses to choose the right tool.
 
