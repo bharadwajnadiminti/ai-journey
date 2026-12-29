@@ -30,6 +30,20 @@ condition    False  False  False  True   True   True
                                   ^ this one
 ```
 
+**How to read this diagram**
+
+Every binary search can be drawn like this: a row of places, and one question that's answered with no at first and with yes from some point on.
+
+1. **Positions 0 to 2:** the condition is false.
+2. **From position 3 on:** it's true, and it stays true until the end.
+3. **You're looking for the first True.**
+
+The trick: look in the middle. If it's False there, the first True must be to the right of it, and the whole left half is out. If it's True, it's here or further to the left, and the right half is out.
+
+This only works because there's exactly **one** change. If True and False were mixed, one look in the middle wouldn't tell you anything about the rest.
+
+So with every task ask: what's my condition, and does it change only once?
+
 ```python
 def first_true(low, high, ok):
     """Smallest x in [low, high) with ok(x). If there's none: high."""
@@ -93,6 +107,19 @@ flowchart LR
     A["1,000,000,000"] --> B["500,000,000"] --> C["250,000,000"] --> D["..."] --> E["1 after 30 steps"]
 ```
 
+**How to read this diagram**
+
+Each box shows how many elements are still possible. With every step, half of them disappear.
+
+1. **A billion** at the beginning.
+2. **After one look,** 500 million.
+3. **After the second,** 250 million.
+4. **After 30 steps,** a single one is left.
+
+Compare this with a normal loop: it would need up to a billion steps. And if you have twice as many elements, so two billion, you only need **one** more step here.
+
+That's what O(log n) means: how often can you halve it until 1 is left? For 1,000, that's about 10 times, for a million about 20 times, and for a billion about 30 times. It's worth remembering these three numbers for interviews.
+
 ## 3. A matrix, sorted by row
 
 *Each row is sorted, and each one begins with more than the previous one ends.* That's **one** long sorted list, only written differently. From the position, you calculate the row and column:
@@ -141,6 +168,19 @@ value         4   5   6   7   0   1   2
                               first yes = the minimum, at position 4
 ```
 
+**How to read this diagram**
+
+A sorted list was cut somewhere, and the two parts were swapped. You're looking for the smallest number.
+
+1. **The second line** shows the values: 4, 5, 6, 7 and then 0, 1, 2.
+2. **The third line** asks a question about each one: is it less than or equal to the **last** number, so the 2?
+3. **At the front:** 4, 5, 6 and 7 are larger. No.
+4. **At the back:** 0, 1 and 2 aren't. Yes.
+
+So you have no, no, no, no, yes, yes, yes again, with exactly one change. The first yes is the minimum. You can use the same binary search as before, only with a different question.
+
+This is the real art in these tasks. You don't invent a new search. You look for the question that turns the list into no and yes.
+
 ## 5. Searching for an answer
 
 *Koko eats bananas. Piles of `[3, 6, 7, 11]`, 8 hours of time. Per hour, she eats at most k from one pile. What's the smallest k with which she manages it?*
@@ -175,6 +215,20 @@ at most 8?      no   no   no   yes  yes  yes
                                ^
                                first yes = the answer
 ```
+
+**How to read this diagram**
+
+Here you aren't searching in a list, but among the possible **answers**. The task: how fast must you work in order to be finished within 8 hours?
+
+1. **The first line** contains the possible speeds.
+2. **The second line** says how long it takes with each of them. The faster, the shorter.
+3. **The third line** asks: is that at most 8 hours? With 1, 2 and 3: no. From 4 on: yes.
+
+You're looking for the first yes, so 4. That's the slowest speed that's still enough.
+
+You don't calculate the whole second line. You only try the speeds that the binary search looks at. With a million possible speeds, that's about 20.
+
+You recognise tasks like this by words such as "the smallest value with which it's still possible" or "the largest one that still fits".
 
 ## 6. The median of two sorted lists
 

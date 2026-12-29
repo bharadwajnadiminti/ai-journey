@@ -99,6 +99,19 @@ print(rotate([[1, 2, 3], [4, 5, 6], [7, 8, 9]]), spiral([[1, 2, 3], [4, 5, 6], [
 7 8 9    diagonal              3 6 9    round              9 6 3
 ```
 
+**How to read this diagram**
+
+You want to turn a table by 90 degrees to the right. Instead of calculating where every number goes, you do two simple steps.
+
+1. **Mirror along the diagonal** from the top left to the bottom right: rows become columns. The first row 1 2 3 is now the first column.
+2. **Turn each row round:** 1 4 7 becomes 7 4 1.
+
+Check one corner: the 1 was at the top left. After turning to the right, it has to be at the top right. That's where it is.
+
+If you want to turn it to the **left**, turn each row round first and then mirror.
+
+In an interview, take a small table with 3 times 3 numbers and do both steps on paper. This is quicker and safer than formulas with `n - 1 - i`.
+
 ## 3. Bits: the basics
 
 Numbers consist of bits. 13 is `1101`: 8 + 4 + 1.
@@ -160,6 +173,21 @@ O(n) time and O(1) memory, where a set would need O(n).
 4 ^    0    ^    0           every pair becomes 0
 4                            what's left is the single one
 ```
+
+**How to read this diagram**
+
+Every number occurs twice, and only one occurs once. Which one? `^` is XOR.
+
+You need three rules: a number XOR itself is 0. A number XOR 0 stays the same. And the order doesn't matter.
+
+1. **First line:** everything is combined with XOR, one after the other.
+2. **Second line:** because the order doesn't matter, you may put the pairs together in your mind.
+3. **Third line:** each pair becomes 0.
+4. **Fourth line:** the 4 is left.
+
+The program doesn't have to look for the pairs. It simply goes through the list once and combines everything. The pairs cancel each other out by themselves, wherever they are.
+
+So O(n) time and only one variable. With a set, you'd also be fast, but you'd need memory for half the numbers.
 
 ## 5. Counting and turning round
 
@@ -223,6 +251,19 @@ flowchart LR
     B["255.255.255.0<br/>mask of /24"] --> C
     C --> D["10.0.1.0<br/>network"]
 ```
+
+**How to read this diagram**
+
+You have the IP address of a computer and want to know which network it's in. AND keeps a bit only if there's a 1 in **both** numbers.
+
+1. **At the top, the address** 10.0.1.37.
+2. **Below it, the mask** 255.255.255.0. 255 consists of eight ones, and 0 of eight zeros.
+3. **AND:** where the mask has ones, the address stays as it is: 10.0.1. Where it has zeros, everything becomes 0.
+4. **The result** is the network, 10.0.1.0.
+
+So a mask works like a stencil: it lets some bits through and covers the others.
+
+`/24` means that the first 24 bits are ones. Now you can also read the CIDR notation of a VPC: two computers are in the same subnet if the same number comes out for both after the AND.
 
 ## 7. Counting with a dictionary: squares
 

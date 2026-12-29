@@ -101,7 +101,7 @@ new vector of "it"  =  0.92 x value(server)  +  0.03 x value(request)  +  ...
 
 **How to read this diagram**
 
-The sentence is about a server that rejected a request because "it" was overloaded. The model wants to understand the word "it", and it looks at all the words up to there.
+The sentence is about a server that rejected a request because "it" was overloaded. The model wants to understand the word "it", and it looks at all the words of the sentence.
 
 1. **Each line is a word,** and the number is how much attention "it" pays to it.
 2. **"server" gets 0.92.** The model has recognised that "it" means the server.

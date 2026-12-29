@@ -27,6 +27,20 @@ flowchart LR
     A["Understand<br/>input, output, limits"] --> B["Example<br/>by hand"] --> C["Simple solution<br/>+ its Big-O"] --> D["What's calculated<br/>twice?"] --> E["Pattern"] --> F["Write"] --> G["Test<br/>edge cases"]
 ```
 
+**How to read this diagram**
+
+Seven steps from left to right. Notice how late "Write" comes.
+
+1. **Understand:** what goes in, what comes out, and how large can it get?
+2. **An example by hand.**
+3. **The simple solution and its Big-O.** It doesn't have to be good. It has to be right.
+4. **What's calculated twice?** This is the most important question. Every improvement comes from here.
+5. **Pattern:** is this a dictionary, two pointers, a window?
+6. **Write.**
+7. **Test** with edge cases: empty, a single element, all the same.
+
+If you skip steps 1 to 3, you often write a solution to a different task. With the seven steps, you also always have something to say in an interview, even if you don't see the best solution immediately.
+
 Let's go through it with a real task: **"Given is a list of chunk IDs. Does any ID occur twice?"**
 
 1. **Understand**: only yes or no? How many? Can it be empty? (Then no.)
@@ -108,6 +122,20 @@ O(n)          1,000      ->  2,000          x 2
 O(n log n)    9,966      ->  21,932         a little more than x 2
 O(n^2)        1,000,000  ->  4,000,000      x 4
 ```
+
+**How to read this diagram**
+
+The table shows what happens when your data double, from 1,000 to 2,000 elements. That's the question that Big-O answers.
+
+1. **O(1):** nothing changes. One look into a dictionary stays one look.
+2. **O(log n):** one single additional step.
+3. **O(n):** twice as long.
+4. **O(n log n):** a little more than twice as long.
+5. **O(n^2):** four times as long.
+
+You can use this in reverse as well. Measure your program with 1,000 and with 2,000 elements. If it takes four times as long, there's a loop inside a loop somewhere, even if you can't see it. Perhaps it's hidden in an `in` on a list.
+
+Big-O says nothing about seconds. It only says how it **grows**. That's exactly what decides whether something still works with ten times as many users.
 
 ## 3. Reading it off from code
 
@@ -201,6 +229,21 @@ flowchart TB
     A -->|"only the number or<br/>the best value"| F["dynamic programming"]
     A -->|"the k best"| G["heap"]
 ```
+
+**How to read this diagram**
+
+You're reading a new task and don't know where to begin. Look for the words that describe it best.
+
+1. **Find, count, pair:** if the data aren't sorted, a dictionary or a set. If they are, two pointers or binary search.
+2. **A continuous part,** such as "the longest section in which ...": sliding window.
+3. **Connections, ways, neighbours:** a graph with BFS or DFS.
+4. **All the possibilities,** such as "print all the combinations": backtracking.
+5. **Only the number or the best value,** such as "how many ways are there": dynamic programming.
+6. **The k best:** a heap.
+
+Look closely at the fourth and fifth. The task sounds nearly the same. But if only the number is asked for, you don't have to create all of them, and it gets very much faster.
+
+This map isn't a law. It's only a good first guess that you then test with an example.
 
 ## 9. How to practise
 

@@ -30,6 +30,18 @@ flowchart LR
     R -->|d| D(( )) -->|o| O(( )) -->|g| DOG(("dog"))
 ```
 
+**How to read this diagram**
+
+Read the words by following the letters on the arrows from left to right. The empty circle on the left is the beginning.
+
+1. **c, a, r** leads to `car`. With one more `t`, you get to `cart`.
+2. **c, a, t** leads to `cat`. The way through `c` and `a` is the same. It's only stored once.
+3. **d, o, g** is a way of its own.
+
+If somebody types `ca`, you go two steps, and everything that comes after it is a suggestion: car, cart, cat. You don't have to look at `dog` at all. That's how the completion in a search box works.
+
+The time doesn't depend on how many words are stored, but only on how long the word is.
+
 Each edge is a letter. `car`, `cart` and `cat` share `ca`. A node needs two things: its children, and whether a word **ends** here. `ca` is a way, but not a word.
 
 ```python

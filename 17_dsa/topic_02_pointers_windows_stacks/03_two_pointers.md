@@ -33,6 +33,18 @@ Two positions that move through the data, and at each step, one learns something
        L  R           4 + 6  = 10, found
 ```
 
+**How to read this diagram**
+
+The list is sorted, and you're looking for two numbers that together make 10. L is on the far left, and R is on the far right.
+
+1. **1 + 11 = 12:** too large. It has to get smaller, so R moves to the left.
+2. **1 + 8 = 9:** too small. L moves to the right.
+3. **3 + 8 = 11:** too large. R to the left.
+4. **3 + 6 = 9:** too small. L to the right.
+5. **4 + 6 = 10:** found.
+
+With two loops, you'd have tried up to 15 pairs. Here, 5 were enough. With 10,000 numbers, it's up to 10,000 steps instead of 50 million.
+
 **Why is it permitted to simply move?** If 1 + 11 is too large, then 11 is also too large with every other number, because 1 is the smallest. So 11 can be crossed off completely. Each step rules out one number for good. After at most n steps, it's over.
 
 ```python
@@ -106,6 +118,18 @@ sorted: [-4, -1, -1, 0, 1, 2]
      i =           *                  -1 again: skip it, otherwise the same triples come twice
 ```
 
+**How to read this diagram**
+
+You're looking for three numbers that together make 0. The `*` is fixed, and L and R search for the other two to the right of it, just like before.
+
+1. **`*` at -4:** the largest possible sum is -4 + 1 + 2 = -1, and even that is too small. Nothing fits.
+2. **`*` at the first -1:** -1 + -1 + 2 is 0. Found. Then L and R both move inwards, and -1 + 0 + 1 is also 0. The second one found.
+3. **`*` at the second -1:** the same number as before. You'd find the same triple again, so it's skipped.
+
+The search itself is simple. The hard part of this task is avoiding duplicates. That's why the list is sorted first: equal numbers are then next to each other, and you can recognise them with a look at the neighbour.
+
+One loop for the `*` and one pass inside it, so O(n^2) instead of O(n^3).
+
 ## 3. The largest container
 
 *Lines of different heights. Between which two does the most water fit?* The area is the width times the **smaller** height.
@@ -116,6 +140,15 @@ flowchart LR
     B --> C["Move the lower one inwards"]
     C --> B
 ```
+
+**How to read this diagram**
+
+You have walls of different heights and are looking for the two between which the most water fits. The area is the width times the **lower** of the two.
+
+1. **Begin at both ends.** That's the greatest possible width.
+2. **Which side is lower?**
+3. **Move the lower one inwards** and calculate again. Then the arrow leads back to the question.
+4. **When they meet,** it's over, and the largest area on the way is the answer.
 
 The reason: the lower side limits the water. If I keep it and move the higher one, the width gets smaller, and the height can't rise. So the lower one has already seen its best area, and may go.
 
@@ -187,6 +220,21 @@ remove_duplicates([1, 1, 2, 3, 3, 3, 4])      r = read, w = where the next good 
           w        r       4 is new: write it to w
 [1, 2, 3, 4 | 3, 3, 4]     everything behind w is cut off
 ```
+
+**How to read this diagram**
+
+All the duplicates should disappear, and that in the same list, without a second one. Two pointers move in the same direction.
+
+1. **`r` reads:** it looks at every number.
+2. **`w` writes:** it stands where the next good number goes.
+3. **If `r` finds a number it already knows,** only `r` moves on. `w` stays.
+4. **If it finds a new one,** it's written to the place of `w`, and `w` moves on by one.
+
+Look at the lines: 2, then 3, then 4 are copied to the front. What's behind them isn't important any more.
+
+5. **In the last line,** everything behind `w` is cut off.
+
+`w` is never ahead of `r`. That's why nothing is overwritten that hasn't been read yet. You use the same pattern for "remove all zeros" or "remove all empty lines". Only the question of what's good changes.
 
 ## 5. Through two lists
 

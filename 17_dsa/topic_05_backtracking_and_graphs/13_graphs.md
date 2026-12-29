@@ -48,6 +48,18 @@ flowchart LR
     e((e)) --- f((f))
 ```
 
+**How to read this diagram**
+
+The circles are nodes, and the lines are edges. There are no arrows, so you can go in both directions.
+
+1. **`a` is connected to `b` and `c`.**
+2. **`b` and `c` both lead to `d`.** So there are two ways from `a` to `d`, and you can walk in a circle.
+3. **`e` and `f`** are only connected to each other.
+
+`e` and `f` can't be reached from `a`: the graph has two connected parts.
+
+This little graph contains the two traps you have to think of in every graph task. Because of the circle, you need a set `seen`. Otherwise, your program runs round and round for ever. And because of the second part, it isn't enough to begin at `a`. If you have to visit everything, you have to begin at each node that hasn't been seen yet.
+
 `e` and `f` can't be reached from `a`: the graph has two connected parts.
 
 ## 2. DFS and BFS
@@ -63,6 +75,17 @@ flowchart LR
         A2 --> D2((3))
     end
 ```
+
+**How to read this diagram**
+
+Both boxes show the same graph with four nodes. The numbers say in which order they're visited.
+
+1. **DFS, depth-first:** from 1 to 2, and from there straight on to 3, as far as it goes. Only then does it go back and take 4. It works like finding your way through a maze: follow a path to the end, then turn round.
+2. **BFS, in rings:** first 1, then all the direct neighbours, 2 and 3. Only after that comes 4, which is two steps away. It works like a wave in water.
+
+BFS therefore always finds the **shortest** way, because everything that's nearer comes earlier. DFS is often shorter to write, because recursion does the work.
+
+In the code, there's only one difference: BFS uses a queue (`popleft`), and DFS uses a stack or recursion.
 
 ```python
 def dfs(graph, start):
@@ -188,6 +211,19 @@ chunk done         -       -       0       1      1        ready: embed
 with a cycle a, b, c: everyone has 1 open, nobody ever becomes ready
 ```
 
+**How to read this diagram**
+
+There are five steps with dependencies: load, chunk, embed, index, eval. The number says how many predecessors a step is still waiting for.
+
+1. **At the start:** only `load` has a 0. It can begin.
+2. **`load` is done:** the number of `chunk` goes down to 0. Now it's ready.
+3. **`chunk` is done:** `embed` is ready.
+4. **And so on,** until everything is done.
+
+The rule is always the same: take a step with 0, do it, and reduce the number of everyone who was waiting for it.
+
+**The last line** shows how you recognise an error: with a cycle, each one is waiting for another. Nobody ever reaches 0. So if steps are left at the end, there's a circle. Tools such as Airflow or `docker compose` work out their order in this way.
+
 ## 5. Union-find
 
 *Connections come one after the other. Which ones belong together, and which connection closes a cycle?* Each group has a representative. Two operations: find the representative, and unite two groups.
@@ -228,6 +264,20 @@ start          1    2    3    4            four groups
 (3,4)          1-2-3-4                     put together
 (1,4)          both in the same group already: this edge closes a cycle
 ```
+
+**How to read this diagram**
+
+Four people don't know each other at first, and each line introduces two of them. Read it from top to bottom.
+
+1. **Start:** four groups with one member each.
+2. **(1,2):** the two get into one group.
+3. **(2,3):** 3 joins them.
+4. **(3,4):** now everyone's together.
+5. **(1,4):** both are already in the same group. This edge isn't needed for the connection. It closes a circle.
+
+The question is always the same: do the two already belong together? If not, put them together. If yes, you've found a circle.
+
+Internally, each group has a representative. "The same group?" then means "do both have the same representative?". That's nearly O(1), even with a million nodes.
 
 ## 6. Dijkstra: the cheapest way
 
@@ -290,7 +340,18 @@ flowchart LR
     b ==>|"1"| d
 ```
 
-Thick arrows are the cheapest ways. The number in the circle is the final cost.
+**How to read this diagram**
+
+You want to get from `a` to `d` as cheaply as possible. The numbers on the arrows are the costs, and the number in the circle is the final cost from `a`.
+
+1. **From `a`,** `c` costs 1 and `b` costs 4. The cheapest is `c`, so it's final.
+2. **From `c`,** you get to `b` for 1 + 2 = 3. That's better than 4, so it's improved. `d` would cost 1 + 7 = 8.
+3. **Now `b` with 3** is the cheapest and becomes final. From there to `d`: 3 + 1 = 4. That's better than 8.
+4. **`d` is final** with 4.
+
+Thick arrows are the cheapest ways. The direct way isn't always the cheapest: from `a` to `b`, the detour through `c` is better.
+
+In each round, the cheapest node that isn't final yet is taken. A heap finds it quickly. This only works if no costs are negative.
 
 ## 7. Hidden graphs
 
@@ -339,6 +400,20 @@ flowchart TB
     F -->|"no"| G["Dijkstra"]
     F -->|"yes"| H["Bellman-Ford"]
 ```
+
+**How to read this diagram**
+
+Start at the top. The first question is whether the edges have weights, for example costs, distances or durations.
+
+1. **No weights, fewest steps:** BFS.
+2. **No weights, is it reachable or how many groups are there:** DFS or BFS, whichever you prefer.
+3. **No weights, an order with dependencies:** topological sorting.
+4. **With weights, none negative:** Dijkstra.
+5. **With negative weights:** Bellman-Ford. This is rare.
+
+A frequent mistake is to use DFS for "the shortest way". It finds **some** way, but not the shortest one. And another is to use BFS although there are weights: the way with the fewest steps isn't necessarily the cheapest one.
+
+So always say which question you're answering before you say the name of the method.
 
 ## 9. Practice problems
 

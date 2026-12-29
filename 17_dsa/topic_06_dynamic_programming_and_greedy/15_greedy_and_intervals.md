@@ -61,6 +61,18 @@ current sum    -2    1   -2    4    3    5    6    1    5
 best           -2    1    1    4    4    5    6    6    6
 ```
 
+**How to read this diagram**
+
+You're looking for the part of the list with the largest sum. The numbers must be next to each other. Read it column by column, from left to right.
+
+1. **At each number, there's a question:** should I go on with the sum so far, or begin anew here?
+2. **At the first `^`:** the sum so far is -2. This would only make the 1 smaller. So begin anew with 1.
+3. **At the second `^`:** it's -2 again. Begin anew with 4.
+4. **After that, it goes on:** 3, 5, 6, and then 1 and 5. It's never negative, so it's never worth beginning anew.
+5. **The last line** remembers the best value ever reached: 6.
+
+The rule is very short: if the past is negative, throw it away. One single pass is enough, so O(n). This is known as Kadane's algorithm.
+
 ## 3. Jumping
 
 *Each number says how far you may jump at most. Do you reach the end? And with how few jumps?*
@@ -110,6 +122,17 @@ position 1: get as far as 4 = the end        position 1: 3    position 2: 3    p
                                              position 4: 4 > 3, a gap: not reachable
 ```
 
+**How to read this diagram**
+
+Each number says how far you may jump at most from this place. Can you get to the end? You only remember one thing: how far you can get so far.
+
+1. **On the left:** from position 0, you get as far as 2. At position 1, there's a 3, so you get as far as 4. That's the end. Yes.
+2. **On the right:** from position 0, you get as far as 3. Positions 1, 2 and 3 don't get you any further. Position 4 can't be reached. No.
+
+You don't try out any jumps. You don't need to know **which** way you take, only how far you can get.
+
+Look at the right one again: there's a 0 at position 3, and every way ends there. That's the gap.
+
 ## 4. Dividing up
 
 *Divide a string into as many parts as possible, so that each letter only occurs in one part.* First remember where each letter occurs for the last time. Then: the part has to go at least that far.
@@ -153,6 +176,15 @@ b:      |-----|        overlap: b.start <= a.end
 c:               |--|  no overlap
 ```
 
+**How to read this diagram**
+
+Each line is a period of time, for example a meeting. They're sorted by their start.
+
+1. **`a` and `b` overlap:** `b` begins before `a` has ended.
+2. **`c` doesn't overlap with `b`:** it only begins after `b` has ended.
+
+Because they're sorted, you only have to compare each one with the one **before** it. Without sorting, you'd have to compare each with every other one.
+
 **Merging**: by start. If the next one begins before the end, extend.
 
 ```python
@@ -193,6 +225,18 @@ result
       [1, 6]               [8, 10]              [15, 18]
 ```
 
+**How to read this diagram**
+
+At the top are the numbers from 1 to 18. Below them are five intervals, sorted by their start, and under "result" is what becomes of them.
+
+1. **[1, 3]** is the first.
+2. **[2, 6]** begins at 2, so before 3. Both overlap, and together they become [1, 6].
+3. **[3, 4]** begins before 6, but it also ends before it. It lies completely inside. It stays at [1, 6].
+4. **[8, 10]** begins after 6. So something new begins here.
+5. **[15, 18]** is on its own as well.
+
+The third one is the trap. If you simply took the end of the new interval, [1, 6] would become [1, 4]. So always take the larger one: `max(old end, new end)`.
+
 ## 6. Fitting in as many as possible: sort by the end
 
 *As many meetings as possible in one room.* Which one first? The earliest beginning? No: it could last all day. The shortest? No: it could lie across two others. **The one that ends first**, because it leaves the most time.
@@ -223,6 +267,20 @@ print(most_meetings(meetings), "fit, so", len(meetings) - most_meetings(meetings
                               |-----|        no
 ```
 
+**How to read this diagram**
+
+There's one room and several meetings. As many as possible should take place. They're sorted by their **end**.
+
+1. **The first one** ends the earliest, so it's taken.
+2. **The second** begins when the first has ended. Taken.
+3. **The third, long one** already begins at 9. The room is taken until 11. No.
+4. **The fourth** begins after 11. Taken.
+5. **The fifth** begins while the fourth is still running. No.
+
+So three take place.
+
+Why by the end? Whoever finishes first leaves the most time for the others. If you sorted by the start, a meeting that lasts all day could come first and block everything. If you sorted by length, a short one could lie exactly between two others and prevent both.
+
 ## 7. How many at the same time?
 
 *How many rooms do you need?* Look at the starts and ends as events on a time line: +1 when one begins, -1 when one ends. The highest level is the answer.
@@ -231,6 +289,23 @@ print(most_meetings(meetings), "fit, so", len(meetings) - most_meetings(meetings
 flowchart LR
     A["9: +1, +1"] --> B["10: -1, +1"] --> C["11: -1, +1"] --> D["12: -1"] --> E["13: +1"] --> F["14: -1, -1"]
 ```
+
+**How to read this diagram**
+
+How many rooms do you need at the same time? Each box is a point in time. +1 means that a meeting begins, and -1 means that one ends. Count along from left to right.
+
+1. **At 9:** two begin. Two are running.
+2. **At 10:** one ends, one begins. Still two.
+3. **At 11:** the same again. Two.
+4. **At 12:** one ends. One is running.
+5. **At 13:** one begins. Two.
+6. **At 14:** both end. Zero.
+
+The highest number on the way is the answer: 2 rooms.
+
+Pay attention to the order at the same time: first the -1, then the +1. If one ends at 10 and another begins at 10, they can use the same room.
+
+You can calculate in the same way how many model calls are running at once, from a log with start and end times.
 
 ```python
 def rooms(meetings):

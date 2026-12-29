@@ -50,6 +50,19 @@ O(n) instead of O(n x k).
  5  1  9  7 [2  8  3]      17 - 7 + 3       = 13
 ```
 
+**How to read this diagram**
+
+You're looking for the largest sum of 3 neighbouring numbers. The brackets show the window, and it moves one place to the right with each line.
+
+1. **Line 1:** add up 5, 1 and 9 once. 15.
+2. **Line 2:** the 5 leaves on the left, and the 7 comes in on the right. 15 - 5 + 7 is 17. You don't add up everything again.
+3. **Line 3:** 17 - 1 + 2 is 18, the best one so far.
+4. **And so on** until the end.
+
+With a window of 3, this hardly matters. With a window of 1,000, it does: instead of 1,000 additions per step, there are only ever two calculations.
+
+You can use this in the same way for "the average response time of the last 100 requests". What leaves is subtracted, and what's new is added.
+
 ## 2. Flexible window: the longest
 
 *The longest part of a text without a repeated character.*
@@ -60,6 +73,16 @@ a b c a b c b b
 [a b c a]        a twice -> take out on the left until it's right again
   [b c a]        length 3
 ```
+
+**How to read this diagram**
+
+You're looking for the longest part without a letter that appears twice. The brackets are the window.
+
+1. **`[a b c]`:** all different, length 3.
+2. **`[a b c a]`:** the second `a` comes in on the right. Now the window is invalid.
+3. **`[b c a]`:** the old `a` is taken out on the left. It's valid again.
+
+So the right end always moves forward by one. The left end only follows when something is wrong.
 
 The template for **longest** parts:
 
@@ -115,6 +138,19 @@ print([longest_without_repeat(t) for t in ("abcabcbb", "bbbb", "pwwkew", "")], l
  p  w  w [k  e  w]     w twice again: take out one w, 3
 ```
 
+**How to read this diagram**
+
+The same idea with a trickier word. The number on the right is the length of the window.
+
+1. **`[p]` and `[p w]`:** it grows. 2.
+2. **The second `w` comes in.** Now `w` is there twice. Take out on the left until it's right again: the `p` goes first, but that isn't enough. Then the first `w` goes too. Only the new `w` is left.
+3. **`[w k]` and `[w k e]`:** it grows again. 3, the best one.
+4. **The last `w` comes in,** again twice. The old one is taken out on the left, and `[k e w]` is left. 3 as well.
+
+Step 2 is what this example is good for: sometimes, **several** have to go on the left. So there must be a `while` in the code and not an `if`.
+
+It's still only O(n), because each letter goes in once and out at most once.
+
 ## 3. Flexible window: the shortest
 
 *The shortest part that contains all the wanted words.* Here, the other way round: as long as the window is **valid**, make it smaller.
@@ -161,6 +197,18 @@ our leave policy grants thirty days of leave and ...
           [policy grants thirty days of leave]              everything there again: make it smaller
                                [days of leave]              3 words, the shortest
 ```
+
+**How to read this diagram**
+
+You're looking for the shortest part of a text that contains both "days" and "leave". This is what a search does when it shows a short excerpt.
+
+1. **The window grows** until both words are in it: "our leave policy grants thirty days".
+2. **Now it's made smaller on the left,** as long as both stay in it. "our" can go. That's 5 words.
+3. **If "leave" went, it would no longer be complete.** So note the 5, and let it grow again on the right.
+4. **The next "leave" comes in.** Complete again, so make it smaller on the left: "policy", "grants" and "thirty" can go.
+5. **"days of leave"** is left, 3 words, the shortest.
+
+Compare this with the longest window: there, you shorten while it's **invalid**. Here, you shorten while it's **valid**, and you note the length before each shortening.
 
 ## 4. Replacing with a budget
 
@@ -234,6 +282,18 @@ flowchart LR
     D --> A
     E --> A
 ```
+
+**How to read this diagram**
+
+This picture helps you to choose the right template. The first box is always the same: the right end takes in one element.
+
+1. **Looking for the longest (upper way):** as long as the window is **invalid**, take out on the left. After that, it's valid, and you note the length.
+2. **Looking for the shortest (lower way):** as long as it's **valid**, note the length and then take out on the left.
+3. **Both ways lead back to the beginning,** to the next element.
+
+The order is what gets mixed up most often. With the longest, you note it **after** the loop. With the shortest, **inside** it.
+
+And the heading asks when it doesn't work: when taking something in can both help and harm. With negative numbers, the sum can get smaller when the window grows. Then you no longer know whether to shorten it.
 
 ## 7. Practice problems
 

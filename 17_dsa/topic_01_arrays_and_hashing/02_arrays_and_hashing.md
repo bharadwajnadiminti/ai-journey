@@ -29,6 +29,18 @@ flowchart LR
     K["key 'chunk-42'"] --> H["hash()"] --> N["number % size"] --> S["place 5: value"]
 ```
 
+**How to read this diagram**
+
+You're looking for the value of the key `'chunk-42'`. Read it from left to right.
+
+1. **The key goes into `hash()`,** and a large number comes out.
+2. **"number % size"** makes a small number out of it that fits the size of the table. With 8 places, that's a number from 0 to 7.
+3. **That's the place,** here number 5, and the value is there.
+
+Nobody searched. The place was **calculated**. That's why it takes the same time with 10 keys as with 10 million, so O(1).
+
+In coding tasks, this is the most important trick of all. Whenever you're about to write a second loop that looks for something ("does this number exist somewhere?"), a dictionary or a set can usually replace it. O(n^2) becomes O(n).
+
 Two keys can get the same place (**collision**). Then the next free place is used. As long as the table isn't too full, access stays O(1) on average. The dictionary grows by itself.
 
 Because the place depends on the content, keys have to be unchangeable: strings, numbers, tuples. No lists.
@@ -199,6 +211,18 @@ prefix      0    120   200   400   450   540   700
                   |                 |
                   +--- 450 - 120 ---+    =  330 tokens in chunks 1 to 3
 ```
+
+**How to read this diagram**
+
+You have the tokens of six chunks and often want to know the sum of a part of them. The third line is calculated once beforehand.
+
+1. **`prefix`** says how many tokens there are **before** this place. It begins with 0. After chunk 0, it's 120, after chunk 1 it's 200, and so on.
+2. **You want the sum of the chunks 1 to 3,** so 80 + 200 + 50.
+3. **Take the value after chunk 3,** 450, and subtract the value before chunk 1, 120. That's 330.
+
+Why does it work? 450 contains everything from the beginning up to chunk 3. If you take away what comes before chunk 1, exactly the middle part is left.
+
+So each question costs only one subtraction, no matter how long the part is. Pay attention to the additional 0 at the beginning. If you forget it, parts that begin at chunk 0 go wrong.
 
 ## 7. When not?
 

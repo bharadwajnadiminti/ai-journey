@@ -32,6 +32,18 @@ flowchart TD
     C --> G((9))
 ```
 
+**How to read this diagram**
+
+At the top is the root, the 4. Each node has at most two children, one on the left and one on the right.
+
+1. **The 4** has the children 2 and 7.
+2. **The 2** has the children 1 and 3, and the 7 has 6 and 9.
+3. **1, 3, 6 and 9** have no children. They're called leaves.
+
+Each node is itself the beginning of a smaller tree. The 2 with its two children is a complete tree. That's why recursion fits so well here: solve the task for the left and for the right subtree, and then put the two answers together.
+
+This tree is also sorted: everything to the left of a node is smaller, and everything to the right is larger. That's a **search tree**, and it's what section 6 is about.
+
 ```python
 from collections import deque
 
@@ -104,7 +116,18 @@ flowchart BT
     A -->|"1 + max(2, 2) = 3"| R["depth 3"]
 ```
 
-Every node only looks at what its two children report, and passes on one number.
+**How to read this diagram**
+
+You're looking for the depth of the tree. The arrows go **upwards**, because the answers come from below.
+
+1. **The leaves 1, 3, 6 and 9** have no children. They report 1.
+2. **The 2** gets two answers, 1 and 1. It takes the larger one and adds itself: 2.
+3. **The 7** does the same thing: 2.
+4. **The 4** gets 2 and 2 and reports 3.
+
+Every node only looks at what its two children report, and passes on one number. No node knows the whole tree.
+
+With this one idea, you can solve most tree tasks. You only change what's reported: with "sum of all values", it's `left + right + value`, and with "number of nodes", it's `left + right + 1`. So always ask first: what do I need from my children, and what do I tell my parent?
 
 ## 3. When the answer isn't what goes up
 
@@ -206,6 +229,19 @@ queue at the beginning of each round        row
 []                                          finished
 ```
 
+**How to read this diagram**
+
+You want to visit the tree row by row. In the middle, there's a queue. Each line is one round.
+
+1. **Round 1:** only the 4 is in the queue. It's taken out, and its children 2 and 7 are put in.
+2. **Round 2:** 2 and 7 are in it. Both are taken out, and their four children are put in.
+3. **Round 3:** 1, 3, 6 and 9. They have no children.
+4. **The queue is empty:** finished.
+
+At the beginning of each round, exactly one complete row is in the queue. So remember its length at the beginning, `for _ in range(len(queue))`, and take out exactly this many. Without this, the children of the next row would be mixed in.
+
+You need this for questions such as "the largest value in each row" or "what do you see from the right?".
+
 ## 6. Search trees
 
 In a **binary search tree** (BST), everything on the left is smaller and everything on the right is larger. It follows that:
@@ -254,6 +290,18 @@ searching for 6
     / \   / \
    1   3 6   9       found after 3 steps instead of 7
 ```
+
+**How to read this diagram**
+
+In a search tree, everything to the left of a node is smaller, and everything to the right is larger. You're looking for the 6.
+
+1. **At the 4:** 6 is larger, so go to the right. The whole left side with 1, 2 and 3 can't contain it.
+2. **At the 7:** 6 is smaller, so go to the left.
+3. **There's the 6.** Found.
+
+3 steps instead of 7. With a million nodes, about 20 are enough, just like with binary search. It's the same idea, only drawn as a tree.
+
+This only holds if the tree is **balanced**. If you insert 1, 2, 3, 4, 5 one after the other, each one hangs to the right of the previous one. The tree is then a long line, and you're back at O(n). The indexes of databases therefore rebalance themselves all the time.
 
 ## 7. Storing and restoring
 

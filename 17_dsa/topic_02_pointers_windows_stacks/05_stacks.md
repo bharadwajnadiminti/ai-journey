@@ -77,6 +77,17 @@ read    stack                                 read    stack
  }      empty     fits {  -> right
 ```
 
+**How to read this diagram**
+
+You read the brackets one after the other. Opening ones go onto the stack, and closing ones have to fit the top one. There are two examples.
+
+1. **On the left, `{ [ ( ) ] }`:** the three opening ones are put on the stack. Then `)` comes, and the top one is `(`. That fits, so it's taken off. `]` fits `[`, and `}` fits `{`. At the end, the stack is empty: right.
+2. **On the right, `( [ ) ]`:** after `(` and `[`, a `)` comes. But the top one is `[`. It doesn't fit, so it's wrong.
+
+Why a stack? Whatever was opened last has to be closed first. That's exactly the order in which a stack returns things.
+
+Don't forget the third case: at the end, there's still something on the stack, for example with `( [ ]`. Then a closing one is missing. So check `return not stack` at the end.
+
 ## 3. Evaluating an expression
 
 *`["2", "1", "+", "3", "*"]` is (2 + 1) x 3.* In this notation (reverse Polish), the operator stands behind its numbers. Numbers go on the stack, an operator takes the top two:
@@ -134,6 +145,18 @@ push 5        push 2        push 7        push 2        pop           pop
 The minimum is always next to the top value. Nobody has to search.
 ```
 
+**How to read this diagram**
+
+A stack should be able to say at any time what its smallest number is, without searching. Each column shows the stack after one step.
+
+1. **push 5:** the 5 is stored together with a note: "minimum so far 5".
+2. **push 2:** the note says 2.
+3. **push 7:** the 7 isn't smaller, so the note still says 2.
+4. **push 2:** note 2.
+5. **pop, pop:** the two on top disappear, along with their notes. The top one is now the first 2 again, with its note.
+
+The trick is that every element has its **own** note. If you only had one single variable `minimum`, you wouldn't know after taking off the 2 what the smallest one was before.
+
 ## 5. The monotonic stack
 
 *For each day: how many days do you have to wait until it's warmer?* `[73, 74, 75, 71, 69, 72, 76, 73]`
@@ -148,6 +171,19 @@ flowchart LR
     B -->|"yes"| C["Take the top one off:<br/>its answer is the new value"] --> B
     B -->|"no"| D["Put the new one on top:<br/>it's now waiting"]
 ```
+
+**How to read this diagram**
+
+For each value in a list, you want to know which is the next **larger** one. For example: after which day does it get warmer?
+
+1. **A new value comes in.**
+2. **Is it larger than the top one on the stack?** If yes, the top one has found its answer: the new value. It's taken off.
+3. **The arrow goes back to the question.** Perhaps the new value is also larger than the next one below.
+4. **If not,** the new one is put on top. It's now waiting for its own answer.
+
+So the stack contains everyone who's still waiting. From the bottom to the top, they get smaller and smaller, and that's where the name "monotonic" comes from.
+
+There's a `while` inside a `for`, but it's still O(n). Every value is put on once and taken off at most once.
 
 ```python
 def days_until_warmer(temps):
@@ -218,6 +254,17 @@ heights 2 1 5 6 2 3
  #  #  [#  #]  #  #
  2  1   5  6   2  3
 ```
+
+**How to read this diagram**
+
+Each column of `#` is a bar with the height below it. You're looking for the largest rectangle that fits into it.
+
+1. **The brackets** show the solution: the bars with 5 and 6 together, but only up to the height 5. So 5 high and 2 wide is 10.
+2. **Why not wider?** To the left is a 1, and to the right is a 2. Both are lower than 5, and there the rectangle would end.
+
+For each bar, the question is therefore: how far can I go to the left and to the right until something **lower** comes? That's the same question as in the monotonic stack above, only with "smaller" instead of "larger".
+
+When the 2 comes in, the 6 and the 5 are taken off the stack, and at this moment their rectangles are calculated: 6 times 1, and 5 times 2.
 
 ## 7. Practice problems
 

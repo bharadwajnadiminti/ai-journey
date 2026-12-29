@@ -33,7 +33,16 @@ flowchart TD
     C --> F((9))
 ```
 
-It lies in an ordinary list: the children of position `i` are at `2i + 1` and `2i + 2`. No pointers.
+**How to read this diagram**
+
+This is a min-heap. The smallest number is always at the very top, here the 1.
+
+1. **The rule:** every parent is smaller than its children. 1 is smaller than 3 and 2. 3 is smaller than 7 and 4.
+2. **There's no rule for neighbours.** The 3 is to the left of the 2, although it's larger. So a heap **isn't** completely sorted.
+
+This little bit of order is enough to have the smallest one immediately. When you take it away, the heap repairs itself in a few steps, O(log n), because only one way from the top to the bottom is affected.
+
+It lies in an ordinary list: `[1, 3, 2, 7, 4, 9]`, row by row. The children of position `i` are at `2i + 1` and `2i + 2`. No pointers. For position 1 (the 3), these are the positions 3 and 4, so 7 and 4.
 
 - **Add**: at the end, and let it rise as long as it's smaller than its parent. O(log n).
 - **Take the smallest**: put the last one at the top, and let it sink. O(log n).
@@ -119,6 +128,20 @@ the 3 largest of 5, 1, 9, 7, 3, 8        the weakest of the best is in front
 3            [5, 7, 9]      3 < 5: not even looked at any further
 8            [7, 8, 9]      8 > 5: 5 has to go
 ```
+
+**How to read this diagram**
+
+You want the 3 largest numbers of a long list, and you only keep 3 of them in memory. In front is always the **smallest** of the three.
+
+1. **5, 1, 9:** the first three simply go in. The 1 is in front.
+2. **7 comes:** it's larger than the 1. The 1 leaves, and the 7 goes in.
+3. **3 comes:** it's smaller than the 5 in front. So it can't be among the best three. Next.
+4. **8 comes:** larger than the 5. The 5 leaves.
+5. **The result:** 7, 8 and 9.
+
+It sounds the wrong way round that you use a **min**-heap for the largest ones. But the one in front is the weakest among the best, and only this one is ever replaced.
+
+A search that wants the 5 best hits out of a million works exactly like this. You don't need to sort all of them.
 
 ## 3. Merging sorted streams
 
@@ -213,6 +236,19 @@ after 5, 2, 8, 1, 9
 
 median = 5, because low has one more. With equal sizes: the average of the two tops.
 ```
+
+**How to read this diagram**
+
+Numbers come in one after the other, and at any time you want to know the one in the middle. For this, they're divided into two halves.
+
+1. **`low`, the smaller half:** 1, 2, 5. The **largest** of them, the 5, is on top.
+2. **`high`, the larger half:** 8, 9. The **smallest** of them, the 8, is on top.
+
+So the two numbers around the middle are always on top, and you can read them off immediately. Here, `low` has one more, so the median is 5. If both have the same size, it's the average of the two tops.
+
+When a new number comes in, it goes into the half where it belongs. If one becomes too large, it gives its top number to the other. This way, they never differ by more than one.
+
+Python only has min-heaps. For `low`, you store the numbers with a minus sign.
 
 ## 6. Heap, sorting or something else?
 

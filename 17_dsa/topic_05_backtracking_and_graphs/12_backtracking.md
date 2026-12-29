@@ -43,6 +43,19 @@ flowchart TD
     E --> H["[1,2,3]"]
 ```
 
+**How to read this diagram**
+
+You're looking for all the subsets of [1, 2, 3]. At the top is the empty list, and each arrow takes one more number.
+
+1. **From `[ ]`,** you can begin with 1, 2 or 3.
+2. **From `[1]`,** it goes on to `[1,2]` or `[1,3]`.
+3. **From `[1,2]`,** only `[1,2,3]` is left.
+4. **From `[2]`,** only `[2,3]`. There's no `[2,1]`, because that would be the same as `[1,2]`. So you only ever take numbers that come later.
+
+The program goes along the leftmost way first, right to the bottom: `[ ]`, `[1]`, `[1,2]`, `[1,2,3]`. Then it goes back one step, takes the last number away and tries the next one. This going back is what gives backtracking its name.
+
+There are 8 boxes, and these are exactly the 8 subsets. With n numbers, there are 2^n of them.
+
 Every task is a tree of decisions. You go through it by depth-first search. The path from the root is the current state, that's **one** list that grows and shrinks.
 
 ## 2. Subsets
@@ -253,6 +266,19 @@ A  D  E  E           A [D][E] E             E below it, D to the left: found
 
 A used field becomes "#", so that nobody goes back to it. On the way back, the letter returns.
 ```
+
+**How to read this diagram**
+
+You're looking for the word ABCCED in a grid of letters. On the left is the grid, and on the right the way that was found is in brackets.
+
+1. **A at the top left** is the start.
+2. **B and C** are to the right of it.
+3. **The second C** is below the first one.
+4. **E is below that,** and **D** is to the left of it. The word is complete.
+
+At each letter, the program tries all four directions. If the next letter doesn't fit anywhere, it goes back one step and tries another direction.
+
+The last sentence below the grid is important: a used field is marked, so that the same letter isn't used twice. On the way back, the letter **has to be** put back again. If you forget this, it's missing for all the other ways, and the program doesn't find some words, although they're there.
 
 ## 8. How expensive is it?
 

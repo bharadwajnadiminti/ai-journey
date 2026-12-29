@@ -69,6 +69,19 @@ flowchart LR
     A["Recursion<br/>O(2^n)"] -->|"+ @cache"| B["Top-down<br/>O(n) time, O(n) memory"] -->|"from small to large"| C["Table<br/>no recursion limit"] -->|"only the last ones"| D["O(1) memory"]
 ```
 
+**How to read this diagram**
+
+This is the way from a slow solution to a fast one. Read it from left to right. Each arrow is a small change.
+
+1. **Recursion:** you write down the rule directly. It's right but extremely slow, because the same thing is calculated again and again.
+2. **+ `@cache`:** one line above the function. Every intermediate result is remembered. O(2^n) becomes O(n).
+3. **Table:** you calculate from small to large, without recursion. Then there's no problem with the recursion limit.
+4. **Only the last ones:** if you only ever need the last two values, you don't have to keep the whole table.
+
+The largest step is from the first box to the second. The others only make it a bit better.
+
+**In an interview**, say this sequence aloud. It shows that you've understood the idea and haven't learned a finished table by heart.
+
 **In an interview**: the recursion with `@cache` is a complete DP solution. Write it first. The table and saving memory come afterwards, if there's time or they ask.
 
 **Effort:** number of states x work per state.
@@ -104,6 +117,18 @@ leave it           0     2     7     11    11       what the house before had
 take it            2     7     11    10    12       two houses back + this money
 best so far        2     7     11    11    12       the larger one
 ```
+
+**How to read this diagram**
+
+There are five houses with money in them, but you mustn't take two next to each other. The table is filled from left to right, one column per house.
+
+1. **House 1 (2):** take it. Best: 2.
+2. **House 2 (7):** take it, so 7, or leave it and stay at 2. Best: 7.
+3. **House 3 (9):** take it: 9 plus the best from **two houses back** (2) is 11. Leave it: 7. Best: 11.
+4. **House 4 (3):** take it: 3 + 7 is 10. Leave it: 11. Best: 11.
+5. **House 5 (1):** take it: 1 + 11 is 12. Leave it: 11. Best: 12.
+
+For each house, there are only two possibilities, and you take the better one. You don't need to know **which** houses were taken before. The best number up to there is enough. That's the core of dynamic programming.
 
 ## 4. Coins
 
@@ -167,6 +192,20 @@ need       0   1   2   1   1   2   ?
                    |   +----------  last coin 3: need(3) + 1 = 2   the best
                    +--------------  last coin 4: need(2) + 1 = 3
 ```
+
+**How to read this diagram**
+
+There are coins of 1, 3 and 4. How many do you need at least for 6? The lower line is already known up to 5.
+
+Ask yourself: which coin was the **last** one? There are only three possibilities.
+
+1. **The last one was a 1:** then there were 5 before. need(5) is 2, plus this one is 3.
+2. **It was a 3:** then there were 3 before. need(3) is 1, plus this one is 2.
+3. **It was a 4:** then there were 2 before. need(2) is 2, plus this one is 3.
+
+The smallest is 2, so 3 + 3.
+
+If you'd always taken the largest coin first, you'd have got 4 + 1 + 1, so three coins. That's why "always take the largest" doesn't work here, and you have to compare all the possibilities.
 
 ## 5. Sequences and strings
 
@@ -274,6 +313,20 @@ one field and its three neighbours
       d(i, j-1)  ---->  d(i, j)  =  the smallest of the three
             insert: + 1
 ```
+
+**How to read this diagram**
+
+You're comparing two texts and want to know how many changes turn one into the other. Each field in a table belongs to two beginnings: the first `i` letters of one text, and the first `j` of the other.
+
+The new field at the bottom right is calculated from three neighbours that are already known:
+
+1. **From the top left:** the last letters are replaced, plus 1. If they're the same, it costs nothing.
+2. **From above:** a letter is deleted, plus 1.
+3. **From the left:** a letter is inserted, plus 1.
+
+The smallest of the three wins.
+
+So you fill in the table row by row, and the answer is at the very bottom right. You find this picture in many tasks with two texts. Only the costs change, and the three arrows stay.
 
 ## 7. When there's more state
 

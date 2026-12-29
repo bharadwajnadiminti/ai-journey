@@ -27,6 +27,20 @@ flowchart LR
     H["head"] --> A["1"] --> B["2"] --> C["3"] --> N["None"]
 ```
 
+**How to read this diagram**
+
+Each box is a node with a value, and each arrow points to the next one. Read it from left to right.
+
+1. **`head`** isn't a node. It's only a name that points to the first one.
+2. **1, 2 and 3** each know their successor, and nothing else.
+3. **`None`** says: the end is here.
+
+If you want the third one, you have to begin at the front and go from one to the next. There's no `list[2]`. That's the disadvantage compared with a normal list.
+
+The advantage: inserting or removing something only changes one or two arrows. Nobody has to move.
+
+**The most common mistake:** you change an arrow before you've remembered where it pointed to. Then the rest of the list is lost. So store `next_node = node.next` first.
+
 ```python
 class Node:
     def __init__(self, value, next=None): self.value, self.next = value, next
@@ -130,6 +144,20 @@ dummy -> 1 -> 2 -> 3 -> 4 -> 6                append the rest of a in one go
          the result begins here: dummy.next
 ```
 
+**How to read this diagram**
+
+Two sorted lists should become one. `dummy` is an additional node at the very front that contains nothing important.
+
+1. **At the beginning,** there's only `dummy`, and `tail` points to it.
+2. **Compare the two front ones:** 1 or 2? 1 is smaller, so it's attached.
+3. **Then 4 or 2?** 2. Then 4 or 3? 3. Now `b` is empty.
+4. **The rest of `a`,** 4 and 6, is attached in one go. It's already sorted.
+5. **The result begins at `dummy.next`.**
+
+What's the dummy for? Without it, the first element would be a special case: "if the result is still empty, then set head, otherwise attach". With the dummy, there's always something you can attach to, and the special case disappears.
+
+Use it whenever the head of a list could change.
+
 ## 4. Slow and fast
 
 One pointer takes one step, the other two.
@@ -189,6 +217,17 @@ SF                                            ^         |
           ^ middle                  to S each time, until they meet
 ```
 
+**How to read this diagram**
+
+Two pointers begin at the same place. S goes one step at a time, and F goes two. There are two uses.
+
+1. **On the left, the middle:** when F is at the end, S has gone exactly half as far. So it's in the middle, and you didn't have to know the length beforehand.
+2. **On the right, a cycle:** the last node points back into the list. F never reaches an end. In the circle, it catches up with S by one step in each round, and at some point they meet.
+
+If there's no cycle, F simply reaches `None`. So the two cases can be told apart reliably: either they meet, or F gets to the end.
+
+It only needs two variables. You could also remember all the nodes in a set, but this costs O(n) memory, and that's exactly the follow-up question in an interview.
+
 ## 5. The LRU cache
 
 *A cache with a limited size. `get` and `put` in O(1). If it's full, the one not used for the longest time goes out.*
@@ -201,6 +240,19 @@ flowchart LR
     D -.-> C
     O["oldest side"] <--> B["b"] <--> C["c"] <--> N["newest side"]
 ```
+
+**How to read this diagram**
+
+An LRU cache keeps the entries that were used most recently, and throws away the one that hasn't been used for the longest time. It needs two things at once.
+
+1. **At the top, the dictionary:** it leads directly from a key to its node, in O(1). The dotted arrows show this.
+2. **At the bottom, a list with arrows in both directions:** on the left is the oldest, and on the right the newest.
+
+When `b` is read, the dictionary finds it at once. It's taken out of its place and attached on the right, next to "newest". For this, its two neighbours have to be connected with each other. That's why every node needs arrows in **both** directions.
+
+If the cache is full, the one next to the "oldest side" is removed, here `b`.
+
+Neither would be enough alone. The dictionary doesn't know the order, and the list can't find anything quickly.
 
 ```python
 class Entry:

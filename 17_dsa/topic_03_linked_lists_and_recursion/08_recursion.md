@@ -42,7 +42,20 @@ flowchart TD
     B -.->|"9"| A
 ```
 
+**How to read this diagram**
+
+`total` should add up a list. Each call only does a tiny part and asks the next one for the rest. First follow the solid arrows downwards.
+
+1. **`total([4, 7, 2])`** says: 4 plus the total of the rest. I don't know that yet, so I ask.
+2. **`total([7, 2])`** says: 7 plus the rest.
+3. **`total([2])`** says: 2 plus the rest.
+4. **`total([])`** knows the answer without asking: 0. That's the end, the **base case**.
+
+Now follow the dotted arrows back up: 0, then 2, then 9, and at the top 4 + 9 = 13.
+
 Downwards, everyone is waiting. Upwards, the answers come back.
+
+If the base case were missing, it would go on downwards for ever, until Python stops with a `RecursionError`. So write the base case first.
 
 **The leap of faith:** when writing, don't follow the calls down to the end. Assume that `total(numbers[1:])` already delivers the right thing, and only ask: "What do I make of it?" If the base case is right and each step gets smaller, everything is right. It's exactly like mathematical induction.
 
@@ -85,6 +98,19 @@ depth(3)   depth(3)   depth(3)   depth(3)            depth(3)   depth(3)   depth
                                  depth(0) = 0
                                  ^ here, 4 calls are open at the same time
 ```
+
+**How to read this diagram**
+
+Each column is a moment in time, and the calls that are open are stacked on top of each other. Read it from left to right.
+
+1. **On the left, calling:** `depth(3)` calls `depth(2)`, and this one calls `depth(1)`. With every call, the stack grows by one.
+2. **At the `^`:** `depth(0)` is reached. Now 4 calls are open at the same time, and each one remembers its own variables.
+3. **On the right, returning:** one after the other is finished and disappears from the stack.
+4. **At the end,** 3 is left as the result.
+
+So recursion needs memory, even if you don't create a list. Python allows about 1,000 open calls. With a linked list with 10,000 nodes, a recursive solution therefore crashes, and a loop doesn't.
+
+In an interview, say it like this: "O(n) memory because of the call stack." This is often forgotten.
 
 ## 3. Nested data
 
@@ -153,7 +179,19 @@ flowchart TD
     C --> I["fib(1)"]
 ```
 
-With a memory, everything marked AGAIN is only looked up. Each number is calculated once.
+**How to read this diagram**
+
+`fib(5)` needs `fib(4)` and `fib(3)`. Each box is a call, and the arrows show what it needs.
+
+1. **On the left,** `fib(4)` calculates its way down through `fib(3)` and `fib(2)`.
+2. **On the right,** `fib(3)` is calculated again from the beginning, although the left side has already done this.
+3. **`fib(2)`** even appears three times.
+
+With 5, that doesn't matter. But with each further step, the tree gets more than one and a half times as large. `fib(40)` already needs hundreds of millions of calls, and the actual results are only 40 different numbers.
+
+With a memory, everything marked AGAIN is only looked up. Each number is calculated once. In Python, that's one line: `@cache` above the function.
+
+This picture is the beginning of dynamic programming. When you see the same call twice in your drawing, you know that a memory is worth it.
 
 ## 5. Divide and conquer
 
@@ -200,6 +238,17 @@ merge_sort([5, 2, 9, 1])
            \         /
             [1 2 5 9]
 ```
+
+**How to read this diagram**
+
+First go down along the upper half, and then along the lower half.
+
+1. **Divide:** the list is cut in the middle, again and again, until each part has only one element. One single element is always sorted.
+2. **Put together:** two sorted parts become one. You only have to compare the two front ones and take the smaller one. From [2 5] and [1 9]: first the 1, then the 2, the 5, and the 9.
+
+How long does it take? In each row, every element is touched once, so n steps. And there are as many rows as you can halve the list, so log n. Together, that's O(n log n).
+
+The clever part is the putting together. Sorting a whole list is hard. Joining two sorted ones is easy. So the hard task is broken down until only easy ones are left.
 
 ## 6. Recursion into a loop
 
