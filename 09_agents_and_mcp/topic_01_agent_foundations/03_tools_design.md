@@ -44,6 +44,17 @@ flowchart LR
     end
 ```
 
+**How to read this diagram**
+
+The user says: "Book a meeting with Ben on Tuesday, 30 minutes." There are two ways of offering this to an agent.
+
+1. **Upper box, one tool per endpoint:** the agent has to call four tools one after the other. That's four rounds with the model, and in each of them something can go wrong: a wrong ID, a wrong date, a forgotten room.
+2. **Lower box, one tool per task:** a single call with the people, the day and the duration. Your code does the rest inside, reliably and in milliseconds.
+
+So don't simply turn your existing API into tools. Ask yourself what the user wants to achieve, and build a tool for that.
+
+A good test: could a new colleague use this tool without a handbook? If they'd have to know in which order four things must be called, the model will also have trouble with it.
+
 ## 2. Names and descriptions
 
 Write the description as if for a new colleague who knows nothing about your company. Compare:
@@ -244,6 +255,18 @@ flowchart LR
     D --> E["Change ONE description<br/>or ONE tool"]
     E --> B
 ```
+
+**How to read this diagram**
+
+Tools are improved in the same way as prompts, with a circle. Start on the left.
+
+1. **20 real tasks,** as users would write them.
+2. **Let the agent run** through all of them.
+3. **Read the courses:** which tools did it call, in what order, with which values?
+4. **What went wrong?** The wrong tool usually points to a bad description. A wrong argument points to an unclear name or a missing example. Too many steps point to tools that are too small.
+5. **Change one thing** and start again.
+
+The word ONE is written in capital letters on purpose. If you change three descriptions at once, you don't know which one helped. And changing a single sentence in a description often achieves more than changing the model.
 
 A simple statistic shows where to begin:
 

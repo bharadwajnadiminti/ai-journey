@@ -58,6 +58,17 @@ sequenceDiagram
     end
 ```
 
+**How to read this diagram**
+
+On the left is your code, and on the right the model service. The request at the top is always the same: a POST with your key and JSON. Below it are the four things that can happen. Only one of them occurs.
+
+1. **200:** everything is fine, and the answer is in it.
+2. **429:** you've sent too many requests. The same request can work in a few seconds, so wait and try again.
+3. **401:** your key is wrong. Trying again doesn't help, because the key will still be wrong. Stop and report it.
+4. **No answer at all:** without a timeout, your program would stand there for ever. With a timeout, it stops waiting after a time that you've set.
+
+So the most important question with every error is: **could the same request succeed the next time?** Only then is a repetition worth it.
+
 ## 2. The first request
 
 ```python
@@ -141,6 +152,18 @@ flowchart TB
     D --> G
 ```
 
+**How to read this diagram**
+
+Read it from top to bottom. There are two questions, one after the other.
+
+1. **Did an answer come at all?** If not, there are two reasons: no connection (`ConnectError`), or it took too long (`TimeoutException`). Both are often gone after a short time, so the arrows lead to "wait and repeat".
+2. **An answer came. What status does it have?**
+3. **2xx:** use the answer.
+4. **4xx:** the mistake is on your side, for example a missing field or a wrong key. Repair the request. Repeating it wouldn't change anything. The exception is 429, "too many requests".
+5. **5xx:** the server has a problem. You can't repair it, so wait and repeat.
+
+**One thing people often forget:** httpx doesn't raise an error by itself for 4xx and 5xx. You have to call `response.raise_for_status()`.
+
 ## 5. Receiving a stream
 
 ```python
@@ -171,6 +194,19 @@ attempt 1        attempt 2              attempt 3                        attempt
 ====  the pause, which doubles after each failed attempt
 ~~~~  a random part on top (jitter)
 ```
+
+**How to read this diagram**
+
+Read it from left to right. Above each line is the status of the attempt, and between them are the pauses.
+
+1. **Attempt 1** fails with 503, the server is overloaded. Pause: 1 second.
+2. **Attempt 2** fails with 429. Pause: 2 seconds.
+3. **Attempt 3** fails with 503 again. Pause: 4 seconds.
+4. **Attempt 4** gets 200, and it's done.
+
+The `=` part doubles each time. That gives an overloaded server time to recover. If you tried again every 100 milliseconds, you'd make things worse.
+
+The `~` part is random. Imagine that 500 programs get an error at the same second. Without the random part, all 500 would return after exactly 1 second, and the server would be overloaded again.
 
 ```python
 import random
@@ -220,6 +256,17 @@ attempt 4                 ok
 
 Without the bit of chance, all the programs would come back at exactly the same moment.
 ```
+
+**How to read this diagram**
+
+This is the same process, but here time runs from top to bottom. The number of dashes shows how long each pause is.
+
+1. **After attempt 1:** 1 second and a little bit of chance.
+2. **After attempt 2:** 2 seconds and a little bit of chance.
+3. **After attempt 3:** 4 seconds and a little bit of chance.
+4. **Attempt 4 works.**
+
+Add them up: the user has waited more than 7 seconds in total, plus the time of the attempts themselves. With two more attempts, there'd be another 8 and 16 seconds. So set a limit for the number of attempts, and think about who's waiting. In a nightly job, ten attempts are fine. In a chat, two or three are enough, and after that you show an honest message.
 
 ## 7. The status codes that you'll really meet
 

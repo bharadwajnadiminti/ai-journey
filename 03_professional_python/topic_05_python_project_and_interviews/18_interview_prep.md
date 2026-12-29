@@ -26,6 +26,17 @@ flowchart LR
     C --> D["AI context<br/>'How would you build...?'"]
 ```
 
+**How to read this diagram**
+
+These are the four groups of questions that you can expect in a Python interview. Read them from left to right, from easy to demanding.
+
+1. **Fundamentals:** short questions, such as "What's the difference between a list and a tuple?".
+2. **Coding:** 20 to 40 minutes. You write code and talk at the same time.
+3. **Practical Python:** async, tests, dealing with errors, the structure of a project.
+4. **AI context:** "How would you build a search for our documents?" There's no single right answer here. They want to hear how you weigh things up.
+
+You can prepare for the first group by learning. For the last two, you need something you've built yourself, because the follow-up questions go into detail: "What went wrong?" or "Why did you do it like this?"
+
 The first group is about whether you know the language. The last two are about whether you've really worked with it. That's why a real example is worth more than a perfect definition.
 
 ---
@@ -192,6 +203,16 @@ flowchart LR
     C --> D["Step 4: Improve it, then<br/>write the code"]
     D --> E["Step 5: Test it with the example<br/>and an empty input"]
 ```
+
+**How to read this diagram**
+
+These are the five steps for a coding task. Most people begin at step 4, and that's exactly the problem.
+
+1. **Repeat the task in your own words** and ask about special cases: can the list be empty? Are there duplicates?
+2. **Go through an example by hand.** You'll notice whether you've really understood the task.
+3. **Say the simple solution and its Big-O.** For example: "Two loops, so O(n^2)." Now you have something that works.
+4. **Improve it, and only then write the code.** "With a dict, I only need one loop."
+5. **Test it** with your example and with an empty input, line by line, aloud.
 
 Keep talking. The interviewer can only judge what they hear. A simple solution that works is worth more than a brilliant one that's half finished.
 

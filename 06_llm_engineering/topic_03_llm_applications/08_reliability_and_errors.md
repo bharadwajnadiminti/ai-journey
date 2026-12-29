@@ -131,6 +131,19 @@ flowchart TD
     D -->|"fails"| E["Honest message,<br/>search results without an answer"]
 ```
 
+**How to read this diagram**
+
+Your main model doesn't answer. Read from top to bottom how the application still gets to an answer.
+
+1. **The main model** is tried first. In 99 of 100 cases, that's all.
+2. **The same model through another way,** for example in another region. The quality stays the same, and your prompt fits.
+3. **A different model.** Now the quality can change, and your prompt may work less well.
+4. **An honest message.** The search still works, so you can at least show the documents that were found.
+
+The order goes from "nobody notices" to "clearly worse, but still useful". An error page isn't in the picture on purpose.
+
+Don't forget the total time: if every step waits for 25 seconds, the user would only see the message after more than a minute.
+
 What's often forgotten:
 
 - **The backup needs its own test.** Prompts behave differently with another model. Run your evaluation with it **before** you need it.
@@ -190,6 +203,20 @@ stateDiagram-v2
     Half --> Closed: it worked
     Half --> Open: it failed again
 ```
+
+**How to read this diagram**
+
+A circuit breaker works like the fuse box at home. There are three states, and the arrows show when it changes.
+
+1. **Closed:** the normal state. The current flows, that is, all calls go through.
+2. **Too many failures in a row:** it changes to **Open**. Now calls are refused immediately, without even asking the provider.
+3. **After a waiting time,** for example 30 seconds: **Half open**. One single call may try.
+4. **It worked:** back to Closed.
+5. **It failed again:** back to Open, and the waiting starts again.
+
+The names are confusing: "open" sounds like "come in", but means the opposite, because an open circuit doesn't conduct.
+
+What's the use? Without it, every user would wait 25 seconds for a provider that has been down for ten minutes. With it, plan B is used immediately.
 
 ## 5. Limits of the provider
 
@@ -319,6 +346,17 @@ You can try this out. Set an environment variable that lets the main model fail 
 flowchart LR
     A["call with<br/>a timeout"] -->|"fails"| B["repeat with<br/>growing pauses"] -->|"still fails"| C["second model"] -->|"fails too"| D["honest message<br/>to the user"]
 ```
+
+**How to read this diagram**
+
+These are the four lines of defence, from left to right. Each one only comes into play when the previous one wasn't enough.
+
+1. **A timeout:** you never wait for ever.
+2. **Repeat with growing pauses:** short disturbances are gone after a few seconds. Most problems end here.
+3. **A second model:** for longer failures.
+4. **An honest message:** the user learns that it's not working at the moment, and what they can do instead.
+
+If you're only able to build one thing today, take the first one. Without a timeout, none of the others is ever reached, because your program is still waiting.
 
 ## Quick self-check
 

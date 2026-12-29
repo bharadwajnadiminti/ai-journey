@@ -115,6 +115,18 @@ flowchart LR
     A -.->|"replaced"| R["real model"]
 ```
 
+**How to read this diagram**
+
+Your test sends a request from left to right through the whole application.
+
+1. **`TestClient`** behaves like a browser, but it doesn't need a network.
+2. **Your real application** runs: routes, checks of the data, rights and logic. Nothing of this is replaced.
+3. **Only at the very end,** where the model would be called, is there a `FakeLLM`. The dotted line shows what it stands in for.
+
+Only the outermost edge is replaced. That's a good rule for all tests: the more you replace, the less you test. If you also replaced your own service, the test would only prove that your fake works.
+
+In FastAPI, you do the exchange with `app.dependency_overrides`. You don't have to change anything in the application.
+
 Only the outermost edge is replaced. Everything of yours runs for real.
 
 ## 4. Testing what goes wrong

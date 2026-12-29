@@ -45,6 +45,18 @@ flowchart LR
     V --> E["dev"] & T["test"]
 ```
 
+**How to read this diagram**
+
+On the left are four sources of test cases, and on the right a finished data set. Follow the arrows.
+
+1. **Logs and complaints** come from real users. So names, addresses and other personal data are removed first.
+2. **Experts** know the rare, difficult cases and write them down directly.
+3. **A model** can invent many cases quickly, but a person has to check them. Invented ones are often too smooth and too similar to each other.
+4. **The selection** makes sure that every group is there: easy and difficult, all topics, also questions without an answer.
+5. **Labels:** what's the right answer? This is the most work.
+6. **Version in Git:** so that you know later with which cases a number was measured.
+7. **Divided into dev and test.** Why this is needed is in section 5.
+
 ## 2. What a case looks like
 
 One case per line, as JSONL ([JSON and JSONL](../../01_python_basics/topic_03_data_and_errors/12_json_and_jsonl.md)). That's readable, works well with Git, and every tool can read it.
@@ -169,6 +181,19 @@ flowchart LR
     D -->|"dev good, test bad"| W["learned by heart:<br/>more varied cases"]
     T --> W
 ```
+
+**How to read this diagram**
+
+All the cases are divided into two parts, and you treat them completely differently.
+
+1. **dev, about 70 percent:** your workbench. You read the mistakes, change the prompt, and measure again, as often as you like.
+2. **test, about 30 percent:** you don't look into it. It's only run before a release.
+
+Why? If you change a prompt twenty times until all the cases in dev are right, you've adapted it to exactly these cases, perhaps without noticing. The number is then too good. Only cases that you've never looked at show what happens with new questions.
+
+**If dev is good and test is bad,** the prompt has learned the cases by heart. Then you need more varied cases, and not more rules for single ones.
+
+If you've looked into test after all, it has become dev. Then you need fresh cases.
 
 ## 6. Letting a model produce cases
 

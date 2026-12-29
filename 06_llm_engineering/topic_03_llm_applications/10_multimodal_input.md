@@ -99,6 +99,17 @@ flowchart TD
     F -->|"handwriting, forms, diagrams"| H["3. Page as an image<br/>to a model that sees"]
 ```
 
+**How to read this diagram**
+
+You have a PDF and want to get at the text. Go through the questions from top to bottom.
+
+1. **Can you select the text in it with the mouse?** This is the quickest test there is. If yes, the text is really in the file.
+2. **Do tables or columns matter?** If not, a simple library is enough, fast and free (way 1). If yes, take a tool that keeps the layout (way 2). Otherwise, the columns of a table get mixed up, and "24 days" ends up next to the wrong country.
+3. **If the text can't be selected, it's a scan,** that is, only a picture. A simple page goes to OCR, which recognises letters in pictures.
+4. **Handwriting, forms or diagrams:** send the page as a picture to a model that can see (way 3). That's the most expensive way.
+
+You can combine them: 95 percent of the pages go the cheap way, and only the difficult ones the expensive way.
+
 **1. Extracting text.** If the PDF was created by a program, the text is in it. It's free and exact down to the character. Problems arise with two columns, tables and headers that end up in the middle of the text.
 
 **2. OCR** (optical character recognition) turns pixels into characters. Modern services also recognise tables and form fields. Free: Tesseract, Docling, PaddleOCR. As a cloud service: Amazon Textract, Google Document AI, Azure Document Intelligence.
@@ -199,6 +210,18 @@ Recordings of people need their consent. Clarify this before you build something
 flowchart LR
     M["microphone"] --> S["speech to text"] --> L["language model"] --> T["text to speech"] --> O["loudspeaker"]
 ```
+
+**How to read this diagram**
+
+A spoken question goes through five stations, from left to right.
+
+1. **The microphone** records.
+2. **Speech to text** makes a written sentence out of it.
+3. **The language model** reads this sentence and writes an answer.
+4. **Text to speech** turns it into sound.
+5. **The loudspeaker** plays it.
+
+The middle box is the same model you already know. Everything that you've learned about prompts and tools applies here too.
 
 With this chain, you can read and test the text between the steps. Each step costs time, though, and the pauses add up.
 

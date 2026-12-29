@@ -113,6 +113,18 @@ flowchart LR
     R --> P["top 5<br/>into the prompt"]
 ```
 
+**How to read this diagram**
+
+A question goes to two searches at the same time. Read it from left to right.
+
+1. **The vector search** finds texts with a similar meaning, even if other words are used.
+2. **BM25** finds exact words. That's its strength with names, error numbers and abbreviations such as "E-4711".
+3. **RRF** combines both lists. It doesn't look at the scores, because they can't be compared with each other. It looks at the **places**: whoever is far up in both lists comes first.
+4. **The reranker** reads the 50 best again and puts them in a better order.
+5. **The top 5** go into the prompt.
+
+From left to right, there are fewer and fewer passages, and each step looks more closely. The beginning is fast and rough, and the end is slow and precise.
+
 Run both searches at the same time, and use the same filters for both. A forgotten filter for access rights in the second search is a data leak.
 
 ## 4. Reranking
@@ -174,6 +186,15 @@ flowchart LR
     C -->|"only the best 50"| QD
 ```
 
+**How to read this diagram**
+
+The upper box is the search, and the lower one is the reranker. The difference is **when** the question and the document meet.
+
+1. **In the search, each one becomes a vector separately.** The vector of the document was calculated last week, when nobody knew the question yet. So only two finished vectors are compared. That's extremely fast, even with 100,000 documents.
+2. **In the reranker, the model reads both together.** It can see that the question asks about interns, and that the document only talks about employees. That's more precise, but it has to be calculated anew for every pair.
+
+If you let the reranker read all 100,000, a question would take minutes. That's why there's the arrow at the end: **only the best 50** from the search get there.
+
 ## 5. A score as a limit
 
 The numbers of a reranker say more than cosine values: they measure whether the passage **answers** the question. So they're suitable for a limit: "if no passage is above 0.3, the answer is: I can't find anything about this."
@@ -216,6 +237,17 @@ A related method is called **MMR** (maximal marginal relevance). It chooses the 
 flowchart LR
     A["100,000 chunks"] -->|"vectors and words"| B["50 to 100 candidates"] -->|"reranker"| C["3 to 8 passages"] --> D["prompt"]
 ```
+
+**How to read this diagram**
+
+This is a funnel. Look at how the number gets smaller at each station.
+
+1. **100,000 chunks** are searched with vectors and words.
+2. **50 to 100 candidates** are left. Here, it's about not **missing** anything. If the right passage isn't among them, nobody can bring it back later.
+3. **3 to 8 passages** remain after the reranker. Here, it's about leaving out everything unnecessary.
+4. **They go into the prompt.**
+
+So the two numbers have different tasks. If the right passage is often missing in the candidates, increase the first one. If it's there but the answer is still wrong, there are often too many passages in the prompt, and you reduce the second one.
 
 ## 7. Measuring each step
 

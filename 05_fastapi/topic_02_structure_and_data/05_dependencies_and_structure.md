@@ -79,6 +79,17 @@ flowchart LR
     A --> E["delete_document"]
 ```
 
+**How to read this diagram**
+
+Somebody wants to delete a document. Before your function runs, the request goes through several checks, from left to right.
+
+1. **The header with the API key** is read.
+2. **`current_user`** looks up who this key belongs to. If it's unknown, the request ends here with 401: "I don't know who you are."
+3. **`admin_only`** gets the user from the previous step and checks the role. If they aren't an admin, it ends here with 403: "I know you, but you may not do this."
+4. **`delete_document`** only runs when both checks have passed.
+
+So in your function, you don't need a single `if` for rights. It can rely on an admin being there. And you can't forget the check inside it, because it's written in the parameters.
+
 If two dependencies need the same third one, it runs only once per request. So you can use `CurrentUser` in several places without loading the user several times.
 
 ## 3. Dependencies that clean up
@@ -118,6 +129,17 @@ sequenceDiagram
     F->>D: continue after yield
     D->>D: close the session, in both cases
 ```
+
+**How to read this diagram**
+
+Time runs from top to bottom. On the left is FastAPI, in the middle your dependency `get_session`, and on the right your endpoint.
+
+1. **FastAPI starts `get_session`,** and it runs up to `yield`. A database session is opened there.
+2. **The session is handed over** to your endpoint as a parameter.
+3. **Your endpoint works with it** and returns a result, or an error occurs.
+4. **FastAPI continues `get_session` after `yield`,** and the session is closed.
+
+The words "in both cases" are what matters. If you opened and closed the session in each endpoint yourself, you'd forget it at some point in one of them, or an error would jump over the closing. After a few hours, the pool is empty, and the whole API stands still.
 
 ## 4. Once for the whole application: lifespan
 
@@ -232,7 +254,17 @@ flowchart LR
     S --> D["adapters/<br/>database, model, search"]
 ```
 
+**How to read this diagram**
+
+These are the three layers of the folder structure above. Read it from left to right.
+
+1. **`api/`** speaks HTTP. It reads the request, calls a service and builds the answer. It doesn't make any decisions about the subject.
+2. **`services/`** contains the rules and steps: search first, then check the budget, then ask the model.
+3. **`adapters/`** talk to the outside world, that is, to the database, the model and the search.
+
 The arrow goes in one direction only. `services/answering.py` imports nothing from FastAPI. So the same logic can also be used by a nightly job, a command line tool or an evaluation, and it can be tested without a web server. That's the greatest benefit of this structure: **your evaluation calls exactly the function that also runs in production.**
+
+**A simple test:** if the word `HTTPException` appears in `services/`, something is in the wrong place.
 
 ## 7. Middleware
 
@@ -277,6 +309,18 @@ answer   <-  | request ID | time | log |  <--------+
 Every request goes through all layers twice: once on the way in, once on the way out.
 ```
 
+**How to read this diagram**
+
+The upper line is the way in, and the lower one is the way out. The three words in the middle are three layers around your endpoint.
+
+1. **On the way in,** the request gets an ID, the clock starts, and the log notes that something is coming.
+2. **Your endpoint** does its work.
+3. **On the way out,** the answer goes through the same layers in the opposite order: the log notes the status, the clock stops, and the request ID is written into the header of the answer.
+
+It's the same idea as with a decorator, only for all the endpoints at once. You write it in one place, and it applies to 50 routes, including the ones that a colleague will add next month.
+
+Don't put anything slow in there. Every single request has to go through it twice.
+
 ## 8. Errors in one place
 
 The logic shouldn't know anything about HTTP. So it raises its own exceptions, and one handler translates them:
@@ -317,6 +361,18 @@ flowchart LR
     H --> C["429 with your<br/>error format"]
     H --> D["503 with your<br/>error format"]
 ```
+
+**How to read this diagram**
+
+On the left, your logic raises errors in its own language. On the right are the answers that the client gets.
+
+1. **`BudgetExceeded`:** the logic only says what's wrong. It doesn't know anything about status codes.
+2. **The handler in the middle** translates it into a 429 with your error format.
+3. **`ModelUnavailable`** becomes a 503 in the same way.
+
+Without the handler, there'd be a `try` and `except` in every endpoint, and each one would write the error message a little differently. The people who use your API would have to deal with five different formats.
+
+This way, there's one place. If you want to change the format or write every error into the log, you do it there and nowhere else.
 
 ## How an AI Engineer uses this
 

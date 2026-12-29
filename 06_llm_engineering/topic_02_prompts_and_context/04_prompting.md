@@ -58,6 +58,17 @@ flowchart TD
     E --> F["The actual question"]
 ```
 
+**How to read this diagram**
+
+A good prompt is built up from top to bottom.
+
+1. **Role and goal:** who should the model be, and what's it for?
+2. **Background and rules:** what does it need to know, and what isn't allowed?
+3. **Examples:** two or three good ones often say more than a page of rules.
+4. **Format of the output:** a list, JSON, or at most three sentences?
+5. **The data, clearly marked,** for example between `<ticket>` and `</ticket>`. So the model can tell your instructions apart from somebody else's text.
+6. **The actual question** at the end, directly before the answer.
+
 The first four always stay the same, and belong in the system prompt. The last two change with every call. This order isn't only tidy. It also makes prompt caching possible, because the unchanged part is at the beginning ([9: Caching and model routing](../topic_03_llm_applications/09_caching_and_model_routing.md)).
 
 ```python
@@ -137,6 +148,16 @@ flowchart LR
     C --> D["Write the summary<br/>from the facts"]
 ```
 
+**How to read this diagram**
+
+A contract should be summarised. Instead of asking for everything at once, the work is divided into three steps.
+
+1. **Extract the facts:** the model only looks for names, dates and amounts and returns them as JSON.
+2. **Check with code:** is the end date after the start date? Does the sum add up? No model is needed for this, and code doesn't make careless mistakes.
+3. **Write the summary** from the checked facts, and no longer from the whole contract.
+
+If the summary contains a wrong date, you know where to look: is it already wrong in the JSON? Then step 1 is to blame. With a single large prompt, you'd only see that something is wrong at the end.
+
 Each step can be tested on its own, you see where a mistake arises, and easy steps can use a smaller model. This is called **prompt chaining**. In return, there's more waiting time and more calls. So don't divide what already works.
 
 ## 7. Improving step by step
@@ -194,6 +215,19 @@ flowchart LR
     C -->|"good enough"| E["ship it, and keep<br/>the cases as a test"]
 ```
 
+**How to read this diagram**
+
+This is the work on a prompt, drawn as a circle. Start on the left.
+
+1. **Collect 20 to 50 real cases,** also strange ones.
+2. **Run all of them.**
+3. **Read the mistakes.** Don't only count them. You'll notice that ten mistakes often have the same cause.
+4. **Change one thing.** If you change three at once, you don't know which of them helped and which did harm.
+5. **Back to step 2, again with all the cases.** A change that repairs case 7 often breaks case 12.
+6. **Good enough:** publish it, and keep the cases. With the next change, or with a new model, they're your safety net.
+
+The opposite would be to try out one example, see that it looks good, and stop. That's how most bad prompts come into being.
+
 ## 8. Prompts are code
 
 Changing one word in a prompt can change the behaviour of a whole product. So treat it like code:
@@ -243,6 +277,17 @@ flowchart TB
     A -->|"the format is broken"| D["structured output"]
     A -->|"it misunderstood the task"| E["now improve the prompt"]
 ```
+
+**How to read this diagram**
+
+The answer is bad, and you want to change the prompt. First ask what exactly is wrong with it.
+
+1. **A fact is missing:** the model can't know your internal rules. No wording helps here. Give it the document, so RAG.
+2. **It calculates or looks something up wrongly:** give it a tool. A calculator is always right.
+3. **The format is broken,** for example a missing bracket: use structured output, which guarantees the form.
+4. **It misunderstood the task:** only now does it help to improve the prompt.
+
+Three of the four ways don't lead to the prompt. People often spend days on sentences such as "please be VERY careful with numbers", although a tool would solve the problem in an hour.
 
 ## How an AI Engineer uses this
 

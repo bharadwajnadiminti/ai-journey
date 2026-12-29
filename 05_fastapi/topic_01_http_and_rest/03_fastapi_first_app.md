@@ -185,6 +185,16 @@ def add(conversation_id: int,      stream: bool = False,    message: MessageIn)
         name is in the path        not in the path: query   Pydantic model: body
 ```
 
+**How to read this diagram**
+
+The upper line is what the client sends. Below it is your function. The lines connect each value with the parameter that it ends up in.
+
+1. **`42` stands in the path.** The path contains `{conversation_id}`, and the function has a parameter with the same name. So FastAPI takes the value from there and turns it into an int.
+2. **`stream=true` stands after the question mark.** The name `stream` doesn't appear in the path, and it's a simple type. So FastAPI looks for it in the query.
+3. **The body with the text** goes to `message`, because its type is a Pydantic model.
+
+So you never say explicitly where something comes from. FastAPI works it out from the name and the type. If a value ends up as "field required" although you sent it, then compare the spelling of the names first.
+
 ## 6. The automatic documentation
 
 Open `http://127.0.0.1:8000/docs`. FastAPI has built a page from your types. Every endpoint is listed there, with its parameters and rules, and with **Try it out**, you can send real requests.
@@ -212,6 +222,17 @@ flowchart LR
     F --> P["Pydantic<br/>checks data"]
     F --> Y["your function"]
 ```
+
+**How to read this diagram**
+
+When you start your app, several programs work together. Follow a request from left to right.
+
+1. **The client** sends it over the network.
+2. **Uvicorn** is the server. It accepts the connection and understands HTTP.
+3. **FastAPI** gets the request, looks for the matching function and creates the docs.
+4. **Behind it are three helpers:** Starlette does the basic work with requests and streaming, Pydantic checks the data, and at the end your function runs.
+
+You only write the last box. But the names appear in error messages, and then it helps to know who does what. "Address already in use" comes from Uvicorn: the port is taken. A 422 comes from Pydantic: the data doesn't fit. And a 500 nearly always comes from your function.
 
 FastAPI itself can't accept network connections. **Uvicorn** does this. The two talk to each other through an agreed interface called **ASGI**. The older interface, WSGI, handles one request per worker from start to finish. ASGI allows a single process to wait for many requests at once, and also supports streaming and WebSockets. For AI applications, that's exactly what's needed, because they spend most of their time waiting for a model ([8: async endpoints and streaming](../topic_03_ai_api_patterns/08_async_and_streaming.md)).
 

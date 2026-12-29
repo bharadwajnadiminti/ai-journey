@@ -78,6 +78,17 @@ flowchart LR
     Q --> E
 ```
 
+**How to read this diagram**
+
+The boxes are nodes, that is, functions that you've written. The arrows show what comes after what.
+
+1. **START** is the entrance.
+2. **`classify`** looks at the request and decides what it's about.
+3. **The two dotted arrows are conditional.** Only one of them is used: with "refund", it goes to the upper node, and with "question" to the lower one.
+4. **Both ways lead to END.**
+
+A solid arrow always applies, and a dotted one only under a condition. When you have LangGraph draw your own graph, you'll see the same two kinds. Use this drawing: a forgotten connection can be seen at once in the picture, and hardly in the code.
+
 Three things to understand:
 
 - A node is an ordinary function. It gets the state and returns **only what changes**.
@@ -113,6 +124,17 @@ state before              node returns                      state after
 answer: "old"             {"answer": "new"}                 answer: "new"            replaced
 log: ["start"]            {"log": ["searched"]}             log: ["start", "searched"]   added, because of the reducer
 ```
+
+**How to read this diagram**
+
+On the left is the state before a node runs, in the middle what the node returns, and on the right the state after it.
+
+1. **`answer` has no reducer:** the new value replaces the old one. "old" is gone.
+2. **`log` has a reducer** that joins lists. The new entry is added at the end, and the old one stays.
+
+The node only returns what it wants to change, and not the whole state. LangGraph does the merging.
+
+**The typical mistake:** you have a list of messages without a reducer. Each node replaces the whole list with its one new message, and the model suddenly no longer knows what was said before. So for every list in the state, ask yourself: should it be replaced or extended?
 
 ## 3. The agent loop as a graph
 
@@ -195,6 +217,16 @@ flowchart LR
     A --> B3["part 3"] --> C
 ```
 
+**How to read this diagram**
+
+From one node, three arrows go off at the same time.
+
+1. **`split`** divides the work, for example a document with three chapters.
+2. **Parts 1, 2 and 3** run at the same time. If each takes 5 seconds, it's 5 seconds in total and not 15.
+3. **`combine` waits** until all three are finished. Only then does it start.
+
+Because all three write into the same state, you need a reducer for the field with the results. Without it, LangGraph reports an error, because it can't know which of the three values should be kept.
+
 ## 5. Checkpoints: saving and continuing
 
 This is the main reason for LangGraph. With a **checkpointer**, the state is saved after every step. Each course has a `thread_id`:
@@ -233,6 +265,19 @@ flowchart LR
     C --> X["crash, or waiting<br/>for a person"]
     X -->|"same thread_id:<br/>load the last state"| D["step 3 again,<br/>not from the beginning"]
 ```
+
+**How to read this diagram**
+
+After every step, LangGraph saves the state. Read it from left to right.
+
+1. **Step 1 is finished,** and the state is saved.
+2. **Step 2 is finished,** saved again.
+3. **Step 3 is interrupted:** by a crash, or because a person should decide.
+4. **You call the graph again with the same `thread_id`.** It loads the last saved state and begins with step 3.
+
+Steps 1 and 2 don't run again. If they contained expensive model calls, you don't pay twice for them.
+
+Step 3 begins from **its** start, though, and not in the middle. If it had already sent an email before the interruption, it would send it again. So put something like that in a step of its own.
 
 ## 6. Watching it work
 

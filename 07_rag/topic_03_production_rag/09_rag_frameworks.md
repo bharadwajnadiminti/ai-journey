@@ -164,6 +164,17 @@ flowchart LR
     end
 ```
 
+**How to read this diagram**
+
+The upper box runs like on rails, and in the lower one the model decides.
+
+1. **Fixed sequence:** question, search, answer. Always one search and one call. You know in advance how long it takes and what it costs.
+2. **Agent:** the model looks at the question and decides whether it wants to search. It sees the results and decides again: search with other words, or is it enough? This circle can run once or five times.
+
+The agent is stronger with difficult questions, because it can correct a bad search itself. But it's slower, more expensive and harder to test, because it can take a different way every time.
+
+Begin with the fixed sequence. Only when your test questions show that one search often isn't enough is the second one worth it.
+
 ## 4. With LlamaIndex
 
 ```python

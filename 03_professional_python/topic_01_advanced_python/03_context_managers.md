@@ -32,6 +32,18 @@ sequenceDiagram
     Note over C: runs in both cases
 ```
 
+**How to read this diagram**
+
+Time runs from top to bottom. There are three participants: the `with` statement, the context manager and your own block.
+
+1. **`with` calls `__enter__`.** The context manager opens or starts something, for example a file or a connection.
+2. **It returns a value.** You get it under the name after `as`.
+3. **Your block runs.**
+4. **It finishes, or an error occurs in it.** Both are the same for the next step.
+5. **`with` calls `__exit__`,** and the context manager closes or stops what it had opened.
+
+The note at the end is the most important part: `__exit__` runs in both cases. That's the promise of `with`. If you closed the connection yourself in the last line of your code, this line would be skipped in the event of an error, and the connection would stay open.
+
 ## 1. The problem: tidying up, even when something goes wrong
 
 You know this from [Files and paths](../../01_python_basics/topic_03_data_and_errors/11_files_and_paths.md):
@@ -98,6 +110,17 @@ You can use this, for example, to run an evaluation with temperature 0 and then 
 flowchart LR
     A["before yield<br/>prepare"] --> B["yield<br/>the value goes to 'as'"] --> C["your with block<br/>runs"] --> D["finally, after yield<br/>tidy up"]
 ```
+
+**How to read this diagram**
+
+With `@contextmanager`, you write everything in one function. `yield` divides it into two halves. Read it from left to right.
+
+1. **Before `yield`:** you prepare something, for example start the clock.
+2. **`yield`:** your function pauses here. The value after it goes to the name behind `as`.
+3. **Now the block of the person using it runs.** Your function is waiting during this time.
+4. **After `yield`, in `finally`:** your function continues and tidies up, for example stops the clock and prints the time.
+
+The `finally` isn't decoration. If an error occurs in the block, it arrives in your function at exactly the place of the `yield`. Without `try` and `finally`, your function would stop there, and the tidying up would never happen.
 
 ## 3. The long form as a class
 
@@ -172,6 +195,18 @@ flowchart TB
     C -->|"own error type"| E["raise a clearer one<br/>with 'from error'"]
     C -->|"rarely"| F["swallow it<br/>the program goes on"]
 ```
+
+**How to read this diagram**
+
+An error occurs inside the `with` block. Read from top to bottom what your context manager can do with it.
+
+1. **Your code after `yield` runs in any case** and tidies up.
+2. **Then you decide.** The diamond has three ways.
+3. **Pass it on (normal case):** you do nothing more, and the caller sees the error. That's nearly always right.
+4. **Your own error type:** you raise a clearer one, for example `IndexingError("document 17") from error`. The original is kept, and the message says what was going on.
+5. **Swallow it (rarely):** the program goes on as if nothing had happened. This is only right if the error really doesn't matter, such as when deleting a temporary file that's already gone.
+
+If you swallow all errors, the user gets an empty answer, and nobody finds out why.
 
 ## 5. Ready-made ones from the standard library
 

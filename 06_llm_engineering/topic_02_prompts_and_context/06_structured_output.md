@@ -114,6 +114,16 @@ layer 3    the truth         is it really what the document says?      evals and
 Passing layer 1 says nothing about layer 3.
 ```
 
+**How to read this diagram**
+
+There are three layers, one below the other. On the right is who takes care of each of them.
+
+1. **The format:** the answer is valid JSON, all the fields are there, and the total is a number. The provider guarantees this if you send along a schema.
+2. **Your rules:** the individual amounts add up to the total, and the invoice date isn't in the future. A schema can't check this. Your code does it, for example with a Pydantic validator.
+3. **The truth:** does the invoice really say 1,190? Only a comparison with the document shows this, so evals and samples checked by people.
+
+The last line is what beginners often overlook. A perfectly formed JSON with a freely invented invoice number passes layer 1 without any problem.
+
 ## 4. Designing a schema
 
 The schema is part of the prompt. The model reads the names and descriptions.
@@ -211,6 +221,18 @@ flowchart TD
     C -->|"no, first time"| E["Try again with the mistake"] --> B
     C -->|"no, again"| F["A person checks"]
 ```
+
+**How to read this diagram**
+
+A document comes in at the top, and data should go into the database at the end.
+
+1. **The model reads it** and returns fields according to the schema.
+2. **The diamond:** do your checks pass?
+3. **Yes:** store it.
+4. **No, for the first time:** try again, and send along what's wrong, for example "the items add up to 1,090, but total is 1,190". With this hint, the model often finds its mistake.
+5. **No, again:** a person looks at it. More attempts would only cost money, because the document itself is often unclear.
+
+Without the limit in step 5, a badly scanned page would go round and round.
 
 This path to a person isn't a defeat. If 93 percent run through automatically and 7 percent land on a list with a reason, that's a very good system.
 

@@ -69,6 +69,17 @@ With embeddings, a table of `(1000, 1024)` means: 1,000 texts, and 1,024 numbers
         shape (3,)
 ```
 
+**How to read this diagram**
+
+On the left is a table with 2 rows and 3 columns, so the shape is (2, 3). There are two ways to add it up.
+
+1. **To the right, `sum(axis=1)`:** each row is added up. 1 + 2 + 3 is 6, and 4 + 5 + 6 is 15. Two rows give two results, so the shape is (2,).
+2. **Downwards, `sum(axis=0)`:** each column is added up. 1 + 4 is 5, 2 + 5 is 7, and 3 + 6 is 9. Three columns give three results, so the shape is (3,).
+
+**A rule that helps:** the axis that you name **disappears**. From (2, 3), `axis=0` removes the 2, and (3,) is left. `axis=1` removes the 3, and (2,) is left.
+
+If 1,000 documents with 384 numbers each are your table, `mean(axis=0)` gives you one average vector with 384 numbers.
+
 ```text
 shape (2, 3)          axis=0: down the columns       axis=1: along the rows
 
@@ -78,6 +89,17 @@ shape (2, 3)          axis=0: down the columns       axis=1: along the rows
                         v  v  v
                         5  7  9     shape (3,)        shape (2,)
 ```
+
+**How to read this diagram**
+
+Here you see the same table three times, next to each other. In the middle, you add downwards, and on the right along the rows.
+
+1. **`axis=0`:** the arrows `v` run down through all the rows. Below them are 5, 7 and 9.
+2. **`axis=1`:** the arrows run to the right through all the columns. Next to them are 6 and 15.
+
+Many people expect it the other way round, because axis 0 stands for the rows in the shape (2, 3). But the number doesn't say which rows are kept. It says in which direction you walk while adding.
+
+**In practice:** if you aren't sure, print the shape of the result. If you've asked for the length of each of your 1,000 vectors, the result must have the shape (1000,). If it's (384,), it was the wrong axis.
 
 ## 3. Creating and selecting
 
@@ -158,6 +180,20 @@ The last case is the most common error message for beginners: `operands could no
 (3, 4) + (3,)   error: 4 and 3 are different, and neither is 1
 ```
 
+**How to read this diagram**
+
+You add two arrays that have different shapes. NumPy stretches the smaller sizes so that both fit.
+
+1. **The left one** has the shape (3, 1), so three rows with one number each. The single column is repeated four times.
+2. **The right one** has the shape (1, 4), so one row with four numbers. This row is repeated three times.
+3. **The result** has the shape (3, 4). In row 2, column 3 is 2 + 30, so 32.
+
+Nothing is really copied. NumPy only calculates as if it were.
+
+The last two lines show the rule: compare the shapes **from the right**. Each pair must be the same, or one of them must be 1. (3, 4) and (4,) fit. (3, 4) and (3,) don't fit, because 4 and 3 are different.
+
+**Be careful:** sometimes it fits by accident, and you get a huge table instead of an error. So check the shape.
+
 ## 5. Similarity: the heart of every vector search
 
 ```mermaid
@@ -167,6 +203,17 @@ flowchart LR
     D["Documents, already stored<br/>as a table of vectors"] --> C
     C --> K["Take the k<br/>most similar ones"]
 ```
+
+**How to read this diagram**
+
+Two ways lead into the middle. The upper one runs with every question, and the lower one was done in advance.
+
+1. **The question is turned into an embedding,** a list of numbers that describes its meaning.
+2. **The documents have already been stored as vectors.** They're a table in which each row is a document. This work is done only once.
+3. **Compare:** the vector of the question is compared with every row of the table. With NumPy, that's a single line: `table @ question`.
+4. **Take the k best ones:** for example, the 5 documents with the highest values. They're what the model gets as context.
+
+That's the heart of every vector search. A vector database does the same thing. It only has a trick for not having to look at every single row when there are millions of them.
 
 How similar are two texts? You turn both into embeddings and measure the angle between them. That's the **cosine similarity**. 1 means the same direction, 0 means they have nothing to do with each other.
 
@@ -225,6 +272,17 @@ Six lines, and you've built a **vector database**, only a very small one. OpenSe
   |  . ' - '
   +
 ```
+
+**How to read this diagram**
+
+Each arrow is a text, and its direction is its meaning. In reality, a vector has hundreds of dimensions, but the picture works in the same way with two.
+
+1. **"Number of holidays per year" and "How much leave do I get?"** point in nearly the same direction. The angle between them is small, and the cosine is 0.98. And that although the two sentences hardly have a word in common.
+2. **"Set up the VPN"** points in a completely different direction. The angle is large, and the cosine is close to 0.
+
+So the search doesn't compare letters. It compares directions. A search for the word "leave" would never have found the first sentence.
+
+Only the direction counts here, not the length of the arrow. That's why vectors are often brought to length 1 first. After that, the simple product of the two is already the cosine.
 
 ## 6. How fast is it?
 

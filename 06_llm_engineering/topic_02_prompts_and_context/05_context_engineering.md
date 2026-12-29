@@ -34,6 +34,19 @@ flowchart TD
     end
 ```
 
+**How to read this diagram**
+
+The large box is the context window, that is, everything that the model sees in one call. The numbers are tokens.
+
+1. **System prompt:** 800.
+2. **Descriptions of the tools:** 1,200. These are easily forgotten, but they're sent along every time, even if no tool is used.
+3. **Passages from documents:** 2,500. Usually the largest part.
+4. **History:** 1,500.
+5. **The question:** 50. The actual question is the smallest part of all.
+6. **Room for the answer:** 1,000. The answer has to fit into the same window.
+
+Together, that's about 7,000 tokens for a question with 50. If you want to save something, don't begin with the question. Look at the documents and the tools first. Print these numbers once for your own application. Nearly everybody is surprised.
+
 The window of a current model is large. Still, treat it as if it were scarce, for three reasons:
 
 - **Cost and time** grow with every token.
@@ -124,6 +137,17 @@ c) summary       [ (1 to 5 in short) | 6  7  8 ]      old things in short form, 
 d) look it up    [ 2 | 6  7  8 ]                      2 was fetched because the question needs it
 ```
 
+**How to read this diagram**
+
+A conversation has 8 messages, and not all of them should be sent. In the square brackets are the four ways of dealing with this. What's to the right of the line goes to the model.
+
+1. **a) The last N:** only 6, 7 and 8. Simple, but if the name of the customer was in message 2, it's gone.
+2. **b) Budget:** you count from the back until, for example, 2,000 tokens are reached. With short messages, more of them fit.
+3. **c) Summary:** a small model shortens 1 to 5 to a few sentences. The newest ones stay word for word. The name survives, but details can get lost, and it costs an additional call.
+4. **d) Look it up:** only what fits the current question is fetched from the old messages. Here, it's number 2.
+
+Start with b). It's easy to build and never goes over the limit. Only change to c) or d) when real conversations show that something is missing.
+
 ## 4. The order
 
 - **What never changes at the beginning**: rules, tools, fixed documents. This makes prompt caching possible.
@@ -188,6 +212,16 @@ flowchart TB
     B -->|"yes, and little of it<br/>is needed each time"| S
     B -->|"no, or the same<br/>document again and again"| L["send it completely<br/>and cache it"]
 ```
+
+**How to read this diagram**
+
+You have documents and want to answer questions about them. Answer the questions from top to bottom.
+
+1. **Does everything fit into the window?** If not, you have no choice: you need a search, so RAG.
+2. **It does fit. Do many different questions come in every day, and each needs only a little of it?** Then a search is worth it too. Otherwise, you pay for 100,000 tokens each time, although three paragraphs would be enough.
+3. **If not,** for example when somebody asks ten questions about the same contract: send it completely and use the cache. That's less work, and the search can't miss anything.
+
+Many people build RAG by reflex. For a single contract of 30 pages, that's effort without a benefit.
 
 ## 7. Agents: the context grows by itself
 

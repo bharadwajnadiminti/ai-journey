@@ -98,6 +98,19 @@ flowchart LR
     F -->|"no"| H["Keep the old one,<br/>write down what was learned"]
 ```
 
+**How to read this diagram**
+
+Read the steps from left to right. The first two take place before a single user sees anything.
+
+1. **A hypothesis and one main measure:** "With shorter answers, more questions are solved without a follow-up question." If you look at ten measures, one of them is always better by chance.
+2. **Calculate how many users are needed.** For small differences, that can be thousands.
+3. **Divide by user ID,** half gets A, half gets B.
+4. **Let it run for the planned time,** at least a full week, because people ask differently on Mondays than on Saturdays. Don't stop earlier just because it looks good at the moment.
+5. **Check the division,** then evaluate.
+6. **The diamond has two conditions:** the main measure is better **and** nothing important has got worse, such as cost or response time.
+
+"Keep the old one" isn't a failure. You now know something that you'd only have guessed before.
+
 The division has to be **stable**: somebody must not get version A today and B tomorrow. A hash does this without a database:
 
 ```python

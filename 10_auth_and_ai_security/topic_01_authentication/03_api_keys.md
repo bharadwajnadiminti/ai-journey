@@ -61,6 +61,18 @@ acme_live_3f9a1c07_b2c4...e91Tq0ZxK
 prefix: recognisable for you, for others, and for secret scanners
 ```
 
+**How to read this diagram**
+
+The upper line is a key. Each line below it explains one part. Read it from left to right.
+
+1. **`acme`:** the prefix shows which company the key belongs to.
+2. **`live`:** the environment. A key with `test` doesn't work in production, and the other way round.
+3. **`3f9a1c07`:** a public ID. You can show it in lists and logs, and find the key in the database with it.
+4. **The long part:** the actual secret, pure chance. Nobody can guess it.
+5. **The last characters:** a checksum. If somebody makes a typing mistake while copying, your program notices it without asking the database.
+
+So only one of the five parts is really secret. The others help people and programs to deal with the key safely.
+
 The prefix is more important than it seems. GitHub and other services search uploaded code for known patterns, and can report a leaked key to the provider. This only works if it's recognisable.
 
 ## 2. Only the hash is stored
@@ -136,6 +148,19 @@ flowchart LR
     F -->|"no"| H["401"]
 ```
 
+**How to read this diagram**
+
+There are two moments here: creating the key at the top, and using it at the bottom.
+
+1. **The key is created** and shown to the owner exactly once.
+2. **Only the prefix and a hash** go into the database. A hash is calculated from the key, but you can't calculate the key back from it.
+3. **Later, a request comes with the key.** Your program calculates the hash of it in the same way.
+4. **Is this hash in the database?** If yes, you know the owner and what they may do. If not, 401.
+
+If somebody steals your database, they only have hashes. They can't log in anywhere with them.
+
+This is also why you can never show a lost key again. You don't have it any more. The owner has to create a new one.
+
 ## 3. What belongs to a key
 
 - **An owner.** A key without an owner is never deleted, because nobody dares to.
@@ -161,6 +186,18 @@ sequenceDiagram
     C->>A: block key 1
     Note over C,A: only key 2 is valid
 ```
+
+**How to read this diagram**
+
+A customer wants to replace their key without their program failing for even a second. Time runs from top to bottom, and the notes show which keys are valid.
+
+1. **At the beginning,** only key 1 is active.
+2. **Key 2 is created.** Now both are valid.
+3. **The customer enters key 2 everywhere,** in all their programs, at their own pace.
+4. **They look at "last used" of key 1.** If it was used a minute ago, they've forgotten a program somewhere. If it's a week old, nobody needs it any more.
+5. **Key 1 is blocked.**
+
+The time with two valid keys is the trick. If there could only be one, there'd be a gap between "old one off" and "new one entered", in which nothing works.
 
 That's why every owner must be able to have at least two active keys at the same time. If there's only one, every exchange is a small outage, and so it never happens. `last_used` shows whether the old one is still being used somewhere.
 

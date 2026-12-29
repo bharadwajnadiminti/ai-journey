@@ -40,6 +40,19 @@ flowchart LR
     E -->|"not ok"| G["To a person,<br/>with the reason"]
 ```
 
+**How to read this diagram**
+
+A support ticket comes in on the left, and on the right there's a suggestion for the support team.
+
+1. **Check the input.** Is it empty or far too long? Then the model isn't called at all.
+2. **Choose help texts** that fit the ticket.
+3. **The model with a schema** returns fixed fields, such as category, answer and whether a person should take over.
+4. **The diamond "Checks":** your code examines the result. Does the category exist? Is the source that it names really one of the texts it was given?
+5. **ok:** the support team gets it as a suggestion.
+6. **not ok:** a person gets the ticket directly, with the reason.
+
+Notice that the model is only one of seven boxes. The other six are normal code. That's typical for good AI applications, and it's the part that decides whether they can be trusted.
+
 ## 2. The parts
 
 ```python
@@ -264,6 +277,19 @@ flowchart LR
     B -->|"new mistakes"| A
     C -->|"new mistakes"| A
 ```
+
+**How to read this diagram**
+
+Read it from left to right. With each step, more real people see it, and a mistake gets more expensive.
+
+1. **Test set:** 30 cases with known answers. It costs a few cents.
+2. **In the shadows:** the application runs along with real tickets, but nobody sees the result. You compare it with what the support team really wrote.
+3. **Five people** get the suggestions and may change them before sending. What they change shows you where it's still weak.
+4. **Everybody.**
+
+The two arrows going back are what matters: every new mistake goes into the test set. So it grows from 30 to perhaps 80 cases, and the same mistake won't come back unnoticed.
+
+If you go straight from step 1 to step 4, you find the same mistakes, only with real customers.
 
 ## How an AI Engineer uses this
 

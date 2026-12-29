@@ -65,6 +65,17 @@ flowchart LR
     B --> C
 ```
 
+**How to read this diagram**
+
+You want to know what share of the total cost each user has. Each box is a small intermediate result with a name.
+
+1. **The table of calls** has one row for each call to a model.
+2. **`per_user`** adds up the cost for each user. Now there's one row per user.
+3. **`total`** adds up `per_user`. That's one single number.
+4. **`result`** needs both: the cost of the user divided by the total. That's why two arrows lead into it.
+
+In SQL, each box is a part after `WITH`, and you write them in the same order as in the picture. You can test each step on its own by writing `SELECT * FROM per_user` at the end. In a nested query without names, you'd have to read it from the inside outwards, and testing a single step would be a nuisance.
+
 ## 2. Window functions: keep the rows
 
 `GROUP BY` turns many rows into one. Often you want to keep the rows **and** see a value for the group next to them. `OVER` does that:
@@ -98,6 +109,15 @@ flowchart LR
         A2["2 rows"] --> B2["2 rows, each with the sum"]
     end
 ```
+
+**How to read this diagram**
+
+Both boxes begin with the same two rows. Compare how many come out.
+
+1. **`GROUP BY`:** the two rows become **one** row with the sum. The single rows are gone.
+2. **`OVER (PARTITION BY ...)`:** both rows are kept, and the sum is written next to each of them as an additional column.
+
+When do you need the second one? Whenever you want to compare a single row with its group. For example: which calls cost more than twice as much as the average of this user? For that, you need the single call **and** the average in the same row. With `GROUP BY` alone, the single call would no longer be there.
 
 Inside `OVER`, there are two parts:
 
@@ -189,6 +209,19 @@ conversation 2   11:30   n = 1                 conversation 2   11:30
 conversation 2   11:10   n = 2
 conversation 2   11:00   n = 3
 ```
+
+**How to read this diagram**
+
+You want the newest message of each conversation. On the left is the intermediate step, and on the right the result.
+
+1. **Divide by conversation:** conversation 1 has two rows, and conversation 2 has three.
+2. **Sort inside each group,** newest first. In conversation 2, 11:30 is at the top.
+3. **Number them:** `row_number()` gives each row an `n`. In every group, it starts again at 1.
+4. **Keep only `n = 1`.** That's the newest row of each group.
+
+The filter has to stand in an outer query or after a CTE, because `n` doesn't exist yet when `WHERE` runs. That's the point at which most people get stuck.
+
+If you change it to `n <= 3`, you get the three newest of each conversation. This question comes up in nearly every SQL interview, often as "the latest order of every customer".
 
 ## 5. Running totals, and looking at the previous row
 

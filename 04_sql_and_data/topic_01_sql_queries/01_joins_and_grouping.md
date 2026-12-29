@@ -52,7 +52,16 @@ erDiagram
     conversations ||--o{ llm_calls : "contains"
 ```
 
-A user has several conversations, and a conversation contains several calls to a model. Dana has never asked anything and has no department. This one row is responsible for half of the examples below.
+**How to read this diagram**
+
+Each box is a table. The signs at the ends of the lines show how many rows can belong together: `||` means exactly one, and the "crow's foot" means none or many.
+
+1. **`users` to `conversations`:** one user has no, one or several conversations. Each conversation belongs to exactly one user.
+2. **`conversations` to `llm_calls`:** one conversation contains no, one or several calls to a model. Each call belongs to exactly one conversation.
+
+So if you want to know what Asha has cost, you have to go through both lines: from her to her conversations, and from there to the calls.
+
+The words "none" and "many" are exactly where the two typical mistakes come from. Dana has never asked anything and has no department. This one row is responsible for half of the examples below. And because of "many", rows can be doubled in a join.
 
 ## 2. Joins
 
@@ -114,6 +123,18 @@ chen  ---- 1                    1 row              1 row
 dana       none                 missing            1 row, with NULL next to it
 ```
 
+**How to read this diagram**
+
+On the left are the four users with their conversations. On the right is how many rows each of the two joins gives you.
+
+1. **Asha has two conversations,** so she appears twice in both. A join makes one row for each pair that fits.
+2. **Ben and Chen** have one each, so one row.
+3. **Dana has none.** This is where the two joins differ. With `INNER JOIN`, she's missing completely. With `LEFT JOIN`, she stays, with `NULL` in the columns of the conversation.
+
+So the `INNER JOIN` has 4 rows, and the `LEFT JOIN` has 5.
+
+Which one is right? Ask yourself: do I also want to see those who have nothing? If the question is "how many conversations does each user have?", Dana should appear with a 0. With an `INNER JOIN`, your boss would think that there are only three users.
+
 ## 3. The most expensive mistake: duplicated rows
 
 How many conversations does each user have? For some other column, you also need the calls, so you join all three tables:
@@ -146,6 +167,18 @@ flowchart LR
     B --> D["row 1: conversation 10"]
     C --> E["row 2: conversation 10"]
 ```
+
+**How to read this diagram**
+
+Conversation 10 has two calls to a model, 100 and 101. Look at what the join makes of it.
+
+1. **Before the join,** conversation 10 is one single row.
+2. **It fits two calls.** So the join creates two rows.
+3. **Now conversation 10 is there twice.** If you count the conversations with `count(*)`, you get 2 instead of 1. If you add up a number that belongs to the conversation, it's counted twice.
+
+The query runs without an error, and the number looks believable. It's only too high. That's why this is the most expensive mistake: it ends up in a report, and nobody notices.
+
+**A quick test:** compare `count(*)` before and after the join. If it's larger afterwards although you expected one row per conversation, you've found the problem.
 
 Ask yourself before every join: **how many rows on the other side can belong to one row here?** If the answer is "several", you have three options: `count(DISTINCT ...)`, group in a separate step first and then join (see [2: CTEs and window functions](02_ctes_and_window_functions.md)), or use `EXISTS` if you only need to know whether something is there.
 
@@ -197,6 +230,19 @@ The database works through a query in a different order from the one you write i
 FROM and JOIN  ->  WHERE  ->  GROUP BY  ->  HAVING  ->  SELECT  ->  ORDER BY  ->  LIMIT
 ```
 
+**How to read this diagram**
+
+This is the order in which the database works through your query. It isn't the order in which you write it. `SELECT` stands at the top in your query, but it only comes fifth here.
+
+1. **`FROM` and `JOIN`:** get the rows.
+2. **`WHERE`:** throw away single rows.
+3. **`GROUP BY`:** form groups.
+4. **`HAVING`:** throw away whole groups.
+5. **`SELECT`:** calculate the columns and give them their names.
+6. **`ORDER BY` and `LIMIT`:** sort and cut off.
+
+If you get an error such as "column cost doesn't exist", although you've written `sum(...) AS cost`, look at this line. Everything to the left of `SELECT` doesn't know the name yet.
+
 That's why you can't use a name from `SELECT` in `WHERE`: at that point, it doesn't exist yet.
 
 With `FILTER`, you count several things in one go:
@@ -229,7 +275,19 @@ flowchart LR
     A["FROM, JOIN<br/>get the rows"] --> B["WHERE<br/>filter rows"] --> C["GROUP BY<br/>form groups"] --> D["HAVING<br/>filter groups"] --> E["SELECT<br/>calculate columns"] --> F["ORDER BY<br/>sort"] --> G["LIMIT<br/>cut off"]
 ```
 
-This explains two things: `WHERE` can't use a `sum`, because the groups don't exist yet, and it doesn't know the new names from `SELECT` either.
+**How to read this diagram**
+
+This is the same order with a short description of each step. Follow a question through it: "Which users cost more than 1 dollar in March?"
+
+1. **`FROM`, `JOIN`:** users, conversations and calls are put together.
+2. **`WHERE`:** only the rows from March are kept.
+3. **`GROUP BY`:** one group is formed for each user.
+4. **`HAVING`:** groups with a sum of 1 dollar or less are thrown away.
+5. **`SELECT`:** the name and the sum are calculated.
+6. **`ORDER BY`:** the most expensive one first.
+7. **`LIMIT`:** only the first ten.
+
+This explains two things: `WHERE` can't use a `sum`, because the groups don't exist yet, and it doesn't know the new names from `SELECT` either. So "March" belongs in `WHERE`, and "more than 1 dollar" in `HAVING`.
 
 ## 5. NULL means "unknown"
 

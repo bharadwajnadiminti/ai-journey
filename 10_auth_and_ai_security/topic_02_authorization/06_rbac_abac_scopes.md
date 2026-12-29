@@ -33,6 +33,17 @@ flowchart LR
     H --> P2["document:upload<br/>document:delete"]
 ```
 
+**How to read this diagram**
+
+On the left are people, in the middle roles, and on the right permissions. There's no direct arrow from a person to a permission.
+
+1. **Asha is a member.** So she may read and write conversations.
+2. **Meera is a member and an editor.** She gets the permissions of both roles, and may also upload and delete documents.
+
+If a new colleague joins, you give them a role, and everything else follows. If editors should get another right, you change the role once, and it applies to all of them.
+
+In your code, always ask about the **permission** (`document:delete`) and not about the role (`if role == "editor"`). Otherwise, you'd have to go through the whole code if a new role with the same right is added later.
+
 ```python
 ROLES = {
     "member": {"conversation:read", "conversation:write", "document:read"},
@@ -199,6 +210,18 @@ documents: read, upload, delete         documents: read
                     -> only: read
 ```
 
+**How to read this diagram**
+
+Meera uses an application that works on her behalf. There are now two lists of rights.
+
+1. **What Meera may do:** read, upload and delete.
+2. **What the application may do:** she only allowed it to read when she logged in. That's the scope of the token.
+3. **What counts is what's in both lists:** only read.
+
+So the application can never do more than Meera herself, and it also can't do everything that Meera may do.
+
+This is very useful for agents. An agent that searches documents gets a token with the scope "read". Even if it's tricked by a hidden instruction, it can't delete anything, although Meera could do so herself.
+
 ## 6. In one place, and tested
 
 If checks are scattered over 60 endpoints, one is forgotten. So: one function `decide`, called everywhere, and rules as data. For larger systems, there are engines of their own such as **OPA** and **Cedar** (from AWS), in which the rules are in their own files and can be checked by people who don't program.
@@ -303,6 +326,16 @@ flowchart TB
     C -->|"no"| N
     D -->|"no"| N
 ```
+
+**How to read this diagram**
+
+These are the three questions for every request, from top to bottom. A single no leads to a refusal, and it's recorded.
+
+1. **Does the role have this permission?** For example, may editors delete documents at all?
+2. **Does the token have the scope?** Was this application allowed to do it?
+3. **Is it their own object, or was it shared with them?** An editor may delete documents, but perhaps not those of another department.
+
+The first two are about the **kind** of action, and the third is about this **one** object. The third is missing most often, because the first two already look like a complete check. But then any member can read other people's conversations by changing the number in the address.
 
 ## Quick self-check
 

@@ -144,6 +144,18 @@ flowchart TB
     B -->|"yes"| O["answer with links"]
 ```
 
+**How to read this diagram**
+
+Before the user sees an answer, there are two gates. Read from top to bottom.
+
+1. **Search and rerank** return passages with scores.
+2. **First gate: is at least one passage above the limit?** If not, the model isn't even asked. The user reads "I can't find anything about this" and who can help. That's honest, fast and free.
+3. **The model answers** and names its sources.
+4. **Second gate: do the named sources exist?** Your code checks whether each number really belongs to one of the passages. If the model names source 7 and there were only 4, something is wrong, and the answer isn't shown.
+5. **Only then** does the user get the answer, with links.
+
+You have to find out the right limit for the first gate with test questions: some that can be answered and some that can't.
+
 ## 4. Contradictions
 
 In every larger collection of documents, there are contradictions: old versions, different countries, drafts. The best place to solve them is **before** the model:
@@ -175,6 +187,16 @@ flowchart TB
     A -->|"different countries<br/>or groups"| C["take the one that<br/>fits the user"]
     A -->|"can't be decided"| D["name both, with source and date"]
 ```
+
+**How to read this diagram**
+
+The search has found two passages that contradict each other, for example "20 days" and "24 days". First ask why.
+
+1. **An old and a new version:** take the one that's valid. It's best to sort this out in the index, so that old versions aren't found in the first place.
+2. **Different countries or groups:** both are right, only not for the same person. Take the one that fits the user. For this, the country has to be stored next to the passage.
+3. **It can't be decided:** name both, with the source and the date. The user can then judge it or ask somebody.
+
+The worst answer isn't in the picture: "22 days", an average of the two, or one of them chosen at random, without the user finding out that there's a contradiction.
 
 ## 5. Documents can contain instructions
 

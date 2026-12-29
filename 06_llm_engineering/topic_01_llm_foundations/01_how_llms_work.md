@@ -54,6 +54,19 @@ flowchart LR
     D -->|"yes"| F["Done"]
 ```
 
+**How to read this diagram**
+
+This is a loop. A model doesn't write a whole answer. It only ever chooses the next token.
+
+1. **All the text so far** goes in: your prompt and what it has already written.
+2. **The model calculates** a probability for every possible next token.
+3. **One is chosen.**
+4. **Is it the end token?** This is a special mark that means "finished".
+5. **No:** the token is added to the text, and everything starts again from the beginning.
+6. **Yes:** done.
+
+An answer with 300 tokens is therefore 300 rounds. This explains three things: why long answers take longer, why streaming is possible at all, and why the model can't go back and correct its third sentence when it notices a mistake in the tenth.
+
 Let's build this in small. This "model" has only counted which word follows which in three sentences. It's tiny, but the loop is the same as in a large model:
 
 ```python
@@ -151,6 +164,18 @@ bananas                              ##                     ####
            nearly always "days"      as learned             bananas get a real chance
 ```
 
+**How to read this diagram**
+
+The prompt was something like "The notice period is 60", and three words are possible next. The bars show how likely each of them is. There are three columns for three temperatures.
+
+1. **Temperature 0.5:** "days" gets nearly everything. The answers are nearly the same every time.
+2. **Temperature 1:** the probabilities as the model has learned them. "weeks" is chosen now and then.
+3. **Temperature 2:** the differences get smaller. Even "bananas" gets a real chance.
+
+So the temperature doesn't change what the model knows. It only changes how daring the choice is.
+
+For extracting data and for classification, take a low one. For ideas or advertising texts, take a higher one. And note that some new models no longer allow you to set it at all.
+
 ## 4. How a model learns
 
 ```mermaid
@@ -160,6 +185,18 @@ flowchart LR
     C --> D["Learning from ratings<br/>and from checkable tasks"]
     D --> E["Assistant<br/>follows instructions,<br/>uses tools, reasons"]
 ```
+
+**How to read this diagram**
+
+This is the way from an empty model to an assistant. Read it from left to right.
+
+1. **Pre-training:** the model reads enormous amounts of text and always guesses the next token. This takes months and costs millions.
+2. **The result is a base model.** It can continue a text, but it doesn't answer. If you write "What is RAG?", it may continue with "What is chunking? What is an embedding?", like a list of exam questions.
+3. **Fine-tuning with examples:** it sees many pairs of a question and a good answer, and learns the form of a conversation.
+4. **Learning from ratings:** people or programs rate its answers, and it does more of what was rated well.
+5. **The assistant** follows instructions, uses tools and reasons.
+
+Its knowledge comes nearly completely from step 1. That's why it ends on a certain day, and why it doesn't know your company's documents.
 
 1. **Pre-training.** The model reads trillions of tokens: websites, books, code. For each piece, it guesses the next token, and its billions of numbers, the **parameters** or **weights**, are adjusted a little. After months on thousands of processors, it has taken on grammar, facts, programming languages and patterns of reasoning, because all of this helps it to guess better.
 2. **Fine-tuning.** The result continues text, but it isn't an assistant. To "What is the capital of France?" it might add another quiz question. With examples of questions and good answers, it learns to answer.
@@ -191,6 +228,17 @@ A large window isn't an invitation to send everything. With many documents, mode
 
 What isn't in the window doesn't exist for the model.
 ```
+
+**How to read this diagram**
+
+The box is the context window. Everything that's in it, the model sees all at once. It has a fixed size.
+
+1. **Instructions, documents, history and question** come from you.
+2. **The answer** needs room in the same box. That's what the `^` points to.
+
+If the window has 200,000 tokens and your prompt has 199,000, only 1,000 are left for the answer. It's then cut off in the middle.
+
+What isn't in the window doesn't exist for the model. It doesn't know your last conversation, and it doesn't know the document that you talked about yesterday. If it should know something, you have to put it in, with every single call. A large part of the work of an AI Engineer is deciding what goes into this box.
 
 ## 6. Why models invent things
 

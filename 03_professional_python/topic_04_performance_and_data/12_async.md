@@ -54,6 +54,18 @@ flowchart TD
     P --> E
 ```
 
+**How to read this diagram**
+
+Start at the diamond: what is your program doing during most of its time? There are three answers, and each leads to a different tool.
+
+1. **It's waiting for answers from the network,** for example from a model: async. The program can send many requests at once instead of standing in line.
+2. **It's calculating with vectors,** for example similarities: NumPy. It works on whole arrays at once instead of number by number.
+3. **It's analysing tables and results:** Pandas. You group, filter and combine without writing loops.
+
+All three lead to the same goal at the bottom: an evaluation of 1,000 questions takes minutes instead of hours. The model calls run at the same time, the similarities are calculated with NumPy, and Pandas makes the final table.
+
+In the mini project at the end, all three work together.
+
 In the mini project at the end, all three work together.
 
 ## 1. The problem: waiting costs time
@@ -130,6 +142,17 @@ question 3    |#########|      Nobody works faster, but nobody waits in line.
 question 4    |#########|
 ```
 
+**How to read this diagram**
+
+Each bar of `#` is one question to a model, and it takes one second. The time runs from left to right.
+
+1. **Upper part, one after the other:** question 2 only begins when question 1 is finished. Four questions take 4 seconds. During this time, your computer does practically nothing. It's only waiting.
+2. **Lower part, async:** all four questions are sent at the same moment. The four bars lie on top of each other, so everything is finished after 1 second.
+
+No single answer came faster. Each one still needs its second. Only the waiting in line is gone.
+
+That's why async helps with network requests and not with calculations. With 1,000 questions of 3 seconds each, it's the difference between 50 minutes and a few minutes. You still have to limit how many run at once, and that comes in section 6.
+
 ## 3. What's going on behind the scenes
 
 There's **one** worker that takes care of all the tasks. It's called the **event loop**. It works through its list like this:
@@ -156,6 +179,18 @@ sequenceDiagram
     L->>A: your answer is here, go on
     A-->>L: finished
 ```
+
+**How to read this diagram**
+
+Time runs from top to bottom. On the left is the **event loop**. It's a kind of manager that decides whose turn it is. Next to it are two questions.
+
+1. **The event loop starts question A.** It sends its request and comes to an `await`. That means: "I'm waiting, go ahead and do something else."
+2. **The event loop starts question B.** The same thing happens there.
+3. **Now both are being answered** on the server of the model provider. Your program waits for both at once.
+4. **The answer to B arrives first,** so B goes on and finishes.
+5. **Then the answer to A arrives,** and A finishes.
+
+Two things are important. Only one of them runs at any moment, so there's no real parallel calculating. And the order at the end can be different from the order at the start.
 
 ## 4. The three mistakes that everybody makes
 
@@ -276,6 +311,18 @@ q7 q6 q5 q4       ->      [ q1 ] [ q2 ] [ q3 ]
 q7 q6 q5          ->      [ q4 ] [ q2 ] [ q3 ]       q1        one comes out, the next goes in
 q7 q6             ->      [ q4 ] [ q5 ] [ q3 ]       q1 q2
 ```
+
+**How to read this diagram**
+
+You have seven questions, but only three may run at the same time, because the provider limits you. Each line is a moment in time.
+
+1. **Line 1:** q1, q2 and q3 are inside. The other four wait outside.
+2. **Line 2:** q1 is finished and leaves. Its place is free, so q4 goes in immediately.
+3. **Line 3:** q2 is finished, and q5 goes in.
+
+So there are always three at work, as long as there's something left. That's better than packets of three, where a fast question would have to wait for the slowest one in its packet.
+
+In the code, this is `async with semaphore:` around the model call. The number in `Semaphore(3)` is the number of places. If you get many errors with status 429, make it smaller.
 
 ## 7. When one of them fails
 
@@ -407,6 +454,15 @@ flowchart TB
         B2["task 2 fails"] --> S["the others are cancelled"] --> R2["you get: one ExceptionGroup"]
     end
 ```
+
+**How to read this diagram**
+
+Three tasks run at the same time, and task 2 fails. The two boxes show what happens to the others.
+
+1. **Upper box, `gather` with `return_exceptions=True`:** tasks 1 and 3 simply go on. At the end, you get a list with three entries: a result, an error and a result. You decide yourself what to do with the error.
+2. **Lower box, `TaskGroup`:** as soon as task 2 fails, the others are cancelled. You get one `ExceptionGroup` and no results.
+
+Which one is right depends on the task. In an evaluation with 1,000 questions, you want the 999 good results, so take the first one. If the tasks only make sense together, for example "load the profile" and "load the rights", then take the second. There's no point in going on with only half of them.
 
 ## How an AI Engineer uses this
 

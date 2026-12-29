@@ -32,6 +32,20 @@ flowchart LR
     M["migrate<br/>(runs once)"] --> P
 ```
 
+**How to read this diagram**
+
+These are the five parts of a small AI application, all started with a single command. Follow the arrows.
+
+1. **The browser** reaches the `api` on port 8000. It's the only part that can be reached from outside.
+2. **The `api`** uses the database `db` and `redis`.
+3. **Long jobs go through `redis`** to the `worker`. It works on them in the background, for example reading in documents.
+4. **The worker writes its results** into the same database.
+5. **`migrate`** runs once at the beginning, creates the tables, and then ends.
+
+A stopped `migrate` is therefore not an error. That's how it's meant to be.
+
+A new colleague only has to type `docker compose up` and has everything running, without installing PostgreSQL or Redis.
+
 ```yaml
 # compose.yaml
 name: chat
@@ -152,6 +166,19 @@ sequenceDiagram
     C->>A: now start
     A->>D: connect, works at once
 ```
+
+**How to read this diagram**
+
+Time runs from top to bottom. The `api` depends on the `db`.
+
+1. **Compose starts the database.**
+2. **It asks: are you healthy?** No. A database needs a few seconds until it accepts connections.
+3. **It asks again,** at regular intervals, until the answer is yes.
+4. **Only now does the `api` start,** and its first connection works immediately.
+
+Without the healthcheck, Compose would only wait until the container has been **started**. The program inside isn't ready then. The `api` would try to connect, get an error and crash. With the second attempt it would perhaps work, and you'd have a mistake that only shows up sometimes.
+
+In the Compose file, this is `condition: service_healthy`.
 
 ## 4. The commands for every day
 

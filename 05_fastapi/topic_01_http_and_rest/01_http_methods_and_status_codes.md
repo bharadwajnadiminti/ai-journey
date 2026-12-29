@@ -31,6 +31,16 @@ sequenceDiagram
     S-->>C: 200 OK + headers + body
 ```
 
+**How to read this diagram**
+
+There are only two arrows, and the whole web is based on them.
+
+1. **The request goes to the server.** It consists of a method and an address (`POST /v1/questions`), headers with additional information such as the key, and a body with the actual data.
+2. **The server checks it, works and answers.**
+3. **The response goes back.** It has a status (`200 OK`), its own headers and a body with the answer.
+
+It's always the client that begins. The server can't send anything on its own initiative. And after the response, it has forgotten everything: with the next request, it doesn't know who you are. That's why the key has to be sent along every time, and why the history of a chat has to be stored somewhere.
+
 This is what really travels over the network, as text:
 
 ```text
@@ -130,6 +140,20 @@ flowchart TB
     C -->|"doesn't exist"| H["404"]
     C -->|"too often"| I["429"]
 ```
+
+**How to read this diagram**
+
+Something went wrong, and you're looking for the right number. The first question is: whose turn is it to change something?
+
+1. **The server's:** 5xx. The client did everything right and can try again later.
+2. **The client's:** 4xx. Then ask what's the matter.
+3. **The data doesn't fit the rules:** 400 or 422, for example a missing field.
+4. **I don't know who you are:** 401. The key is missing or wrong.
+5. **I know you, but you may not do this:** 403.
+6. **It doesn't exist:** 404.
+7. **Too many requests:** 429. This is the only one here where simply waiting helps.
+
+401 and 403 are often mixed up, also in interviews. 401 means "log in". 403 means "logging in again won't help you".
 
 ## 4. The most common mistake: 200 for everything
 

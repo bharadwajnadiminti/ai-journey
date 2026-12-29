@@ -69,6 +69,17 @@ flowchart LR
     V -->|"yes"| F["your function"] --> O["output model<br/>lets only the listed<br/>fields through"] --> A["answer"]
 ```
 
+**How to read this diagram**
+
+A request goes through two gates, one at the entrance and one at the exit. Read it from left to right.
+
+1. **The input model** checks whether all the fields are there and whether the values are in the allowed range.
+2. **No:** the client gets a 422, and your function doesn't even start. A question with 200,000 characters is refused before it can cost anything.
+3. **Yes:** your function runs with clean data.
+4. **The output model** only lets the fields through that are listed in it. Perhaps your function returns a user object from the database, with the hash of the password in it. If this field isn't in the output model, it doesn't get out.
+
+The first gate protects you from the outside world, and the second protects you from your own mistakes.
+
 ## 2. What the error looks like
 
 ```python
@@ -162,6 +173,18 @@ flowchart LR
     B --> C["DocumentOut<br/>id, title, status, created_at"]
     D["DocumentUpdate<br/>title optional"] --> B
 ```
+
+**How to read this diagram**
+
+In the middle is the document as it's stored in the database, with all its fields. Around it are three smaller models.
+
+1. **`DocumentCreate`:** the user may only send the title and the text. They can't choose an `owner_id`. Your code sets this from the login.
+2. **`DocumentUpdate`:** only the title may be changed later, and it's optional.
+3. **`DocumentOut`:** what's returned. The full text and the owner are missing here on purpose.
+
+If you used one single model for everything, a user could send `owner_id: 7` while creating a document, and it would belong to somebody else. This mistake has a name of its own, **mass assignment**.
+
+Three small classes look like duplicated work. But each of them answers a different question: what may come in, what may be changed, and what may go out?
 
 ```python
 from datetime import datetime

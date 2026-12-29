@@ -33,6 +33,17 @@ flowchart TD
     Q -->|"def"| T["runs in a thread<br/>from a pool, about 40 threads"]
 ```
 
+**How to read this diagram**
+
+A request comes in at the top. How your function is written decides which way it takes.
+
+1. **`async def`, left way:** the function runs directly in the event loop. There's only one of these per process, and all users share it. As long as you wait with `await`, others get their turn.
+2. **`def`, right way:** FastAPI runs the function in a thread from a pool with about 40 places. If it blocks, only this one thread stands still. The 41st request has to wait.
+
+The dangerous mixture is `async def` with a slow call that has no `await`, for example `requests.get(...)` or `time.sleep(5)`. Then the only event loop stands still, and for 5 seconds, nobody gets an answer, not even for the simple health check.
+
+**Remember:** `async def` only if everything slow in it is called with `await`. If you aren't sure, take `def`.
+
 - With `async def`, everything runs in a single event loop. While a function waits with `await`, others continue. But if a function blocks **without** `await`, everybody stands still.
 - With `def`, FastAPI puts the function into a thread. It may block without harming the others. But there are only about 40 threads.
 
@@ -97,7 +108,16 @@ without:   [ 12 seconds of nothing ............................ ] the whole answ
 with:      [ 0.6 s ] The | notice | period | is | 60 | days | ...
 ```
 
-The whole duration is the same. But the user starts reading after 0.6 seconds. That's why **time to first token** is an important number for chat applications ([Tokens, cost and latency](../../06_llm_engineering/topic_01_llm_foundations/03_tokens_cost_latency.md)).
+**How to read this diagram**
+
+Both lines take the same time, 12 seconds. Compare what the user sees during this time.
+
+1. **Without streaming:** 12 seconds of nothing, and then the whole answer at once. Many people think after 5 seconds that something is broken, and press the button again. Then you pay twice.
+2. **With streaming:** after 0.6 seconds, the first word is there, and the others follow one by one.
+
+The whole duration is the same. But the user starts reading after 0.6 seconds, and the model writes faster than most people read. So they hardly notice the waiting.
+
+That's why **time to first token** is an important number for chat applications ([Tokens, cost and latency](../../06_llm_engineering/topic_01_llm_foundations/03_tokens_cost_latency.md)). It's the 0.6 in this picture.
 
 Streaming isn't always right. If a program processes the answer, or if you have to check it completely before it's shown, wait for the whole answer.
 
@@ -229,6 +249,17 @@ sequenceDiagram
     S--xM: close the connection, no more tokens are paid for
 ```
 
+**How to read this diagram**
+
+On the left is the browser, in the middle your server, and on the right the model. Time runs from top to bottom.
+
+1. **The question goes through your server to the model,** and the answer flows back, piece by piece.
+2. **The user closes the window.** That's the first arrow with a cross. The connection to the browser is gone.
+3. **Your generator is cancelled.** Its `finally` block still runs, and that's where you tidy up.
+4. **Your server closes the connection to the model.** That's the second cross. The model stops writing.
+
+If you forget step 4, the model writes to the end for nobody, and you pay for every token of it. In the `finally` block, you should also store how far the answer had come, so that the cost of cancelled answers appears in your numbers.
+
 ## 6. What can hold up a stream
 
 It works on your laptop, and in production everything arrives at once at the end. In between, there's something that collects:
@@ -273,6 +304,19 @@ sequenceDiagram
     A->>D: store answer, tokens, status (short)
     A-->>U: event "done" with usage
 ```
+
+**How to read this diagram**
+
+This is the full course of a streamed answer. Time runs from top to bottom.
+
+1. **The question arrives,** and the API does everything short first: check the login, check the budget, search the documents.
+2. **The event "sources"** goes to the user immediately. They see which documents the answer will be based on.
+3. **Only now does the call to the model start.**
+4. **The box "every piece"** is a loop: a bit of text comes from the model and is passed on as the event "token".
+5. **At the end,** the answer, the tokens and the status are stored.
+6. **The event "done"** tells the browser that nothing else is coming.
+
+Notice the word "short" next to the database. Before and after the model call, a connection is only needed for a moment. While the model is writing, none is held.
 
 Sending the sources first is a nice trick. The user sees after half a second what the answer will be based on. The waiting feels shorter, and trust is higher.
 

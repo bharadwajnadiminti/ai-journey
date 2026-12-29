@@ -32,6 +32,19 @@ flowchart LR
     L --> C["Check<br/>numbers, freshness"]
 ```
 
+**How to read this diagram**
+
+Follow the data from left to right.
+
+1. **Sources:** an API, files or another database.
+2. **Extract:** get the data and don't change anything.
+3. **Raw storage:** keep it exactly as it came. If you find a mistake in the cleaning later, you can start again from here without asking the source.
+4. **Transform:** clean, check and convert. There are **two** exits here. Good rows go on, and bad rows are put aside together with the reason. They're neither lost nor do they stop the whole run.
+5. **Load:** upsert means "insert, or update if it's already there". So nothing is doubled if the run is repeated.
+6. **Check:** are there about as many rows as yesterday? Is the newest one from today?
+
+People like to leave out the last box. But a pipeline that loads zero rows every night doesn't report an error. Only a check notices it.
+
 **Extract:** get the data and store it first exactly as it came. If you find a mistake in the cleaning step later, you can repeat it without asking the source again. Often the old state no longer exists there.
 
 **Transform:** bring everything into one form, throw out what's unusable, and add information.

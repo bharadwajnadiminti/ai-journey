@@ -79,6 +79,15 @@ chunk with context     "From the report of Acme for the 2nd quarter of 2026: "
                         |--- both parts are embedded and searched ---|
 ```
 
+**How to read this diagram**
+
+The upper part shows a passage as it was cut out of a report, and the lower part shows the same passage with a sentence in front of it.
+
+1. **The chunk alone:** "Revenue rose by 3 percent." In the report, the company and the quarter stood on page 1. When it was cut, this got lost. If somebody asks "How did Acme do in the 2nd quarter?", the passage isn't found, because neither word appears in it.
+2. **With context:** a small model has seen the whole document and has written one sentence about where the passage comes from. This sentence is stored **together** with the passage, both for the vectors and for the word search.
+
+It's done once per passage while indexing. Because the same document is sent along each time, prompt caching makes it affordable.
+
 ## 3. GraphRAG
 
 Some questions concern **relationships**, or **everything at once**:
@@ -95,6 +104,20 @@ flowchart LR
     T -->|"works on"| P["Project Falcon"]
     P -->|"uses"| V["Supplier Globex"]
 ```
+
+**How to read this diagram**
+
+Each box is a thing or a person, and each arrow is a relationship. Together, they form a graph.
+
+Take the question: "Which supplier is affected if Asha leaves the company?" Follow the arrows:
+
+1. **Asha leads** the team Payments.
+2. **The team works on** Project Falcon.
+3. **The project uses** the supplier Globex.
+
+The answer is Globex. But there's no single document in which "Asha" and "Globex" appear together. A normal vector search would therefore not find it. The answer only comes from three pieces of information from three places.
+
+That's the strength of a graph. The price is high: a model has to read all the documents, find the relationships and keep them up to date. So it's only worth it if your users really ask questions like this.
 
 ```python
 from collections import defaultdict, deque
@@ -238,6 +261,17 @@ flowchart TD
     E -->|"clearly better"| F["Keep it"]
     E -->|"hardly"| G["Remove it again"]
 ```
+
+**How to read this diagram**
+
+This is how you decide whether a new technique is worth it. Start at the top.
+
+1. **Take 30 wrong answers** and write down the cause of each one: not found, badly cut, overlooked by the model.
+2. **Is there one cause that's behind more than 20 percent?** If not, work on the basics, because no single technique will help much.
+3. **If there is:** take the simplest measure against exactly this cause.
+4. **Measure** the quality, the time and the cost, before and after.
+5. **Clearly better:** keep it.
+6. **Hardly any difference:** remove it again.
 
 The last arrow is the most important one. Every technique that stays in the system has to be maintained. If it hardly brings anything, it goes, even if it was a lot of work.
 

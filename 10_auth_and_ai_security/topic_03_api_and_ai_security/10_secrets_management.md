@@ -30,6 +30,18 @@ flowchart TD
     D -->|"best"| E["No secret at all:<br/>short-lived identity"]
 ```
 
+**How to read this diagram**
+
+From top to bottom, it gets safer. Find out where your own project stands at the moment.
+
+1. **In the code:** never. It's in Git, and it stays in the history, even if you delete it later.
+2. **In a `.env` file** that Git ignores: fine for development on your computer.
+3. **As variables of the CI or the platform:** better, because nobody sends files around.
+4. **In a secret store:** there it's determined who may read what, and every access is recorded.
+5. **No secret at all:** the program gets credentials from its environment that expire after a short time.
+
+The last stage is the best because nothing is there that could be stolen or forgotten. You don't have to reach it for everything: for the key of a model provider, stage 4 is often the highest possible.
+
 The further down, the better. The last stage surprises many: on AWS, your program needs no key at all, because its role automatically gets short-lived credentials ([IAM: Users, Roles, Policies and Permissions](../../12_aws/topic_01_foundations_and_iam/02_iam_fundamentals.md)).
 
 ## 2. In development: `.env`
@@ -247,6 +259,19 @@ key 2                        created           in use         in use
 
 There's always at least one valid key, so nothing stops working.
 ```
+
+**How to read this diagram**
+
+Two keys are being exchanged. Read it column by column, so day by day.
+
+1. **Day 1:** only key 1 exists and is in use.
+2. **Day 2:** key 2 is created. Key 1 is still used everywhere.
+3. **Day 3:** the programs have been changed over to key 2. Key 1 is still valid, just in case one was forgotten.
+4. **Day 4:** nobody has used key 1 any more, so it's deleted.
+
+In every column, there's at least one valid key. That's why nothing fails.
+
+If a key has been **stolen**, this doesn't apply. Then block it immediately and accept that something stops working for a short time. Every further hour in which it's valid belongs to the attacker.
 
 ## How an AI Engineer uses this
 

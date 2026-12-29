@@ -148,6 +148,15 @@ flowchart LR
     B -->|"output tokens divided by<br/>tokens per second"| C["Last token"]
 ```
 
+**How to read this diagram**
+
+The line shows how the duration of an answer is made up. There are two parts, and each has its own causes.
+
+1. **From sending the request to the first token:** the way over the network, waiting in the queue, reading your prompt and, with some models, thinking. A long prompt makes this part longer.
+2. **From the first to the last token:** the model writes. Its duration is the number of output tokens divided by the speed. 600 tokens at 60 per second take 10 seconds.
+
+So before you try to make something faster, find out which part is the long one. If it's the second, a shorter prompt helps very little. Then you need a shorter answer or a faster model. If it's the first, use the cache or shorten the documents.
+
 ```python
 def duration(ttft: float, output_tokens: int, tokens_per_second: float) -> float:
     return ttft + output_tokens / tokens_per_second
@@ -204,6 +213,18 @@ print(round(before), round(fewer_passages), round(plus_caching))       # 4928 38
 flowchart LR
     A["send less"] --> B["cache the part<br/>that never changes"] --> C["smaller model for<br/>the easy cases"] --> D["batch for work<br/>that can wait"] --> E["measure quality<br/>after each step"]
 ```
+
+**How to read this diagram**
+
+Read it from left to right. The steps are sorted: at the beginning are the ones that cost no quality.
+
+1. **Send less.** Are 10 passages really necessary, or are 4 enough? Often the answers even get better.
+2. **Cache the part that never changes.** The result stays exactly the same.
+3. **A smaller model for the easy cases.** Here it gets more delicate, because you need to know what "easy" is.
+4. **Batch for work that can wait,** such as an evaluation overnight. Providers often give you half the price for it.
+5. **Measure the quality after each step.** Saving 60 percent is worth nothing if the answers get worse and nobody notices.
+
+Many people start with step 3, because a smaller model is quickly set. Steps 1 and 2 usually bring more and are safer.
 
 ## 6. Making it faster
 

@@ -49,6 +49,17 @@ flowchart LR
     around --> F["Your function<br/>answer the question"]
 ```
 
+**How to read this diagram**
+
+On the right is your function with the real task: answer the question. On the left are four tools that deal with everything around it.
+
+1. **Decorator:** adds something to a function without changing its code, for example measuring the time, repeating or caching.
+2. **Context manager:** opens something and closes it again safely.
+3. **Type hints:** say what goes into the function and what comes out.
+4. **Generator:** delivers data bit by bit instead of all at once.
+
+They have one idea in common: your function stays small and does only its own job. If measuring, repeating and closing were all inside it, three lines of real work would disappear among thirty other lines.
+
 You'll meet all of them in the first AI framework you use. `@tool` makes a function available to an agent (decorator). `for chunk in stream` shows an answer word by word (generator). `with client:` closes the connection (context manager). And from the type hints, the framework knows which arguments the tool needs.
 
 ## 1. A function can be stored in a variable
@@ -202,6 +213,17 @@ sequenceDiagram
     W-->>Y: pass the result on
 ```
 
+**How to read this diagram**
+
+Time runs from top to bottom. On the left is your call, in the middle the wrapper, and on the right your original function.
+
+1. **You call the function** as always, with its arguments.
+2. **The call arrives at the wrapper,** not at your function. It starts the clock.
+3. **The wrapper calls the original function** and passes the arguments on.
+4. **The original does its work** and returns the result to the wrapper.
+5. **The wrapper stops the clock** and prints the time.
+6. **It passes the result on to you.** If it forgot this, you'd always get `None`. That's the most common mistake when writing a decorator.
+
 You think you're calling your function. In fact, you're calling the wrapper, which stands in between.
 
 **A decorator puts a second function around yours. The call goes through it on the way in and on the way out:**
@@ -216,6 +238,18 @@ your call -----> |  start clock ---> |     ask()     | ---> stop clock | -----> 
                  |                                                     |
                  +-----------------------------------------------------+
 ```
+
+**How to read this diagram**
+
+This is the same thing as before, but drawn as a shell. The outer box is the wrapper, and the inner one is your function `ask()`.
+
+1. **Your call comes from the left** and first meets the outer box.
+2. **"before":** the clock is started.
+3. **The inner box:** your function runs, without knowing anything about the clock.
+4. **"after":** the clock is stopped.
+5. **The result leaves on the right.**
+
+You can put anything into the places "before" and "after". Before: check whether the answer is already in the cache, or whether the user has the right to do this. After: write into the log, count the tokens. The wrapper can even call the inner function several times. That's exactly what the next decorator does, `retry`.
 
 ## 6. The `@` sign
 
@@ -375,6 +409,18 @@ retry(times=5)             1. takes the settings,   returns  decorator
     wrapper("Hi")          3. takes the arguments,  runs on every call
 ```
 
+**How to read this diagram**
+
+A decorator with settings has one level more. The indentation shows three functions, one inside the other.
+
+1. **`retry(times=5)`** is called first. It only takes the setting and returns the real decorator.
+2. **`decorator(ask)`** is called next, automatically because of the `@`. It gets your function and returns the wrapper.
+3. **`wrapper("Hi")`** runs every time you call `ask("Hi")`. It knows the 5 from the first level and the function from the second.
+
+The first two happen only once, when Python reads the file. Only the third happens with every call.
+
+**A help for reading:** `@timed` without brackets has two levels, because it gets the function directly. `@retry(times=5)` with brackets has three, because something has to accept the 5 first.
+
 ## 10. Several decorators on one function
 
 ```python
@@ -409,6 +455,17 @@ def ask(text):             ask      the real work
 
 Read it like layers: the top one is on the outside and sees everything inside it.
 ```
+
+**How to read this diagram**
+
+On the left is the code with two decorators, and on the right is what happens during a call, from top to bottom.
+
+1. **`@timed` is at the top,** so it's on the very outside. It starts the clock first.
+2. **`@retry` is below it.** It starts the first attempt and, if necessary, further ones.
+3. **`ask` is on the inside** and does the real work.
+4. **On the way back,** it's the other way round: first `retry` is finished, and then `timed` stops the clock.
+
+So the time that you see contains all attempts together with the pauses. If you swapped the two lines, you'd get a separate time for each attempt. Both can be useful, but you should know which one you're looking at.
 
 ## 11. Finished decorators that you'll meet
 

@@ -32,7 +32,20 @@ flowchart LR
     E --> O["Query with<br/>owner_id"]
 ```
 
+**How to read this diagram**
+
+This is what happens in your project with every request, from left to right.
+
+1. **Read the token** from the header `Authorization: Bearer ...`.
+2. **Check the JWT:** signature, expiry, issuer, recipient.
+3. **Load the user** from the database. Are they still active? The token may be 10 minutes old, and the account may have been blocked 5 minutes ago.
+4. **Check the permission.**
+5. **The endpoint runs.**
+6. **The query contains `owner_id`.** So even if everything before it was right, only the person's own data are returned.
+
 Each arrow is a dependency ([Dependencies and project structure](../../05_fastapi/topic_02_structure_and_data/05_dependencies_and_structure.md)). The endpoint itself contains no security code. This way, it can't be forgotten in the middle of business logic.
+
+The last station isn't a dependency but a habit: never load something only by its ID.
 
 ## 2. Settings, data, passwords
 

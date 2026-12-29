@@ -49,6 +49,18 @@ flowchart LR
     G["/eval-runs"] --> H["/eval-runs/{id}"]
 ```
 
+**How to read this diagram**
+
+Each box is an address, and an arrow leads one level deeper.
+
+1. **`/conversations`** is the collection of all conversations.
+2. **`/conversations/{id}`** is one single one of them.
+3. **`/conversations/{id}/messages`** are the messages in it. This one belongs underneath, because a message can't exist without its conversation.
+4. **`/messages/{id}/feedback`** starts at the top again. You could also hang it under the conversation, but then the address would be very long. The ID of the message is enough.
+5. **`/documents` and `/eval-runs`** follow the same pattern.
+
+All the names are **things** in the plural, and never actions. What should happen is said by the method: `GET` reads, `POST` creates, `DELETE` deletes. So somebody who knows one part of your API can guess the rest.
+
 | Request | What happens | Answer |
 |---|---|---|
 | `POST /v1/conversations` | Start a new conversation | 201 with the ID |

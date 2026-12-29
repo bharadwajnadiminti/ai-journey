@@ -31,6 +31,19 @@ flowchart TD
     E --> F["Return it"]
 ```
 
+**How to read this diagram**
+
+A question comes in at the top. The diamond decides whether it's cheap or expensive.
+
+1. **It's in the cache:** the answer is there in half a millisecond, and it costs nothing.
+2. **It isn't:** then it has to be calculated. That takes 2 seconds and costs money.
+3. **The result is stored,** together with an expiry time, for example one hour.
+4. **Only then is it returned.** The next person with the same question goes along the left way.
+
+The expiry in step 3 is important. Without it, somebody would still get the old answer about leave in two years, although the policy has changed long ago.
+
+**Be careful with what belongs to the key:** if the answer depends on the user's rights, then these rights must be part of the key. Otherwise, somebody gets an answer that was meant for the boss.
+
 This is called **cache-aside**, because the application itself looks after the cache next to the real source. The examples use `fakeredis`, so that they run without a server. With a real Redis, only the first line is different.
 
 ```python
@@ -149,6 +162,17 @@ entry expires                          entry expires
                 to the model           requests 2 - 200 -> wait a moment, read the new entry
 ```
 
+**How to read this diagram**
+
+A popular answer in the cache expires, and at that very moment 200 people ask the same question.
+
+1. **On the left, without a lock:** none of the 200 finds anything in the cache. So all of them call the model. You pay 200 times for the same answer, and you probably run into the provider's limit too.
+2. **On the right, with a lock:** the first one takes the lock and makes the one call. The other 199 see that somebody is already working on it. They wait for a moment and then read the finished entry.
+
+This is called a **cache stampede**. It only happens when there's a lot going on, so exactly at the worst time.
+
+Give the lock an expiry time as well. If the first one crashes, the others would otherwise wait for ever.
+
 ## 6. Limits per user
 
 Redis counts very quickly, and all of your servers see the same number. This makes it ideal for limits:
@@ -180,6 +204,18 @@ limit: 5 per minute, fixed window
                           5 allowed
                                 5 allowed          = 10 requests within a few seconds
 ```
+
+**How to read this diagram**
+
+Each x is a request. A user may make 5 requests per minute, and the counter starts at zero with every new minute. That's the line in the middle.
+
+1. **At the end of minute 1,** the user makes 5 requests. That's allowed.
+2. **At the start of minute 2,** the counter is at zero again, and they make another 5. That's allowed too.
+3. **Taken together,** that's 10 requests within a few seconds, so twice as many as you wanted.
+
+So a fixed window has a weak point at its edge. A **sliding window** solves this: it doesn't ask "how many in this minute?", but "how many in the last 60 seconds?".
+
+For many internal applications, the fixed one is good enough, because it only needs one counter. Take the sliding one if your provider reacts strictly.
 
 ## 7. What else Redis can do
 

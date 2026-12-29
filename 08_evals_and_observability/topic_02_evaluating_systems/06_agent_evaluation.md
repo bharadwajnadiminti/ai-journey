@@ -35,6 +35,18 @@ flowchart LR
     F --> G
 ```
 
+**How to read this diagram**
+
+An agent says "I've refunded the money." But has it really done so? This picture shows how you check it.
+
+1. **A fresh test environment with known data.** Each test starts from the same state.
+2. **The agent works on the task.**
+3. **Upper way, the state afterwards:** you look into the database. Was the right order refunded? And just as important: is everything else unchanged?
+4. **Lower way, the record of all steps:** did it follow the rules, for example check the identity first? How many steps did it take, and what did it cost?
+5. **Both together** make up the result.
+
+What the agent **says** doesn't appear in the picture. An agent can write a convincing final sentence although the call failed.
+
 A small environment for support tasks:
 
 ```python
@@ -201,6 +213,15 @@ the agent succeeds in 80 percent of the runs, 3 runs
 pass@3    at least one works     1 - 0.2 * 0.2 * 0.2  =  99 percent     somebody picks the best one
 pass^3    all of them work       0.8 * 0.8 * 0.8      =  51 percent     customers expect it every time
 ```
+
+**How to read this diagram**
+
+The agent succeeds in 80 percent of its runs. You let it work on the same task three times. There are two questions with very different answers.
+
+1. **pass@3, at least one works:** all three would have to fail. That's 0.2 times 0.2 times 0.2, so less than 1 percent. In 99 percent of the cases, at least one is good. This number is right if somebody looks at the three and picks the best one, for example with code suggestions.
+2. **pass^3, all three work:** 0.8 times 0.8 times 0.8 is 51 percent. This number is right if a customer relies on it every time.
+
+So the same agent looks excellent or barely usable, depending on which number is in the presentation. If somebody shows you "99 percent", ask which of the two it is.
 
 ## 5. Costs per solved task
 

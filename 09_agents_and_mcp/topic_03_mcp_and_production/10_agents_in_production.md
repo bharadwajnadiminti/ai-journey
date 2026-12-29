@@ -35,7 +35,19 @@ flowchart LR
     P["Approval"] --> S
 ```
 
-An agent that works for 4 minutes doesn't belong in an HTTP request. Connections break off, and load balancers stop after 60 seconds. So: accept the task, put it into a queue, return an ID, show the progress ([Background jobs and queues](../../05_fastapi/topic_03_ai_api_patterns/09_background_jobs_and_queues.md)).
+**How to read this diagram**
+
+An agent that works for 4 minutes doesn't belong in an HTTP request. Connections break off, and load balancers stop after 60 seconds. This is how it's solved. Read from left to right.
+
+1. **The API accepts the task** and immediately returns a `run_id`. Then it puts the task into the queue ([Background jobs and queues](../../05_fastapi/topic_03_ai_api_patterns/09_background_jobs_and_queues.md)).
+2. **A worker** takes it out and runs the agent.
+3. **After every step, the state is saved.** If the worker crashes, another one goes on from there.
+4. **The arrow "progress":** the API reads the state and shows the user what's happening at the moment.
+5. **The tools** have their own rights and limits.
+6. **The audit log and the traces** record everything.
+7. **The approval at the bottom** also writes into the state. So a person can agree hours later, and no process has to wait for them.
+
+In the middle is the state. Nearly every arrow has something to do with it. That's the part you should plan first.
 
 The worker is **replaceable**: everything important is in the database. If it dies, another one continues.
 
@@ -107,6 +119,17 @@ crash, before the state was saved          crash, before the state was saved
 continue: send mail                        continue: key run7-step3 is already known
 -> the customer gets it twice              -> skipped, exactly one mail
 ```
+
+**How to read this diagram**
+
+An agent sends an email and crashes immediately afterwards. On the left is what happens without a key, and on the right what happens with one.
+
+1. **On the left:** the mail is out, but the state hadn't been saved yet. When it's continued, the agent believes that the mail is still to be sent. The customer gets it twice.
+2. **On the right:** each step has its own key, `run7-step3`. The mail service has remembered it. When the same key comes a second time, it does nothing and returns the old result.
+
+You can't avoid the crash itself. There's always a tiny moment between "done" and "saved". But you can make sure that repeating it does no harm.
+
+This is called **idempotent**, and it's important for everything that has an effect outside: emails, payments, orders. For pure reading, you don't need it.
 
 ## 3. Limits at several levels
 

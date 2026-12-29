@@ -139,6 +139,18 @@ flowchart LR
     R -->|"no"| U["a draw: only the<br/>position decided"]
 ```
 
+**How to read this diagram**
+
+A model should say which of two answers is better, A or B. The problem: many models prefer the answer that comes first, no matter how good it is.
+
+1. **Round 1:** A comes first, B second.
+2. **Round 2:** the same two answers the other way round.
+3. **The diamond compares the two verdicts.**
+4. **The same winner both times:** then the content really decided.
+5. **Different winners:** then the judge simply took the first one both times. That's no result, so it counts as a draw.
+
+It costs twice as much, but without it you'd be measuring the order and not the quality. If you get a lot of draws, that's a result too: the two versions are practically equally good.
+
 ## 4. The typical distortions
 
 | Distortion | How it shows | What helps |
@@ -208,6 +220,19 @@ flowchart LR
     E --> F["Use for<br/>thousands of cases"]
     F -.->|"every few weeks:<br/>30 samples"| A
 ```
+
+**How to read this diagram**
+
+Before a model may judge thousands of answers, you check the model itself.
+
+1. **A person judges 100 cases.** That's a few hours of work, and it's the standard for everything that follows.
+2. **60 of them** are for improving the rule for the judge. You compare its verdicts with those of the person.
+3. **Are both rates about 90 percent?** "Both" means: does it recognise the good ones **and** the bad ones? A judge that calls everything good gets a high rate on the good ones and zero on the bad ones.
+4. **No:** read the disagreements, make the rule clearer, and try again.
+5. **Yes:** check it once with the 40 others, which you haven't looked at so far.
+6. **Now you can use it.**
+
+The dotted arrow belongs to it: every few weeks, a person checks 30 samples again, because the questions change and models do too.
 
 ## 6. Which model as judge?
 

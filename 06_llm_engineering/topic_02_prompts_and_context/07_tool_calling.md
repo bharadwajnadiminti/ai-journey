@@ -38,7 +38,20 @@ sequenceDiagram
     A-->>U: You have 12 days left.
 ```
 
-The most important thing here: **the model never runs anything itself.** It writes a wish in a fixed format. Whether the wish is carried out is decided by your code. That's the place for rights, limits and confirmations.
+**How to read this diagram**
+
+There are four participants. Follow the question from top to bottom.
+
+1. **The user asks** how many days of leave are left. The model can't know this.
+2. **Your application sends the question** together with the description of the tools that exist.
+3. **The model answers with a wish:** please call `get_leave_balance` with the ID 17. The dotted arrow is only text.
+4. **Your application makes the real call** to the HR system and gets 12.
+5. **It sends everything back to the model,** the history and the result.
+6. **The model writes a sentence** out of it, and the user reads it.
+
+So a single question needs two calls to the model. That's why answers with tools take longer.
+
+The most important thing here: **the model never runs anything itself.** There's no arrow from the model to the HR system. It writes a wish in a fixed format. Whether the wish is carried out is decided by your code. That's the place for rights, limits and confirmations.
 
 ## 2. Describing a tool
 
@@ -176,6 +189,18 @@ flowchart LR
     T -->|"result goes into<br/>the history"| M
 ```
 
+**How to read this diagram**
+
+This is the same process as a loop. Start on the left.
+
+1. **The question and the list of tools** go to the model.
+2. **The diamond:** does it want a tool?
+3. **No:** then its answer is the finished text, and the loop ends.
+4. **Yes:** your code checks the wish and runs the tool.
+5. **The result goes into the history,** and the model is asked again. Now it knows more and decides again. Perhaps it needs a second tool.
+
+This circle is all that an agent is. Everything else, however complicated it may look, is built around it.
+
 Add a maximum number of rounds, so that the circle always ends.
 
 ## 4. Several at once
@@ -252,6 +277,18 @@ flowchart TB
     D -->|"no"| E["show it to a person first"]
     E -->|"confirmed"| C
 ```
+
+**How to read this diagram**
+
+The model wants to call a tool. Before your code does it, it asks two questions.
+
+1. **Does the tool only read something?** Then it's run immediately, but with the rights of the logged-in user, and not with those of an administrator.
+2. **It changes something. Is the change small and easy to undo?** For example, adding a label to a ticket. Then that's fine too.
+3. **If not,** for example sending money or an email: show it to a person first. Only when they confirm is it carried out.
+
+Why this effort? A model can misunderstand something, or a text that it has read may contain a hidden instruction. With reading, the damage is small. With a bank transfer, it isn't.
+
+These questions are answered by your code, with a fixed list. Never let the model itself decide whether a tool is dangerous.
 
 ## 8. How many tools?
 

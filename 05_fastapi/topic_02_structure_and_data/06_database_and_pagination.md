@@ -126,6 +126,18 @@ flowchart TB
     C -->|"no: doesn't exist,<br/>or belongs to somebody else"| E["404 in both cases<br/>reveals nothing"]
 ```
 
+**How to read this diagram**
+
+Ben asks for conversation 42, but it belongs to Asha. Read from top to bottom what happens.
+
+1. **The search contains two conditions:** the ID must be 42 **and** the owner must be Ben. The second one comes from the login and not from the request.
+2. **Found:** he gets the conversation.
+3. **Not found:** he gets a 404. This can have two reasons: the conversation doesn't exist, or it belongs to somebody else.
+
+Why the same answer in both cases? If you sent a 403 "not allowed" for the second one, Ben would learn that number 42 exists. By trying out all the numbers, he could find out how many conversations there are.
+
+**The most common security hole in APIs** is to search only by ID and forget the owner. Then Ben changes the number in the address and reads other people's chats.
+
 ## 3. Change and delete
 
 ```python
@@ -184,6 +196,18 @@ a new entry F arrives
 
 page 2 (offset 3):    F  E  D  [ C  B  A ]        C appears for the second time
 ```
+
+**How to read this diagram**
+
+The list is sorted from new to old. E is the newest entry, and A the oldest. In the square brackets is what the user sees.
+
+1. **Page 1:** `offset 0` means "skip nothing, take three". That's E, D and C.
+2. **While the user is reading, a new entry F arrives.** It goes to the front, and everything else moves one place to the right.
+3. **Page 2:** `offset 3` means "skip three". F, E and D are skipped now. The page begins with C, which the user has seen already.
+
+If an entry had been deleted instead, one would have been skipped, and nobody would have noticed.
+
+Offset has a second disadvantage: for page 1,000, the database has to read and throw away all the previous rows. So it gets slower with every page.
 
 ## 5. Pages with a cursor
 
@@ -265,6 +289,18 @@ a new entry F arrives
 
 page 2 (after C):     F  E  D  C  [ B  A ]        nothing twice, nothing missing
 ```
+
+**How to read this diagram**
+
+This is the same situation, but this time the application remembers a place instead of a number.
+
+1. **Page 1:** E, D and C. Along with it, the user gets a cursor that means "after C".
+2. **F arrives again** and goes to the front.
+3. **Page 2:** the database looks for everything that comes after C. That's B and A. It doesn't matter how many new entries have been added at the front.
+
+So nothing appears twice, and nothing is missing. It's also equally fast for every page, because the index leads directly to the place.
+
+The price: you can't jump to page 7, because you don't know its cursor. For a chat history or an endless list, nobody needs this. For a table with page numbers in an admin area, offset is fine.
 
 ## 6. How many are there altogether?
 

@@ -75,6 +75,16 @@ asha        "sunshine" + salt x7f2  ->  91be...
 ben         "sunshine" + salt k03d  ->  c4a8...      nobody can see that they're the same
 ```
 
+**How to read this diagram**
+
+The first two lines show registering and logging in, and the two at the bottom show why there's a salt.
+
+1. **Registering:** a random value, the salt, is added to the password. A deliberately slow hash is calculated from both. Only the salt and the hash are stored.
+2. **Logging in:** the same salt is added to the password that was entered, and the hash is calculated again. If the results are the same, the password was right. The password itself doesn't need to be stored anywhere.
+3. **Asha and Ben have the same password.** Because their salts are different, their hashes look completely different. A thief can't see that they're the same, and has to attack each one separately.
+
+And why slow? A tenth of a second doesn't bother anybody when logging in. For somebody who wants to try out a billion passwords, it's years.
+
 ## 2. The login
 
 ```mermaid
@@ -90,6 +100,18 @@ sequenceDiagram
     S->>D: whose is it, still valid?
     S-->>B: the data
 ```
+
+**How to read this diagram**
+
+On the left is the browser, in the middle your server, and on the right a store for the sessions. Time runs from top to bottom.
+
+1. **Logging in:** the browser sends the name and password, and the server checks the hash.
+2. **The server creates a random session ID** and notes: this ID belongs to user 1 and is valid for 8 hours.
+3. **The browser gets the ID as a cookie.**
+4. **With every further request, the browser sends the cookie along by itself.** You don't have to write any code for this.
+5. **The server looks it up:** whose is it, and is it still valid?
+
+The cookie itself contains no information, only a random number. That's a great advantage when logging out: you delete the entry on the right, and the cookie is worthless immediately. With a JWT, that isn't so simple.
 
 ```python
 import secrets
@@ -208,6 +230,17 @@ flowchart TB
     C --> G["against it: escape output,<br/>HttpOnly cookie"]
     F --> H["against it: SameSite cookie,<br/>CSRF token"]
 ```
+
+**How to read this diagram**
+
+There are two attacks with similar names. Look at **where** the harmful part is in each of them.
+
+1. **XSS, upper box:** somebody writes a comment that has a script hidden in it. Your page shows it without checking it, and the script runs **in your page**. It can do everything that the user can.
+2. **CSRF, lower box:** the harmful part is on **a foreign page**. The user is logged in with you and visits evil.com. This page secretly sends a form to your site. The browser adds the cookie automatically, and to your server it looks like a real request.
+
+At the bottom are the countermeasures. Against XSS: escape the output, and use an HttpOnly cookie that no script can read. Against CSRF: a SameSite cookie that isn't sent along from foreign pages.
+
+For AI applications: the answer of a model is also foreign text. If you insert it as HTML without checking it, you've got XSS.
 
 ## 5. The second factor
 

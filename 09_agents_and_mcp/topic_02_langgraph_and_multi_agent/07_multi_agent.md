@@ -46,6 +46,18 @@ flowchart TD
     O --> R["Answer"]
 ```
 
+**How to read this diagram**
+
+At the top is a large task. The orchestrator divides it up and gives an assignment to each worker.
+
+1. **Each worker has its own context.** It only knows its assignment, and not the whole conversation. So it isn't distracted, and it can read 50,000 tokens without filling up anybody else's window.
+2. **It only returns a short result,** perhaps 500 tokens.
+3. **The orchestrator combines the results** and writes the answer.
+
+That's the real advantage: the large amounts of text stay with the workers, and the orchestrator keeps an overview.
+
+The weak point is the assignment. The worker doesn't know what you've discussed with the orchestrator. If something is missing in it, the worker guesses.
+
 The most frequent structure. A sub-agent is, for the orchestrator, simply a **tool**:
 
 ```python
@@ -156,6 +168,17 @@ flowchart LR
         I -->|"answers directly"| U2
     end
 ```
+
+**How to read this diagram**
+
+In both boxes, there are several agents, but it's a different one that talks to the user.
+
+1. **Orchestrator:** the user only ever talks to it. The worker gets a task and returns the result. The user doesn't know that the worker exists.
+2. **Handover:** the reception finds out what it's about, and then passes the whole conversation on. From then on, "invoices" answers the user directly.
+
+It's like on the phone: either somebody says "I'll find out for you", or "I'll put you through".
+
+Take the first one if several subjects are needed for one answer. Take the second one if a specialist should take over a longer conversation. With a handover, think about the way back: what happens if the user suddenly asks about something else?
 
 ## 5. Other structures
 

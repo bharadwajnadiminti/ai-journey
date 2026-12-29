@@ -49,6 +49,17 @@ flowchart LR
     C --> D["Production:<br/>samples, all the time"]
 ```
 
+**How to read this diagram**
+
+From left to right, the tests get more thorough, more expensive and rarer.
+
+1. **Every commit:** under a minute and free. Normal tests with a fake model. Does the code work at all?
+2. **Every pull request that changes the prompt, the model or the search:** about 3 minutes and under a dollar. Here, a small set of cases runs with the real model.
+3. **Before a release and every night:** 20 minutes and a few dollars, with all the cases.
+4. **Production:** samples of real answers are checked all the time, because users ask things that nobody thought of.
+
+Why not everything every time? If every commit took 20 minutes, people would soon find ways of getting around it. A fast check that everybody uses is worth more than a thorough one that's switched off.
+
 | Level | What | Model |
 |---|---|---|
 | Commit | Unit tests, prompts can be filled in, schemas, dataset valid | A fake |
@@ -289,6 +300,16 @@ flowchart LR
     B -->|"yes"| D["a few percent<br/>of the users"] --> E["all users,<br/>way back stays open"]
     B -->|"no"| C["read the broken cases,<br/>adapt the prompt"] --> A
 ```
+
+**How to read this diagram**
+
+A new model has come out. Read from left to right how you change over without a nasty surprise.
+
+1. **The new model with the same prompt** runs through your test cases.
+2. **Better or the same?** Then a few percent of the users get it first. If everything stays quiet there, all of them do. The way back stays open: the old name of the model is only a setting.
+3. **Worse?** Read the cases that are broken now. New models often follow instructions more literally, so old tricks in the prompt can do harm. Adapt the prompt and start again.
+
+It's normal that some cases get better and others worse, even if the total is higher. So don't only look at the percentage, but at the list of the ones that worked before and don't any more.
 
 ## 8. When a check fails now and then
 

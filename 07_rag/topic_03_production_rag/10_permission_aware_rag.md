@@ -32,6 +32,16 @@ flowchart LR
     X["Wrong: search everything,<br/>then ask the model<br/>to keep quiet"]
 ```
 
+**How to read this diagram**
+
+The upper way is the right one. Two things go into the search: the question, and the groups of the user, which come from the login.
+
+1. **The search runs with a filter.** Asha is in the groups "all" and "hr", so only documents of these two groups are searched.
+2. **Only permitted passages get into the prompt.**
+3. **The model** can't reveal anything that it has never seen.
+
+At the bottom is the wrong way, standing alone on purpose: search everything, and then ask the model in the prompt to keep quiet about secrets. That's a request and not a barrier. With a clever question, people get around it.
+
 The groups come from the login, on the server. Never from the question, from a field in the request or from the model ([Roles, attributes and scopes](../../10_auth_and_ai_security/topic_02_authorization/06_rbac_abac_scopes.md)).
 
 ## 2. Rights as metadata
@@ -128,6 +138,16 @@ copied into the index       old right still counts  |---------- until the next c
 asked at the source         right is gone at once   |                                            slower
 both together               index filters roughly, the source checks the few hits again
 ```
+
+**How to read this diagram**
+
+At 9:00, Asha loses the right to the folder "salaries". The two lines show how long it takes until your search knows about it.
+
+1. **Copied into the index:** the rights are stored next to each passage. That's fast, because the filter runs directly in the search. But the old right still counts until the next copy, perhaps until the night. During this time, she can still read salaries.
+2. **Asked at the source:** each time, the original system is asked whether she may see the document. The right is gone at once, but the additional question takes time.
+3. **Both together:** the index sorts out most of it roughly, and the source is only asked about the few hits that are left. That's 5 questions instead of 100,000.
+
+Which one is right depends on how bad the gap would be. For the canteen menu, copying is enough. For salaries, it isn't.
 
 ## 4. The leaks that are forgotten
 

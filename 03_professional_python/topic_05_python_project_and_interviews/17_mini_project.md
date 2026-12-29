@@ -75,6 +75,17 @@ flowchart LR
     P --> O["failures.jsonl<br/>and the table"]
 ```
 
+**How to read this diagram**
+
+Follow a test question from the upper left to the lower right.
+
+1. **`cases.jsonl`** contains the questions with the expected answers.
+2. **`evaluate.py`** reads the command line, for example which model should be tested, and starts everything.
+3. **`runner.py`** asks the models all the questions, several at once, with a timeout and with repetitions. The models themselves come from `models.py`.
+4. **`scorers.py`** compares each answer with the expected one: right or wrong?
+5. **A list of `Result` objects** holds all of it together: question, answer, right or wrong, duration.
+6. **`report.py`** turns this into tables with Pandas and saves the wrong answers separately, so that you can read them.
+
 Each file only knows its neighbours. The runner doesn't know what a table looks like, and the report doesn't know how a model is called. That's why you can write and test them one after the other.
 
 ## Step by step

@@ -128,6 +128,20 @@ flowchart TD
     U2 --> A2["assistant: ..."]
 ```
 
+**How to read this diagram**
+
+Read it from top to bottom. This is the list of messages that you send to the model.
+
+1. **system:** the rules of your application. It stands there once, at the beginning.
+2. **user:** what the person has written.
+3. **assistant:** what the model answered to it. You add this yourself after every call.
+4. **user:** the next question.
+5. **assistant:** the model writes this next.
+
+After `system`, the two roles take turns. The model always sees the complete list, and it writes the continuation.
+
+You can also write an `assistant` message that the model never said. That's how examples are given: you put in a question and an ideal answer, and the model copies the style.
+
 - **system**: who the assistant is, what it may do, how it answers. It has more weight than the user's messages. Users don't see it, but don't put secrets in it. With some persistence, people can get a model to repeat it.
 - **user**: the input. Also documents and search results that your application adds.
 - **assistant**: earlier answers of the model.
@@ -167,6 +181,18 @@ call 2    [system] [user 1] [answer 1] [user 2]
 call 3    [system] [user 1] [answer 1] [user 2] [answer 2] [user 3]
           |---------- paid for again with every call ----------|
 ```
+
+**How to read this diagram**
+
+Each line is one call. Look at how the lines get longer.
+
+1. **Call 1:** the system prompt and the first question.
+2. **Call 2:** everything from call 1, plus the answer and the second question.
+3. **Call 3:** everything from call 2, plus the next two.
+
+The model remembers nothing between the calls. The conversation only seems continuous because you send everything again every time.
+
+That has a price. If each part has 500 tokens, call 1 has 1,000 tokens, call 2 has 2,000 and call 3 has 3,000. After 20 questions, you're sending about 20,000 tokens for each single one. How you shorten the history is the subject of [5: Context engineering](../topic_02_prompts_and_context/05_context_engineering.md), and how the repeated part gets cheaper is in [9: Caching and model routing](../topic_03_llm_applications/09_caching_and_model_routing.md).
 
 ## 5. The most important parameters
 
@@ -293,6 +319,17 @@ flowchart LR
     C --> P2["OpenAI client"]
     C --> P3["fake for tests"]
 ```
+
+**How to read this diagram**
+
+On the left is your application, and on the right are three ways of getting an answer. In between is a small class of your own.
+
+1. **Your application** only calls `generate(...)` on this class.
+2. **The class passes the call on** to whichever client has been set: Anthropic, OpenAI or a fake for tests.
+
+If you called the library of a provider directly in 30 places, you'd have to change 30 places when you switch. This way, it's one.
+
+The box in the middle is also a good place for everything that applies to **every** call: the timeout, the repetition, counting the tokens and writing the log. You write it once, and nobody can forget it.
 
 ## 8. Which model?
 

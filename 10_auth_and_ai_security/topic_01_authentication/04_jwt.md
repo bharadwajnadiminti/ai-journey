@@ -117,6 +117,17 @@ flowchart LR
     E -->|"no"| X
 ```
 
+**How to read this diagram**
+
+A token arrives. Four questions are asked, and each one must be answered with yes. A single no leads to a 401.
+
+1. **Is the signature right, with MY algorithm?** You decide which algorithm is used, and not the token. Otherwise, an attacker could write "no signature needed" into it.
+2. **Is it still valid (`exp`)?**
+3. **Is it from my issuer (`iss`)?** Anybody can run a login service and sign tokens.
+4. **Is it meant for me (`aud`)?** A token for the calendar service mustn't open your chat API, even if it's real.
+
+The first one is nearly never forgotten, because the library does it. The last one is forgotten often, because everything works without it. So write a test with a token for a different recipient, and expect a 401.
+
 ## 3. One secret or a key pair?
 
 With **HS256**, issuer and checker use the **same** secret. Whoever can check can also issue. That's fine if both are the same program.
@@ -160,6 +171,15 @@ flowchart LR
     end
 ```
 
+**How to read this diagram**
+
+In both boxes, a login service issues tokens, and another service checks them. The difference is which secret each of them has.
+
+1. **HS256:** both have the same secret. The service can check tokens with it, but it could also issue some itself. If you have ten services, the secret is in ten places. If one of them is broken into, the attacker can turn themselves into any user.
+2. **RS256:** the login service has a private key and signs with it. The others only have the public key. With it, you can check but not sign. It may even be published on the internet.
+
+So: if one single program issues and checks, HS256 is enough. As soon as several services are involved, take the key pair.
+
 ## 4. Access and refresh tokens
 
 A token can't be taken back: every service only checks the signature and the time. If it's stolen, it's valid until it expires. So it has to live **briefly**. But nobody wants to log in every 15 minutes. The solution is two tokens:
@@ -187,6 +207,20 @@ sequenceDiagram
     L-->>A: new access, refresh 2
     Note over L: refresh 1 is used up
 ```
+
+**How to read this diagram**
+
+An app gets two tokens at login. Time runs from top to bottom.
+
+1. **The access token** is valid for 15 minutes. It's sent along with every request.
+2. **The refresh token** is valid for 30 days. It's only used to get new access tokens.
+3. **After 15 minutes,** the API refuses the access token.
+4. **The app goes to the login service with refresh 1** and gets a new access token **and** a new refresh token.
+5. **Refresh 1 is now used up.**
+
+The user doesn't notice anything. They stay logged in for 30 days, although each access token only lives for 15 minutes.
+
+Why two of them? The access token travels a lot and could be stolen more easily, so it only lives briefly. The other is rarely sent, and only to one place.
 
 With each use, the refresh token is exchanged for a new one (**rotation**). This makes theft visible: if an old one is used a second time, then either the user or a thief has a copy. In that case, the whole **family** is blocked:
 

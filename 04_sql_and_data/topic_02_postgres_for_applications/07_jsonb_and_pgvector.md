@@ -178,6 +178,19 @@ flowchart LR
     E --> A["closer"] --> B["even closer"] --> C["the best neighbours"]
 ```
 
+**How to read this diagram**
+
+You're looking for the vectors that are most similar to your question, without comparing all of them. This picture shows how an HNSW index does it.
+
+1. **It begins at a fixed entry point,** some vector or other.
+2. **This one knows its neighbours.** The search looks at which of them is closer to the question, and goes there.
+3. **From there, it goes on again,** a little closer each time.
+4. **When no neighbour is closer any more,** the best ones have been found.
+
+So with a million vectors, only a few hundred or thousand are compared. The price for this: the search can take a wrong turn and miss a good result. That's why it's called an **approximate** search.
+
+The settings in the table below decide how thoroughly it looks: more neighbours mean better results, but also more time.
+
 | Setting | Effect |
 |---|---|
 | `m` (default 16) | Neighbours per vector. More: better hits, more memory |

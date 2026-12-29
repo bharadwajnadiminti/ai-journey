@@ -34,7 +34,18 @@ flowchart LR
     E -.- G["calculated anew"]
 ```
 
-**The one rule: it's a comparison from the beginning.** Up to the first difference, everything can be reused, and nothing after it. If there's a timestamp in the first line, nothing is ever reused.
+**How to read this diagram**
+
+The big box is one prompt. Its parts are arranged from "never changes" on the left to "always new" on the right.
+
+1. **Tools and system prompt:** the same in every call.
+2. **The handbook:** the same for hours.
+3. **The history:** it only grows at the end.
+4. **The question:** new every time.
+
+The first three parts are read from the cache with the second call. That costs a tenth or less. Only the end is calculated anew.
+
+**The one rule: it's a comparison from the beginning.** Up to the first difference, everything can be reused, and nothing after it. If there's a timestamp in the first line, nothing is ever reused, even though 99 percent of the text is the same. So the date belongs at the end, next to the question.
 
 With Claude, you mark up to where should be stored:
 

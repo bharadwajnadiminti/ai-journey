@@ -29,6 +29,18 @@ flowchart LR
     R --> S["How many days of leave<br/>do interns get?"] --> V["Search"]
 ```
 
+**How to read this diagram**
+
+In a chat, somebody asks "And for interns?". On its own, this sentence means nothing, and a search for it finds something at random.
+
+1. **The history and the new question** go to a small model together.
+2. **It writes a complete question out of it:** "How many days of leave do interns get?"
+3. **Only this question goes to the search.** Now it contains the words that matter.
+
+The user doesn't see the rewritten question. But write it into your log, because if a wrong document is found, this is the first place to look.
+
+A small, fast model is enough for this, because it's an easy task. It should take less than half a second, since the user is waiting and the actual answer hasn't even started yet.
+
 ```python
 REWRITE = """Rewrite the last question so that it can be understood without the conversation.
 Replace words such as "it", "that" and "there" by what they stand for.
@@ -140,6 +152,18 @@ flowchart LR
     S --> R["one answer from<br/>all the passages"]
 ```
 
+**How to read this diagram**
+
+There are really three questions hidden in this one. A single search would find a bit of everything and nothing properly.
+
+1. **The question is divided** into three simple ones: leave in India, leave in Germany, and carrying it over.
+2. **Each one is searched separately,** at the same time. So it takes hardly any longer than a single search.
+3. **All the passages together** go to the model, which writes one answer from them.
+
+How do you know that you need this? If answers to comparisons are often one-sided, for example if everything about India is right and Germany is missing, then this is usually the reason.
+
+Don't divide every question. For "How many days of leave do I get?", it only costs time and brings nothing.
+
 ## 4. HyDE: searching with an invented answer
 
 Questions and answers are worded differently. **HyDE** (hypothetical document embeddings) has the model write an invented answer and searches with it, because it looks more like the document you're looking for:
@@ -157,6 +181,17 @@ The facts in it may be wrong. It's only used for searching, and thrown away afte
 flowchart LR
     Q["question"] --> M["model invents<br/>an answer"] --> E["embed the<br/>invented answer"] --> S["search"] --> D["real passages"] --> A["answer from the<br/>real passages only"]
 ```
+
+**How to read this diagram**
+
+The idea sounds strange at first: you search with an answer that has been invented. Read it from left to right.
+
+1. **The model invents an answer** to the question, without knowing any documents.
+2. **This invented text is turned into a vector.**
+3. **The search** looks for real passages that are similar to it.
+4. **The final answer is written only from the real passages.**
+
+Why does it help? A short question looks quite different from a long explanation in a handbook. An invented explanation looks much more like a real one, even if the facts in it are wrong. So their vectors lie closer together.
 
 The invented text is only the bait. It never appears in the answer.
 
@@ -237,6 +272,19 @@ flowchart TB
     R -->|"numbers, how many"| S["SQL"]
     R -->|"small talk"| M["answer directly"]
 ```
+
+**How to read this diagram**
+
+Not every question belongs in the document search. The router in the middle decides where it goes.
+
+1. **My own data:** "How many days of leave do I have left?" That's in the HR system, so a tool.
+2. **Rules and instructions:** "How do I apply for leave?" That's in the documents.
+3. **Numbers:** "How many tickets were there in May?" A document search can't count. The database can, with SQL.
+4. **Small talk:** "Thank you!" No search needed at all.
+
+The router can be a small model, or a few simple rules. Test it separately, because a wrong decision here can't be repaired by anything that follows.
+
+If it isn't sure, let it take the document search. That's the safest standard way in most applications.
 
 ## 7. Which is worth it?
 

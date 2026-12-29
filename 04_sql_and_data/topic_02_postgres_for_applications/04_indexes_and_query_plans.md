@@ -83,6 +83,17 @@ flowchart TD
     L2 --> T["Row in the table"]
 ```
 
+**How to read this diagram**
+
+You're looking for all messages of user 4711. At the top is the start of the index, and at the bottom are the rows of the table.
+
+1. **At the top are only a few numbers** as signposts: 1, 10,000, 20,000. 4711 lies between 1 and 10,000, so you go to the left.
+2. **One level lower,** it gets more precise: 4711 lies between 2,500 and 5,000. Again, you take the branch that fits.
+3. **At the bottom are all the values in order.** There are the entries for 4711, directly next to each other.
+4. **Each entry points to its row in the table.** From there, the database gets the rest of the data.
+
+At every level, most of the data is ruled out without looking at it. With a million rows, three or four steps are enough, because every node has hundreds of branches in reality.
+
 At every level, the database decides which branch to take. With a million rows, three or four steps are enough, because every node has hundreds of branches. That's binary search with many more than two directions ([Binary search](../../17_dsa/topic_02_pointers_windows_stacks/06_binary_search.md)).
 
 ## 3. The order of the columns
@@ -111,6 +122,16 @@ user_id   created_at
 2         06 May
 3         01 May      <- WHERE created_at = 01 May              spread over the whole index: no help
 ```
+
+**How to read this diagram**
+
+This is what an index on two columns looks like. It's sorted by `user_id`, and only within the same user by `created_at`. It works like a phone book: first by surname, then by first name.
+
+1. **`WHERE user_id = 2`:** the three rows of user 2 are next to each other. They're found at once.
+2. **`WHERE user_id = 2 AND created_at > ...`:** within this block, the dates are sorted as well. So the database can also take only a part of the block.
+3. **`WHERE created_at = 01 May`:** the matching rows are spread over the whole index. In the phone book, that would be a search for a first name only. The sorting doesn't help.
+
+**Remember:** put the column that you always filter by with `=` first, and the one for a range or for sorting second. The order isn't a matter of taste.
 
 ## 4. Why an index isn't used
 

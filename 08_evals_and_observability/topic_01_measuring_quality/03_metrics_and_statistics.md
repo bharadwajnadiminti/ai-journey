@@ -95,6 +95,19 @@ model says "no"         missed (FN)              right, quiet (TN)
         recall: how many of the real ones were found? TP / (TP + FN)
 ```
 
+**How to read this diagram**
+
+Imagine a model that recognises complaints. The columns show what's **really** the case, and the rows what the **model says**.
+
+1. **Hit (TP):** a real complaint, and it was recognised.
+2. **False alarm (FP):** not a complaint, but the model says yes.
+3. **Missed (FN):** a real complaint that nobody noticed.
+4. **Right, quiet (TN):** not a complaint, and the model stays quiet.
+
+Now the two numbers. **Precision** looks along the upper row: of all the alarms, how many are right? **Recall** looks down the left column: of all the real complaints, how many were found?
+
+Which one is more important depends on which mistake is worse. If a missed complaint costs a customer, take care of the recall and accept a few false alarms.
+
 ## 2. More than two classes
 
 When sorting into 12 departments, you calculate precision and recall for each one. Then there are two ways of taking an average. **Macro** gives each class the same weight, so small classes count fully. **Micro** counts each case the same, so large classes dominate. Report macro if small classes are important, and always look at the table of confusions:
@@ -173,6 +186,18 @@ And if there were 0 mistakes in 100 cases? Then the rate isn't 0. As a rule of t
 Four times as many cases make the range half as wide.
 ```
 
+**How to read this diagram**
+
+You've measured 82 percent. The line shows in which range the true value probably lies, depending on how many cases you've tested.
+
+1. **50 cases:** the range is very wide, about from 70 to 90 percent.
+2. **200 cases:** about half as wide.
+3. **1,000 cases:** narrow, only two or three points to each side.
+
+So 82 percent from 50 cases doesn't mean much. If version B has 86 percent with the same 50 cases, the two ranges overlap nearly completely, and you can't say that B is better.
+
+Four times as many cases make the range half as wide. That's why the first 200 cases bring a lot, and the step from 1,000 to 4,000 is hardly worth it. Always give the number of cases together with a percentage.
+
 ## 5. How many cases do you need?
 
 It depends on how small the difference is that you want to recognise:
@@ -241,6 +266,18 @@ flowchart TD
     D -->|"yes"| E["Take over if nothing<br/>important is broken"]
     D -->|"no"| F["More cases, or drop it"]
 ```
+
+**How to read this diagram**
+
+B is better than A by some points. Before you're pleased, answer the questions from top to bottom.
+
+1. **Does the interval of the difference contain 0?** An interval from -1 to +7 points means that B could also be worse. From +2 to +8, it's practically certain that it's better.
+2. **It doesn't contain 0:** a real improvement. Still read the cases that are broken now, and then take it over.
+3. **It contains 0:** you can't tell. Then ask whether B is cheaper, faster or simpler.
+4. **Yes:** take it over if nothing important is broken. Equally good for half the price is a gain.
+5. **No:** either test more cases or let it go.
+
+The second question is often forgotten. Many good decisions are made because something is equally good but simpler.
 
 ## 7. The model isn't always the same
 

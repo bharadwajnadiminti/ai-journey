@@ -38,6 +38,18 @@ erDiagram
     messages ||--o| feedback : receives
 ```
 
+**How to read this diagram**
+
+These are the tables of a chat application with a document search. Read each line like a sentence, from left to right.
+
+1. **A user starts** no, one or many conversations.
+2. **A conversation contains** many messages.
+3. **A document is cut into** many chunks.
+4. **A message uses** several chunks as sources, and a chunk is used in many messages. That's "many to many". A table can't do this directly, so there's `message_sources` in between. Each row there is one pair: this message used this chunk.
+5. **A message receives** no feedback or one.
+
+The table in the middle is the most valuable one for you. With it, you can answer questions such as "Which documents led to answers with bad feedback?". If you don't store this connection from the beginning, you can't find it out later.
+
 ## 2. Primary keys
 
 Every table needs a column that identifies a row without doubt. There are two usual ways:
@@ -102,6 +114,18 @@ id   user                           id   conversation_id
 2    ben       <------------------  12   2        fine
                      refused  <---  13   99       conversation 99 doesn't exist
 ```
+
+**How to read this diagram**
+
+On the left are the conversations, and on the right the messages. Each message says in `conversation_id` which conversation it belongs to. The arrows check whether this conversation exists.
+
+1. **Message 11 points to conversation 1.** It exists, so the database accepts it.
+2. **Message 12 points to conversation 2.** Also fine.
+3. **Message 13 points to conversation 99.** It doesn't exist, so the database refuses the row with an error.
+
+Without the foreign key, message 13 would simply be stored. Nobody would notice until, months later, a report shows more messages than there should be.
+
+It also works in the other direction: you can't delete conversation 1 as long as message 11 points to it, unless you've said with `ON DELETE CASCADE` that the messages should be deleted as well.
 
 ## 4. Data types that prevent mistakes
 
@@ -178,6 +202,19 @@ flowchart LR
     end
     A --> B
 ```
+
+**How to read this diagram**
+
+Both boxes contain the same information. Pay attention to how often the department appears.
+
+1. **Before:** it stands in every row. Asha is in HR in question 1 and in Finance in question 3. Which one is right? Nobody can tell from the table.
+2. **After:** there are two tables. In `users`, there's exactly one row for Asha with one department. The questions only contain who asked.
+
+If Asha moves, you change **one** row, and all the questions automatically have the new department, because they only point to her.
+
+A contradiction isn't possible any more, because the fact is only stored in one place. That's the whole idea behind the normal forms.
+
+**One exception:** if you need to know which department she was in **at that time**, for example for a bill, then store it with the question on purpose.
 
 ## 7. The tables for a chat application
 

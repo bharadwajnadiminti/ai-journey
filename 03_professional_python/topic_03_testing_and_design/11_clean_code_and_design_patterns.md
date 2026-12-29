@@ -45,6 +45,17 @@ flowchart LR
     P --> D["Debugging<br/>why doesn't it work?"]
 ```
 
+**How to read this diagram**
+
+These are the four questions that you ask about a growing project. Read them from left to right, because each one builds on the previous one.
+
+1. **Structure: where is what?** If you have to search for the prompt for ten minutes, nothing else helps.
+2. **Clean code: what does it do?** Good names and short functions let you understand a place without running it.
+3. **Patterns: how can I exchange or extend something?** For example, use another model without changing the whole project.
+4. **Debugging: why doesn't it work?** If the first three are right, you find the place quickly.
+
+Many people begin with step 3 because patterns sound clever. In a project without structure, they only make things more complicated. So keep the order.
+
 ## 1. From one file to a project
 
 Everybody starts with one file, `app.py`. That's fine. It becomes a problem when it has 1,500 lines and contains the settings, the prompts, the database, the calls to the model and the website all at once. If you want to change the prompt, you scroll past everything else, and two people can hardly work on it at the same time.
@@ -89,6 +100,17 @@ flowchart TD
     R --> DB["OpenSearch, pgvector"]
     L --> M["Bedrock, other providers"]
 ```
+
+**How to read this diagram**
+
+Each arrow means "knows and uses". Read it from top to bottom.
+
+1. **`api.py` at the top** is the outer layer. It accepts a question and calls `service.py`.
+2. **`service.py`** contains your actual logic: search first, then build the prompt, then ask the model. For each of these steps, it uses one file below it.
+3. **`retrieval.py` and `llm.py`** talk to the outside world, that is, to the database and to the model provider.
+4. **`prompts.py`** only contains texts and doesn't need anybody.
+
+The arrows only ever point downwards. If you ever feel like importing something from `api.py` in `prompts.py`, something is in the wrong place. Python would also complain about a circular import sooner or later.
 
 The arrows only point **downwards**. `service.py` doesn't know whether the question came from a website or from the terminal. `prompts.py` knows nothing about a database. This gives you three advantages: you can test the logic without a web server, you can add a second way in without changing the logic, and there are no circular imports.
 
@@ -258,6 +280,18 @@ flowchart LR
     E --> B
 ```
 
+**How to read this diagram**
+
+Here you improve existing code without changing what it does. Read from left to right and then follow the circle.
+
+1. **Tests first.** They describe what the code does today. If there are none, write a few before you touch anything.
+2. **One small change,** for example a better name for a variable.
+3. **Run the tests.**
+4. **Green:** commit, and go back to step 2 with the next small change.
+5. **Red:** undo the change. Don't search for the mistake for a long time. It was only one small step, so little is lost.
+
+The value is in the small steps. If you rebuild everything for two days and then 14 tests are red, you don't know which of your 50 changes it was. This way, it's always the last one.
+
 A typical first step is to pull a rule out of a long function and give it a name:
 
 ```python
@@ -319,6 +353,18 @@ flowchart LR
     B --> E["by headings"]
 ```
 
+**How to read this diagram**
+
+On the left is your program, and on the right are three ways to split a text. The diamond in the middle is the only place where they differ.
+
+1. **Your program** only calls `split(text)`. It doesn't know which way is used.
+2. **The chosen strategy** is passed in from outside, for example as a function.
+3. **By words, by sentences or by headings:** all three take a text and return a list of passages. That's why they can be exchanged.
+
+This is useful in RAG projects, because nobody knows in advance which way of splitting works best for your documents. You run the same evaluation three times, each time with a different strategy, and then compare the scores. You don't change a line in your program for it.
+
+In Python, a simple function is usually enough for this. You don't need classes.
+
 ## 10. Factory: one place that creates the right thing
 
 Which model is used is decided by a setting. Somebody has to turn the word `"fake"` into the right object. If you do this in ten places, you'll have to change ten places. A **factory** does it in one:
@@ -362,6 +408,18 @@ flowchart LR
     F --> C["large cloud model"]
 ```
 
+**How to read this diagram**
+
+Read it from left to right. In the settings, there's only a word, for example `'fake'`.
+
+1. **The setting** comes from a file or an environment variable, so it's a text.
+2. **`create_model(name)`** turns the text into a real object. This function is the factory.
+3. **Depending on the word,** you get the fake model, the small one or the large one. All three have the same `generate` method.
+
+The point is in the middle box: it's **the only place that decides**. Without it, there'd be an `if name == "fake"` in the API, in the nightly job and in the evaluation. If a new model was added, you'd have to find all of these places.
+
+In the tests, you set the word to `fake`, and on the server to the real model. The rest of the program doesn't notice.
+
 ## 11. Adapter: making foreign things fit
 
 Provider A has the method `complete(text=...)` and returns a dict. Provider B has `chat(messages=[...])` and returns an object. You don't want your whole program to know these differences. An **adapter** translates, like a plug adapter when you travel:
@@ -401,6 +459,17 @@ flowchart LR
     S --> B["AdapterB"] --> PB["Provider B<br/>chat(messages)"]
     S --> F["FakeLLM<br/>for tests"]
 ```
+
+**How to read this diagram**
+
+On the right are two providers whose libraries look different. One wants `complete(text)`, and the other `chat(messages)`. On the left is your logic, which only knows `generate(prompt)`.
+
+1. **In between are the adapters.** Each of them has a `generate` method on the outside. Inside, it translates the call into the language of its provider.
+2. **`AdapterA`** passes the text on directly.
+3. **`AdapterB`** first builds a list of messages out of it and then takes the text out of the answer.
+4. **`FakeLLM`** has the same method and doesn't call anybody. That's for tests.
+
+It works like an adapter for a plug: your device stays the same, and only the piece in between changes.
 
 If a provider changes its library, you change **one** class. This is why changing the model takes one team an afternoon and another team three weeks.
 

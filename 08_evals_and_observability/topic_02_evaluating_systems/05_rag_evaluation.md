@@ -34,6 +34,16 @@ flowchart LR
     G -.- M5["Answered: does it fit<br/>the question?"]
 ```
 
+**How to read this diagram**
+
+The upper row is the way of a question through your application. The dotted lines show what's measured at which place.
+
+1. **At the search:** is the right passage among the results (recall@k), and how far up is it (MRR)?
+2. **At the passages:** how many of them are useful at all? Unnecessary ones cost money and distract the model.
+3. **At the answer, three separate questions:** is every statement in the passages (faithful)? Does it agree with the expected facts (right)? Does it fit the question at all (answered)?
+
+If you only measured the end, you'd know that 30 percent are wrong, but not why. With the numbers at each station, you see where it breaks: if the recall is at 60 percent, you don't need to touch the prompt at all.
+
 **Faithful and right are two different things.** An answer can be completely supported by an outdated document: faithful, but wrong. Or the model knows the right thing from its training, although it isn't in any of the passages: right, but not faithful. The second case is dangerous, because next time it guesses wrong in the same way.
 
 ## 2. Measuring the search
@@ -141,6 +151,19 @@ flowchart LR
     C3 --> F
 ```
 
+**How to read this diagram**
+
+You want to know whether an answer is supported by the passages. For a long answer, a single yes or no would be too rough.
+
+1. **The answer is divided** into single statements. "Employees get 24 days, interns get 12, and unused days expire in June" is three statements.
+2. **Each statement is checked separately** against the passages.
+3. **The first two are supported,** and the third isn't in there.
+4. **The result:** 2 of 3, so 0.67.
+
+The number alone isn't the best part. You also know **which** sentence was invented, and you can show it to the person who's improving the prompt.
+
+The dividing and the checking are done by a model. So first check it with some cases that you've judged yourself.
+
 ## 4. Is the answer right?
 
 You compare with facts that have to be in it ([2: Building evaluation datasets](../topic_01_measuring_quality/02_eval_datasets.md)). For numbers, names and dates, code is enough. For everything else, a judge with a clear rule:
@@ -210,6 +233,17 @@ flowchart TB
     C -->|"no"| D["the document is wrong<br/>or outdated"]
     C -->|"yes"| E["fine"]
 ```
+
+**How to read this diagram**
+
+You have an answer and several measurements. This tree tells you what they mean together. Begin at the top.
+
+1. **Was the right passage found?** If not, repair the search first. Everything below it is only a consequence.
+2. **It was found. Is the answer supported by the passages?** If not, the model is inventing something. Then you work on the prompt, on the model or on the check of the sources.
+3. **It is supported. Is it right?** If not, that's the interesting case: the model did everything correctly, but the document itself is wrong or outdated. No programmer can repair this. You need the person who looks after the document.
+4. **Three times yes:** everything's fine.
+
+The order matters. If you begin with the prompt while the search finds nothing, you're working at the wrong place.
 
 ## 6. Ragas and other tools
 

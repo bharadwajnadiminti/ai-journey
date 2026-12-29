@@ -36,6 +36,18 @@ flowchart LR
     L[("Long-term memory")] -->|"search"| F
 ```
 
+**How to read this diagram**
+
+In the box is what the model sees in this one request. Outside it are three stores, and the arrows show what's taken from each.
+
+1. **The history** provides the last messages word for word, and a summary of the older ones.
+2. **Files and state** provide the notes and the plan for the current task.
+3. **The long-term memory** may contain hundreds of facts. So it's searched, and only the few that fit are taken.
+
+The model itself remembers nothing. "Memory" always means: something was stored outside, and it's put back into the context at the right moment.
+
+So when an agent has "forgotten" something, there are two possible reasons: it was never saved, or it wasn't found. Check these separately.
+
 | Kind | Lives | Example | Where |
 |---|---|---|---|
 | Short-term | This conversation | "And what about the second one?" | List of messages |
@@ -168,6 +180,18 @@ plan (always at the end of the context, so the model never loses sight of it)
 [ ] 4. write the summary
 ```
 
+**How to read this diagram**
+
+This is a plan that the agent writes and updates itself. `[x]` means done, `[>]` means in progress, and `[ ]` means still open.
+
+1. **Steps 1 and 2** are done.
+2. **Step 3** is the current one.
+3. **Step 4** is still to come.
+
+Why is it at the **end** of the context? After 40 tool calls, the original task is very far up, below tens of thousands of tokens. Models pay more attention to what stands at the end. So the plan is written there again after every step.
+
+It has a second advantage: you can show it to the user. They see that the agent is on step 3 of 4, and if step 2 is nonsense, they can step in immediately.
+
 ## 4. Long-term memory
 
 Four operations: **save, find, correct, forget.** Many systems can only do the first two, and that's where the problems come from.
@@ -236,6 +260,18 @@ flowchart LR
     N["newer fact,<br/>same key"] -->|"correct"| M
     U["user says:<br/>forget that"] -->|"delete"| M
 ```
+
+**How to read this diagram**
+
+Follow a fact, for example "Asha works in the Pune office".
+
+1. **In the conversation,** the question is asked: is this important, and does it last? "I'm tired today" isn't.
+2. **It's saved** with a key, the source and the date, separately for each user.
+3. **With a later question,** the memory is searched, and what fits goes into the prompt.
+4. **A newer fact with the same key** ("office: Hyderabad") corrects the old one. Without a key, both would be stored, and the model would sometimes take one and sometimes the other.
+5. **The user says "forget that":** it's deleted, and it has to be really gone.
+
+The two arrows from below are the ones that are missing in most first versions. A memory that can only grow gets worse over time and not better.
 
 ## 5. The risks
 

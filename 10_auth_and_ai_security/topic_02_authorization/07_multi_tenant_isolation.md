@@ -37,6 +37,16 @@ flowchart LR
     end
 ```
 
+**How to read this diagram**
+
+Two customers, Acme and Globex, use your application. The boxes show three ways to keep their data apart, from weak to strong.
+
+1. **Shared tables:** all the rows are together, and a column says who each one belongs to. That's cheap and simple. But a single forgotten `WHERE tenant_id = ...` shows Acme the data of Globex.
+2. **Own schema:** each customer has their own tables in the same database. It's harder to mix them up. With 1,000 customers, though, every change to the tables has to be made 1,000 times.
+3. **Own database or own account:** complete separation. It's the most expensive, and large customers with strict rules often demand it.
+
+Many companies combine them: the first for everybody, and the third for the few customers who pay for it.
+
 | | Shared tables | Own schema | Own database |
 |---|---|---|---|
 | Separation | By conditions | By namespace | By the system |
@@ -170,6 +180,18 @@ Put `tenant_id` at the front of your indexes: `(tenant_id, created_at)`. Nearly 
 flowchart LR
     A["SELECT * FROM documents<br/>the WHERE was forgotten"] --> B["PostgreSQL adds the rule:<br/>tenant_id = current tenant"] --> C["only rows of Acme"]
 ```
+
+**How to read this diagram**
+
+Somebody has written a query and forgotten the condition for the customer. Read from left to right why nothing bad happens.
+
+1. **The query is `SELECT * FROM documents`,** so it asks for everything.
+2. **PostgreSQL itself adds a rule:** only rows whose `tenant_id` is the current customer. This rule was set up once for the table.
+3. **The result only contains rows of Acme.**
+
+So the protection no longer depends on every developer thinking of it every time. It's in the place that all the queries have to pass through.
+
+Two things have to be right for this: your program has to tell the database at the beginning of each request which customer it's working for. And it mustn't log in as the owner of the table, because the rule doesn't apply to the owner by default.
 
 ## 4. All the other places
 

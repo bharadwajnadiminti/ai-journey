@@ -38,6 +38,14 @@ flowchart LR
     Q -.-> M
 ```
 
+**How to read this diagram**
+
+There are three areas. In the middle is the index, which connects the first two.
+
+1. **"ingest" at the beginning:** read the files, split them, and embed only what's new. This runs when documents change.
+2. **"ask" with every question:** search, fuse the two lists, build the prompt, ask the model, and check the answer at the end.
+3. **"evaluate" at the bottom:** it measures how good the search and the answers are. The dotted line means that it observes from outside and isn't part of the way to the user.
+
 In a real project, each block is a file. Here, they're one after the other so that you can follow the whole way.
 
 ## 2. The documents
@@ -203,6 +211,19 @@ travel.md     c7                  b2                     delete the old chunks, 
 new.md        d4                  (none)                 embed
 old.md        (gone)              e9                     delete its chunks
 ```
+
+**How to read this diagram**
+
+The program compares each file with what it knew last time. A fingerprint is a short value calculated from the content. If a single letter changes, it's a completely different one.
+
+1. **leave.md:** a1 and a1, so nothing has changed. Nothing needs to be done.
+2. **travel.md:** the fingerprint is different. The old chunks are deleted and the file is embedded again.
+3. **new.md:** there's nothing stored yet, so embed it.
+4. **old.md:** the file no longer exists, but its chunks are still there. They have to be deleted.
+
+With 10,000 documents, of which 30 have changed, you only pay for 30.
+
+The last line is forgotten most often. Then the assistant still answers from a document that was deleted a year ago.
 
 ## 6. Searching
 

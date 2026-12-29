@@ -82,7 +82,18 @@ flowchart LR
     B["Browser<br/>90 s"] --> L["Load balancer<br/>75 s"] --> A["Your API<br/>60 s in total"] --> M["Model<br/>25 s per attempt"]
 ```
 
+**How to read this diagram**
+
+A request goes from left to right through four stations. Under each is how long this station waits before it gives up.
+
+1. **The browser** waits the longest, 90 seconds.
+2. **The load balancer** waits 75 seconds.
+3. **Your API** allows itself 60 seconds in total.
+4. **The model** gets 25 seconds per attempt. So two attempts fit into the 60 seconds, with time left for a pause and the search.
+
 **The limits have to get shorter towards the inside.** If the load balancer gives up after 30 seconds, but your API waits 60 seconds for the model, the user sees an error while the model keeps writing and you pay for it.
+
+If the innermost one gives up first, your API still has time to react, for example with a second attempt or an honest message.
 
 Also count the repetitions. Three attempts of 25 seconds each plus pauses are more than 75 seconds. So it's best to give the whole request a budget of time, and before each attempt, you check how much is left:
 
@@ -135,6 +146,17 @@ sequenceDiagram
     Note over P,S: Anything still running after that is cut off by force
 ```
 
+**How to read this diagram**
+
+You're bringing out a new version, and the old server has to go. Time runs from top to bottom.
+
+1. **The platform sends `SIGTERM`.** That's a polite request to stop.
+2. **The old server accepts nothing new.** New requests go to the new version.
+3. **It finishes the answers that have already begun.** A user whose answer is being streamed doesn't notice anything.
+4. **It closes its connections and ends itself.**
+
+The note at the bottom sets the limit: after a certain time, often 30 seconds, the platform cuts everything off by force. If your answers take up to 60 seconds, some would be broken off with every update. So set this time a little higher than your longest answer.
+
 ## 5. Protection against overload
 
 What happens if 5,000 requests arrive at the same time? Without a limit, the server accepts all of them, the memory fills up, and it crashes. Then nobody gets an answer. It's better to refuse some at once:
@@ -182,6 +204,18 @@ flowchart LR
     G -->|"yes"| W["is answered"]
     G -->|"no"| X["503 at once,<br/>with Retry-After"]
 ```
+
+**How to read this diagram**
+
+Suddenly, 5,000 requests arrive, but your server can only handle 100 at the same time.
+
+1. **The diamond asks: is there a free place?**
+2. **Yes:** the request is dealt with normally.
+3. **No:** it gets a 503 at once. The header `Retry-After` says when it's worth trying again.
+
+Turning somebody away sounds unfriendly. But think about the alternative: if you accepted all 5,000, they'd share the memory and the connections. All of them would get slower and slower, and in the end **nobody** would get an answer, because the server crashes.
+
+This way, 100 people get a good answer, and the others know immediately where they stand. The other one is called an overload that spreads, and it's the way in which whole systems go down.
 
 ## 6. Monolith or microservices?
 

@@ -37,6 +37,19 @@ flowchart LR
     S2 --> D[("PostgreSQL")]
 ```
 
+**How to read this diagram**
+
+The large box on the left is the application that you use. On the right are two servers, and behind them the real systems.
+
+1. **The host** is the application with the model, for example Claude Desktop, VS Code or your own agent. It decides which tools the model gets, and asks the user for permission.
+2. **A client** is a small part inside the host. There's exactly one for each server, and it keeps the connection to it.
+3. **A server** offers tools. One knows the calendar, and the other the database.
+4. **Behind it is the actual system.**
+
+The double arrows with "MCP" are the standard. Both sides speak the same language there. So the calendar server that somebody else has written works in each of these applications, without anything being adapted.
+
+Without a standard, 5 applications and 10 systems would need 50 connections. With it, there are 15 parts: 5 clients and 10 servers.
+
 - **Host:** the application with the model. It decides which tools the model gets, and asks the user for permission.
 - **Client:** the part of the host that talks to **one** server.
 - **Server:** offers abilities. It doesn't know the model and doesn't see the conversation.
@@ -169,6 +182,19 @@ sequenceDiagram
     H->>S: tools/call with arguments
     S-->>H: result as text
 ```
+
+**How to read this diagram**
+
+This is the conversation between the host and a server. Time runs from top to bottom.
+
+1. **`initialize`:** the two introduce themselves and agree on what they both can do.
+2. **`tools/list`:** the host asks which tools there are.
+3. **The server answers** with names, descriptions and schemas. The model chooses later based on exactly these texts, so a good description is important.
+4. **The model chooses a tool.** This happens in the host. The server doesn't notice anything.
+5. **`tools/call`:** the host calls the tool with the arguments.
+6. **The result comes back as text** and goes into the history.
+
+If a tool is never used, check step 3 first. Is it in the list at all? And would you know from its description when it should be used?
 
 ## 5. Connecting it
 

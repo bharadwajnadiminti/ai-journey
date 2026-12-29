@@ -94,6 +94,19 @@ flowchart LR
     R --> L --> X
 ```
 
+**How to read this diagram**
+
+Read it from left to right. It shows what `df.groupby("model")["correct"].mean()` does.
+
+1. **All rows:** five answers, three of the small model and two of the large one, mixed together.
+2. **Split:** Pandas makes one group for each model. "small" gets no, yes, yes. "large" gets yes, yes.
+3. **Calculate:** the average is formed in each group. Yes counts as 1 and no as 0. For "small", that's 2 divided by 3, so 0.67. For "large", it's 2 divided by 2, so 1.00.
+4. **Combine:** the results come together in a new, small table.
+
+The average of yes and no is the share of right answers. That's a trick you'll use again and again.
+
+Look at the group sizes as well. 1.00 from only two answers doesn't say much. So always print the number of rows too.
+
 ## 4. Grouping: the most important tool for evaluations
 
 ```python
@@ -149,6 +162,19 @@ flowchart LR
     B1 --> R
 ```
 
+**How to read this diagram**
+
+This picture shows the same process without numbers, so that you can use it for any question.
+
+1. **All rows** come in on the left.
+2. **"split by model"** divides them. The rows themselves aren't changed.
+3. **Each group is calculated separately** and becomes one single number.
+4. **The new table** has exactly one row per model. The single rows are no longer in it.
+
+You can exchange each part. Instead of "model", you could take "department" or "prompt version". Instead of "mean", you could take the sum of the costs, the number of rows or the 95th percentile.
+
+If you know SQL: this is `SELECT model, avg(correct) FROM results GROUP BY model`. The idea is exactly the same, and only the spelling is different.
+
 ## 5. Combining tables
 
 ```python
@@ -191,6 +217,18 @@ response time     requests
      12 s         ###                             10     <-- p95: 12 s
 ```
 
+**How to read this diagram**
+
+The bars show how 100 requests are spread. 90 of them took 1 second, and 10 took 12 seconds.
+
+1. **The average is 2.1 seconds.** But look at the line for 2 seconds: there isn't a single request there. Nobody has ever waited this long.
+2. **The median (p50) is 1 second.** Half of the requests were at least this fast. That's the normal user.
+3. **p95 is 12 seconds.** 5 percent of the requests take this long or longer. These are the users who complain.
+
+The average mixes both groups into a number that describes neither of them. So always give two numbers for response times: p50 for the normal case, and p95 for the bad one.
+
+If you have a target such as "answers in under 5 seconds", write "p95 under 5 seconds". Otherwise, every tenth user could wait 12 seconds, and your report would still look good.
+
 ```text
 10 answers, sorted by time:
 
@@ -200,6 +238,17 @@ response time     requests
 
 average: 2.1 s, a time that nobody ever saw
 ```
+
+**How to read this diagram**
+
+Here you see what a percentile is. Ten response times are sorted from fast to slow.
+
+1. **Sort first.** Without sorting, a percentile makes no sense.
+2. **p50 is the value in the middle.** Half are to the left of it and half to the right. Here, it's 1 second.
+3. **On the far right is the 12.** This is the one that complains.
+4. **The average** adds everything up, 9 times 1 plus 12 is 21, and divides it by 10. That's 2.1 seconds.
+
+A single slow request more than doubles the average, but the median doesn't move. That doesn't mean that the median is better. It hides the slow request completely. Only both together, the middle and the upper end, tell you what's really going on.
 
 ## 7. From Pandas to JSON and JSONL
 

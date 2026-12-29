@@ -77,6 +77,16 @@ flowchart LR
     S -->|"convert only<br/>for display"| O["Output<br/>in the user's time zone"]
 ```
 
+**How to read this diagram**
+
+There are only two moments at which you convert. Read from left to right.
+
+1. **At the entrance:** a time comes in, for example 14:05 in India. You convert it to UTC **immediately**, so 08:35.
+2. **In the middle:** you store it and calculate with it, always in UTC. All times in your database now mean the same thing, and you can compare and subtract them.
+3. **At the exit:** only when you show it do you convert it to the time zone of the user. A colleague in New York sees the same moment in their own local time.
+
+If you follow this, the middle of your program doesn't need to know anything about time zones. Most mistakes come from local times in the middle, where one part of the program means India and another means UTC, and nobody can tell which is which.
+
 You get the current time with `datetime.now(timezone.utc)`. Don't use `datetime.utcnow()`. It returns a naive value, and Python has marked it as outdated.
 
 **Real example:** a server in the cloud runs on UTC. A report "questions per day" groups by the date of the server. Everything that users in India ask between midnight and 5:30 in the morning ends up on the previous day. The numbers look almost right, and that's exactly why nobody notices.
@@ -94,6 +104,16 @@ India     |                1 March                |  2 March  |
           |            |            |             |           |
 India   05:30        11:30        17:30         00:00       05:30
 ```
+
+**How to read this diagram**
+
+The same 24 hours are drawn twice, once with the clock in UTC and once with the clock in India. Compare what stands vertically below each other, because that's the same moment.
+
+1. **In UTC,** the whole width is one single day, 1 March.
+2. **In India,** it's 5 hours and 30 minutes later. When it's 00:00 in UTC, it's already 05:30 there.
+3. **At 18:30 UTC, midnight comes in India.** From there, it's 2 March, while UTC still has 1 March for another five and a half hours.
+
+This is why numbers in reports don't match. If one colleague counts the requests of 1 March in UTC, and another counts them in Indian time, they get different results. Both have calculated correctly. They were only counting different 24 hours.
 
 ## 3. The day belongs to a time zone
 
@@ -128,6 +148,18 @@ India           ..28 Feb..|..........X.........1 March..........
 
 The moment X is the same. The day it belongs to isn't.
 ```
+
+**How to read this diagram**
+
+The X marks one single moment, for example a request to your assistant. The upper line shows it with the clocks of three places.
+
+1. **In UTC,** it's 28 February, 20:00. In the picture, the X stands to the left of the line, so still on 28 February.
+2. **In India,** it's already 01:30 on 1 March. The X stands to the right of the line.
+3. **In New York,** it's the afternoon of 28 February.
+
+So does this request belong to February or to March? There's no answer to that, as long as nobody says in which time zone. For a monthly bill, this has to be decided and written down.
+
+**Remember:** a moment is the same everywhere. A day or a month always needs a time zone.
 
 ## 4. Formats: reading and writing
 
@@ -292,6 +324,18 @@ The rule: convert to UTC at the entrance, calculate in UTC, and convert to local
 flowchart LR
     A["time from outside"] --> B["give it its time zone"] --> C["convert to UTC"] --> D["store and calculate<br/>in UTC"] --> E["convert to the user's zone<br/>only for showing"]
 ```
+
+**How to read this diagram**
+
+This is the whole sub-topic as a recipe. Go through it from left to right with an example, "14:05" from a log file in India.
+
+1. **Time from outside:** `14:05`. You don't know yet which time zone is meant. Python calls this a naive time.
+2. **Give it its time zone:** you tell Python that it means `Asia/Kolkata`. This doesn't change the clock time. It only adds the missing information.
+3. **Convert to UTC:** now it changes, to 08:35.
+4. **Store and calculate:** always with this value.
+5. **Show:** convert it to the zone of the person who's looking at it.
+
+Steps 2 and 3 are often mixed up. Step 2 is `replace(tzinfo=...)`, and step 3 is `astimezone(...)`. If you leave out step 2, Python takes the time zone of the computer, and on a server that's usually a different one from your laptop.
 
 ## Quick self-check
 

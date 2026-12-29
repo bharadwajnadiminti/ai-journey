@@ -36,6 +36,20 @@ flowchart TD
     C & F -.-> R["Record"]
 ```
 
+**How to read this diagram**
+
+This is the complete agent that you're going to build. Start at the top and follow one round.
+
+1. **Budget left?** Before every round, it checks whether there are still steps, dollars and seconds left. If not, it stops and says why.
+2. **Ask the model.**
+3. **Does it want tools?** If not, its text is the answer, and it's finished.
+4. **If yes: check and run.** Do the arguments fit? May this user do this?
+5. **The results go into the history,** so that the model sees them in the next round.
+6. **Shorten if it's too long.** Old, large results are taken out.
+7. **Back to the budget question.** That's the loop.
+
+The dotted lines lead to the record. Every call to the model and every tool is written down there. You don't need it for the agent to work, but without it you can't explain afterwards why it did something.
+
 ## 2. Tools from ordinary functions
 
 You don't want to write the JSON schema by hand for each function. Pydantic can create it from the type hints ([Type hints](../../03_professional_python/topic_01_advanced_python/04_type_hints.md), [Pydantic](../../03_professional_python/topic_03_testing_and_design/09_pydantic.md)):
@@ -141,6 +155,17 @@ flowchart TB
     C -->|"unexpected error"| E3["log the details,<br/>tell the model only<br/>that it didn't work"]
     C -->|"ok"| R["result"]
 ```
+
+**How to read this diagram**
+
+The model asks for a tool. Read from top to bottom what can happen, and what the model gets to see in each case.
+
+1. **The arguments are wrong,** for example a text instead of a number. The model is told exactly what's wrong, and it usually corrects itself in the next round.
+2. **The tool runs, and an expected error occurs,** for example "order not found". The model gets this message as well, because it can do something with it, such as asking the user for the number.
+3. **An unexpected error,** for example the database is down. You write the details into the log. The model is only told that it didn't work. Otherwise, names of servers or passwords from the error text could end up in an answer.
+4. **ok:** the result goes to the model.
+
+In none of the four cases does your program crash. For an agent, an error is simply another result.
 
 ## 4. The loop
 
@@ -281,6 +306,17 @@ before     [task] [result 1: 8,000] [result 2: 9,000] ... [result 29] [result 30
 after      [task] [result 1: removed] [result 2: removed] ... [result 29] [result 30]
                   |---- can be fetched again if needed ----|  |-- word for word --|
 ```
+
+**How to read this diagram**
+
+After 30 steps, the history contains 30 results, and some of them are huge. Everything is sent along with every round.
+
+1. **Before:** result 1 with 8,000 tokens and result 2 with 9,000 are still there word for word, although the agent finished with them long ago.
+2. **After:** the old ones have been replaced by a short note, "removed". The task at the front and the newest results at the back stay as they are.
+
+The note matters. The model sees that there was something, and it can call the tool again if it needs it after all. If you deleted the whole message, the order of calls and results would no longer be right, and the API would return an error.
+
+This saves money, and the answers often get better too, because the model isn't distracted by old things.
 
 ## 7. Tests
 

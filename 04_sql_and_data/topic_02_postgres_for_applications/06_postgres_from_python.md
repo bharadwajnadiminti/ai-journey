@@ -117,6 +117,15 @@ flowchart TB
     B --> D["database looks for this exact text<br/>no rows"]
 ```
 
+**How to read this diagram**
+
+A user enters a text that's really an attack: `' OR true --`. There are two ways it can go.
+
+1. **Left way, f-string:** the input is inserted into the SQL text. The quote at the beginning closes your string, and after that comes `OR true`. So the condition is now always true. The `--` turns the rest into a comment. The database can't know that this part comes from outside, and it returns all rows of all users.
+2. **Right way, parameter `%s`:** the command and the value are sent separately. The database first understands the command, and only then does it insert the value, as pure text. It looks for a user whose name is literally `' OR true --`, and finds nobody.
+
+**Remember:** never build SQL with an f-string if any part of it comes from outside. That's also true for SQL that a model has written.
+
 ## 3. Connection pools
 
 Opening a connection takes several milliseconds, and every connection uses memory in the database. If every request opened its own, a server with many users would collapse. A **pool** keeps some connections open and lends them out:
@@ -145,6 +154,18 @@ flowchart LR
     D -->|"give back"| P
     P -.->|"all in use: wait a moment"| R
 ```
+
+**How to read this diagram**
+
+On the left are 200 requests, in the middle is the pool, and on the right is the database.
+
+1. **The pool holds 10 connections open** all the time. Opening one takes noticeable time, so this isn't done for each request.
+2. **A request borrows a connection,** runs its query in a few milliseconds and gives it back. After that, the next one gets it. So 10 connections are enough for many more requests.
+3. **The dotted arrow:** if all 10 are in use, the next request waits for a moment.
+
+Without a pool, 200 requests would open 200 connections. PostgreSQL allows about 100 by default, and the rest would get an error.
+
+**The typical mistake in AI applications:** somebody borrows a connection and then calls the model, which takes 15 seconds. During this time, the connection is blocked. After 10 such requests, everything stands still, although the database has nothing to do.
 
 ## 4. SQLAlchemy: classes instead of SQL
 
@@ -251,6 +272,18 @@ This takes several releases, but nobody notices anything. If you did everything 
 flowchart LR
     A["change the class"] --> B["create a migration<br/>and read it"] --> C["test database"] --> D["commit together<br/>with the code"] --> E["production:<br/>same file, same steps"]
 ```
+
+**How to read this diagram**
+
+You need a new column. Read from left to right how it gets safely into production.
+
+1. **Change the class** in your Python code.
+2. **Create a migration and read it.** A tool such as Alembic compares the class with the database and writes a file with the steps. It can be wrong: if you rename a column, it sometimes suggests deleting the old one and creating a new one. Then all the data would be gone.
+3. **Try it on a test database.**
+4. **Commit it together with the code,** because the two belong together.
+5. **Production:** the same file is run there, with the same steps.
+
+The point is the word "same" at the end. Nobody types an `ALTER TABLE` into the production database by hand. Otherwise, nobody knows after half a year why the two databases look different.
 
 ## 6. When a model writes SQL
 

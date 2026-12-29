@@ -36,6 +36,19 @@ flowchart LR
     A --> PR["production"]
 ```
 
+**How to read this diagram**
+
+This is the way of a change from the pull request into production. Read it from left to right.
+
+1. **A pull request starts three jobs at the same time:** `check` looks at the format and the types, `test` runs the tests with a real database, and `evals` measures the quality of the answers. The last one only runs if prompts have changed, because it costs money.
+2. **All three have to be green** before it can be merged into `main`.
+3. **After the merge, the image is built.**
+4. **It goes to staging,** a copy of production without real users.
+5. **A person approves it.**
+6. **Production.**
+
+If one of the three jobs fails, everything to the right of it doesn't take place. Nobody has to remember to run the tests, and nobody can skip them in a hurry.
+
 - A **workflow** is a file in `.github/workflows/`.
 - An **event** triggers it: push, pull request, a schedule, a click.
 - A **job** runs on a fresh machine (**runner**). Several jobs run at the same time, unless you say `needs`.
@@ -188,6 +201,17 @@ flowchart LR
     R -.->|"the same digest everywhere"| P
 ```
 
+**How to read this diagram**
+
+The image is built only once, at the beginning. After that, the same one goes through all the stations.
+
+1. **From a commit, one image is made.** It gets a digest, `sha256:4f1c...`. This is a fingerprint: if a single byte is different, it's a different digest.
+2. **Test, staging and production** all fetch exactly this one from the registry.
+
+What if you built it again for each station? A library could have been updated between Monday and Wednesday. Then something would be running in production that nobody has tested, although the code is the same.
+
+What's allowed to differ is only the settings, for example the address of the database. They come from outside, through environment variables, and aren't inside the image.
+
 ## 5. OIDC: no key in GitHub
 
 In the past, one stored an AWS key as a GitHub secret. It never expired, and whoever got into the workflow had it. With OIDC ([OAuth 2.0, OpenID Connect and SSO](../../10_auth_and_ai_security/topic_01_authentication/05_oauth_and_oidc.md)), it works like this:
@@ -203,6 +227,18 @@ sequenceDiagram
     A->>A: check the signature and the conditions of the role
     A-->>W: credentials for one hour
 ```
+
+**How to read this diagram**
+
+Your workflow wants to upload an image to AWS. In the past, you'd have stored an AWS key in GitHub for this. Here it works without one. Time runs from top to bottom.
+
+1. **The workflow asks GitHub:** who am I?
+2. **GitHub gives it a signed token** that says: this is repo X, on the branch `main`. Nobody can forge it.
+3. **The workflow shows this token to AWS** and asks for a certain role.
+4. **AWS checks the signature** and whether the role is meant for this repo and this branch.
+5. **AWS returns credentials** that are only valid for one hour.
+
+So there's no permanent key that could be stolen. If somebody copies the credentials out of a log, they're worthless after an hour.
 
 The role in AWS says who may take it. This condition is the decisive point:
 

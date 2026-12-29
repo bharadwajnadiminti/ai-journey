@@ -31,6 +31,20 @@ flowchart LR
     I2 -->|"docker run"| C2["Container 2"]
 ```
 
+**How to read this diagram**
+
+Read it from left to right, from the text file to the running program.
+
+1. **The Dockerfile** is a text file with instructions, a recipe.
+2. **`docker build`** makes an image out of it. It contains your code, Python and all the libraries. It never changes after that.
+3. **`docker push`** uploads it to a registry, a store for images.
+4. **`docker pull`** fetches it from there to the server.
+5. **`docker run`** starts a container from it. That's the running program. You can start as many as you like from one image.
+
+If you know classes: the image is the class, and the containers are the objects.
+
+Because the server gets the finished image and doesn't install anything itself, exactly what you tested is running there. "It works on my computer" is no longer an excuse.
+
 - An **image** is a finished package that never changes. Compare it with a class, or with an installer.
 - A **container** is a running copy of it. Compare it with an object. You can have ten from the same image.
 - A **registry** is the place where images are stored: Docker Hub, GitHub Container Registry, Amazon ECR.
@@ -102,6 +116,18 @@ flowchart LR
     P -.->|"program listens on 127.0.0.1"| X["nobody answers"]
 ```
 
+**How to read this diagram**
+
+You open `localhost:8080` in your browser. Follow the request from left to right.
+
+1. **`-p 8080:8000`** forwards it: from port 8080 on your computer to port 8000 in the container.
+2. **Solid arrow:** the program in the container listens on `0.0.0.0`. That means "accept requests from everywhere". It gets the request.
+3. **Dotted arrow:** the program only listens on `127.0.0.1`. In a container, this means "only from inside this container". The request comes from outside, and nobody answers.
+
+This is one of the most common problems with the first container: in the log, everything looks fine, and yet the browser shows nothing. With Uvicorn, the solution is `--host 0.0.0.0`.
+
+**Remember the order:** first outside, then inside.
+
 ## 4. Volumes: what remains
 
 If you remove a container, everything that it has written is gone. That's intended: a container should be replaceable at any time. Data that should remain belong outside:
@@ -120,6 +146,18 @@ flowchart LR
     A -->|"writes"| F["its own files<br/>gone with the container"]
     B["container 2<br/>the new version"] -->|"finds the data again"| V
 ```
+
+**How to read this diagram**
+
+Container 1 writes data in two places. Look at what's left when it's replaced by container 2.
+
+1. **Upper way, into the volume:** a volume is a storage area outside the container. It stays, even if the container is deleted.
+2. **Lower way, into its own files:** these belong to the container. When it's gone, they're gone too.
+3. **Container 2 is the new version.** It's connected to the same volume and finds the data there.
+
+With every update, the old container is thrown away. So a database without a volume loses everything with the next update.
+
+For your own API, ask it the other way round: does it store anything in its own files? If so, that belongs in a volume, in S3 or in a database. Then you can replace the container at any time.
 
 ## 5. Variables and settings
 
@@ -152,6 +190,17 @@ flowchart LR
         A -->|"localhost:5432"| S["api itself:<br/>no database here"]
     end
 ```
+
+**How to read this diagram**
+
+The box is a network in which two containers are running: `api` and `db`.
+
+1. **`db:5432` works:** inside the network, the containers find each other by their names. `db` is an address there.
+2. **`localhost:5432` doesn't work:** `localhost` always means "myself". From the point of view of the `api` container, that's the container itself, and no database is running there.
+
+On your laptop, without Docker, `localhost` was right, because everything ran on the same computer. When you put it into containers, exactly this address has to change. So don't write it into the code, but read it from an environment variable such as `DATABASE_URL`.
+
+If you see "connection refused" with `localhost` in the message, this is nearly always the reason.
 
 ## 7. Limits for memory and CPU
 

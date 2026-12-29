@@ -33,6 +33,19 @@ flowchart LR
     L & D & T & S & O --> P["all follow the same<br/>small set of rules:<br/>the iterator protocol"]
 ```
 
+**How to read this diagram**
+
+On the left is a `for` loop, and in the middle are five completely different things that you can use it with.
+
+1. **A list and a dict** are in memory.
+2. **A file** is on the disk and is read line by line.
+3. **A streamed answer** arrives over the network, word by word.
+4. **Your own class** can do whatever you want.
+
+Why can the same `for` deal with all of them? Because of the box on the right: all of them follow the same small set of rules, the iterator protocol. `for` doesn't ask "are you a list?". It only asks "can you give me the next element?".
+
+This is why you can write a function that processes documents, and it works with a list in the test and with a huge file in operation.
+
 ## 1. What `for` really does
 
 ```python
@@ -70,6 +83,18 @@ sequenceDiagram
     Note over F: the loop ends
 ```
 
+**How to read this diagram**
+
+Time runs from top to bottom. On the left is the `for` loop, in the middle the list `chunks`, and on the right a third participant that you usually don't see: the iterator.
+
+1. **The loop asks the list for an iterator** with `iter(chunks)`. An iterator is like a bookmark that remembers how far you've read.
+2. **The loop calls `next()`** and gets "Leave policy". That's the first round.
+3. **It calls `next()` again** and gets "VPN setup". That's the second round.
+4. **It calls `next()` a third time.** There's nothing left, so the iterator raises `StopIteration`.
+5. **The loop catches this and ends.** You never see the error.
+
+So `for` isn't magic. It's a repeated `next()` until `StopIteration` comes.
+
 There are two different roles here, and interviewers like to ask about the difference:
 
 - An **iterable** is something you can go through, such as a list. It can hand out an iterator. For this, it has the method `__iter__`.
@@ -101,6 +126,18 @@ sequenceDiagram
     Note over F: the loop ends
 ```
 
+**How to read this diagram**
+
+This is the same process in its general form. Use it to check yourself: cover the right half and say what comes next.
+
+1. **Once at the beginning:** `iter(list)` returns an iterator.
+2. **Then again and again:** `next()` returns one element.
+3. **At the end:** `next()` raises `StopIteration`, and the loop ends.
+
+From this follow the two roles that are asked about in interviews. The **list** is the iterable: it can hand out a new iterator at any time, so you can go through it as often as you like. The **iterator** is the one with the position. It only knows forwards, and when it's at the end, it stays there.
+
+If you write your own class, these are the methods `__iter__` and `__next__`.
+
 ## 2. Why an iterator is empty after one round
 
 ```python
@@ -128,6 +165,17 @@ iterator           there's only one pointer
                    first loop:    a  b  c ^                it's at the end now
                    second loop:            ^               nothing left
 ```
+
+**How to read this diagram**
+
+The `^` shows the position. Compare what happens when you start a second loop.
+
+1. **With a list:** every `for` asks for a new iterator, and this one starts at the front again. You can go through the list a hundred times.
+2. **With an iterator:** there's only one position. After the first loop, it's behind the last element. The second loop starts exactly there, finds nothing, and is finished at once.
+
+The unpleasant thing is that there's no error message. The second loop simply does nothing.
+
+A typical case: you count the documents of a generator with `len(list(docs))`, and after that you want to process them. The processing runs zero times, because the counting has already used everything up. If you need the data twice, store it in a list first.
 
 ## 3. Writing your own iterator
 
@@ -231,6 +279,17 @@ The bars show the list. The generator stays at 200 bytes, so its bar would be in
 Memory of the list object alone, without its elements, measured with sys.getsizeof.
 ```
 
+**How to read this diagram**
+
+The table compares how much memory a list and a generator need, for four sizes. The bars on the right are the list.
+
+1. **1,000 elements:** the list needs 9 KB. Nobody notices that.
+2. **100,000 elements:** 801 KB.
+3. **1,000,000 elements:** 8.4 MB, and that's only the list itself, without the texts in it.
+4. **The generator:** 200 bytes in every line. It doesn't store the elements. It only knows how to calculate the next one.
+
+Real documents are much bigger than numbers. A million passages with 2 KB each are about 2 GB. A small server would be terminated because of this, and with a generator it doesn't matter how many there are.
+
 ## 7. `yield`: one at a time
 
 ```python
@@ -283,6 +342,18 @@ sequenceDiagram
     L->>G: next value, please
     G-->>L: finished (StopIteration)
 ```
+
+**How to read this diagram**
+
+On the left is the loop, and on the right the generator. Watch who's working and who's waiting.
+
+1. **The loop asks for the next value.** The generator runs until it reaches `yield`.
+2. **It returns the first value and pauses.** Its variables are kept, and the position in the code too.
+3. **The loop works with the value.** During this time, the generator stands still.
+4. **The loop asks again.** The generator goes on right **after** the `yield`, not from the beginning.
+5. **At some point, the function is at its end.** Then `StopIteration` comes, and the loop ends.
+
+This is the difference from `return`: `return` ends the function, and all its variables are gone. `yield` only makes a pause.
 
 ## 8. A generator can only be used once
 
@@ -358,7 +429,18 @@ flowchart LR
     B -.-> A
 ```
 
-The last step pulls. Only when it asks for the next document do the others start working.
+**How to read this diagram**
+
+The arrows with a line show the way of the data: from the file through "read", "clean" and "filter" to "store". The dotted arrows go backwards, and that's where it really starts.
+
+1. **"store" asks for the next document.**
+2. **"filter" doesn't have one, so it asks "clean",** and that asks "read".
+3. **"read" reads a line from the file** and hands it over.
+4. **The document moves to the right** through all the steps. If the filter throws it away, it asks for another one immediately.
+
+The last step pulls. Only when it asks for the next document do the others start working. So there's never more than one document on the way, even if the file contains ten million.
+
+You can also stop early: if you only want the first 100 documents, the rest of the file is never read.
 
 ## 11. Batches
 
@@ -392,6 +474,18 @@ stream:    d1  d2  d3  d4  d5  d6  d7        batch size 3
            [d1 d2 d3]   [d4 d5 d6]   [d7]
             1 call       1 call       1 call, the rest must not be forgotten
 ```
+
+**How to read this diagram**
+
+The upper line is a stream of seven documents. Below it, they're divided into packets of three.
+
+1. **The first packet:** d1, d2 and d3. As soon as it's full, it's sent off in one call.
+2. **The second packet:** d4, d5 and d6.
+3. **The third packet:** only d7. It never gets full, because nothing else comes.
+
+So three calls are made instead of seven. With embeddings, this makes a large difference, because the way over the network is often longer than the calculation itself.
+
+**The usual mistake** is in the last line. If your code only sends a packet when it's full, d7 is never sent. So after the loop, you need an `if batch: yield batch`. And test it with a number that doesn't divide evenly, such as 7 and not 6.
 
 ## 12. Streaming: why an answer appears word by word
 

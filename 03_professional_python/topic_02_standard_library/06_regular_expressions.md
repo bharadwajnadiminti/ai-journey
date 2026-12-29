@@ -73,6 +73,18 @@ flowchart LR
     A["Name<br/>letters, digits, dots,<br/>at least one"] --> B["the @ sign"] --> C["Name of the domain<br/>letters, digits, hyphens"] --> D["a real dot"] --> E["The ending<br/>its last character<br/>is not a dot"]
 ```
 
+**How to read this diagram**
+
+This is an email address, taken apart from left to right. Each box is one part that the pattern has to describe.
+
+1. **The name:** letters, digits and dots, at least one of them.
+2. **The @ sign:** exactly this character.
+3. **The name of the domain:** letters, digits and hyphens.
+4. **A real dot.** In a pattern, a dot normally means "any character". So here you have to write `\.`.
+5. **The ending:** `com` or `co.in`. Its last character mustn't be a dot, so that the full stop at the end of a sentence isn't included.
+
+Always proceed like this with a pattern: first describe in words what comes one after the other, and only then translate it, part by part. A finished pattern looks frightening. The five parts by themselves don't.
+
 | Part of the pattern | Stands for | In `asha@example.com` |
 |---|---|---|
 | `[\w.+-]+` | The name | `asha` |
@@ -90,6 +102,18 @@ pattern   [\w.+-]+        @          [\w-]+        \.      [\w.-]*\w
              |            |             |          |           |
 meaning   the name     the sign    the domain   a real dot  the ending
 ```
+
+**How to read this diagram**
+
+The upper line is an example text, the middle one is the pattern, and the lower one is its meaning. Read it column by column.
+
+1. **`asha` and `[\w.+-]+`:** in the square brackets are the allowed characters, and the `+` after them means "one or more". `\w` stands for letters, digits and the underscore.
+2. **`@` and `@`:** stands for itself.
+3. **`example` and `[\w-]+`:** like the first one, but only with the hyphen as an extra.
+4. **`.` and `\.`:** the backslash makes it a real dot.
+5. **`com` and `[\w.-]*\w`:** any number of characters, and at the end one that isn't a dot or a hyphen.
+
+If you put the five parts together without gaps, you have the finished pattern. When you have to understand someone else's, do it the other way round: divide it into parts and write an example below each one.
 
 ## 3. The functions
 
@@ -132,6 +156,18 @@ flowchart TD
     Q --> E["cut at a pattern"] --> E1["re.split"]
 ```
 
+**How to read this diagram**
+
+Start on the left with what you need, and to the right of it you'll find the right function.
+
+1. **Does it appear anywhere?** `re.search`. Example: does the log line contain an error number?
+2. **Does the whole text have this form?** `re.fullmatch`. Example: is the input an order number and nothing else?
+3. **All the matches:** `re.findall` for a finished list, `re.finditer` if you also need the positions.
+4. **Replace:** `re.sub`. Example: replace all email addresses with `[EMAIL]` before a text goes to the model.
+5. **Cut:** `re.split`. Example: divide a document at its headings.
+
+**The usual mistake** is `re.match`. It only checks the **beginning** of the text. For checking input, that's not enough, because `12345abc` would also pass. Take `fullmatch` for that.
+
 ## 5. Greedy or not?
 
 A model often puts its JSON between other text. You want to get it out:
@@ -163,6 +199,15 @@ text:       <a>one</a> and <a>two</a>
 <a>.*</a>   |-----------------------|       greedy: up to the LAST </a>
 <a>.*?</a>  |--------|     |--------|       with ?: up to the NEXT </a>
 ```
+
+**How to read this diagram**
+
+The text contains two short parts, each between `<a>` and `</a>`. The dashes show what each of the two patterns takes.
+
+1. **`<a>.*</a>` is greedy.** The `.*` takes as much as it can. So it doesn't stop at the first `</a>`, but goes on to the very last one. The result is a single long match, with everything in between.
+2. **`<a>.*?</a>` with a question mark** takes as little as possible. It stops at the next `</a>`. The result is two short matches, `one` and `two`.
+
+In practice, you nearly always want the second one. A typical case: you've asked the model to put its answer between two marks, and it writes two of them. With the greedy version, you'd get everything from the first mark to the last, including the text in between.
 
 ## 6. Building a pattern in small steps
 

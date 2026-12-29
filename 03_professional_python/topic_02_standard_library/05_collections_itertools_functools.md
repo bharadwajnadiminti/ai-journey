@@ -46,6 +46,17 @@ flowchart LR
     S --> A["Search index, report,<br/>evaluation"]
 ```
 
+**How to read this diagram**
+
+On the left, unordered raw material comes in, and on the right something usable comes out. Each arrow is labelled with the tool that does the work.
+
+1. **Raw text from PDFs and logs** often contains double spaces, page numbers and broken lines. Regular expressions find and clean these.
+2. **The clean text** is then counted, grouped and divided into packets, with `collections` and `itertools`.
+3. **Timestamps from different countries** are brought to one common time with `datetime` and `zoneinfo`.
+4. **The structured data** is the basis for a search index, a report or an evaluation.
+
+All of these tools come with Python. You don't have to install anything.
+
 It's worth knowing these tools for a second reason: in a coding interview, `Counter` or `deque` saves you ten lines and shows that you know the language.
 
 ## 1. Counter: counting things
@@ -145,6 +156,17 @@ deque.popleft()      only the first one is taken: O(1)
                [m2] [m3] [m4] [m5] [m6]
 ```
 
+**How to read this diagram**
+
+You have six messages and want to remove the oldest one, m1. The upper half shows a list, and the lower half a deque.
+
+1. **List, `pop(0)`:** m1 is taken out, and there's a gap at the front. In a list, there mustn't be any gaps, so all the others move one place to the left. That's five moves here. With a million elements, it would be nearly a million, for every single removal.
+2. **Deque, `popleft()`:** m1 is taken out, and that's it. A deque is built in such a way that both ends can be reached directly.
+
+That's what O(n) and O(1) mean: in the first case, the work grows with the number of elements, and in the second it always stays the same.
+
+At the end of a list, `append` and `pop()` are also fast. Only the front is slow.
+
 ```text
 deque(maxlen=3)
 
@@ -153,6 +175,17 @@ add m2      [ m1, m2 ]
 add m3      [ m1, m2, m3 ]
 add m4      [ m2, m3, m4 ]        m1 falls out on the left by itself
 ```
+
+**How to read this diagram**
+
+A deque with `maxlen=3` has room for three elements. Each line shows its content after another message has been added.
+
+1. **m1, m2 and m3** go in one after the other. Now it's full.
+2. **m4 comes in on the right,** and at the same moment m1 falls out on the left. You don't have to write a line of code for this, and there's no error message.
+
+This is exactly what you need for a chat with a limited memory: the model should only see the last few messages, so that the prompt doesn't get longer and more expensive with every question.
+
+**Be careful in one case:** if the system message is the first one in the deque, it also falls out at some point. So keep it separately and put it at the front when you build the prompt.
 
 ## 4. namedtuple and dataclass
 
@@ -239,6 +272,19 @@ flowchart TD
     Q --> B["packets of n"] --> B1["itertools.batched"]
     Q --> H["go through several lists<br/>one after the other"] --> H1["itertools.chain"]
 ```
+
+**How to read this diagram**
+
+Start on the left and look for the sentence that describes your problem. To the right of it is the tool.
+
+1. **How often does each one occur?** `Counter`. Example: which error message is the most common in the log?
+2. **Collect several values for each key:** `defaultdict(list)`. Example: all passages of each document.
+3. **Only the last n, or a queue:** `deque(maxlen=n)`. Example: the last ten messages.
+4. **All combinations:** `itertools.product`. Example: 3 models times 4 prompts is 12 test runs.
+5. **Packets of n:** `itertools.batched`. Example: always send 100 texts at a time to the embedding model.
+6. **Go through several lists one after the other:** `itertools.chain`, without joining them in memory.
+
+You could build each of these with a loop. But the ready-made ones are shorter, tested, and every colleague knows them.
 
 ## 8. Counters can calculate
 

@@ -33,6 +33,20 @@ flowchart LR
     L --> O["Only needed fields<br/>in the response"]
 ```
 
+**How to read this diagram**
+
+A request comes from the internet, on the left, and passes through several stations until it reaches your logic.
+
+1. **TLS:** the connection is encrypted.
+2. **Gateway:** is the request too large? Are there too many from this address? This is a cheap check, and it turns most attacks away.
+3. **Login:** who is it?
+4. **Check the input:** do the fields and the lengths fit?
+5. **Permission and ownership:** may this person do this, and does this document belong to them?
+6. **Your logic** runs.
+7. **Only the fields that are needed** go back.
+
+Each station assumes that the previous one might have failed. If somebody gets past the gateway, the login is still there. This principle is called **defence in depth**.
+
 Several layers, none of them perfect. Cheap checks come first, so that attacks are turned away before they reach the expensive model.
 
 ## 2. TLS: encryption in transit
@@ -94,6 +108,19 @@ sequenceDiagram
     B--xP: not for you, blocked
     Note over B,A: Only the browser does this. A script without a browser gets the answer
 ```
+
+**How to read this diagram**
+
+A user has opened the page evil.com. This page tries to get data from your API. Time runs from top to bottom.
+
+1. **The page asks the browser** to fetch the data.
+2. **The browser sends the request** and adds where it comes from: `Origin: evil.com`.
+3. **Your API answers** and says who may read it: only `app.example.com`.
+4. **The browser compares the two** and keeps the answer from the page. That's the arrow with the cross.
+
+Notice who does the blocking: the **browser**, and not your server. The request arrived and was even answered.
+
+That's why the note at the end is so important. A script without a browser simply ignores CORS. So CORS protects your users' browsers, but it doesn't replace a login. If your API gives data to somebody without a login, CORS doesn't help.
 
 ## 4. Setting limits
 
@@ -228,6 +255,19 @@ flowchart LR
     S -->|"without a check"| M["internal service<br/>gives out credentials"]
     S -->|"with a check: address<br/>is private"| X["refused"]
 ```
+
+**How to read this diagram**
+
+Your assistant can summarise web pages. A user gives it an address, but it isn't a normal website.
+
+1. **`169.254.169.254`** is an address that only works inside a cloud network. A service answers there that gives out credentials for the server.
+2. **The attacker can't reach it** from outside. But **your server** can, because it's inside.
+3. **Upper way, without a check:** your server fetches the "page" and kindly returns the credentials as a summary.
+4. **Lower way, with a check:** your code looks up the address, sees that it's a private one, and refuses.
+
+So the attacker uses your server as a messenger. Every function that fetches an address given by a user has this problem, including tools of an agent.
+
+Check it after every redirect too. A harmless address can lead to a dangerous one.
 
 ## 7. Only what's needed in the response
 

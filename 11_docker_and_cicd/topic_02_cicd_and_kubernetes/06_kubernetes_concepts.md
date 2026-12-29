@@ -54,6 +54,19 @@ flowchart LR
     C -->|"the same"| E["nothing to do"]
 ```
 
+**How to read this diagram**
+
+You tell Kubernetes what you want to **have**, and not what it should **do**. The diamond is a loop that never stops.
+
+1. **Desired:** 3 copies. This is in your file.
+2. **Actual:** 2 copies, because one has crashed.
+3. **Compare:** that's different, so one more is started. The arrow leads back to "actual".
+4. **The next comparison:** 3 and 3, so nothing to do.
+
+It happens the same way in every other case. If a whole server fails, copies are missing, and they're started somewhere else. If you change the 3 to a 5, two are missing. If you enter a new version, the old ones no longer fit and are replaced.
+
+This also explains something that confuses beginners: if you delete a pod by hand, a new one appears immediately. To get rid of it, you have to change what's desired.
+
 ## 2. The most important objects
 
 ```mermaid
@@ -68,6 +81,18 @@ flowchart TD
     C["ConfigMap, Secret"] -.-> P1
     H["HorizontalPodAutoscaler"] -.->|"3 to 20"| D
 ```
+
+**How to read this diagram**
+
+There are two groups of arrows. The solid ones show the way of a request, and the dotted ones show who looks after whom.
+
+1. **The way of a request:** it comes in at the Ingress under your domain. The Service has a fixed address and distributes the requests to the pods.
+2. **The pods** are where your program is running. They come and go, and each new one has a different address. That's why the Service is needed in front of them.
+3. **The Deployment** makes sure that there are always 3 copies of version 1.4.
+4. **ConfigMap and Secret** give the pods their settings and keys.
+5. **The HorizontalPodAutoscaler** changes the number in the Deployment, between 3 and 20, depending on the load.
+
+If something doesn't work, follow the solid arrows from top to bottom: does the domain lead to the right Service? Does the Service find any pods? Is the program running in the pod?
 
 | Object | In simple words |
 |---|---|
@@ -189,6 +214,16 @@ flowchart LR
     T --> L{"livenessProbe<br/>still alive?"}
     L -->|"no"| K
 ```
+
+**How to read this diagram**
+
+Kubernetes regularly asks your program three questions. Read it from left to right.
+
+1. **`startupProbe`, finished loading?** If your program first has to load a large model, this can take minutes. Until the answer is yes, the other two aren't asked. If yes never comes, the pod is restarted.
+2. **`readinessProbe`, can it work now?** If not, it gets no requests, but it isn't stopped. Example: the database can't be reached for a moment.
+3. **`livenessProbe`, still alive?** If not, it's restarted. Example: the program is stuck.
+
+The most dangerous mistake is to check the database in the livenessProbe. If the database fails for a minute, Kubernetes restarts **all** the pods, although nothing is wrong with them. A small disturbance turns into a complete outage. So the database belongs in the readinessProbe at most.
 
 ## 6. Scaling
 

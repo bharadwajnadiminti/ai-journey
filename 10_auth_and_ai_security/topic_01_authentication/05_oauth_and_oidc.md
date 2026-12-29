@@ -54,6 +54,17 @@ sequenceDiagram
     C->>R: request with the access token
 ```
 
+**How to read this diagram**
+
+"Log in with Google" consists of these steps. There are four participants, and time runs from top to bottom.
+
+1. **Your application invents three random values** and remembers them.
+2. **It sends the browser to the login service.** From then on, the user is on Google's page and not on yours. You never see the password.
+3. **The user logs in and agrees.**
+4. **The browser comes back** with a `code` in the address and with the `state` from step 1. If the state isn't the same, somebody has smuggled in a foreign login, and you stop.
+5. **Your server exchanges the code for tokens,** directly and without the browser. For this, it shows the `verifier` from step 1. That proves that it's the same application that began.
+6. **With the access token,** you can now call the API.
+
 Why this detour with a **code**? Because the address in the browser isn't a safe place: it's in the history and in logs. The code alone is worthless. The tokens only come in the second, direct request.
 
 And **PKCE** (spoken "pixy") prevents somebody who catches the code from redeeming it: at the beginning, the application invents a random text (the **verifier**), and only sends its hash (the **challenge**). When redeeming, it has to show the original.
@@ -175,6 +186,17 @@ flowchart LR
     A -->|"only the access token"| C["calendar API"]
 ```
 
+**How to read this diagram**
+
+The provider gives your application two tokens. They look alike, but they have different tasks.
+
+1. **The ID token** says who logged in: "this is Asha". It's meant for **your application**. You read it, note who she is, and then it has done its job.
+2. **The access token** says what's allowed: "may read the calendar". It's meant for the **calendar API**. Your application only passes it on and doesn't look inside.
+
+Look at the lower arrow: only the access token goes on to the API.
+
+A common mistake is to send the ID token to the API. It proves who somebody is, but says nothing about rights, and it's issued for a different recipient. A good API refuses it for this reason.
+
 ## 4. Without a person: client credentials
 
 A nightly job calls an API. Nobody's sitting there who could log in. The program proves itself with its own ID and secret, and gets a token that's valid for a short time:
@@ -218,6 +240,19 @@ sequenceDiagram
     J->>A: request with the token
     A-->>J: data
 ```
+
+**How to read this diagram**
+
+A nightly job wants to get data. Nobody is sitting there who could log in. Time runs from top to bottom.
+
+1. **The job sends its ID and its secret** to the login service. That's comparable to a user name and a password, only for a program.
+2. **It gets an access token** that's valid for an hour.
+3. **It sends the token along** with its request to the API.
+4. **The API checks the token** and returns the data.
+
+Why not send the secret directly to the API? Because then every API would have to know it. This way, only the login service sees it, and the API gets something that's worthless after an hour.
+
+There's no refresh token here. When the hour is over, the job simply asks for a new one.
 
 ## 5. In companies: SSO
 

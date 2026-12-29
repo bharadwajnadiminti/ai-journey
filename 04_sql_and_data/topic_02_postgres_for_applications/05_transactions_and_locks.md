@@ -60,7 +60,18 @@ sequenceDiagram
     Note over DB: 980 instead of 1,040
 ```
 
-The 60 tokens of A are lost. Neither request did anything wrong on its own. This is called a **race condition**: the result depends on who's faster. In a test with one user, it never happens. In production, it happens every day.
+**How to read this diagram**
+
+Two requests of the same user run at the same moment, A on the left and B on the right. In the middle is the database with the number of tokens used. Time runs from top to bottom.
+
+1. **A reads:** 900.
+2. **B reads:** also 900, because A hasn't written anything yet.
+3. **A calculates 900 + 60 and writes 960.**
+4. **B calculates 900 + 80 and writes 980.** It overwrites the 960.
+
+It should be 1,040. The 60 tokens of A are lost. Neither request did anything wrong on its own. This is called a **race condition**: the result depends on who's faster. In a test with one user, it never happens. In production, it happens every day.
+
+The gap is between reading and writing. All the solutions in the next section close it.
 
 ## 3. Three ways to prevent it
 
@@ -136,7 +147,17 @@ flowchart LR
     B -->|"waits for row 1"| A
 ```
 
-The arrows form a circle, so nobody can go on. If everybody locks the rows in the same order, for example by ID, no circle can arise.
+**How to read this diagram**
+
+There are two transactions, and each one holds something that the other needs.
+
+1. **Transaction A** has locked row 1 and now wants row 2.
+2. **Transaction B** has locked row 2 and now wants row 1.
+3. **Both wait,** and neither lets go of what it has. Without help, this would go on for ever.
+
+PostgreSQL notices this after about a second and cancels one of the two with an error. Your code should then repeat the whole transaction.
+
+The arrows form a circle, so nobody can go on. If everybody locks the rows in the same order, for example by ID, no circle can arise. Then B would also want row 1 first, would wait there without holding anything, and A could finish.
 
 ## 6. Idempotency: safe even when it runs twice
 
@@ -172,6 +193,20 @@ sequenceDiagram
     S-->>A: the stored result, no second payment
 ```
 
+**How to read this diagram**
+
+An agent wants to refund money. Time runs from top to bottom.
+
+1. **The agent sends the request with a key, `abc`.** It has thought up this key itself, and it stands for exactly this one refund.
+2. **The service carries it out** and stores `abc` together with the result.
+3. **The answer gets lost** on the way, for example because of a network fault. That's the arrow with the cross.
+4. **The agent doesn't know whether it worked,** so it asks again, with the **same** key.
+5. **The service sees that `abc` is already there.** It doesn't pay again, but returns the stored result.
+
+Without the key, the customer would have received the money twice. The agent did the right thing when it tried again, because from its point of view, the first attempt had failed.
+
+**Important:** create the key once per task and not once per attempt.
+
 ## 7. No call to a model inside a transaction
 
 This is the most common mistake in AI applications:
@@ -192,6 +227,16 @@ flowchart LR
     A["Transaction 1<br/>store the question, load the history<br/>a few ms"] --> B["Call to the model<br/>without the database<br/>15 s"]
     B --> C["Transaction 2<br/>store the answer and the cost<br/>a few ms"]
 ```
+
+**How to read this diagram**
+
+Read it from left to right. There are two short transactions, and the long part lies in between.
+
+1. **Transaction 1:** store the question and load the history. That takes a few milliseconds, and then the connection is free again.
+2. **The call to the model:** 15 seconds. During this time, nothing is held in the database.
+3. **Transaction 2:** store the answer and the cost. Again a few milliseconds.
+
+If everything was in one transaction, a connection and perhaps some locks would be held for 15 seconds. With a pool of 10 connections, the eleventh user would already have to wait.
 
 This means that in between, there's a question without an answer in the database. That's not a problem but honest: give the message a status such as `running`, `finished` or `failed`. If the program crashes, you can see what was left open.
 
@@ -222,6 +267,18 @@ jobs                 worker A             worker B
 
 Without SKIP LOCKED, worker B would stand and wait for job 1.
 ```
+
+**How to read this diagram**
+
+On the left is a table with jobs, and next to it are two workers that both want something to do.
+
+1. **Worker A takes job 1** and locks this row.
+2. **Worker B also looks for a job.** Job 1 is locked. Because of `SKIP LOCKED`, it doesn't wait but skips it and takes job 2.
+3. **Worker A is finished with job 1** and takes job 3.
+
+So no job is done twice, and nobody stands around. If a worker crashes, its transaction ends, the lock disappears, and the job is free again for somebody else.
+
+The last line shows what would happen without `SKIP LOCKED`: B would wait for job 1, and only find out afterwards that it's already done. Two workers would then be no faster than one.
 
 ## How an AI Engineer uses this
 

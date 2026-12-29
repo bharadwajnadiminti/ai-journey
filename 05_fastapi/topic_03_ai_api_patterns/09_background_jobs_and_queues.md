@@ -42,7 +42,17 @@ sequenceDiagram
     A-->>C: {"status": "finished"}
 ```
 
-The API answers in milliseconds with **202 Accepted** and an ID. The status is in the database, and the client asks for it.
+**How to read this diagram**
+
+A user uploads a document with 300 pages. Processing it takes minutes, and nobody can wait that long for an answer. Time runs from top to bottom.
+
+1. **The API writes job 17 into the database,** with the status "waiting", and puts the number 17 into the queue.
+2. **It answers immediately with 202 Accepted** and the ID. This takes a few milliseconds. 202 means "accepted, but not finished yet".
+3. **A worker,** a separate program, takes the 17 out of the queue.
+4. **It changes the status to "running",** does the work and sets it to "finished".
+5. **In the meantime, the client asks** with `GET /jobs/17` how far it is.
+
+The API and the worker never talk to each other directly. They only know the queue and the database. So you can start five workers if there's a lot to do, without changing anything in the API.
 
 A status needs at least four values: `waiting`, `running`, `finished`, `failed`. Also store when it began, how many attempts there were, and an understandable error message. "Failed" alone doesn't help anyone.
 
@@ -139,6 +149,18 @@ flowchart LR
     I -->|"failed, attempts left"| W
     I -->|"failed 3 times"| D["dead<br/>a person looks at it"]
 ```
+
+**How to read this diagram**
+
+Follow one job through the lists. Each box is a list in Redis.
+
+1. **The API puts it into the waiting list.**
+2. **A worker moves it** with `lmove` to "processing". That's one single step, so the job is always in exactly one of the two lists. If the worker crashes now, you can see that it was being worked on.
+3. **It worked:** on to "finished".
+4. **It failed, and there are attempts left:** back to the waiting list. Perhaps the model was only overloaded for a moment.
+5. **It failed 3 times:** into the list "dead". A person looks at it.
+
+The last list is important. Without it, a broken PDF would go round in circles for ever, block a worker again and again, and cost money each time.
 
 ## 4. Which tool?
 

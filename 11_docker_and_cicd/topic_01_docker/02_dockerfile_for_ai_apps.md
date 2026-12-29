@@ -54,6 +54,20 @@ flowchart TD
     E --> F["CMD"]
 ```
 
+**How to read this diagram**
+
+Each line in the Dockerfile creates a layer, and Docker remembers each of them. From top to bottom, they change more and more often.
+
+1. **`FROM` and system packages:** rarely.
+2. **The list of your libraries:** perhaps once a week.
+3. **Installing the packages:** this takes the longest, often several minutes.
+4. **Your code:** every few minutes.
+5. **`CMD`:** how it's started.
+
+The rule for building: if a layer has changed, it **and all the ones below it** are built again. The ones above come from the cache.
+
+If you change a line of code, only step 4 is built again, in seconds. If you copied your code **before** installing, all the packages would be installed again with each typing mistake you correct.
+
 From this follows the most important rule: **at the top, what rarely changes, at the bottom, what often changes.**
 
 A little model for understanding it:
@@ -134,6 +148,19 @@ flowchart LR
     end
     V -->|"COPY --from=builder"| F
 ```
+
+**How to read this diagram**
+
+The image is built in two stages, but only the second one is delivered.
+
+1. **Stage 1, the builder:** here are uv, the caches and perhaps compilers. All of this is needed in order to create the `.venv`, but not in order to run the program.
+2. **Stage 2 starts again from a slim, empty image.**
+3. **`COPY --from=builder`** only fetches the finished `.venv` from the first stage.
+4. **Your code** is added.
+
+Everything else from stage 1 is thrown away. The result is much smaller, so it's faster on the server. And it's safer: a compiler that isn't there can't be used by an attacker.
+
+It's like when you build something in a workshop: you deliver the finished device, and not the workshop.
 
 ## 4. `.dockerignore`
 

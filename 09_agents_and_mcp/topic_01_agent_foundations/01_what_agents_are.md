@@ -35,7 +35,16 @@ flowchart LR
     end
 ```
 
+**How to read this diagram**
+
+Both boxes solve tasks with a model. The difference is who decides what comes next.
+
+1. **Workflow:** step 1, step 2, step 3. You've written the order in the code. It's the same every time.
+2. **Agent:** there's a goal and a loop. The model looks at the situation, calls a tool, sees the result and decides again. How many rounds there are is only clear at the end.
+
 A simple definition that's enough for daily work: **an agent is a model that uses tools in a loop until a goal is reached.** You already know the loop from [Tool calling](../../06_llm_engineering/topic_02_prompts_and_context/07_tool_calling.md).
+
+The workflow is predictable, cheap and easy to test. The agent can deal with situations that nobody has foreseen. In practice, you often mix them: a fixed sequence in which one single step is an agent.
 
 - **Model:** decides on the next step.
 - **Tools:** search, calculate, write, send.
@@ -136,6 +145,18 @@ Most real systems combine these: a router, behind it two chains and one agent.
 5. writer and checker     write -> check -> not good enough: back to write
 ```
 
+**How to read this diagram**
+
+Here are five ways of arranging several model calls, without an agent being needed. In each of them, your code determines the sequence.
+
+1. **Chain:** one step after the other. Example: extract the facts, then check, then write.
+2. **Routing:** first decide what kind of request it is, then take the matching way.
+3. **In parallel:** three calls at once, for example check a text for three different things. This saves time.
+4. **Orchestrator:** a model divides the task itself. You need this if it isn't clear beforehand which parts there are.
+5. **Writer and checker:** one writes, and another one judges. If it isn't good enough, it goes back.
+
+Most of the "agents" that companies talk about are one of these patterns or a combination. Look through the list first before you build a real agent.
+
 ## 4. What an agent costs
 
 Every round sends the whole history again. So the costs grow faster than the number of steps:
@@ -187,6 +208,18 @@ flowchart TB
     C -->|"no"| H["an agent that only suggests,<br/>a person decides"]
     C -->|"yes"| G["an agent, with limits"]
 ```
+
+**How to read this diagram**
+
+Before you build an agent, go through these questions from top to bottom.
+
+1. **Can you draw the steps beforehand?** If yes, build a workflow. It's cheaper, faster and easier to test.
+2. **If not: is it worth the costs?** An agent often needs 10 to 30 model calls for one task. For a task worth a few cents, that doesn't pay off.
+3. **If yes: are mistakes noticed, and can they be undone?** In programming, there are tests and Git, so both are the case.
+4. **If not,** the agent only suggests, and a person decides.
+5. **If yes,** let it work, but with limits for steps, time and money.
+
+Only one of the four ways leads to a free agent. That isn't a weakness of the picture but experience: most tasks don't need one.
 
 ## 6. The limits every agent needs
 

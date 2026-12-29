@@ -34,6 +34,19 @@ flowchart LR
     DB --> B[("Backups")]
 ```
 
+**How to read this diagram**
+
+A user types something into your app. Follow the arrows and count in how many places this text ends up.
+
+1. **At the model provider,** in the request.
+2. **In the conversations** in your database, and from there in the **backups**.
+3. **In the vectors,** if you've made it searchable. The original text is usually stored next to them.
+4. **In the cache.**
+5. **In traces and logs.** This one is forgotten most often, because nobody thinks of it as a store of personal data.
+6. **In eval datasets,** if you've taken over real questions.
+
+If somebody asks you to delete their data, you have to know all of these places. If you only delete the conversation, the text is still in six others.
+
 This picture is the first thing that you draw. For each box, four questions:
 
 1. **Which** personal data end up here?
@@ -117,6 +130,19 @@ flowchart LR
     T[("table: NAME_1 = Priya<br/>stays with you")] --- B
     T --- D
 ```
+
+**How to read this diagram**
+
+A text contains the name and address of a customer, and the model doesn't need either of them. Read from left to right.
+
+1. **Replace:** "Priya" becomes `[NAME_1]`, and the address becomes `[EMAIL_1]`.
+2. **The table at the bottom** remembers which mark stands for what. It stays with you.
+3. **The model only sees the marks** and writes its answer with them: "Dear [NAME_1], ...".
+4. **Put back:** your code replaces the mark with the real name. The user doesn't notice anything.
+
+Use numbers in the marks. If there are two people in the text and both are called `[NAME]`, the model can't tell them apart.
+
+And be aware of the limits: a program finds email addresses very reliably, but names only usually. "The boss of the Pune office" is also personal and remains in the text.
 
 ## 4. The model provider
 

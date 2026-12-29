@@ -70,6 +70,18 @@ Many models deliver vectors with the length 1 (**normalised**). Then cosine simi
 A question becomes a point too. The search returns the texts that are closest to it.
 ```
 
+**How to read this diagram**
+
+Each text is a point, and texts with a similar meaning lie close together.
+
+1. **At the top left** are two sentences about logging in. They have no important word in common, but they mean nearly the same thing.
+2. **At the bottom right** are three texts about free time from work: leave, vacation, time off.
+3. **The question becomes a point too.** "How much holiday do I get?" would land at the bottom right, and the search returns the points closest to it.
+
+In the picture there are two directions. A real embedding has several hundred to a few thousand, and nobody can draw this. But the idea is the same: a distance can be calculated in every case.
+
+What the single directions mean, nobody knows exactly. The model has worked them out itself during training.
+
 ## 2. Creating embeddings
 
 With an API:
@@ -133,6 +145,17 @@ flowchart LR
     D[("document vectors<br/>calculated beforehand,<br/>with the SAME model")] --> C
     C --> T["the best 5"]
 ```
+
+**How to read this diagram**
+
+There are two ways into the comparison: the question from the left, and the documents from below.
+
+1. **The question** goes through the embedding model and becomes a vector.
+2. **The documents** were turned into vectors beforehand and stored. That happens once and not with every question.
+3. **The comparison** calculates how similar the question is to each stored vector.
+4. **The best 5** are returned.
+
+The words in capital letters are the most important ones: with **the same model**. Every model has its own arrangement of the points. If you calculate the documents with model A and the question with model B, you're comparing places on two different maps. There's no error message. The results are simply nonsense.
 
 ## 4. Which model?
 
@@ -224,6 +247,18 @@ So store with every vector which model it came from. And keep the text, so that 
 flowchart LR
     A["index 1, old model<br/>answers all questions"] --> B["fill index 2<br/>with the new model"] --> C["compare both with<br/>your test questions"] --> D["switch over"] --> E["delete index 1<br/>after a few days"]
 ```
+
+**How to read this diagram**
+
+You want to change to a better embedding model. Your 200,000 stored vectors come from the old one, and the two don't fit together. Read from left to right how it works without a break.
+
+1. **Index 1 keeps answering all the questions.** The users don't notice anything.
+2. **Index 2 is filled in the background** with vectors from the new model.
+3. **Compare both** with your test questions. Is the new one really better for **your** documents?
+4. **Switch over.** In the code, that's only one setting.
+5. **Delete index 1 after a few days,** and not immediately. If something goes wrong, you switch back within seconds.
+
+The mistake would be to calculate only the new documents with the new model and to put them into the old index. Then two kinds of vectors are mixed in one index.
 
 ## 8. What else you can use them for
 

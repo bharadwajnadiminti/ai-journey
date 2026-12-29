@@ -96,6 +96,18 @@ answer_question {'user': 'u-17'}
                |------- model call ------|      span: the longest one, begin here
 ```
 
+**How to read this diagram**
+
+The time is at the top, from 0 to 3 seconds. Each line is a section of work and is as long as its duration.
+
+1. **The longest line** at the top is the **trace**: the whole request from beginning to end.
+2. **Below it are the spans,** the single steps. First the search, then the reranking, then the call to the model.
+3. **Each one begins where the previous one ends.** So they run one after the other. If two bars lay on top of each other, they'd be running at the same time.
+
+Now you see at once where the time goes: the call to the model takes by far the longest. If you made the search twice as fast, the user would hardly notice.
+
+So begin with the longest bar. And look for gaps between the bars. There, your program is doing something that nobody has written down.
+
 ## 2. OpenTelemetry, the common standard
 
 **OpenTelemetry** (OTel) is the standard for this, with libraries for all languages. The advantage: you record once, and can send it to nearly every system: Grafana, Datadog, AWS X-Ray, Langfuse.
@@ -250,6 +262,17 @@ flowchart LR
     G --> H["Repair, run evals"]
     H --> I["Release, watch"]
 ```
+
+**How to read this diagram**
+
+A user complains. Read from left to right how this becomes a permanent improvement.
+
+1. **The occasion:** a complaint, a thumbs down or an alarm.
+2. **Open the trace** of exactly this answer. You see every step with its input and output.
+3. **Look for the first step that's wrong.** Not the last one, because later mistakes are often only consequences.
+4. **Depending on the step:** with the search, look at the data and the division. With the prompt, look at the instructions and the order. With a tool, look at its description and its errors.
+5. **Turn it into a test case.** This is the step that people skip. With it, this mistake can't come back unnoticed.
+6. **Repair it, run all the evals, release it** and keep an eye on it.
 
 So that this works, the trace ID must be reachable for the user or for support, for example under the answer: "Report a problem (7f3a)". With an ID, a complaint is a matter of minutes. Without one, somebody looks through logs by time.
 

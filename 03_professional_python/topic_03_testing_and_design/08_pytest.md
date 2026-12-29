@@ -29,6 +29,16 @@ flowchart BT
     U --> I --> E
 ```
 
+**How to read this diagram**
+
+Read it from the bottom upwards. There are many tests at the bottom and few at the top.
+
+1. **At the bottom, many small tests.** Each one checks a single function, such as cutting a text into passages. They take seconds, so you run them with every change.
+2. **In the middle, fewer tests of several parts together.** They check whether search, prompt and answer fit together. The model is replaced by a fake one, so it's free and always gives the same answer.
+3. **At the top, the evaluation.** Here the real model runs with real questions. It's about whether the answers are **good**. That costs money and time, so you do it before a release.
+
+The three answer different questions. The small tests can all be green, and the answers can still be bad, because the prompt is bad. And the other way round, an evaluation doesn't tell you in which function a mistake is.
+
 ## 1. Why write tests?
 
 You already test. You run your program, look at the output, and think: "Looks right." The problem is that you have to do this again after **every** change, for **everything** that could have been affected. Nobody does that.
@@ -116,6 +126,18 @@ flowchart LR
     A["Arrange<br/>prepare the input"] --> B["Act<br/>call the one function"] --> C["Assert<br/>compare with what's expected"]
 ```
 
+**How to read this diagram**
+
+Every good test consists of three steps, from left to right. Take a function that cuts a text into passages.
+
+1. **Arrange:** you prepare the input, for example the text `"a b c d e"` and the size 2.
+2. **Act:** you call the function **once**. Only this one call is being tested.
+3. **Assert:** you compare the result with what you expect, so `["a b", "c d", "e"]`.
+
+If you put an empty line between the three parts, every reader sees at once what's being tested.
+
+**Two signs of a bad test:** the first part is 30 lines long, which means that the function needs too much. Or there are several calls and several asserts, one after the other. If it fails, you first have to find out which of them it was. Better make several tests out of it.
+
 ## 5. Many cases in one test
 
 ```python
@@ -171,6 +193,20 @@ sequenceDiagram
     T->>T: runs and checks
     P->>F: the part after yield tidies up
 ```
+
+**How to read this diagram**
+
+Time runs from top to bottom. On the left is pytest, in the middle your fixture and on the right your test.
+
+1. **pytest sees that your test has a parameter called `eval_file`.** It looks for a fixture with exactly this name.
+2. **It runs the fixture up to `yield`** (or `return`). A small file with test questions is created there.
+3. **The fixture hands over the file** to your test.
+4. **Your test runs** and checks something.
+5. **pytest continues the fixture after `yield`,** and it tidies up. This also happens if the test has failed.
+
+So you never call the fixture yourself. The name of the parameter is enough. Beginners often look for the place where it's called and don't find one.
+
+Every test gets a fresh file. That's why one test can't disturb another.
 
 ## 7. Testing code that calls a model
 
@@ -228,6 +264,17 @@ flowchart LR
     Q -->|"in production"| R["real model<br/>slow, costs money,<br/>varies"]
     Q -->|"in the test"| F["fake client<br/>fast, free,<br/>always the same"]
 ```
+
+**How to read this diagram**
+
+On the left is your function, for example `answer(question, client)`. The model client is passed in from outside, and that's what makes this possible.
+
+1. **In production,** you pass in the real client. It's slow, it costs money, and the answer is slightly different each time.
+2. **In the test,** you pass in a fake client. It has the same method, but it returns a fixed text immediately.
+
+Your function doesn't notice the difference.
+
+What do you test with this? Not whether the model is clever. You test **your** code: is the document in the prompt? Is an empty answer handled? Does it try again if the first call fails? For the last one, you build a fake that raises an error the first time and answers the second time. With a real model, you couldn't trigger this on purpose.
 
 ## 8. Commands you need
 

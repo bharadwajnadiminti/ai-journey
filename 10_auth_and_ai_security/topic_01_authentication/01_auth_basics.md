@@ -31,6 +31,14 @@ flowchart LR
     B -->|"yes"| C["Carry it out"]
 ```
 
+**How to read this diagram**
+
+Two different questions are asked one after the other. Read it from left to right.
+
+1. **Who are you?** This is authentication. If you're unknown, you get a 401 and the way ends here.
+2. **You're Asha. May Asha do this?** This is authorisation. If not, a 403.
+3. **Only when both are answered with yes** is the request carried out.
+
 A comparison from your daily work: when you log in to the company laptop, you prove who you are. Whether you can then open the folder "Salaries" is a different question, and it's asked again with every folder.
 
 In code, these are always two steps:
@@ -120,7 +128,17 @@ flowchart TD
     L -->|"no"| S["Own login with a session,<br/>better: a finished service"]
 ```
 
-And the most important advice of the whole subject: **don't build the login yourself** if you can avoid it. Password reset, MFA, locked accounts, leaked passwords: there are finished solutions for all of this, such as Amazon Cognito, Auth0, Keycloak (open source), Clerk, Supabase Auth. You should understand how it works, and leave the operation to them.
+**How to read this diagram**
+
+You need a login and don't know which method fits. Answer the questions from top to bottom.
+
+1. **Is a person sitting there?** If not, it's a program.
+2. **A program inside your own cloud:** use the role that the cloud gives it. There's no secret that could be stolen.
+3. **A program from outside:** an API key or client credentials.
+4. **A person who already has an account elsewhere,** for example with their company or with Google: OpenID Connect. They log in there, and you never see a password.
+5. **A person without one:** then you need a login of your own with a session.
+
+And the most important advice of the whole subject: **don't build the login yourself** if you can avoid it. Password reset, MFA, locked accounts, leaked passwords: there are finished solutions for all of this, such as Amazon Cognito, Auth0, Keycloak (open source) or Microsoft Entra ID.
 
 **Authorisation**, on the other hand, you always write yourself. No service knows that Asha may only see her own conversations.
 
@@ -163,6 +181,18 @@ flowchart LR
     S -->|"allowed"| D[("data")]
     S -->|"not allowed"| N["401, 403 or 404"]
 ```
+
+**How to read this diagram**
+
+There are two ways to your server: a normal user with a browser, and an attacker with a script.
+
+1. **The browser hides the button "Delete"** if somebody isn't an admin. That's friendly, because nobody clicks on something that doesn't work.
+2. **But the attacker doesn't use your page at all.** They send the request directly to the server, and the hidden button doesn't matter to them.
+3. **So the server checks every single request.** If it's allowed, it goes to the data. If not, it's refused.
+
+Everything that runs in the browser can be changed by the user. That's also true for a hidden field `is_admin: false`.
+
+A simple test: take the address of an admin function and call it with the token of a normal user. If you get data, the check is missing.
 
 ## 6. Three principles
 

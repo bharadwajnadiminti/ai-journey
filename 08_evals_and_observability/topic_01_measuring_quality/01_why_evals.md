@@ -38,6 +38,18 @@ flowchart LR
     G -->|"worse somewhere"| F
 ```
 
+**How to read this diagram**
+
+It begins on the left, and the arrow at the end leads back to the start.
+
+1. **Read real outputs.** Not two or three, but 30 or 50.
+2. **Write down what's wrong,** in your own words.
+3. **Sort these notes into kinds of mistakes,** for example "invents a source" or "too long".
+4. **Count.** Now you know what's really frequent, and not only what was annoying last.
+5. **Write a check for the most frequent one.**
+6. **Change something** and run all the checks.
+7. **Better:** back to the beginning with new outputs. **Worse somewhere:** change it again.
+
 This circle is the real work of an AI Engineer. The model and the prompt are changed in one corner of it.
 
 ## 2. Reading outputs: error analysis
@@ -152,6 +164,16 @@ flowchart TB
     C -->|"yes"| D["a model as judge,<br/>checked against people"]
     C -->|"no"| E["people with knowledge"]
 ```
+
+**How to read this diagram**
+
+You want to check an answer automatically. Start at the top with the cheapest way.
+
+1. **Is there a clear rule?** For example: "the answer contains 24", "it's valid JSON" or "at most 5 sentences". Then take code. It's free, fast and gives the same result every time.
+2. **No clear rule, but you can describe in a few sentences what's right?** For example: "The tone is polite, and the answer promises nothing." Then a model can judge. But first check it against the verdicts of people.
+3. **You can't describe it?** For example whether a medical answer is really correct. Then you need people who know the subject.
+
+Always try to get one step further up. Many things that seem to need a judge can be checked with code after a bit of thinking, for instance whether the named source exists.
 
 ## 6. Yes or no instead of 1 to 5
 

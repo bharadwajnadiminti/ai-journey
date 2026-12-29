@@ -45,6 +45,18 @@ flowchart TD
     C2 --> C3
 ```
 
+**How to read this diagram**
+
+You're looking for the point "target" among a million others. The three boxes are three levels of the same index (HNSW).
+
+1. **At the top** there are only a few points, far apart. The search makes long jumps and quickly gets to roughly the right area.
+2. **In the middle** there are more points. It takes up where it left off, at x, and moves on to y.
+3. **At the bottom are all the points.** The last steps from y through z to the target are short and precise.
+
+It's like a journey: first the motorway, then the main road, then the small street. Nobody looks at every single house on the way.
+
+That's why a few hundred comparisons are enough. The price is that the best point is occasionally missed, because the search took the wrong exit at the top.
+
 Let's build the lowest level ourselves, and see that it works with a fraction of the comparisons:
 
 ```python
@@ -139,6 +151,15 @@ Asked for: the 3 most similar documents that Asha may see
 filter afterwards     10 most similar  ->  9 are forbidden  ->  only 1 is left
 filter beforehand     only permitted ones  ->  3 most similar  ->  3
 ```
+
+**How to read this diagram**
+
+Asha wants the 3 most similar documents, but she's only allowed to see some of them. It matters **when** the filter is applied.
+
+1. **Afterwards:** the 10 most similar ones are searched for. 9 of them are forbidden and are removed. Only 1 is left, although there might be plenty of permitted ones on place 11 and below. The user sees one result and thinks that there's nothing else.
+2. **Beforehand:** only the permitted documents are searched. From these, the 3 most similar ones are taken. She gets 3 good results.
+
+The first version doesn't cause an error. It only gives worse results, and only for users with few rights. You'd never notice it with your own admin account. So also test with a user who's allowed to see very little.
 
 ## 4. pgvector: in the PostgreSQL you already have
 

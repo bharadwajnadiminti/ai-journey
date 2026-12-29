@@ -36,6 +36,19 @@ Wednesday   release     flag ON for everybody
 problem?                flag OFF                                      back within seconds, no new deployment
 ```
 
+**How to read this diagram**
+
+Each line is a day. The important thing is that the code arrives on Monday, but the users only notice something on Tuesday.
+
+1. **Monday, deploy:** the new code is running on the servers, but a switch (feature flag) is off. Everybody still sees the old behaviour.
+2. **Tuesday, release:** the switch is on for 5 percent. You watch the numbers.
+3. **Wednesday:** on for everybody.
+4. **If there's a problem:** the switch goes off. That takes seconds, because no new version has to be built and rolled out.
+
+For AI applications, this is especially useful. You can put a new prompt behind a switch and first show it to your own team. If the answers are strange, the old prompt is back immediately.
+
+Afterwards, remove the switch from the code. Otherwise, you'll have 40 of them in a year, and nobody knows what they do.
+
 ## 2. The strategies
 
 ```mermaid
@@ -50,6 +63,16 @@ flowchart TD
         C1["v2: 1%"] --> C2["v2: 10%"] --> C3["v2: 50%"] --> C4["v2: 100%"]
     end
 ```
+
+**How to read this diagram**
+
+There are three ways from version 1 to version 2. Read each box from left to right.
+
+1. **Rolling:** the servers are exchanged one by one. For a while, both versions are running at the same time. You don't need any additional servers.
+2. **Blue-green:** a complete second set with v2 is built next to the old one. Then all the traffic is switched over at once. The way back is just as fast, but for a while you pay for twice as many servers.
+3. **Canary:** v2 first gets 1 percent of the traffic, then 10, then 50. If something is wrong, it only affects a few.
+
+For a new prompt or a new model, canary fits best, because you only notice bad answers with real questions. For a change that has to happen everywhere at once, blue-green is better.
 
 | | How | Way back | Additional costs | Risk |
 |---|---|---|---|---|
@@ -197,6 +220,17 @@ Release 3  only write the new one
 Release 4  remove the old column
 ```
 
+**How to read this diagram**
+
+You want to rename a column, for example `name` to `full_name`. During a deployment, the old and the new version of your program run at the same time, and both must be able to work. That's why there are four releases.
+
+1. **Release 1:** the new column is added. The program writes to both but still reads the old one. In the background, the old rows are copied.
+2. **Release 2:** it now reads the new one. It still writes to both, so that you can go back.
+3. **Release 3:** it only writes to the new one.
+4. **Release 4:** the old column is removed.
+
+If you renamed it in one step, the old version of the program would look for a column that no longer exists, for as long as it's still running, and every request to it would fail.
+
 After each step, you can go back by one. It's more effort, and with a table of 10 million rows in operation, there's no other way. Often there's a simpler one: leave the name as it is.
 
 The same rule applies to migrations that take a long time: create an index with `CONCURRENTLY`, and a new column without a rewrite ([Transactions and locks](../../04_sql_and_data/topic_02_postgres_for_applications/05_transactions_and_locks.md)).
@@ -207,6 +241,18 @@ The same rule applies to migrations that take a long time: create an index with 
 flowchart LR
     A["1. expand<br/>add the new column"] --> B["2. write to both,<br/>read the old one"] --> C["3. migrate<br/>copy old rows"] --> D["4. read the<br/>new one"] --> E["5. contract<br/>remove the old column"]
 ```
+
+**How to read this diagram**
+
+This is the same sequence as a picture, with the names under which you'll find it: expand, migrate, contract. Expand means making room, and contract means tidying up.
+
+1. **Expand:** something is only added. No existing program is disturbed by this.
+2. **Write to both, read the old one:** from now on, new rows are complete.
+3. **Migrate:** the old rows are copied, in small portions.
+4. **Read the new one:** now it's shown whether everything is right.
+5. **Contract:** only when nobody needs the old column any more is it removed.
+
+The only step without a way back is the last one. So wait with it for a few days. It costs nothing to leave a column for a week longer, but getting it back from a backup is hard work.
 
 ## 7. Prompts and models
 

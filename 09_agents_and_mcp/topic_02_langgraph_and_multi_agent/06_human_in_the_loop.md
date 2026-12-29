@@ -75,6 +75,19 @@ flowchart TB
     C -->|"yes"| G["ask beforehand"]
 ```
 
+**How to read this diagram**
+
+There are two questions for each action: can it be undone, and is the effect large? The four boxes at the bottom follow from this.
+
+1. **Can be undone, small effect:** do it and record it. Example: adding a label to a ticket.
+2. **Can be undone, large effect:** do it, inform, and offer an undo button.
+3. **Can't be undone, small effect:** do it and inform.
+4. **Can't be undone, large effect:** ask beforehand. Example: transferring money.
+
+Only one of the four cases really stops the agent. That's intended. If you ask about everything, people press "yes" without reading after the tenth question. Then the approval no longer protects anybody, and it only costs time.
+
+So the art isn't in asking a lot, but in asking at the right places.
+
 ## 2. Interrupting and continuing
 
 Imagine the agent wants to refund 80 euros, and the team leader only answers in three hours. The program can't wait for three hours. So: save the state, stop, and continue when the answer arrives. With LangGraph ([5: LangGraph basics](05_langgraph_basics.md)):
@@ -140,6 +153,19 @@ sequenceDiagram
     D->>A: load the state
     A->>A: carry out or don't
 ```
+
+**How to read this diagram**
+
+There are three participants. The special thing is what happens in the middle, or rather what doesn't happen.
+
+1. **The agent saves its state** in the database before the action.
+2. **It asks a person:** "Refund 80 euros?"
+3. **The process ends.** No server is waiting, no connection is open, and nothing costs money.
+4. **Three hours later, the person decides.** The decision is written into the database.
+5. **The state is loaded,** and the agent continues exactly at this place.
+6. **It carries out the action or leaves it.**
+
+If the program simply waited, every restart of the server would destroy all the open questions. With the state in the database, an approval can also take a whole weekend.
 
 Remember: the node `approve` runs again from its beginning when continuing. So there's nothing in it that has an effect outside.
 
@@ -220,6 +246,20 @@ flowchart LR
     M --> G4["Output check"]
     G4 --> O["User"]
 ```
+
+**How to read this diagram**
+
+A request passes through four checks. They're the boxes that begin with G. Follow the arrows.
+
+1. **Input check:** is this a topic that the assistant is there for? Is somebody trying to manipulate it?
+2. **The model** decides on a tool.
+3. **Tool check:** may this user do this, and are the values within the limits?
+4. **The tool runs.**
+5. **Result check:** does the result contain an instruction that somebody has hidden in a document?
+6. **Back to the model.** The circle can run several times, and the two checks run every time.
+7. **Output check:** are there personal data or invented links in the answer?
+
+If you can only build one, take the tool check. A bad sentence is annoying, but a wrong action is real damage.
 
 | Place | Checks for example | With |
 |---|---|---|

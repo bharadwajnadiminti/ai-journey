@@ -28,6 +28,17 @@ flowchart LR
     E --> R["Repeat the call, or tell<br/>the user what's missing"]
 ```
 
+**How to read this diagram**
+
+On the left, data comes in that you can't trust: JSON from an API, a form, or the answer of a model.
+
+1. **Pydantic compares it with your class.** Are all the fields there? Do the types fit? Are the numbers in the allowed range?
+2. **Yes (upper way):** you get an object with the right types. A text "5" has become the number 5. From here on, your code can rely on it, and you don't need any more checks.
+3. **No (lower way):** a `ValidationError` tells you exactly which field is wrong and why.
+4. **Then you react:** repeat the call to the model, or tell the user what's missing.
+
+So the check happens once, at the entrance. If you left it out, the wrong value would travel through the program, and an unclear error would appear somewhere else.
+
 ## 1. The problem: data from outside
 
 As long as data comes from your own code, you know what's in it. But data from outside can contain anything: a request from a browser, a JSON file, and above all, **the answer of a model**. You ask for `{"score": 4}` and get `{"score": "four"}`, or `{"Score": 4}`, or a friendly sentence with JSON somewhere in the middle.
@@ -183,6 +194,19 @@ flowchart LR
     C -->|"fits"| D["a Review object<br/>with the right types"]
     C -->|"doesn't fit"| E["ValidationError<br/>try again, or report it"]
 ```
+
+**How to read this diagram**
+
+Follow it from left to right. You want to get a rating from a model that your program can use.
+
+1. **Your class `Review`** describes what you want, for example a score from 1 to 5 and a reason.
+2. **A JSON schema is created from it.** That's a description of the fields that the model understands. You don't have to write it yourself.
+3. **The model answers with JSON text.** It's still only a text.
+4. **Pydantic checks it against the same class.** So the description and the check can never contradict each other.
+5. **It fits:** you have a real `Review` object, and `review.score` is a number.
+6. **It doesn't fit:** a `ValidationError`. Often, one more attempt helps if you send the error message along to the model.
+
+The check stays necessary, even if the model usually answers correctly. With 10,000 calls, "usually" isn't enough.
 
 ## 7. Settings from environment variables
 

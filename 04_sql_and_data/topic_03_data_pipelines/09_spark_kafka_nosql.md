@@ -51,6 +51,17 @@ Rows:     [1, asha, 0.0105, 2400] [2, ben, 0.0010, 650] ...
 Columns:  [1, 2, ...]  [asha, ben, ...]  [0.0105, 0.0010, ...]  [2400, 650, ...]
 ```
 
+**How to read this diagram**
+
+The same table is stored on the disk in two different ways.
+
+1. **By row:** everything about call 1 is next to each other, then everything about call 2. If you want to show a single call completely, that's one short read.
+2. **By column:** first all the IDs, then all the names, then all the costs. If you want the sum of the costs, only the third block is read, and the rest is skipped.
+
+With 100 million rows and 50 columns, the second way reads only a fiftieth of the data for such a sum. Similar values also lie next to each other, so they can be compressed better.
+
+That's why there are two kinds of databases. PostgreSQL stores by row and is right for your application. A warehouse such as BigQuery, and files in the Parquet format, store by column and are right for analyses.
+
 | | Application database (OLTP) | Data warehouse (OLAP) |
 |---|---|---|
 | Typical query | One customer, one order | Totals over years |
@@ -75,6 +86,18 @@ flowchart LR
     W2 --> R
     W3 --> R
 ```
+
+**How to read this diagram**
+
+On the left are 5 TB of files, far too much for one computer. Follow the arrows to the right.
+
+1. **The driver** is the computer on which your program runs. It doesn't calculate itself. It plans which files each worker gets.
+2. **The workers** calculate at the same time. Each one only reads its own part. With ten times as many workers, it takes about a tenth of the time.
+3. **The result** is put together from the partial results.
+
+It gets slow when the workers have to exchange data with each other, for example with `groupBy`: all the rows of a user have to get to the same worker. This is called a **shuffle**, and it's the first thing to look for when a job takes too long.
+
+**And be careful with `collect()`:** it brings all the data to the driver, which isn't made for that.
 
 The code looks similar to Pandas:
 
@@ -108,6 +131,19 @@ flowchart LR
     K -->|"has read up to 5"| B["Quality check<br/>with an LLM judge"]
     K -->|"has read up to 2"| C["Warehouse"]
 ```
+
+**How to read this diagram**
+
+In the middle is a topic. That's a list to which something is only ever added at the end. The numbers are the messages.
+
+1. **The application on the left** writes "answer created" and doesn't care who reads it.
+2. **Billing** is up to date and has read as far as 6.
+3. **The quality check** calls a model each time, so it's a bit slower and is at 5.
+4. **The warehouse** is only at 2. Perhaps it's only loaded once an hour.
+
+Each reader remembers its own position. Reading doesn't delete anything. So the slow one doesn't hold up the fast one, and a new reader can start from the beginning.
+
+With a direct call, it would be different: the application would have to wait for all three, and if the warehouse was down, the user wouldn't get an answer.
 
 This has three consequences:
 

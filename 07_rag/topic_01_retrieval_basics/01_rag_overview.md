@@ -33,6 +33,17 @@ flowchart TD
     E --> H
 ```
 
+**How to read this diagram**
+
+There are two processes that run at completely different times. They only meet at the index.
+
+1. **Beforehand (indexing):** the text is taken out of the documents and divided into chunks. Each chunk becomes a vector, and all of them go into the index. No user is waiting here, so it may take an hour.
+2. **With every question (query):** the question becomes a vector, similar chunks are found, a prompt is built, and the model answers. Here, every second counts.
+
+If you change something about the division into chunks, you have to run the first process again completely. If you change the prompt, only the second is affected, and it takes effect immediately.
+
+That's also how you look for mistakes: is the right passage in the index at all? If not, the mistake is in the upper process, and the prompt can't help.
+
 **Indexing** runs in the background, once per document and again when it changes. It's a data pipeline like in [ETL pipelines](../../04_sql_and_data/topic_03_data_pipelines/08_etl_pipelines.md).
 
 **Querying** runs with every question and has to be fast. Searching typically takes 50 to 300 milliseconds, and the model several seconds.
@@ -146,6 +157,17 @@ flowchart TB
     A -->|"a style or a fixed way<br/>of answering"| F["prompt with examples,<br/>later perhaps fine-tuning"]
 ```
 
+**How to read this diagram**
+
+Begin at the top with the question of what the model lacks.
+
+1. **Facts from many documents:** RAG. It picks out the few that fit the question.
+2. **Facts from one or a few documents:** send them completely and use the cache. No search is needed.
+3. **A current value,** such as an account balance or the status of an order: a tool that asks the real system. A document would be out of date.
+4. **A style or a fixed way of answering:** a prompt with examples. If this isn't enough, perhaps fine-tuning.
+
+The most common misunderstanding concerns the last one: "We'll train the model with our documents." Fine-tuning teaches it **how** to answer, but it's a bad way of teaching facts. And with every change in the documents, you'd have to train again.
+
 ## 4. Where it goes wrong
 
 If an answer is wrong, the cause is in one of these places:
@@ -154,6 +176,10 @@ If an answer is wrong, the cause is in one of these places:
 flowchart LR
     A["1. Not in the<br/>documents"] --> B["2. Badly read<br/>or divided"] --> C["3. Not found"] --> D["4. Found, but<br/>too far down"] --> E["5. In the prompt,<br/>but overlooked"] --> F["6. Misunderstood<br/>or added to"]
 ```
+
+**How to read this diagram**
+
+A wrong answer can arise at six places. They're in the order in which the data passes through them, from left to right. When you're looking for a mistake, start on the left.
 
 1. **It's not there.** Nobody has ever written it down. No technology helps, except an honest "I can't find it".
 2. **Badly read.** The table in the PDF became a jumble of numbers, or the chunk ends in the middle of the sentence ([3: Loading and chunking documents](03_chunking.md)).
@@ -265,6 +291,16 @@ flowchart LR
     end
     X --> S
 ```
+
+**How to read this diagram**
+
+This is the whole of RAG in one picture, for revision. At the top is what happens once per document, and at the bottom what happens with every question.
+
+1. **At the top:** read, divide, embed, store in the index.
+2. **At the bottom:** question, search, rerank, build a prompt with 3 to 8 passages, answer with sources.
+3. **The line between them** is the index. It's filled by the upper one and read by the lower one.
+
+Test yourself: go through each box and say what can go wrong there. Reading: the columns of a table are mixed up. Dividing: a fact is cut in two. Searching: an abbreviation isn't found. Prompt: too many passages. Answer: a source is invented. If you can do this freely, you can also answer the typical interview question about RAG.
 
 ## Quick self-check
 

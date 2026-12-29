@@ -95,6 +95,17 @@ with       [ Employees get 24 days of ]
                          |--overlap--|
 ```
 
+**How to read this diagram**
+
+The same sentence is cut in two ways. Each pair of square brackets is a chunk.
+
+1. **Without overlap:** the cut goes right through the word "days". The first chunk contains the number but not the unit, and the second only the rest. If somebody asks how many days of leave there are, neither of the two is a good answer.
+2. **With overlap:** the second chunk begins a bit further back and repeats the end of the first one. So the fact "24 days of leave per year" is complete in the second one.
+
+The overlap is a kind of insurance: whatever is cut at one place is whole in the neighbouring chunk. Around 10 to 20 percent is common. More would mean that you store and search nearly the same thing several times.
+
+It's even better not to cut in the middle of a sentence at all. The next sections show how.
+
 ## 4. Dividing by structure
 
 Authors have already divided their documents: into sections. Use this:
@@ -217,6 +228,18 @@ flowchart TD
     Q["Question"] -->|"finds"| C2
     C2 -->|"delivers"| P
 ```
+
+**How to read this diagram**
+
+At the top is a long section, the parent. Below it are three short pieces of it, the children.
+
+1. **Only the children are searched.** They're short and contain one thought each, so their vectors are precise.
+2. **The question finds child 2.**
+3. **Child 2 knows its parent.** So it isn't the 150 tokens that go into the prompt, but the whole section with 900.
+
+This solves a real contradiction: for searching, small pieces are better, and for answering, large ones are better. In a short piece, the sentence before it is often missing, for example "This doesn't apply to interns".
+
+If two children of the same parent are found, put the parent into the prompt only once. This is easily forgotten, and then you pay twice for the same text.
 
 ```python
 def parents_of(hits: list[dict], limit: int) -> list[str]:

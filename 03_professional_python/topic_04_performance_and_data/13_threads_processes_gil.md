@@ -47,6 +47,18 @@ flowchart TD
     W -->|"calculating"| C["better algorithm, NumPy,<br/>or processes  (see NumPy)"]
 ```
 
+**How to read this diagram**
+
+Start at the diamond. This sub-topic belongs to a larger question: my program has a problem, what do I do?
+
+1. **It uses more and more memory (right way):** then find out who's still holding on to old objects.
+2. **It's slow (left way):** measure first.
+3. **The second diamond:** what does it spend its time on?
+4. **Waiting,** for example for a model or a database: async or threads. Many can wait at the same time.
+5. **Calculating:** first a better algorithm or NumPy. If that isn't enough, several processes.
+
+The difference between waiting and calculating is the core of this whole sub-topic. If you use threads for a calculation, the program doesn't get faster. Why that is comes in the next sections.
+
 **Read more:** [14: Memory and speed](14_memory_and_speed.md) · [12: async and await](12_async.md) · [15: NumPy](15_numpy.md)
 
 ## 1. Two words first
@@ -71,6 +83,17 @@ flowchart TB
     end
 ```
 
+**How to read this diagram**
+
+The two large boxes are processes, and the small ones inside them are threads.
+
+1. **Process 1** has two threads. Both have a line to the same variables. So they can share data easily, but they can also get in each other's way.
+2. **Process 2** has its own memory. It can't see the variables of process 1. If the two want to exchange something, it has to be packed, sent and unpacked again.
+
+That gives you the main difference: threads share everything, and processes share nothing.
+
+Starting a thread is cheap, and starting a process takes longer and needs more memory, because each one brings its own Python with it. If you've ever opened the task manager, you've seen processes. The threads are hidden inside them.
+
 And a **processor core** is the part of the computer that calculates. With 8 cores, 8 things can really happen at the same moment.
 
 ## 2. What's the GIL?
@@ -94,6 +117,18 @@ sequenceDiagram
     A->>G: the answer is here, takes it again
 ```
 
+**How to read this diagram**
+
+In the middle is the GIL. Think of it as a lock with only one key. Only the thread that has the key may run Python code.
+
+1. **Thread A takes the lock** and runs.
+2. **Thread A sends a request to the network.** Now it would only wait, so it gives the lock back.
+3. **Thread B takes the lock** and runs. In the meantime, A is waiting for its answer, and it doesn't need the lock for that.
+4. **Thread B gives it back.**
+5. **The answer for A is here.** A takes the lock again and goes on.
+
+If both wanted to calculate, there'd be no waiting time in which the other could work. They'd only take turns, and it would take just as long as before.
+
 The picture also shows why threads are useful in spite of this: **while a thread is waiting, it gives the lock back.** With network requests, files and databases, many threads can wait at the same time.
 
 Why does the lock exist? Python counts for each object how many names refer to it ([14: Memory and speed](14_memory_and_speed.md)). If two threads changed this counter at exactly the same time, it could become wrong. A single lock for everything was the simplest solution, and it keeps normal programs with one thread fast.
@@ -116,6 +151,15 @@ process 2    ################
                              ^
                              finished in half the time
 ```
+
+**How to read this diagram**
+
+Time runs from left to right, and `####` means "is calculating".
+
+1. **Upper part, two threads:** in total, the same work is done, but because of the GIL, only one can run at any moment. The other one has a gap. At the end, you haven't gained any time. It's even a little slower, because changing over also costs something.
+2. **Lower part, two processes:** each has its own Python and its own GIL. They really run at the same time on two cores, and everything is finished in half the time.
+
+You'll meet this when cutting up and cleaning a lot of documents: that's calculating, so processes. Sending the finished passages to the embedding model is waiting, so threads or async.
 
 ## 3. Seeing it for yourself
 
@@ -216,6 +260,17 @@ flowchart TD
     C -->|"no, by Python"| P["processes"]
 ```
 
+**How to read this diagram**
+
+Begin at the top and answer the questions until you reach a box without an arrow leading on.
+
+1. **Waiting for the network or a disk?** Then ask whether there's an async library. For model providers there nearly always is, so async.
+2. **If there isn't one,** for example with an older database library, take threads. They work with any normal function.
+3. **Calculating?** Then ask who does it. NumPy and PyTorch calculate in their own code outside of Python and already use several cores. Leave it to them.
+4. **If it's your own Python code,** take processes.
+
+A quick check if you aren't sure: look at the processor while the program is running. If it's at 3 percent, the program is waiting. If one core is at 100 percent, it's calculating.
+
 ## 6. The danger with threads: race conditions
 
 ```python
@@ -273,6 +328,21 @@ sequenceDiagram
     C->>B: subtract 80, now -60
     Note over A,C: With a lock, check and subtract belong together, and thread B has to wait
 ```
+
+**How to read this diagram**
+
+Two threads want to spend something from the same budget. It contains 100, and each of them wants 80. Time runs from top to bottom.
+
+1. **Thread A checks:** 80 of 100, that's possible.
+2. **Thread B checks** before A has subtracted anything. It also sees 100, so also possible.
+3. **A subtracts 80.** 20 are left.
+4. **B subtracts 80** without checking again. Now it's at minus 60.
+
+Each thread has worked correctly on its own. The mistake lies between checking and subtracting, because somebody else can get in there.
+
+A **lock** closes this gap: check and subtract belong together, and B has to wait until A is completely finished. Then B sees the 20 and refuses.
+
+This kind of mistake doesn't show up in a test with one user. It happens rarely, at busy times, and can hardly be repeated.
 
 ## 7. A queue instead of a lock
 

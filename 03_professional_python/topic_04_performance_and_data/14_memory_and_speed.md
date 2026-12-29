@@ -27,6 +27,15 @@ flowchart LR
     T --> H["who is still holding on<br/>to the objects?"]
 ```
 
+**How to read this diagram**
+
+There are two different problems, and each has its own way. Start on the left.
+
+1. **It's too slow (upper way):** measure first with a profiler. It shows in which function the time is spent. Only then do you choose a better algorithm or a better data structure.
+2. **It needs too much memory (lower way):** measure with `tracemalloc`. It shows in which line the memory was requested. Then ask who's still holding on to these objects.
+
+In both ways, "measure" comes before "change". Most people guess, and they're usually wrong. They spend an afternoon making a loop faster that's responsible for 2 percent of the time, while a single database query takes 90 percent.
+
 ## 1. Who tidies up?
 
 You create objects all the time and never delete them. So who frees the memory? Python counts for every object **how many references to it there are**. If the number falls to zero, nobody can reach it any more, and it's removed immediately. This is called **reference counting**.
@@ -56,6 +65,17 @@ del a                    [1, 2] <--- b             1 reference: still needed
 b = None                 [1, 2]                    0 references: Python frees the memory
 ```
 
+**How to read this diagram**
+
+Each line is one line of code. On the right is how many names point to the list `[1, 2]`. Python keeps count of this.
+
+1. **`a = [1, 2]`:** one name points to it. The counter is at 1.
+2. **`b = a`:** no copy, only a second name. The counter is at 2.
+3. **`del a`:** this deletes the **name**, not the list. `b` still points to it, so the counter is at 1.
+4. **`b = None`:** now nobody points to it any more. The counter is at 0, and Python frees the memory immediately.
+
+If your program uses more and more memory, then somewhere there's a name that's still pointing to old data. A typical one is a dict used as a cache at the top level of a file, to which something is only ever added.
+
 ## 2. When counting isn't enough
 
 ```python
@@ -83,7 +103,14 @@ flowchart LR
     B -->|"partner"| A
 ```
 
-The two objects keep each other alive, although nobody can reach them from outside. This is called a **reference cycle**. For such cases, there's also the **garbage collector**. It runs by itself from time to time and looks for groups like this. You practically never have to call `gc.collect()` yourself.
+**How to read this diagram**
+
+Look at the arrows between the two nodes. `Node a` has `Node b` as its partner, and the other way round.
+
+1. **Your program had a name for `Node a`.** The dotted arrow shows that this name is gone.
+2. **But `Node b` still points to `Node a`,** and `Node a` still points to `Node b`. So the counter is at 1 for both and never reaches 0.
+
+The two objects keep each other alive, although nobody can reach them from outside. This is called a **reference cycle**. For such cases, there's also the **garbage collector**. It runs by itself from time to time and looks for groups like this. You practically never have to call it yourself. But now you know why memory is sometimes freed a little later than you'd expect.
 
 ## 3. Why does my server need more and more memory?
 
@@ -173,6 +200,20 @@ O(n log n)   ###################################################################
 O(n^2)       400 steps, more than four times as long as the line above
 ```
 
+**How to read this diagram**
+
+The upper table shows how many steps are needed when there's more and more data. Read a line from left to right.
+
+1. **O(1):** always one step, for example a look-up in a dict.
+2. **O(log n):** with a million elements, only 20 steps. That's binary search.
+3. **O(n):** ten times as much data, ten times as many steps. That's a simple loop.
+4. **O(n log n):** a little more than that. That's sorting.
+5. **O(n^2):** ten times as much data, a **hundred** times as many steps. That's a loop inside a loop.
+
+The bars below show the same thing for n = 20. Even with this small number, O(n^2) no longer fits on the page.
+
+Look at the last column: from 10 to a million elements, O(log n) grows from 3 to 20, and O(n^2) grows to a trillion. With test data, both seem equally fast.
+
 The table shows why the notation matters more than the speed of your computer. With a million entries, a computer that's ten times faster hardly helps against O(n^2).
 
 ## 6. The most common mistake in practice
@@ -209,6 +250,17 @@ document 3:  2                          document 3:  1
 document n:  n - 1                      document n:  1
 total: about n * n / 2                  total: n
 ```
+
+**How to read this diagram**
+
+You want to find out for every new document whether you've seen it before. On the left, `known` is a list, and on the right a set.
+
+1. **Document 1:** both are quick, because there's nothing in it yet.
+2. **Document 3, list:** `if doc in known` compares it with document 1 and with document 2.
+3. **Document n, list:** up to n - 1 comparisons. If you add them all up, you get about n times n divided by 2.
+4. **With the set,** it's always one look-up, no matter how many are in it. In total, that's n.
+
+With 100,000 documents, that's about 5 billion comparisons against 100,000 look-ups, so perhaps minutes instead of a fraction of a second. And the only difference in the code is `known = set()` instead of `known = []`.
 
 ## 7. Measure, don't guess
 
@@ -261,6 +313,17 @@ flowchart TD
     P --> R["Measure again"]
     C --> R
 ```
+
+**How to read this diagram**
+
+Read it from top to bottom. The numbers show the order in which it's worth trying something.
+
+1. **Measure.** Where does the time go?
+2. **The diamond:** is your program waiting for a model or a database? If yes, take the right way: fewer calls, a cache, packets, or several requests at once. A faster loop won't help you here.
+3. **If it's calculating,** first look for a better data structure or a better algorithm. That often makes it a hundred times faster, and it costs nothing.
+4. **Then NumPy or Pandas** instead of your own loops.
+5. **Only at the end several processes.** With 8 cores, it becomes at most 8 times faster, and the code gets noticeably more complicated.
+6. **Measure again.** Without the comparison, you don't know whether it helped.
 
 In AI applications, by far the most time is nearly always spent waiting for the model. If the answer takes 3 seconds, it's not worth making a function faster that takes 2 milliseconds. Then other things help: a shorter answer, a smaller model, caching, and streaming, so that the first words appear at once.
 

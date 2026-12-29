@@ -163,6 +163,17 @@ flowchart TD
     E -->|"high, steady load"| B
 ```
 
+**How to read this diagram**
+
+You're deciding whether to run a model yourself. Begin at the top.
+
+1. **May the data go to a cloud provider, with a contract?** If not, for example with certain patient data, only running it yourself is left.
+2. **If yes: do you need a special model or independence?** If not, take a closed model through an API. That's the right answer for most projects, because you can start today.
+3. **If yes,** take an open model, but let a provider run it. You pay per token and don't have to look after any graphics cards.
+4. **The arrow from there to "yourself"** only applies if there's a high and steady load. A graphics card costs the same whether it's working or not. If it has nothing to do at night, the API is usually cheaper.
+
+Cost alone is rarely a good reason at the beginning. People tend to forget the working time.
+
 ## 6. What belongs to running it yourself
 
 Starting the model is the smallest part. You also have to look after: updates, failures, scaling with varying load, monitoring, security of the server, and comparing new models. Plan at least one person who does this, and a second one for holidays.

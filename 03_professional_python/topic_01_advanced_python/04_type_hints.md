@@ -27,6 +27,17 @@ flowchart LR
     H --> A["Agent framework<br/>describes the tool for the model"]
 ```
 
+**How to read this diagram**
+
+On the left is one single line of code with type hints. On the right are four tools that all read this same line.
+
+1. **Your editor** suggests methods that fit a string, and it warns you while you're typing if you pass in a number.
+2. **mypy** checks the whole project before it runs, also the places you've forgotten.
+3. **FastAPI and Pydantic** use it to check real data while the program is running.
+4. **An agent framework** makes a description for the model from it: there's a tool called `search`, it needs a text `query` and optionally a number `limit`.
+
+You write it once, and it's used four times. But Python itself isn't in the picture. It ignores the hints. `search(123)` starts without complaint and fails somewhere inside, if none of the four tools has warned you before.
+
 ## 1. What they are
 
 You've already seen them in functions and dataclasses:
@@ -144,6 +155,17 @@ flowchart LR
         C["any class with<br/>generate(prompt) -> str"] --> D["accepted"]
     end
 ```
+
+**How to read this diagram**
+
+The two boxes show two ways of saying which objects are allowed.
+
+1. **Upper box, base class:** your class has to say explicitly that it belongs to the family, `class MyModel(LLMClient)`. A class that has everything needed but doesn't inherit is rejected.
+2. **Lower box, Protocol:** only the ability counts. Any class with a method `generate` that takes a string and returns a string is accepted. It doesn't even need to know that the Protocol exists.
+
+The second one is practical if you can't change the class, because it comes from a library. It also makes tests simple: your fake client only needs the one method and no inheritance.
+
+If you want to share finished code with all the children, take the base class. If you only want to say what you need, take the Protocol.
 
 ## 4. Checking with mypy
 
