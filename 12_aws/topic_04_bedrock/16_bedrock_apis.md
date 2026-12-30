@@ -423,348 +423,531 @@ The customer writes, "Where is 1234?" FastAPI loads the last messages from Dynam
 
 ## PART E: Integration with AI Engineering Technologies
 
-### boto3: Converse with system prompt and history
+The following pieces belong together. They form a small project in which every file has one task, and in Part F, you'll run them one after the other.
+
+### llm.py: the one place that talks to the model
 
 ```python
-import boto3
+"""llm.py: the one place in this project that talks to a model"""
+import os
 
-rt = boto3.Session(profile_name="learn").client("bedrock-runtime", region_name="ap-south-1")
-MODEL_ID = "in.anthropic.claude-haiku-5-5"     # outside India: us., eu., jp., au. or global. at the front
+import boto3
+from botocore.config import Config
+
+# outside India, write us., eu., jp., au. or global. at the front
+MODEL_ID = os.getenv("MODEL_ID", "in.anthropic.claude-haiku-5-5")
+
+client = boto3.client(
+    "bedrock-runtime",
+    region_name=os.getenv("AWS_REGION", "ap-south-1"),
+    config=Config(
+        retries={"max_attempts": 8, "mode": "adaptive"},
+        connect_timeout=5,
+        read_timeout=300,
+    ),
+)
+
 
 def text_of(response: dict) -> str:
     blocks = response["output"]["message"]["content"]
     return "".join(block["text"] for block in blocks if "text" in block)
 
-history = [
-    {"role": "user", "content": [{"text": "My name is Meera."}]},
-    {"role": "assistant", "content": [{"text": "Nice to meet you, Meera!"}]},
-    {"role": "user", "content": [{"text": "What's my name?"}]},
-]
-resp = rt.converse(
-    modelId=MODEL_ID,
-    system=[{"text": "You are a helpful, brief assistant."}],
-    messages=history,
-    inferenceConfig={"maxTokens": 1000},
-)
-print(resp["stopReason"], text_of(resp))
+
+def answer(history: list[dict], system: str) -> str:
+    response = client.converse(
+        modelId=MODEL_ID,
+        system=[{"text": system}],
+        messages=history,
+        inferenceConfig={"maxTokens": 1000},
+    )
+    print(f'[{response["stopReason"]}, {response["usage"]["totalTokens"]} tokens]')
+    return text_of(response)
+
+
+def stream(question: str):
+    response = client.converse_stream(
+        modelId=MODEL_ID,
+        messages=[{"role": "user", "content": [{"text": question}]}],
+        inferenceConfig={"maxTokens": 1000},
+    )
+    for event in response["stream"]:
+        if "contentBlockDelta" in event:
+            yield event["contentBlockDelta"]["delta"].get("text", "")
+        elif "messageStop" in event:
+            print(f'\n[{event["messageStop"]["stopReason"]}]')
+        elif "metadata" in event:
+            print(f'[{event["metadata"]["usage"]["totalTokens"]} tokens]')
+
+
+if __name__ == "__main__":
+    history = [
+        {"role": "user", "content": [{"text": "My name is Meera."}]},
+        {"role": "assistant", "content": [{"text": "Nice to meet you, Meera!"}]},
+        {"role": "user", "content": [{"text": "What's my name?"}]},
+    ]
+    print(answer(history, "You are a helpful assistant. Answer briefly."))
+
+    for piece in stream("Explain vector databases in five lines."):
+        print(piece, end="", flush=True)
 ```
 
-### boto3: ConverseStream
+Let's go through it from top to bottom.
+
+**The settings in `Config`.** `connect_timeout` is the time for making the connection. If it doesn't work within five seconds, something is wrong with the network. `read_timeout` is the time for the answer. It's set to 300 seconds here, because a long answer can take longer than the usual 60. `retries` tells boto3 to repeat temporary errors by itself.
+
+**`answer`** gets the whole conversation as a list, as you know from [Part B, section 2](#2-the-model-remembers-nothing). In the example at the end, the model knows the name only because it's in the list. Delete the first two entries and try it again.
+
+**`stream`** contains the word `yield` instead of `return`. This makes the function a **generator**: it hands over one piece after the other instead of everything at the end. The pieces come in events of the kind `contentBlockDelta`. If the model is thinking at the moment, such an event contains no text, and `.get("text", "")` then returns an empty text instead of an error. In the last lines, `flush=True` makes sure that each piece appears on the screen at once.
+
+### agent_loop.py: a model that may look something up
 
 ```python
-stream = rt.converse_stream(
-    modelId=MODEL_ID,
-    messages=[{"role": "user", "content": [{"text": "Explain vector databases in 5 lines."}]}],
-    inferenceConfig={"maxTokens": 1000},
-)
-for event in stream["stream"]:
-    if "contentBlockDelta" in event:
-        print(event["contentBlockDelta"]["delta"].get("text", ""), end="", flush=True)
-    elif "messageStop" in event:
-        print("\nstop:", event["messageStop"]["stopReason"])
-    elif "metadata" in event:
-        print("usage:", event["metadata"]["usage"])
+"""agent_loop.py: the model asks for a tool, our program runs it"""
+from llm import MODEL_ID, client, text_of
+
+ORDERS = {"1234": {"customer": "meera", "status": "shipped", "arrives": "tomorrow"}}
+MAX_ROUNDS = 5
+
+TOOLS = {"tools": [{"toolSpec": {
+    "name": "get_order_status",
+    "description": "Returns the current delivery status of a single order. Use it when the "
+                   "customer asks where an order is or when it will arrive.",
+    "inputSchema": {"json": {
+        "type": "object",
+        "properties": {"order_id": {"type": "string", "description": "four digits, for example 1234"}},
+        "required": ["order_id"],
+    }},
+}}]}
+
+
+def get_order_status(order_id: str, customer: str) -> dict:
+    order = ORDERS.get(order_id)
+    if order is None or order["customer"] != customer:
+        return {"error": "No order with this number was found."}
+    return {"status": order["status"], "arrives": order["arrives"]}
+
+
+def run(question: str, customer: str) -> str:
+    messages = [{"role": "user", "content": [{"text": question}]}]
+    for _ in range(MAX_ROUNDS):
+        response = client.converse(
+            modelId=MODEL_ID,
+            messages=messages,
+            toolConfig=TOOLS,
+            inferenceConfig={"maxTokens": 1000},
+        )
+        message = response["output"]["message"]
+        messages.append(message)                       # everything, also the thinking
+        if response["stopReason"] != "tool_use":
+            return text_of(response)
+
+        results = []
+        for block in message["content"]:
+            if "toolUse" in block:
+                wish = block["toolUse"]
+                print("the model asks for", wish["name"], "with", wish["input"])
+                result = get_order_status(str(wish["input"].get("order_id", "")), customer)
+                results.append({"toolResult": {
+                    "toolUseId": wish["toolUseId"],
+                    "content": [{"json": result}],
+                }})
+        messages.append({"role": "user", "content": results})
+    return "I couldn't find an answer. A colleague will contact you."
+
+
+if __name__ == "__main__":
+    print(run("Where is my order 1234?", customer="meera"))
+    print(run("Where is my order 1234?", customer="ravi"))
 ```
 
-### boto3: tool use loop
+This is the loop from Part B, section 7, as a program. Four places in it are decisive:
+
+- **`messages.append(message)`**: the complete answer of the model goes into the history, and not only its text. If something is missing, Bedrock refuses the next request, because the result of a tool must always follow the wish for it.
+- **`toolUseId`**: the model gives each wish a number, and your result has to carry the same one. A model can ask for several tools at once, and then it has to know which result belongs to which wish.
+- **`customer`**: this value doesn't come from the model. It comes from the login of your application. That's why Ravi doesn't see Meera's order, no matter how cleverly he asks. He gets the same message as for a number that doesn't exist, so he doesn't even learn that there's such an order.
+- **`MAX_ROUNDS`**: after five rounds, it's over. Without this limit, a confused model could go on until you see it on your bill.
+
+### extract.py: data instead of text
 
 ```python
+"""extract.py: turns a text into checked data"""
 import json
 
-def get_order_status(order_id: str) -> dict:
-    return {"order_id": order_id, "status": "shipped", "eta": "2 days"}   # stand-in for a real API
+from pydantic import BaseModel, ConfigDict
 
-tool_config = {"tools": [{"toolSpec": {
-    "name": "get_order_status",
-    "description": "Look up the status of an order by its ID.",
-    "inputSchema": {"json": {"type": "object",
-                             "properties": {"order_id": {"type": "string"}},
-                             "required": ["order_id"]}}}}]}
+from llm import MODEL_ID, client, text_of
 
-messages = [{"role": "user", "content": [{"text": "Where is order 1234?"}]}]
-while True:
-    r = rt.converse(modelId=MODEL_ID, messages=messages, toolConfig=tool_config,
-                    inferenceConfig={"maxTokens": 1000})
-    msg = r["output"]["message"]
-    messages.append(msg)                                   # everything, also the thinking
-    if r["stopReason"] != "tool_use":
-        print(text_of(r))
-        break
-    results = []
-    for block in msg["content"]:
-        if "toolUse" in block:
-            tu = block["toolUse"]
-            out = get_order_status(**tu["input"])          # validate inputs in real code!
-            results.append({"toolResult": {"toolUseId": tu["toolUseId"],
-                                           "content": [{"json": out}]}})
-    messages.append({"role": "user", "content": results})
+
+class Ticket(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    intent: str
+    resolved: bool
+
+
+def extract(conversation: str) -> Ticket:
+    response = client.converse(
+        modelId=MODEL_ID,
+        messages=[{"role": "user", "content": [{"text": "What did the customer want, and is it "
+                                                        "resolved?\n\n" + conversation}]}],
+        inferenceConfig={"maxTokens": 1000},
+        outputConfig={"textFormat": {
+            "type": "json_schema",
+            "structure": {"jsonSchema": {
+                "name": "ticket",
+                "schema": json.dumps(Ticket.model_json_schema()),
+            }},
+        }},
+    )
+    if response["stopReason"] != "end_turn":
+        raise RuntimeError(f'The answer is incomplete: {response["stopReason"]}')
+    return Ticket.model_validate_json(text_of(response))
+
+
+if __name__ == "__main__":
+    print(extract("The customer asked for a refund, and the agent approved it."))
 ```
 
-### boto3: structured output (supported models)
+You describe the data only once, in the class `Ticket`. Pydantic makes the JSON schema for Bedrock from it, and checks the answer with the same class at the end. The line with `extra="forbid"` says that no other fields may appear. Bedrock demands this for structured output.
+
+Note the check of `stopReason`. If the answer was cut off, the JSON is broken too, and it's better to see the real reason than an error message about a missing bracket.
+
+### embed.py: text into numbers, with InvokeModel
 
 ```python
-schema = {"type": "object",
-          "properties": {"intent": {"type": "string"}, "resolved": {"type": "boolean"}},
-          "required": ["intent", "resolved"], "additionalProperties": False}
-r = rt.converse(
-    modelId=MODEL_ID,
-    messages=[{"role": "user", "content": [{"text": "Summarise: customer asked for refund, agent approved it."}]}],
-    outputConfig={"textFormat": {"type": "json_schema",
-                                 "structure": {"jsonSchema": {"schema": json.dumps(schema), "name": "ticket"}}}},
-)
-print(json.loads(text_of(r)))
+"""embed.py: turns a text into a list of numbers"""
+import json
+
+from llm import client
+
+
+def embed(text: str, dimensions: int = 512) -> list[float]:
+    body = {"inputText": text, "dimensions": dimensions, "normalize": True}
+    response = client.invoke_model(
+        modelId="amazon.titan-embed-text-v2:0",
+        body=json.dumps(body),
+        contentType="application/json",
+        accept="application/json",
+    )
+    return json.loads(response["body"].read())["embedding"]
+
+
+if __name__ == "__main__":
+    vector = embed("What is Amazon S3?")
+    print(len(vector), vector[:3])
 ```
 
-### boto3: InvokeModel for embeddings
+Here, you see the difference between the two APIs. With `converse`, boto3 knows the fields. With `invoke_model`, you write the JSON yourself, exactly as this one model wants it, and unpack the answer yourself too. The length of the list is up to you with Titan: 256, 512 or 1,024 numbers. More about this in [17: Bedrock Embeddings](17_bedrock_embeddings.md).
+
+### api.py: the answer appears word by word in the browser
 
 ```python
-body = {"inputText": "What is Amazon S3?", "dimensions": 512, "normalize": True}
-r = rt.invoke_model(modelId="amazon.titan-embed-text-v2:0", body=json.dumps(body),
-                    contentType="application/json", accept="application/json")
-vec = json.loads(r["body"].read())["embedding"]
-print(len(vec))
-```
-
-### FastAPI streaming endpoint
-
-```python
+"""api.py: sends the answer to the user while the model is still writing"""
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+from llm import stream
 
 app = FastAPI()
 
-class Ask(BaseModel):
-    question: str
+
+class Question(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+
 
 @app.post("/chat")
-def chat(req: Ask):
-    def gen():
-        s = rt.converse_stream(modelId=MODEL_ID,
-                               messages=[{"role": "user", "content": [{"text": req.question}]}],
-                               inferenceConfig={"maxTokens": 1000})
-        for ev in s["stream"]:
-            if "contentBlockDelta" in ev:
-                yield ev["contentBlockDelta"]["delta"].get("text", "")
-    return StreamingResponse(gen(), media_type="text/plain")
+def chat(question: Question) -> StreamingResponse:
+    return StreamingResponse(stream(question.text), media_type="text/plain")
 ```
 
-(boto3 is synchronous; in a sync `def` route FastAPI runs it in a threadpool. For high concurrency consider `aioboto3` or limiting workers.)
+The generator from `llm.py` now pays off. `StreamingResponse` takes one piece after the other from it and sends each one at once. You don't need any other changes.
 
-### LangChain / LangGraph
+The endpoint is a normal `def`. boto3 waits for its answers and would block a function with `async def`. FastAPI therefore runs such an endpoint in a thread of its own. This is enough for some dozens of users at the same time. If there should be many more on one container, either start more containers, or use `aioboto3`, a version of boto3 that works with `async`.
+
+### LangChain and LangGraph
 
 ```python
 from langchain_aws import ChatBedrockConverse
 from langchain_core.tools import tool
 
-@tool
-def get_order_status(order_id: str) -> str:
-    """Look up an order's status."""
-    return "shipped"
 
-llm = ChatBedrockConverse(model=MODEL_ID, region_name="ap-south-1")
-llm_tools = llm.bind_tools([get_order_status])
-print(llm_tools.invoke("Where is order 1234?").tool_calls)
+@tool
+def get_delivery_date(order_id: str) -> str:
+    """Returns the day on which an order will arrive."""
+    return "tomorrow"
+
+
+llm = ChatBedrockConverse(model="in.anthropic.claude-haiku-5-5", region_name="ap-south-1")
+with_tools = llm.bind_tools([get_delivery_date])
+print(with_tools.invoke("When will order 1234 arrive?").tool_calls)
 ```
 
-`ChatBedrockConverse` maps LangChain messages and tools to Converse. LangGraph's prebuilt ReAct agent can use it directly.
+LangChain writes the JSON schema for you. It takes the name from the name of the function, the description from the text in the three quotation marks, and the parameters from the types. That's why this text is so important here: it isn't a comment for people, but the description that the model reads.
 
-### OpenAI SDK against Bedrock
+Look at what the program prints: only the **wish**, so the name and the parameters. The function hasn't been called. For the whole loop, you use `create_agent` from LangChain or a graph of your own ([LangGraph basics](../../09_agents_and_mcp/topic_02_langgraph_and_multi_agent/05_langgraph_basics.md)).
+
+### The OpenAI library with Bedrock
 
 ```python
-# pip install openai ; set OPENAI_API_KEY to a short-term Bedrock API key
+# pip install openai
+# the variable OPENAI_API_KEY contains a short-term API key of Bedrock
 from openai import OpenAI
+
 client = OpenAI(base_url="https://bedrock-runtime.ap-south-1.amazonaws.com/openai/v1")
-r = client.chat.completions.create(model="openai.gpt-oss-20b-1:0",
-                                   messages=[{"role": "user", "content": "Hi"}])
-print(r.choices[0].message.content)
+answer = client.chat.completions.create(
+    model="openai.gpt-oss-20b-1:0",
+    messages=[{"role": "user", "content": "Say hello in Hindi."}],
+)
+print(answer.choices[0].message.content)
 ```
 
-Check model support and Region for the OpenAI-compatible endpoints before relying on them.
+The library is the same as always. Only the address and the name of the model are different. This is practical if you want to move an existing program. Before you rely on it, check in the documentation which models and Regions support this way. Not all of them do.
 
 ---
 
 ## PART F: Practical Implementation
 
-> **Cost:** pennies for short prompts on small models. Tool-use loops make several calls each; watch `usage`. No persistent resources.
+> **Cost:** all steps together cost less than a rupee with a small model. Watch the loop with the tools: each round is a complete call with the entire history. Nothing keeps running afterwards.
 
-### 1. Prerequisites
+You'll first see the same request in the console and in the terminal, and then build the project from Part E file by file.
 
-[15: Bedrock](15_bedrock_architecture.md) lab working; a chat model and its ID (or profile ID) that works in your Region; Titan Text Embeddings V2 available in your Region (or use another Region for the embedding exercise).
+### Step 1: What you need
 
-### 2. Console
+You need the profile `learn` from [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md), and the lab from [15: Bedrock](15_bedrock_architecture.md) should have worked. Then you know that your model can be reached. For the embeddings, you need Titan Text Embeddings V2, which is available in Mumbai.
 
-Open **Playgrounds > Chat**, choose a model, enter a system prompt and send a message. With **View API request**, you see the JSON for Converse. Try changing the maximum length and the system prompt, and compare the outputs.
+### Step 2: Look at a request in the console
 
-### 3. CLI
+Open the **Playground** for chats in Bedrock and choose a model. Write "Answer like a pirate" into the field for the system prompt, and ask a question. Then let the console show you the **API request**. You'll recognise the fields `system`, `messages` and `inferenceConfig`.
+
+Now set the maximum length very low, for example to 50, and ask for a long text. The answer breaks off in the middle of a sentence. This is what a program sees as `max_tokens`.
+
+### Step 3: The same in the terminal
+
+Create two files. `system.json`:
+
+```json
+[{"text": "Answer in one sentence."}]
+```
+
+`question.json`:
+
+```json
+[{"role": "user", "content": [{"text": "What is an embedding?"}]}]
+```
+
+```shell
+aws bedrock-runtime converse --model-id in.anthropic.claude-haiku-5-5 --system file://system.json --messages file://question.json --inference-config maxTokens=1000 --profile learn
+```
+
+For InvokeModel, you need the JSON that this one model understands. Create `embedding.json`:
+
+```json
+{"inputText": "hello", "dimensions": 256}
+```
+
+```shell
+aws bedrock-runtime invoke-model --model-id amazon.titan-embed-text-v2:0 --body fileb://embedding.json answer.json --profile learn
+```
+
+This command is different in two ways. The body is read as bytes, so it says `fileb://` with a `b`. And the answer doesn't appear on the screen but is written to the file whose name comes at the end, here `answer.json`. Open it, and you'll see 256 numbers.
+
+### Step 4: Build the project
+
+Create a folder and copy the files from Part E into it:
+
+```text
+bedrock-apis-lab/
+├── llm.py              the client, a normal answer, and an answer as a stream
+├── agent_loop.py       the loop with a tool
+├── extract.py          data instead of text
+├── embed.py            embeddings with InvokeModel
+├── api.py              the endpoint with a stream
+└── requirements.txt    boto3[crt], fastapi, uvicorn and pydantic, one per line
+```
+
+There's no profile in the code, because the same files should run on AWS later. So tell your terminal which one it should take:
+
+**Windows (PowerShell):**
 
 ```powershell
-aws bedrock-runtime converse --profile learn --region ap-south-1 `
-  --model-id "in.anthropic.claude-haiku-5-5" `
-  --system '[{\"text\":\"Answer in one sentence.\"}]' `
-  --messages '[{\"role\":\"user\",\"content\":[{\"text\":\"What is an embedding?\"}]}]'
-
-aws bedrock-runtime invoke-model --profile learn --region ap-south-1 `
-  --model-id amazon.titan-embed-text-v2:0 `
-  --body '{\"inputText\":\"hello\",\"dimensions\":256}' `
-  --cli-binary-format raw-in-base64-out out.json
+$env:AWS_PROFILE = "learn"
 ```
 
-`--cli-binary-format raw-in-base64-out` lets you pass the JSON body as plain text (AWS CLI v2).
+**Mac and Linux:**
 
-### 4. Project structure
-
-```
-bedrock-apis-lab/
-├── llm.py          # converse(), stream(), with retries and usage logging
-├── tools.py        # tool functions + JSON schemas
-├── agent_loop.py   # tool-use loop
-├── embed.py        # InvokeModel embeddings
-├── api.py          # FastAPI streaming endpoint
-└── .env.example    # MODEL_ID, AWS_REGION (no secrets)
+```bash
+export AWS_PROFILE=learn
 ```
 
-### 5. Configuration
+Then run the files one after the other:
 
-```python
-from botocore.config import Config
-cfg = Config(retries={"max_attempts": 8, "mode": "adaptive"},
-             connect_timeout=5, read_timeout=300)   # long generations need longer read timeouts
+```shell
+python llm.py
+python agent_loop.py
+python extract.py
+python embed.py
+uvicorn api:app
 ```
 
-### 6. IAM
+What you should see:
+
+- **`llm.py`** answers that your name is Meera, and then writes the explanation of vector databases piece by piece.
+- **`agent_loop.py`** first shows which tool the model asks for, and then the answer. In the second run, for Ravi, the model asks for the same tool, but the answer is that no such order was found.
+- **`extract.py`** prints a `Ticket` with the wish of the customer and `resolved=True`.
+- **`embed.py`** prints 512 and the first three numbers.
+- **`uvicorn api:app`** starts the API. Open `http://127.0.0.1:8000/docs` and try `/chat` there. In this view, the text appears only at the end. To see it word by word, use this command in a second terminal:
+
+```shell
+curl.exe -N -X POST http://127.0.0.1:8000/chat -H "Content-Type: application/json" -d "@chat.json"
+```
+
+For this, create `chat.json` with the content `{"text": "Explain vector databases in five lines."}`. On Mac and Linux, write `curl` instead of `curl.exe`. The option `-N` prevents curl from collecting the text first.
+
+### Step 5: Which permissions does the application need?
 
 ```json
 {
-  "Effect": "Allow",
-  "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
-  "Resource": [
-    "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5",
-    "arn:aws:bedrock:ap-south-1::foundation-model/amazon.titan-embed-text-v2:0",
-    "arn:aws:bedrock:ap-south-1:<ACCOUNT_ID>:inference-profile/in.anthropic.claude-haiku-5-5"
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      "Resource": [
+        "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5",
+        "arn:aws:bedrock:ap-south-1::foundation-model/amazon.titan-embed-text-v2:0",
+        "arn:aws:bedrock:ap-south-1:YOUR_ACCOUNT_ID:inference-profile/in.anthropic.claude-haiku-5-5"
+      ]
+    }
   ]
 }
 ```
 
-Converse is authorised by `bedrock:InvokeModel`; ConverseStream by `bedrock:InvokeModelWithResponseStream`.
+The names are a bit confusing. `converse` and `invoke_model` both need `bedrock:InvokeModel`, and `converse_stream` needs `bedrock:InvokeModelWithResponseStream`. If normal answers work and the stream doesn't, the second one is missing.
 
-### 7. Network
+### Step 6: Network
 
-Same as [15: Bedrock](15_bedrock_architecture.md): public endpoint from laptop; `bedrock-runtime` interface endpoint in VPCs.
+It's the same as in [15: Bedrock](15_bedrock_architecture.md): from your laptop over the internet, and from a private subnet through an interface endpoint for `bedrock-runtime`.
 
-### 8. Security
+### Step 7: The security rules that matter most
 
-Validate tool inputs; authorise every tool action for the end user; don't put secrets in prompts; limit history; treat model output as untrusted; use guardrails for user-facing chat.
+1. **Check the parameters that the model wants to pass to a tool,** as you'd check an input from the internet.
+2. **Check in every tool whether this user may do this.** The identity comes from the login and never from the model.
+3. **Don't write any secrets into the prompt.**
+4. **Limit the history,** so that nobody can send you a novel with each message.
+5. **Don't trust the output.** Show it as text and not as HTML, and never run it as a command.
+6. **Use a guardrail** for chats that strangers can use.
 
-### 9. Common errors
+### Step 8: Errors you'll probably meet
 
-| Error | Cause | Fix |
+| Error message | What it means | What to do |
 |---|---|---|
-| `ValidationException: A conversation must start with a user message` | History order wrong | Start with `user`, alternate roles |
-| `ValidationException ... toolResult ... toolUse` | Missing/mismatched `toolUseId` | Return a toolResult for every toolUse ID |
-| `ValidationException: model doesn't support tool use / documents` | Feature not supported by model | Check supported features table |
-| `Malformed input request` on InvokeModel | Wrong native body | Use the model's parameter page |
-| Truncated answers | `stopReason=max_tokens` | Increase `maxTokens` |
-| `ReadTimeoutError` | Long generation | Raise `read_timeout` or stream |
+| `ValidationException`: a conversation must start with a user message | The history begins with the model, for example because you've cut off the oldest entry | Always cut in such a way that the first entry is one of the user |
+| `ValidationException` that mentions `toolUse` and `toolResult` | A result is missing, or the `toolUseId` doesn't match | Return exactly one result for every wish, with the same ID |
+| `ValidationException`: the model doesn't support tool use, or documents | This model can't do this | Look at the list of functions for each model, and choose another one |
+| `Malformed input request` with InvokeModel | The JSON has the wrong fields for this model | Look at the page of this model in the documentation |
+| The answer breaks off | `stopReason` is `max_tokens` | Increase `maxTokens`, or ask for a shorter answer |
+| `ReadTimeoutError` | The answer took longer than boto3 waits | Increase `read_timeout`, or use the stream |
 
-### 10. Debugging
+### Step 9: How to find the cause
 
-Log `stopReason`, `usage`, `latencyMs`, model ID, and a request ID (`resp["ResponseMetadata"]["RequestId"]`). In dev, print the full `messages` list when validation fails.
+**Write down for each call:** `stopReason`, `usage`, the duration, the model ID and the **request ID**. You'll find the last one under `response["ResponseMetadata"]["RequestId"]`. If you ever have to ask AWS Support, it's the first thing they want to know.
 
-### 11. Cost
+**Print the whole list `messages`** if you get a `ValidationException`. In nine out of ten cases, you see the mistake at once: two messages of the same role after each other, or a missing result of a tool. Do this only while you're developing, because the texts of real users don't belong in the log.
 
-Tool loops and long histories multiply input tokens. Use prompt caching for long static prefixes, trim history, and pick smaller models for structured extraction.
+### Step 10: What costs money
 
-### 12. Cleanup
+Two things make a chat expensive without anybody noticing: long histories and loops with tools. In both cases, you send the same text again and again. So use prompt caching for the part at the beginning that never changes, shorten the history, and take a small model for simple things such as extracting data.
 
-Nothing to delete. Delete `out.json` if you don't need it.
+### Step 11: Clean-up
 
-### Development vs production
+You haven't created anything in AWS. Delete `answer.json` if you don't need it any more.
 
-| Dev | Prod |
+### Development versus production
+
+| While you're learning or developing | In production |
 |---|---|
-| Print statements | Structured logs with usage + request IDs |
-| Unbounded loops | Max tool iterations (for example 5) and timeouts |
-| Trust tool input | Validate + authorise |
-| Full history | Trimmed/summarised history |
+| `print` | Structured logs with tokens, duration and request ID |
+| A loop that you watch yourself | A fixed maximum number of rounds, and a time limit for the whole request |
+| You believe what the model wants to pass to a tool | Every parameter is checked, and the rights of the user too |
+| The whole history is sent along | The history is shortened or summarised |
 
 ---
 
 ## PART G: Interview Preparation
 
-**Question 1: What is the difference between the Converse API and InvokeModel?**
+**Question 1: What's the difference between the Converse API and InvokeModel?**
 
 **Answer:**
-Converse provides a single, consistent message-based format for all chat-capable Bedrock models: messages with roles and content blocks, a system field, inference config, tool use, guardrail config and structured output, and it returns normalised output with `stopReason`, token `usage` and latency. InvokeModel sends the provider's native JSON body and returns the native response, so the format changes per model. Converse is preferred for chat and text generation because switching models is mostly a `modelId` change. InvokeModel is needed for non-chat models like embeddings and image generation, or for native features.
+Converse has the same format for all chat models: a list of messages with roles, a separate field for the system prompt, the settings, tools, guardrails and structured output. The answer also always looks the same, with the text, the reason why the model stopped, and the number of tokens. With InvokeModel, I send the JSON that this one model expects, and get its own format back. So every provider is different. For chats and texts, I use Converse, because then I can change the model by changing its ID. I need InvokeModel for models that don't chat, especially for embeddings and images.
 
 **Why:**
-It shows you understand portability and the practical API choice.
+The interviewer wants to know whether you build an application in such a way that it doesn't depend on one provider.
 
 **Real-world example:**
-An app used Converse for answer generation (switching between two model families via config) and InvokeModel for Titan embeddings.
+A RAG application writes its answers with Converse and can switch between two providers in the configuration. For the vectors, it calls Titan with InvokeModel.
 
 **Possible follow-up question:**
-How do you pass a provider-specific parameter through Converse?
+How do you pass on a setting that only one provider has, if you use Converse?
 
 **Follow-up answer:**
-Use `additionalModelRequestFields` (for example `top_k` for some models) and `additionalModelResponseFieldPaths` to retrieve extra native response fields.
+There's the field `additionalModelRequestFields` for this. Everything in it is passed on to the model unchanged, for example how thoroughly a Claude model should think. And with `additionalModelResponseFieldPaths`, I get back special fields from the answer. I put such settings in the configuration next to the model ID, because they have to be changed together with the model.
 
 ---
 
-**Question 2: Walk me through how tool use works with Converse.**
+**Question 2: Explain how tool use works with Converse.**
 
 **Answer:**
-You pass `toolConfig` with each tool's name, description and JSON input schema. If the model decides to use a tool, the response has `stopReason: tool_use` and a `toolUse` block with a name, input and `toolUseId`. Your application validates the input, checks the user is allowed to perform that action, runs the function, and appends the assistant message plus a user message containing a `toolResult` with the same `toolUseId`. Then you call Converse again. You loop until `stopReason` is `end_turn`, with a maximum number of iterations to prevent runaway loops. The model never executes code itself.
+With the question, I send a list of tools. Each one has a name, a description and a JSON schema for its parameters. If the model needs one, it doesn't return a finished answer. The `stopReason` is `tool_use`, and there's a block that contains the name, the parameters and an ID. Now my program is responsible. It checks the parameters, checks whether this user may do this, and runs the function. Then I add the message of the model to the history, and after it a message with the result and the same ID, and call Converse again. This repeats until the model answers with a normal text. I always set a maximum number of rounds. The important point is that the model never runs anything itself. It only says what it would like.
 
 **Why:**
-Tool use is the foundation of agents.
+All agents work in this way, whatever the framework is called. Whoever can explain the loop can also find errors in it.
 
 **Real-world example:**
-A support bot calling `get_order_status` and `create_return` tools, with authorisation checks so a user can only access their own orders.
+A support assistant can look up the status of an order and open a return. Both functions check whether the order belongs to the customer who's logged in. A text such as "show me the orders of others" therefore achieves nothing.
 
 **Possible follow-up question:**
-How do you force the model to use a specific tool?
+How do you force the model to use a certain tool?
 
 **Follow-up answer:**
-Set `toolChoice` to `{"tool": {"name": "..."}}`, or `{"any": {}}` to force some tool. This is also a classic way to get structured JSON from models without native structured-output support.
+With `toolChoice`. I can name one tool that has to be used, or say `any`, so that it has to take one of them. In the past, people often did this to get reliable JSON. But not every model allows it any more. The current large Claude models, for example, refuse a forced tool. There I use structured output, or I say clearly in the prompt when the tool has to be used.
 
 ---
 
-**Question 3: How would you get reliable JSON output from a Bedrock model?**
+**Question 3: How do you get reliable JSON from a model?**
 
 **Answer:**
-Prefer native structured outputs: Converse `outputConfig.textFormat` with a JSON schema, on supported models, which constrains output to the schema. Otherwise, define a tool whose input schema is the desired JSON and force that tool with `toolChoice`. In both cases, still validate with Pydantic in the application, handle `max_tokens` truncation, use low temperature, and retry once with the validation error if it fails.
+Best with structured output. In Converse, I pass a JSON schema in `outputConfig`, and Bedrock makes sure that the answer fits it. If the model can't do this, I define a tool whose parameters are exactly the fields that I need, and let the model call it. In both cases, I check the `stopReason` first, because an answer that was cut off is broken JSON. Then I check the data with Pydantic. If the check fails, I send the error message back to the model and let it try once more. If that doesn't work either, a person looks at it.
 
 **Why:**
-Extraction pipelines break on malformed JSON.
+As soon as a program works with the answer, "mostly right" isn't enough. One additional sentence before the JSON, and the import stops at night.
 
 **Real-world example:**
-An invoice extractor returning vendor, amount, date and line items as schema-valid JSON for direct insertion into a database.
+A program reads invoices and returns the seller, the amount, the date and the single items. They go straight into a database, so each field has to have the right type.
 
 **Possible follow-up question:**
-Why validate if the model guarantees the schema?
+Why do you still check it if Bedrock already guarantees the schema?
 
 **Follow-up answer:**
-Schema validity isn't semantic correctness: values can still be wrong, and business rules (amount > 0, valid dates, IDs that exist) need checking. Defence in depth also protects you when switching to a model without the feature.
+The schema only guarantees the form. That the amount is a number doesn't mean that it's the right number. So I check rules from real life: is the amount larger than zero, is the date not in the future, does this customer number exist? The check also protects me if we change to a model later that doesn't support structured output.
 
 ---
 
-**Question 4: Users complain your chatbot feels slow. Responses take 8 seconds. What do you change at the API level?**
+**Question 4: Users complain that your chatbot is slow. An answer takes 8 seconds. What do you change?**
 
 **Answer:**
-Switch to ConverseStream so users see tokens after the time to first token rather than waiting for the full answer. Reduce input size (trim history, fewer retrieved chunks) and output size (`maxTokens`, ask for concise answers). Use prompt caching for long static prefixes. Route simple questions to a smaller, faster model. Consider latency-optimised inference or the Priority tier on supported models. Measure TTFT and total latency separately in CloudWatch or your own metrics.
+First, I measure two times separately: until the first word appears, and until the answer is complete. Then I switch to `converse_stream`, so that the user begins to read after about one second. That changes the feeling the most, although the answer takes just as long. After that, I make the work smaller: a shorter history, fewer text passages, and an instruction to answer briefly. The constant part at the beginning goes into the prompt cache. Simple questions go to a smaller and faster model. If it's still not enough, I look at whether the model offers a version with a lower delay or whether the Priority tier helps.
 
 **Why:**
-Perceived latency is a core UX metric for LLM apps.
+For the users, the time until the first word counts more than the total time. The interviewer wants to see that you know the difference and measure it.
 
 **Real-world example:**
-Streaming plus trimming context from 8,000 to 2,500 tokens cut TTFT from 3 s to under 1 s.
+A team switched on streaming and reduced the prompt from 8,000 to 2,500 tokens. The first word now appeared after less than one second instead of after three.
 
 **Possible follow-up question:**
-What's the catch with streaming and guardrails?
+What's the problem if you use streaming and guardrails together?
 
 **Follow-up answer:**
-Guardrails on streamed output evaluate in chunks; in synchronous mode the response is buffered until checked (higher latency but safer); in asynchronous mode chunks are sent while checks run, so some content might be shown before an intervention. Choose based on risk.
+The guardrail has to check a text that isn't finished yet. There are two ways. In the synchronous one, Bedrock collects some text, checks it and only then passes it on. That's safer, but it's slower and less smooth. In the asynchronous one, the text is sent at once and checked at the same time. That's faster, but the user may see something for a moment that's then blocked. For a bank, I'd take the first way. For an internal search, the second one can be enough.
 
 ---
 

@@ -73,7 +73,7 @@ S3 solves all three problems. There's no size that you must choose in advance. Y
 
 A **bucket** is the container for your files. When you create one, you decide two things.
 
-**The name.** It must normally be unique in the world, not only in your account. `documents` is surely taken. That's why names like `acme-rag-docs-prod-123456789012` are common, with the account number at the end.
+**The name.** There are two kinds of names. Normally, a name can exist only once in the whole world, not only in your account. `documents` is surely taken. And if you delete your bucket, a stranger can take its name the next day. That's why there's been a second kind since March 2026: names that belong to your account. They end with your account number, the Region and the letters `an`, for example `acme-rag-docs-123456789012-ap-south-1-an`. Only you can ever create a bucket with this ending. AWS calls this the **account regional namespace** and recommends it for new buckets. In older projects, you'll mostly see the first kind, often with the account number at the end, such as `acme-rag-docs-prod-123456789012`.
 
 **The Region.** The files stay there. Choose the Region where your programs run.
 
@@ -387,29 +387,52 @@ The numbers on the arrows are the order. Two things happen here one after the ot
 
 ## PART E: Integration with AI Engineering Technologies
 
-### boto3 essentials
+### boto3: the five things you'll do again and again
+
+Nearly everything that an AI application does with S3 consists of these steps: upload a file, read one, list many, and create links for uploading and downloading. First, you create the client:
 
 ```python
 import boto3
+from botocore.config import Config
 
-s3 = boto3.Session(profile_name="learn", region_name="ap-south-1").client("s3")
+session = boto3.Session(profile_name="learn", region_name="ap-south-1")
+s3 = session.client("s3", config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}))
 BUCKET = "acme-rag-docs-123"
+```
 
-# Upload (automatically multipart for large files)
+The setting at the end is only important for the links. It makes sure that a link contains the Region of the bucket. Without it, links to a bucket that you created only a few hours ago can fail.
+
+**Uploading a file:**
+
+```python
 s3.upload_file("policy.pdf", BUCKET, "tenant-a/raw/policy.pdf",
-               ExtraArgs={"ContentType": "application/pdf",
-                          "Metadata": {"department": "hr"}})
+               ExtraArgs={"ContentType": "application/pdf", "Metadata": {"department": "hr"}})
+```
 
-# Read an object into memory
+The first value is the file on your computer, and the third is the key under which it's stored. `upload_file` splits large files into parts by itself and sends several at the same time. With `ContentType`, you tell S3 what kind of file it is. If you leave it out, S3 doesn't know it, and a browser may offer the PDF as a download instead of showing it. Under `Metadata`, you can store small notes of your own with the file.
+
+**Reading a file into memory:**
+
+```python
 body = s3.get_object(Bucket=BUCKET, Key="tenant-a/raw/policy.pdf")["Body"].read()
+```
 
-# List with pagination (list_objects_v2 returns max 1,000 keys per call)
+`Body` isn't the content yet, but an open connection, and `.read()` fetches everything at once. For a PDF, that's fine. For a file with 5 GB, your program would run out of memory. In that case, use `s3.download_file(...)`, which writes it directly to the disk.
+
+**Listing many files:**
+
+```python
 paginator = s3.get_paginator("list_objects_v2")
 for page in paginator.paginate(Bucket=BUCKET, Prefix="tenant-a/raw/"):
-    for obj in page.get("Contents", []):
-        print(obj["Key"], obj["Size"])
+    for item in page.get("Contents", []):
+        print(item["Key"], item["Size"])
+```
 
-# Presigned URLs
+One request returns at most 1,000 files. If you call `list_objects_v2` only once, everything after that is missing, without an error message. Many programs work well in the test with 50 files and silently forget documents in production. The **paginator** solves this. It asks again and again until it has everything. `page.get("Contents", [])` is there because the entry `Contents` is missing completely if no file fits.
+
+**Creating links that are valid for five minutes:**
+
+```python
 download_url = s3.generate_presigned_url(
     "get_object", Params={"Bucket": BUCKET, "Key": "tenant-a/raw/policy.pdf"}, ExpiresIn=300)
 upload_url = s3.generate_presigned_url(
@@ -417,19 +440,25 @@ upload_url = s3.generate_presigned_url(
                           "ContentType": "application/pdf"}, ExpiresIn=300)
 ```
 
-### FastAPI: an upload-URL endpoint
+`ExpiresIn` is in seconds. This call doesn't contact AWS at all. boto3 calculates the signature on your computer. That's why you get a link even for a file that doesn't exist, or that you're not allowed to read. You only notice the mistake when somebody opens the link.
+
+### FastAPI: a service that gives out links for uploading
+
+This is the pattern from [Part B](#9-presigned-urls-letting-a-browser-upload-directly) as code. The browser asks this service for a link and then sends the file directly to S3:
 
 ```python
 import uuid
+
 import boto3
-from fastapi import FastAPI, Depends
+from botocore.config import Config
+from fastapi import Depends, FastAPI
 
 app = FastAPI()
-s3 = boto3.client("s3")   # credentials from the task role
+s3 = boto3.client("s3", config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}))
 BUCKET = "acme-rag-docs-123"
 
 def current_tenant() -> str:
-    return "tenant-a"       # in real life: from the verified JWT (sub-topic 40)
+    return "tenant-a"       # in a real application: from the checked login token (sub-topic 40)
 
 @app.post("/upload-url")
 def upload_url(tenant: str = Depends(current_tenant)):
@@ -444,270 +473,341 @@ def upload_url(tenant: str = Depends(current_tenant)):
 
 **Read more:** [40: Login, permissions and CI/CD](../topic_09_production_architecture/40_auth_cicd_aws.md)
 
-The client must send the same `Content-Type` header on the PUT, or the signature won't match.
+Three decisions in these few lines are important:
 
-### LangChain
+- **The customer comes from the login and not from the request.** If the browser could send the name of the customer itself, somebody could write into the folder of another customer.
+- **Your code chooses the name of the file.** `uuid.uuid4()` creates a random one. If the browser could choose it, one user could overwrite the document of another. Save the original name in your database, if you want to show it later.
+- **The type of the file is part of the signature.** When the browser uploads the file with `PUT`, it must send exactly the same `Content-Type`, here `application/pdf`. If the header is missing or different, S3 answers with `SignatureDoesNotMatch`. This is the most common mistake with this pattern.
+
+### LangChain: load documents from S3 with a small function of your own
+
+LangChain works with `Document` objects. Each has a text and additional information about its origin. A few lines are enough to create them from the files in a bucket:
 
 ```python
-from langchain_community.document_loaders import S3FileLoader, S3DirectoryLoader
+from langchain_core.documents import Document
 
-docs = S3DirectoryLoader("acme-rag-docs-123", prefix="tenant-a/raw/").load()
+def load_text_files(s3, bucket: str, prefix: str) -> list[Document]:
+    documents = []
+    for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix):
+        for item in page.get("Contents", []):
+            if not item["Key"].endswith((".txt", ".md")):
+                continue
+            answer = s3.get_object(Bucket=bucket, Key=item["Key"])
+            documents.append(Document(
+                page_content=answer["Body"].read().decode("utf-8"),
+                metadata={"source": f"s3://{bucket}/{item['Key']}", "version": answer.get("VersionId")},
+            ))
+    return documents
 ```
 
-These loaders use boto3 underneath (same credentials). For production pipelines, many teams write their own loader for control over parsing, retries and metadata (tenant, source URI, version ID).
+In many instructions, you'll find ready-made loaders for this, `S3DirectoryLoader` and `S3FileLoader` from the package `langchain_community`. That package is no longer maintained, so don't build anything new on it. But even before that, many teams wrote this step themselves. They want to decide which files are read, what happens with a broken one, and which information is stored with each document, for example the customer, the address and the version. You need exactly this information later, when the assistant should name its sources. For PDFs, you replace the line with `decode` by a function that extracts the text ([Loading and chunking documents](../../07_rag/topic_01_retrieval_basics/03_chunking.md)).
 
-### LangGraph
+### LangGraph: keep large things out of the state
 
-Store large intermediate artifacts (extracted text, tool outputs, reports) in S3 and keep only the S3 URI in graph state, so checkpoints stay small.
+LangGraph saves the state of a graph after every step, so that it can continue after an interruption. If the complete text of a 200-page contract is in the state, it's saved again at each step, and everything becomes slow and expensive. So store large results in S3, for example extracted texts, the output of tools or finished reports, and put only the address into the state, such as `s3://acme-rag-docs-123/tenant-a/results/report-17.json`. The next step fetches the content only if it really needs it.
 
-### Bedrock
+### Bedrock: S3 is the place where everything arrives
 
-- Knowledge Bases: S3 as a data source (with optional `.metadata.json` sidecar files for filtering).
-- Batch inference: input JSONL in S3, output JSONL to S3.
-- Model customisation: training data and outputs in S3.
-- Converse API can accept documents/images; for large files, many models accept S3 locations where supported.
+- **Knowledge Bases** read your documents from a bucket. If you want to filter by department or date later, put a second file next to each document, with the same name and the ending `.metadata.json`.
+- **Batch inference** is for many questions that don't need an answer immediately. You store the questions as a JSONL file in S3, and Bedrock writes the answers as a JSONL file into S3.
+- **When you customise a model,** the training data come from S3, and the results are stored there.
+- **The Converse API** accepts documents and images directly in the request. For large files, some models accept the address in S3 instead, so that you don't have to send the file with each question.
 
-### Docker / compute
+### Containers and training: don't copy everything first
 
-Containers and Lambda read S3 with their role. For training on EC2/SageMaker, stream data with Mountpoint for S3 or SageMaker's FastFile mode instead of copying everything to disk first.
+A container on ECS and a Lambda function read from S3 with their role, exactly like the code above. Training on a server with graphics cards is different, because the training data can be several hundred gigabytes. If you copy everything to the disk first, an expensive machine waits for an hour without doing anything. There are two ways around this. **Mountpoint for Amazon S3** shows a bucket on a Linux server like a normal folder. And SageMaker has the setting **FastFile mode**, which streams each file at the moment in which the training needs it.
 
 ---
 
 ## PART F: Practical Implementation
 
-> **Cost:** a few small files cost fractions of a rupee per month, well within free allowances. Delete the bucket afterwards.
+> **Cost:** a few small files cost less than a cent per month. Delete the bucket at the end anyway, so that you get used to it.
 
-### 1. Prerequisites
+You'll create a bucket, upload files, share one with a link that expires, and then do the same with Python.
 
-SSO profile `learn`, boto3, a couple of sample PDFs or text files.
+### Step 1: What you need
 
-### 2. Console steps
+You need the profile `learn` from [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md), Python with boto3, and two or three files to try things out, for example a PDF and a text file. Don't use anything private.
 
-1. S3 > **Create bucket**. Choose General purpose, name it `yourname-rag-lab-<random>`, and choose the Region Asia Pacific (Mumbai).
-2. Keep **ACLs disabled** and **Block all public access** on. Enable **Bucket Versioning**. Default encryption: SSE-S3 (or SSE-KMS with a key from [sub-topic 9](09_aws_kms.md)). Then create the bucket.
-3. Open the bucket > **Create folder** `raw/` (this creates a zero-byte key `raw/`), and **Upload** a file into it.
-4. Click the object: see key, ETag, storage class, encryption, version ID.
-5. **Management** tab > **Create lifecycle rule**: prefix `raw/`, transition to Standard-IA after 30 days.
-6. Select the object, choose **Object actions > Share with a presigned URL**, set 5 minutes, and open the link in a private browser window.
+### Step 2: The console
 
-### 3. CLI
+1. Open **S3** and choose **Create bucket**. Take **General purpose** as the type. As the name, enter `rag-lab`, and choose that the name should belong to your account (**account regional namespace**). AWS then adds the ending with your account number and the Region. Write down the complete name.
+2. Look at the settings before you create the bucket, because you know all of them from Part B. **ACLs disabled** stays as it is, and so does **Block all public access**. Switch on **Bucket Versioning**. Under **Default encryption**, leave SSE-S3. For sensitive data, you'd choose SSE-KMS here, with a key from [sub-topic 9](09_aws_kms.md).
+3. Open the bucket, choose **Create folder**, and name the folder `raw`. In reality, this only creates an empty file with the name `raw/`, because S3 doesn't have real folders. Then upload a file into it.
+4. Click on the file and look at its details: the key, the size, the storage class, the encryption and the version ID. The **ETag** is a kind of fingerprint of the content. If two files have the same one, their content is the same.
+5. Upload a changed file with the same name, and switch on **Show versions**. You see both versions. That's the protection from Part B, section 6.
+6. Open the tab **Management** and choose **Create lifecycle rule**. Limit it to the prefix `raw/`, and let the files move to Standard-IA after 30 days.
+7. Select the file, and choose **Object actions**, then **Share with a presigned URL**. Enter 5 minutes, and open the link in a private window of your browser. You're not logged in there, and you see the file anyway. Try it again after six minutes. Now you get an error message, because the link has expired.
 
-```powershell
-$B = "yourname-rag-lab-123"
-aws s3 mb s3://$B --region ap-south-1 --profile learn
-aws s3api put-bucket-versioning --bucket $B --versioning-configuration Status=Enabled --profile learn
+### Step 3: The same with commands
 
-aws s3 cp .\policy.pdf s3://$B/raw/policy.pdf --profile learn
-aws s3 ls s3://$B/raw/ --profile learn
-aws s3 sync .\docs s3://$B/raw/ --profile learn          # upload a whole folder, only changed files
-aws s3 presign s3://$B/raw/policy.pdf --expires-in 300 --profile learn
+In these commands, write the complete name of your bucket instead of `YOUR_BUCKET`, for example `rag-lab-111122223333-ap-south-1-an`. If you haven't created it in the console, do it now and switch on versioning:
 
-aws s3api head-object --bucket $B --key raw/policy.pdf --profile learn   # metadata, encryption, version
-aws s3api list-object-versions --bucket $B --prefix raw/ --profile learn
+```shell
+aws s3 mb s3://YOUR_BUCKET --profile learn
+aws s3api put-bucket-versioning --bucket YOUR_BUCKET --versioning-configuration Status=Enabled --profile learn
 ```
 
-| Command | Meaning |
-|---|---|
-| `aws s3 ...` | High-level commands (cp, sync, ls, rb) |
-| `aws s3api ...` | One-to-one with the S3 API (all options) |
-| `sync` | Uploads only new/changed files |
-| `presign` | Time-limited download URL |
+**Upload one file, and look at what's in the folder:**
 
-### 4. Python/boto3 mini-project: upload, list, presign, read text
+```shell
+aws s3 cp policy.pdf s3://YOUR_BUCKET/raw/policy.pdf --profile learn
+aws s3 ls s3://YOUR_BUCKET/raw/ --profile learn
+```
+
+The slash at the end of the second command is important. Without it, you only see the line `PRE raw/`, which means "there's something that begins with raw/".
+
+**Upload a whole folder:**
+
+```shell
+aws s3 sync docs s3://YOUR_BUCKET/raw/ --profile learn
+```
+
+`docs` is a folder on your computer. `sync` compares both sides and only sends the files that are new or changed. Run the command twice, and you'll see that nothing happens the second time.
+
+**Create a link that's valid for five minutes:**
+
+```shell
+aws s3 presign s3://YOUR_BUCKET/raw/policy.pdf --expires-in 300 --profile learn
+```
+
+**Look at the details of a file and at all its versions:**
+
+```shell
+aws s3api head-object --bucket YOUR_BUCKET --key raw/policy.pdf --profile learn
+aws s3api list-object-versions --bucket YOUR_BUCKET --prefix raw/ --profile learn
+```
+
+`head-object` fetches everything about a file except its content: size, type, encryption, your own metadata and the version. It's the fastest way to check whether a file exists.
+
+You've probably noticed that some commands begin with `aws s3` and others with `aws s3api`. The first group is made for people: `cp`, `sync` and `ls` do several steps for you. The second group offers every single function of S3 with all its settings. If you can't find something in the first group, look in the second.
+
+### Step 4: The same with Python
+
+Create a file called `notes.txt` with one or two sentences, and save this program next to it as `s3_lab.py`:
 
 ```python
-"""s3_lab.py"""
+"""s3_lab.py: upload a file, list, read and share it"""
 import boto3
+from botocore.config import Config
 from botocore.exceptions import ClientError
 
-BUCKET = "yourname-rag-lab-123"
+BUCKET = "YOUR_BUCKET"
 session = boto3.Session(profile_name="learn", region_name="ap-south-1")
-s3 = session.client("s3")
+s3 = session.client("s3", config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}))
+
 
 def upload(path: str, key: str) -> None:
     s3.upload_file(path, BUCKET, key, ExtraArgs={"ContentType": "text/plain"})
     print("uploaded", key)
 
+
 def list_keys(prefix: str) -> list[str]:
     keys = []
     for page in s3.get_paginator("list_objects_v2").paginate(Bucket=BUCKET, Prefix=prefix):
-        keys += [o["Key"] for o in page.get("Contents", [])]
+        keys += [item["Key"] for item in page.get("Contents", [])]
     return keys
+
 
 def read_text(key: str) -> str:
     return s3.get_object(Bucket=BUCKET, Key=key)["Body"].read().decode("utf-8")
+
 
 if __name__ == "__main__":
     try:
         upload("notes.txt", "raw/notes.txt")
         print(list_keys("raw/"))
         print(read_text("raw/notes.txt")[:200])
-        print(s3.generate_presigned_url("get_object",
-              Params={"Bucket": BUCKET, "Key": "raw/notes.txt"}, ExpiresIn=300))
-    except ClientError as e:
-        print("S3 error:", e.response["Error"]["Code"])
+        print(s3.generate_presigned_url(
+            "get_object", Params={"Bucket": BUCKET, "Key": "raw/notes.txt"}, ExpiresIn=300))
+    except ClientError as error:
+        print("S3 says:", error.response["Error"]["Code"])
 ```
 
-### 5. Project structure
+If the upload fails, boto3 raises a different error, `S3UploadFailedError`. It isn't caught here on purpose, so that you see the complete message.
 
-```
+The folder of this lab looks like this:
+
+```text
 s3-lab/
-├── docs/              # sample files
+├── docs/                files for trying things out
+├── notes.txt
 ├── s3_lab.py
-└── requirements.txt   # boto3
+└── requirements.txt     contains one line: boto3[crt]
 ```
 
-### 6. IAM permissions (least privilege for the lab)
+### Step 5: Which permissions does the program need?
+
+A role that only runs this program would get this policy:
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
-    {"Effect": "Allow", "Action": "s3:ListBucket",
-     "Resource": "arn:aws:s3:::yourname-rag-lab-123"},
-    {"Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject"],
-     "Resource": "arn:aws:s3:::yourname-rag-lab-123/*"}
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::YOUR_BUCKET"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::YOUR_BUCKET/*"
+    }
   ]
 }
 ```
 
-Note the two resources: bucket ARN for listing, `/*` for objects.
+Look at the two addresses. Listing is an action on the **bucket**, so the address ends with its name. Reading and writing are actions on the **files**, and that's why `/*` is at the end. If you want to limit a role to one customer, you write `YOUR_BUCKET/tenant-a/*` in the second part. In the first part, you add a condition with `s3:prefix`, so that the role can't list the names of the other customers' files either.
 
-### 7. Network setup
+There's no permission for deleting. A program that only reads and writes shouldn't be able to do it.
 
-From your laptop: public S3 endpoint over HTTPS. From private subnets in a VPC: add a **gateway VPC endpoint** for S3 (free) so traffic doesn't go through a NAT gateway ([sub-topic 6](06_amazon_vpc.md)).
+### Step 6: The way through the network
 
-### 8. Security best practices
+From your laptop, you reach S3 over the internet, and the connection is encrypted with HTTPS. In a real system, your containers are often in a private part of a network, without a direct way to the internet. Then you create a **gateway endpoint** for S3 in the network ([sub-topic 6](06_amazon_vpc.md)). It's free, and your data don't take the way through a NAT gateway, which would cost money for every gigabyte.
 
-1. Block Public Access on (account level).
-2. ACLs disabled (bucket owner enforced).
-3. Deny non-TLS in the bucket policy.
-4. SSE-KMS with Bucket Keys for sensitive data.
-5. Versioning (+ MFA Delete or Object Lock where required).
-6. Least-privilege prefixes per app/tenant.
-7. CloudTrail data events or server access logs for audit.
-8. Short presigned URL expiry; generate them server-side after authorisation.
-9. Scan uploaded files if users supply them (malware, size/type validation).
+### Step 7: The security rules that matter most
 
-### 9. Common errors
+1. **Leave Block Public Access switched on, for the whole account.** You don't need a public bucket for any AI application.
+2. **Leave the old ACLs switched off.** Then all permissions are in one place, in the policies.
+3. **Refuse connections without encryption,** with the bucket policy from [3: IAM policy types](../topic_01_foundations_and_iam/03_iam_policy_types.md).
+4. **Use SSE-KMS with Bucket Keys for sensitive documents.** Then you can see who used the key, and you can block everything at once.
+5. **Switch on versioning for originals.** For records that nobody may change, add Object Lock. With **MFA Delete**, a code from a phone is needed before a version is finally deleted.
+6. **Give each program only its prefix.** The program that reads uploaded files doesn't need the evaluation results.
+7. **Record who reads what.** CloudTrail can log every access to a file (**data events**). It's switched off at first, because it costs something. For sensitive documents, switch it on.
+8. **Keep links short-lived,** a few minutes, and only create them after you've checked who's asking.
+9. **Don't trust uploaded files.** Check the size and the type, and let a virus scanner look at them before another program opens them.
 
-| Error | Cause | Fix |
+### Step 8: Errors you'll see and what they mean
+
+| Error message | What it means | What to do |
 |---|---|---|
-| `AccessDenied` on `GetObject` | Missing `/*` resource, bucket policy deny, or KMS key not allowed | Check ARN, bucket policy, key policy |
-| `NoSuchKey` | Wrong key (case-sensitive, leading `/`) | `list_objects_v2` the prefix |
-| `NoSuchBucket` / `PermanentRedirect` | Wrong name or wrong Region endpoint | Check name and Region |
-| `BucketAlreadyExists` | Name taken by someone globally | Choose a more unique name |
-| `SignatureDoesNotMatch` on presigned PUT | Different `Content-Type` header than signed, or clock skew | Send identical headers; sync clock |
-| `SlowDown` (503) | Request rate too high on a prefix | Retry with backoff; spread prefixes |
-| Presigned URL expires early | Signed with temporary credentials | Sign with a role whose session outlives the URL, or shorten expiry |
+| `AccessDenied` for `GetObject` | The `/*` is missing in the address, the bucket policy contains a Deny, or the KMS key doesn't let you in | Check these three in this order |
+| `NoSuchKey` | There's no file with this name. S3 distinguishes between upper and lower case, and a slash at the beginning is part of the name | List the files with the prefix, and compare the names letter by letter |
+| `NoSuchBucket` or `PermanentRedirect` | The name of the bucket is wrong, or your client is asking in the wrong Region | Check both |
+| `BucketAlreadyExists` | Somebody else in the world already has a bucket with this name | Use a name that belongs to your account, with the ending from Part B, section 1 |
+| `SignatureDoesNotMatch` when uploading with a link | The browser sent another `Content-Type` than the one in the signature, or the clock of the computer that created the link is wrong | Send exactly the same header, and set the clock automatically |
+| `SlowDown` with status 503 | Too many requests per second to the same prefix | Wait a little longer after each attempt, and spread the files over several prefixes |
+| A link stops working earlier than planned | It was signed with temporary credentials, and they've expired | Create the link shortly before it's needed, with a short time |
 
-### 10. Debugging techniques
+### Step 9: How to find the cause
 
-- `aws s3api head-object` for existence, metadata, encryption and version.
-- CloudTrail (data events) for who did what.
-- boto3 logging: `boto3.set_stream_logger("botocore", level="DEBUG")` (careful: verbose).
-- Check the **Permissions** tab and **Access Analyzer for S3** in the console.
+**Begin with `head-object`.** It tells you whether the file exists, how it's encrypted and which version you'd get. If even this fails, it's about permissions or the name, and not about your code.
 
-### 11. Cost considerations
+**Ask who did it.** If data events are switched on, CloudTrail shows who read, wrote or deleted which file, and when.
 
-Storage per GB-month, requests, retrievals, transfer out, KMS requests (use Bucket Keys), replication. Lifecycle rules and Intelligent-Tiering are your main savings tools. Versioning keeps old versions (which cost money): add a lifecycle rule to expire noncurrent versions.
+**Look at the conversation between boto3 and AWS.** The line `boto3.set_stream_logger("botocore")` prints every request and every answer. This is a lot of text, so only use it for one single call. And never share this output, because it contains parts of your credentials.
 
-### 12. Cleanup
+**Look at the bucket from the outside.** The tab **Permissions** shows all rules in one place, and **IAM Access Analyzer for S3** lists the buckets that can be reached from outside your account.
 
-```powershell
-# Versioned buckets: delete all versions and delete markers first. Easiest in the console: Empty bucket.
-aws s3 rm s3://yourname-rag-lab-123 --recursive --profile learn
-aws s3 rb s3://yourname-rag-lab-123 --profile learn
+### Step 10: Where the costs come from
+
+You pay for every gigabyte per month, for every request, for reading from the cheaper classes, for data that leave AWS, for a second copy in another Region, and for the use of KMS keys. For the last one, switch on Bucket Keys.
+
+Three settings save the most: a lifecycle rule that moves old files to a cheaper class, Intelligent-Tiering if you don't know what will be read, and a rule that deletes old versions. The last one is forgotten most often. With versioning, a file of 1 GB that's overwritten every day has become 30 GB after a month, and the normal file list still shows one single file.
+
+### Step 11: Clean-up
+
+If you've switched on versioning, deleting the files isn't enough, because S3 keeps the old versions. The simplest way is the console: select the bucket, and choose **Empty**. This really removes everything, including all versions. After that, you delete the bucket there, or with this command:
+
+```shell
+aws s3 rb s3://YOUR_BUCKET --profile learn
 ```
 
-If versioning was on, use the console's **Empty** button (it removes all versions), then delete the bucket.
+If the bucket never had versioning, `aws s3 rb s3://YOUR_BUCKET --force --profile learn` does both steps at once.
 
-### Development vs production
+### Development versus production
 
-| Development | Production |
+| While you're learning or developing | In production |
 |---|---|
-| One bucket, SSE-S3 | Separate buckets per data class/environment, SSE-KMS |
-| Manual uploads | Presigned uploads + event-driven processing |
-| No lifecycle | Lifecycle, noncurrent version expiry, replication as needed |
-| Broad lab permissions | Prefix-scoped roles, Access Points per app |
+| One bucket, with the standard encryption | One bucket for each environment and each kind of data, with SSE-KMS for sensitive ones |
+| You upload files by hand | The browser uploads with links that expire, and an event starts the processing |
+| No rules for old files | Lifecycle rules, also for old versions, and a second copy where it's needed |
+| One role may read and write everything | Each program has a role for its own prefix. For many programs, **S3 Access Points** give each one its own entrance with its own policy |
 
 ---
 
 ## PART G: Interview Preparation
 
-**Question 1: How would you design document upload and ingestion for a RAG application on S3?**
+**Question 1: How would you design the upload and the processing of documents for a RAG application with S3?**
 
 **Answer:**
-I'd have clients upload directly to S3 using short-lived presigned URLs generated by an authenticated API, with keys scoped by tenant, like `tenant-id/raw/uuid.pdf`, and the content type fixed in the signature. The bucket has Block Public Access, SSE-KMS with Bucket Keys, versioning and a TLS-only policy. An `ObjectCreated` event goes to SQS (or EventBridge then SQS), and a Lambda or container consumes it: downloads, parses, chunks, embeds with Bedrock and writes vectors with tenant and source metadata. A dead-letter queue catches poison files, processing is idempotent using bucket, key and version ID, and lifecycle rules move old raw files to cheaper classes.
+The browser uploads directly to S3 and not through my API. For this, it first asks my API. The API checks who the user is, and creates a presigned URL that's valid for a few minutes, for exactly one file. The name of the file begins with the customer, for example `tenant-id/raw/uuid.pdf`, and the type of the file is part of the signature. The bucket is private, encrypted with KMS and Bucket Keys, it has versioning, and it only accepts encrypted connections.
+
+When a file has arrived, S3 sends an event into an SQS queue. A Lambda function or a container fetches the messages from there, reads the document, extracts the text, cuts it into chunks, creates the embeddings with Bedrock, and stores them in the vector store together with the customer and the source. A message can arrive twice, so I remember for each file and version whether it's already been processed. If a document fails several times, its message goes into a dead-letter queue, where somebody can look at it. A lifecycle rule moves old originals to a cheaper class.
 
 **Why:**
-It covers security, scalability (direct uploads, buffering), reliability (dead-letter queue, idempotency) and cost.
+In this one question, the interviewer sees whether you think of security, of many uploads at the same time, of errors and of costs.
 
 **Real-world example:**
-A contracts Q&A product handling bursts of thousands of uploads per tenant without overloading the API servers.
+A product answers questions about contracts. When a customer uploads thousands of contracts at once, the servers of the API notice nothing, because no file goes through them. The queue becomes longer, and the processing works through it at its own speed.
 
 **Possible follow-up question:**
-Why put SQS between S3 and Lambda instead of invoking Lambda directly?
+Why is there a queue between S3 and Lambda? S3 can also start the function directly.
 
 **Follow-up answer:**
-SQS buffers bursts, lets me control concurrency and batch size to avoid Bedrock throttling, retries failed messages with a visibility timeout, and routes repeated failures to a dead-letter queue for inspection. Direct S3-to-Lambda invocation is asynchronous with limited retries and less control.
+Because the queue gives me control. If 5,000 files arrive in a minute, they wait there, and I decide how many are processed at the same time. Otherwise, Bedrock would refuse many of the requests because of its limits. If a message fails, it becomes visible again after some time and is tried once more. After several failures, it goes into the dead-letter queue. When S3 starts the function directly, there are only a few repetitions, and I have much less influence on the speed.
 
 ---
 
-**Question 2: Explain S3 storage classes and how you'd optimise storage costs for AI data.**
+**Question 2: Explain the storage classes of S3. How would you reduce the storage costs for AI data?**
 
 **Answer:**
-S3 Standard is for frequently accessed data; Intelligent-Tiering automatically moves objects between access tiers for unknown patterns; Standard-IA and One Zone-IA are cheaper per GB but charge for retrieval and have a 30-day minimum; Glacier Instant Retrieval, Flexible Retrieval and Deep Archive are archive tiers with increasing retrieval times and minimum durations of 90 to 180 days; Express One Zone is a single-AZ, very low latency class for hot data. For AI data, I'd keep the active RAG corpus in Standard or Intelligent-Tiering, move raw uploads and old training snapshots to IA or Glacier with lifecycle rules, expire temporary artifacts and noncurrent versions, and use Express One Zone only for performance-critical training data.
+The basic idea is that cheaper storage makes reading more expensive or slower. S3 Standard is for files that are read regularly. Intelligent-Tiering watches each file and moves it by itself, which is good when I can't predict what's needed. Standard-IA and One Zone-IA cost less per gigabyte, but every reading costs extra, and I pay for at least 30 days. The Glacier classes are archives. Instant Retrieval answers at once, Flexible Retrieval needs minutes to hours, and Deep Archive needs hours. Their minimum times are 90 and 180 days. Express One Zone goes the other way: it's especially fast, but the files are in only one zone.
+
+For AI data, I'd keep the documents that the assistant is using in Standard or Intelligent-Tiering. The original uploads and old training data move to a cheaper class with a lifecycle rule. Temporary files, old versions and unfinished uploads are deleted automatically. I'd only use Express One Zone if graphics cards would otherwise wait for data.
 
 **Why:**
-Storage is often the biggest steady cost in data-heavy AI platforms; interviewers want trade-offs (retrieval fees, minimum durations).
+In systems with a lot of data, storage is a cost that comes back every month. The interviewer wants to hear that you know the other side as well, such as the fees for reading and the minimum times.
 
 **Real-world example:**
-A team cut its storage bill significantly by expiring intermediate chunk files after 7 days and moving year-old evaluation logs to Glacier.
+A team kept every intermediate result of its processing forever. With two rules, one that deletes these files after 7 days and one that moves evaluation logs to Glacier after a year, the storage bill became much smaller, and nobody missed anything.
 
 **Possible follow-up question:**
 When is Intelligent-Tiering a bad idea?
 
 **Follow-up answer:**
-For millions of very small objects: Intelligent-Tiering charges a per-object monitoring fee, and objects smaller than 128 KB aren't auto-tiered. It's also unnecessary when access patterns are known; a simple lifecycle rule is cheaper.
+With very many small files. S3 never moves files below 128 KB to a cheaper level, so there's nothing to gain. For all larger ones, it charges a small fee per file and month for watching them. With hundreds of millions of files, this fee can be higher than what I save. And if I know when a file is no longer needed, for example logs after 30 days, I don't need anybody to watch it. A simple lifecycle rule does the same for less.
 
 ---
 
-**Question 3: A Lambda can list a bucket but gets AccessDenied on GetObject. Why?**
+**Question 3: A Lambda function can list the files in a bucket, but it gets AccessDenied when it reads one. Why?**
 
 **Answer:**
-Most likely the policy grants `s3:ListBucket` on the bucket ARN but `s3:GetObject` is missing or scoped to the bucket ARN without `/*`. Object actions need `arn:aws:s3:::bucket/*` (or a prefix). Other causes: objects are encrypted with SSE-KMS and the role lacks `kms:Decrypt` or the key policy doesn't allow it; the bucket policy has an explicit deny (non-TLS, VPC endpoint condition, or a prefix restriction); objects are owned by another account because ACLs were used before Object Ownership was enforced; or an SCP/RCP denies it.
+The most likely reason is the address in the policy. Listing is an action on the bucket, `arn:aws:s3:::bucket`. Reading is an action on the files, and there the address must be `arn:aws:s3:::bucket/*`. If somebody wrote the first address for both, exactly this happens. If the address is right, I check three more things. Is the file encrypted with a KMS key, and does the role have `kms:Decrypt` in its own policy and in the key policy? Does the bucket policy contain a Deny, for example for connections that don't come from our network? And does the file belong to another account, or does a company-wide rule forbid the access?
 
 **Why:**
-This is the single most common S3 permissions bug.
+It's the most common mistake with permissions in S3. If you've worked with S3, you know it from your own experience.
 
 **Real-world example:**
-A Knowledge Base ingestion role that could list the corpus bucket but couldn't read files encrypted with the data team's KMS key.
+The role of a Knowledge Base could list all documents, but the synchronisation failed for each of them. The files were encrypted with a key of the data team, and the key policy didn't mention the role.
 
 **Possible follow-up question:**
-How do you confirm it's KMS?
+How do you make sure that it's really the KMS key?
 
 **Follow-up answer:**
-The error message usually mentions KMS; CloudTrail shows a failed `kms:Decrypt` event for that role. A quick test is reading an unencrypted or SSE-S3 object in the same bucket.
+The error message usually mentions KMS. In CloudTrail, I'd see a failed `kms:Decrypt` of this role at the same time. And there's a quick test: I put a second file into the same bucket, encrypted with the standard key of S3. If the function can read this one, it's the key.
 
 ---
 
-**Question 4: How do you secure an S3 bucket that holds sensitive documents used by an LLM?**
+**Question 4: How do you protect a bucket with sensitive documents that an LLM uses?**
 
 **Answer:**
-Layered controls: account-level Block Public Access; ACLs disabled; SSE-KMS with a customer managed key whose key policy only allows the specific ingestion and retrieval roles; bucket policy denying non-TLS requests, denying access not coming through our VPC endpoint (`aws:SourceVpce`) where appropriate, and restricting principals to our organisation; least-privilege IAM roles scoped to prefixes; versioning and possibly Object Lock; CloudTrail data events for audit; Macie to discover PII. On the AI side, only the retrieval layer reads documents, and access-control metadata (tenant, user groups) is stored alongside vectors so retrieval filters what each user can see.
+I'd use several layers, so that one mistake alone doesn't open anything. The bucket can't become public, because Block Public Access is on for the whole account, and the old ACLs are off. The files are encrypted with a KMS key of our own, and its policy only allows the two roles that need it: the one that processes the documents and the one that searches. The bucket policy refuses connections without encryption, and connections that don't come from our network (`aws:SourceVpce`) or our organisation (`aws:PrincipalOrgID`). Each role may only use its own prefix. Versioning protects against overwriting, and Object Lock against deliberate deletion, if the law demands it. CloudTrail records who read which file, and Amazon Macie can search the bucket for personal data that shouldn't be there.
+
+The second part concerns the AI. The model never reads the bucket itself. Only the search does. With each chunk, I store who may see it, for example the customer and the groups, and the search filters by this before anything reaches the model.
 
 **Why:**
-It combines S3 controls with AI-specific concerns (retrieval-level authorisation).
+Many candidates list the settings of S3 and forget the second part. But a perfectly protected bucket doesn't help if the search puts a foreign document into the prompt.
 
 **Real-world example:**
-An HR policy assistant where documents are filtered by department so the LLM never receives chunks the user isn't allowed to read.
+An assistant answers questions about company rules. The documents of the management are in the same index, but each search is filtered by the groups of the user. So the model never even sees a chunk that this user may not read, and it can't give away anything from it.
 
 **Possible follow-up question:**
-Isn't encrypting with KMS enough?
+The bucket is encrypted with KMS. Isn't that enough?
 
 **Follow-up answer:**
-No. Encryption at rest protects against storage-level exposure, but anyone with `s3:GetObject` plus `kms:Decrypt` reads plaintext. Access control (IAM, bucket and key policies) and retrieval-level filtering decide who can actually read.
+No. Encryption protects the data on the disks. Whoever has `s3:GetObject` and `kms:Decrypt` gets the readable text, exactly as intended. So the real question is always who has these two permissions, and which chunks the search returns for which user.
 
 ---
 

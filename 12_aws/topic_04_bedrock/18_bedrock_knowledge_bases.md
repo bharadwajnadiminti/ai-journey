@@ -50,7 +50,7 @@ Take a Knowledge Base when you have normal documents, want to be finished quickl
 
 Build it yourself ([22: OpenSearch](../topic_05_vector_databases_and_rag/22_opensearch_vector_engine.md) to [25: Production RAG](../topic_05_vector_databases_and_rag/25_production_rag_aws.md)) when you need full control, for example to combine several indexes with your own rules or to use special ranking.
 
-There's also an even more convenient version, the **Bedrock Managed Knowledge Base**. There, AWS also takes over the vector store, the embedding model and the reranking, and it offers more ready-made connections, for example to SharePoint and Confluence. In return, you can decide less yourself. This topic describes the version with your own vector store, because it shows you how everything works. [37: Enterprise RAG](../topic_09_production_architecture/37_enterprise_rag_architecture.md) compares the two.
+There's also an even more convenient version, the **Bedrock Managed Knowledge Base**. It came out in June 2026, and it's also available in Mumbai. There, AWS also takes over the vector store, the embedding model and the reranking, and it offers more ready-made connections, for example to SharePoint, Confluence and Google Drive. In return, you can decide less yourself. AWS recommends it for new projects. This topic nevertheless describes the version with your own vector store, because it shows you how everything works, and you'll meet it in many existing projects. [37: Enterprise RAG](../topic_09_production_architecture/37_enterprise_rag_architecture.md) compares the two.
 
 There's a clever way in between. You use the Knowledge Base **only for searching**, and write the prompt and the call to the model yourself. That way, you save yourself the pipeline and still keep control over the answer. Many professional projects do it like this.
 
@@ -60,7 +60,9 @@ There's a clever way in between. You use the Knowledge Base **only for searching
 
 ### 1. The four parts
 
-**The data source** is the place where your documents are. Usually, it's an S3 bucket. Confluence, SharePoint, Salesforce and websites are also possible. One Knowledge Base can have several.
+**The data source** is the place where your documents are. Usually, it's an S3 bucket. If you'd like to deliver documents with a program of your own, there's the type "custom". One Knowledge Base can have several data sources.
+
+In older tutorials, you'll also see ready-made connections to Confluence, SharePoint, Salesforce and websites. Since 30 September 2026, you can no longer create new ones for this kind of Knowledge Base. Existing ones continue to work. If you need such a connection today, use the Managed Knowledge Base, or export the pages to S3 with a small program.
 
 **The embedding model** turns the chunks into vectors, for example Titan V2.
 
@@ -113,7 +115,7 @@ You know the basic idea from [17: Embeddings](17_bedrock_embeddings.md). Here, y
 
 **Fixed size:** you determine the size and the overlap.
 
-**Hierarchical:** the search uses small pieces, but the model receives the larger section to which they belong. This is often the best choice for policies and manuals, because the search is precise and the model still sees the context.
+**Hierarchical:** the search uses small pieces, but the model receives the larger section to which they belong. This is often the best choice for policies and manuals, because the search is precise and the model still sees the context. Only with S3 Vectors as the store does AWS advise against it, because the large sections may not fit into the space for the metadata there.
 
 **Semantic:** the text is cut where the topic changes.
 
@@ -217,7 +219,7 @@ Classic mistake: you try out OpenSearch Serverless Classic on Friday, forget to 
 ```mermaid
 flowchart TB
     subgraph L["Loading: when you start a sync"]
-        DS["Data source<br/>S3, Confluence, ..."] --> PA["Read the text"] --> CH["Divide"] --> EM["Embeddings"] --> VS["Vector store"]
+        DS["Data source<br/>usually S3"] --> PA["Read the text"] --> CH["Divide"] --> EM["Embeddings"] --> VS["Vector store"]
     end
     subgraph F["Asking: with each question"]
         Q["Question + filter"] --> R["Search"]
@@ -276,15 +278,15 @@ Official reference: [How content chunking works for knowledge bases](https://doc
 
 ### The business problem
 
-An IT company has 15,000 internal documents: HR policies for several countries in S3 and technical guidelines in Confluence. Employees should get quick, correct answers with the source. An employee in India should see only the rules for India, and documents for managers only managers.
+An IT company has 15,000 internal documents: HR policies for several countries as files, and technical guidelines in the wiki Confluence. Employees should get quick, correct answers with the source. An employee in India should see only the rules for India, and documents for managers only managers.
 
 ### The design
 
 ```mermaid
 flowchart TB
     S3["S3: policies<br/>with country and audience"] --> KB["Knowledge Base"]
-    CF["Confluence"] --> KB
-    EB["Every night"] -->|"start sync"| KB
+    CF["Confluence"] -->|"exported<br/>every night"| S4["S3: guidelines"] --> KB
+    EB["After the export"] -->|"start sync"| KB
     KB --- VS["OpenSearch"]
     U["Employee, signed in"] --> API["API"]
     API -->|"question + filter from the login"| KB
@@ -296,8 +298,8 @@ flowchart TB
 
 Begin on the left with the sources and then follow the question on the right.
 
-1. The Knowledge Base reads policies from S3 and pages from Confluence. In S3, it says for each file which country and which audience it's for.
-2. Every night, EventBridge starts the sync. So a new policy is known on the next morning.
+1. The Knowledge Base reads both from S3. For each policy, a small second file says which country and which audience it's for. The pages from Confluence are exported into a bucket by a small program every night.
+2. After the export, the sync starts. So a new policy or a changed page is known on the next morning.
 3. An employee asks the API. They're logged in, so the API knows their country and their role.
 4. The API passes on the question **and a filter that it creates from the login**. The employee can't influence it.
 5. The Knowledge Base searches only in what's permitted and returns the passages. The API returns the answer with links.
@@ -335,19 +337,33 @@ An employee in India asks, "Can I carry forward my leave?" The API recognises th
 
 ## PART E: Integration with AI Engineering Technologies
 
-### boto3: Retrieve (you generate)
+The files in this part belong together. In Part F, you create the Knowledge Base for them and then run them one after the other.
+
+### settings.py: the values that are different for you
 
 ```python
+"""settings.py: the values that are different in every account"""
+REGION = "ap-south-1"
+ACCOUNT_ID = "YOUR_ACCOUNT_ID"
+KB_ID = "YOUR_KB_ID"
+DATA_SOURCE_ID = "YOUR_DATA_SOURCE_ID"
+MODEL_ID = "in.anthropic.claude-haiku-5-5"     # outside India: us., eu., jp., au. or global. at the front
+```
+
+### own_answer.py: Bedrock searches, you write the prompt
+
+```python
+"""own_answer.py: searches with Retrieve and builds the prompt itself"""
 import boto3
 
-s = boto3.Session(profile_name="learn", region_name="ap-south-1")
-kb_rt = s.client("bedrock-agent-runtime")
-rt = s.client("bedrock-runtime")
-KB_ID = "<knowledge-base-id>"
-MODEL_ID = "in.anthropic.claude-haiku-5-5"     # outside India: us., eu., jp., au. or global. at the front
+from settings import KB_ID, MODEL_ID, REGION
 
-def retrieve(question: str, country: str, k: int = 5):
-    r = kb_rt.retrieve(
+search = boto3.client("bedrock-agent-runtime", region_name=REGION)
+runtime = boto3.client("bedrock-runtime", region_name=REGION)
+
+
+def retrieve(question: str, country: str, k: int = 5) -> list[dict]:
+    response = search.retrieve(
         knowledgeBaseId=KB_ID,
         retrievalQuery={"text": question},
         retrievalConfiguration={"vectorSearchConfiguration": {
@@ -355,279 +371,451 @@ def retrieve(question: str, country: str, k: int = 5):
             "filter": {"equals": {"key": "country", "value": country}},
         }},
     )
-    return r["retrievalResults"]
+    return response["retrievalResults"]
+
 
 def answer(question: str, country: str) -> str:
-    chunks = retrieve(question, country)
-    context = "\n\n".join(f"[{i+1}] {c['content']['text']}" for i, c in enumerate(chunks))
-    prompt = (f"Answer using only the sources below and cite them like [1]. "
-              f"If the answer isn't there, say you don't know.\n\n{context}\n\nQuestion: {question}")
-    r = rt.converse(modelId=MODEL_ID,
-                    messages=[{"role": "user", "content": [{"text": prompt}]}],
-                    inferenceConfig={"maxTokens": 1000})
-    return "".join(block["text"] for block in r["output"]["message"]["content"] if "text" in block)
+    passages = retrieve(question, country)
+    if not passages:
+        return "I didn't find anything about this."
+    sources = "\n\n".join(
+        f'[{number}] {passage["content"]["text"]}'
+        for number, passage in enumerate(passages, start=1))
+    prompt = ("Answer the question only with the sources below, and name them like this: [1]. "
+              "If the answer isn't in them, say that you don't know.\n\n"
+              f"{sources}\n\nQuestion: {question}")
+    response = runtime.converse(
+        modelId=MODEL_ID,
+        messages=[{"role": "user", "content": [{"text": prompt}]}],
+        inferenceConfig={"maxTokens": 1000},
+    )
+    blocks = response["output"]["message"]["content"]
+    return "".join(block["text"] for block in blocks if "text" in block)
+
+
+if __name__ == "__main__":
+    question = "How many days of leave do I get?"
+    for passage in retrieve(question, "IN"):
+        print(round(passage["score"], 2), passage["location"]["s3Location"]["uri"])
+        print("    ", passage["content"]["text"][:80])
+    print("India:  ", answer(question, "IN"))
+    print("Germany:", answer(question, "DE"))
 ```
 
-### boto3: RetrieveAndGenerate (Bedrock generates)
+Notice that there are **two** clients. `bedrock-agent-runtime` searches in the Knowledge Base, and `bedrock-runtime` calls the model. The word "agent" in the first name is misleading. It has nothing to do with an agent here. AWS simply put the search in Knowledge Bases into the same service.
+
+Each result consists of the text (`content`), a number that says how well it fits (`score`), and the place where it comes from (`location`). The prompt numbers the sources, so that the model can name them in its answer. The sentence "say that you don't know" is important, because otherwise the model fills gaps with general knowledge.
+
+The same question is asked twice, with another country each time. The answers are different, although it's the same Knowledge Base. This is what the filter does.
+
+### managed_answer.py: Bedrock does everything
 
 ```python
-model_arn = f"arn:aws:bedrock:ap-south-1:<ACCOUNT_ID>:inference-profile/{MODEL_ID}"
-r = kb_rt.retrieve_and_generate(
-    input={"text": "How many days of annual leave do I get?"},
-    retrieveAndGenerateConfiguration={
-        "type": "KNOWLEDGE_BASE",
-        "knowledgeBaseConfiguration": {
-            "knowledgeBaseId": KB_ID,
-            "modelArn": model_arn,
-            "retrievalConfiguration": {"vectorSearchConfiguration": {
-                "numberOfResults": 5,
-                "filter": {"equals": {"key": "country", "value": "IN"}}}},
+"""managed_answer.py: search, prompt and answer in one call"""
+import boto3
+
+from settings import ACCOUNT_ID, KB_ID, MODEL_ID, REGION
+
+search = boto3.client("bedrock-agent-runtime", region_name=REGION)
+MODEL_ARN = f"arn:aws:bedrock:{REGION}:{ACCOUNT_ID}:inference-profile/{MODEL_ID}"
+
+
+def ask(question: str, country: str, session_id: str | None = None) -> dict:
+    request = {
+        "input": {"text": question},
+        "retrieveAndGenerateConfiguration": {
+            "type": "KNOWLEDGE_BASE",
+            "knowledgeBaseConfiguration": {
+                "knowledgeBaseId": KB_ID,
+                "modelArn": MODEL_ARN,
+                "retrievalConfiguration": {"vectorSearchConfiguration": {
+                    "numberOfResults": 5,
+                    "filter": {"equals": {"key": "country", "value": country}},
+                }},
+            },
         },
-    },
-)
-print(r["output"]["text"])
-for c in r["citations"]:
-    for ref in c["retrievedReferences"]:
-        print("-", ref["location"])
-session_id = r["sessionId"]   # pass as sessionId=... for follow-up questions
+    }
+    if session_id:
+        request["sessionId"] = session_id
+    return search.retrieve_and_generate(**request)
+
+
+if __name__ == "__main__":
+    first = ask("How many days of leave do I get?", "IN")
+    print(first["output"]["text"])
+    for citation in first["citations"]:
+        for source in citation["retrievedReferences"]:
+            print("  source:", source["location"]["s3Location"]["uri"])
+
+    second = ask("And how many of them can I take into the next year?", "IN", first["sessionId"])
+    print(second["output"]["text"])
 ```
 
-### boto3: start a sync
+Here, you no longer see a prompt, because Bedrock writes it. The model is named with its complete address (ARN), and since we use an inference profile, `inference-profile` is in it.
+
+The second question makes no sense without the first one. Who are "they"? Because we send the `sessionId` along, Bedrock remembers the conversation so far. That's convenient, but the conversation is then stored at Bedrock and not with you. In a larger application, you usually keep the history yourself.
+
+### sync.py: tell the Knowledge Base about new files
 
 ```python
-agent = s.client("bedrock-agent")
-job = agent.start_ingestion_job(knowledgeBaseId=KB_ID, dataSourceId="<data-source-id>")
-print(job["ingestionJob"]["status"])
+"""sync.py: starts a sync, waits for it, and shows what happened"""
+import time
+
+import boto3
+
+from settings import DATA_SOURCE_ID, KB_ID, REGION
+
+agent = boto3.client("bedrock-agent", region_name=REGION)
+
+job = agent.start_ingestion_job(knowledgeBaseId=KB_ID, dataSourceId=DATA_SOURCE_ID)["ingestionJob"]
+while job["status"] in ("STARTING", "IN_PROGRESS"):
+    print(job["status"])
+    time.sleep(5)
+    job = agent.get_ingestion_job(
+        knowledgeBaseId=KB_ID,
+        dataSourceId=DATA_SOURCE_ID,
+        ingestionJobId=job["ingestionJobId"],
+    )["ingestionJob"]
+
+numbers = job["statistics"]
+print("finished:", job["status"])
+print("looked at:", numbers["numberOfDocumentsScanned"])
+print("new:", numbers["numberOfNewDocumentsIndexed"],
+      "changed:", numbers["numberOfModifiedDocumentsIndexed"],
+      "deleted:", numbers["numberOfDocumentsDeleted"],
+      "failed:", numbers["numberOfDocumentsFailed"])
+if numbers["numberOfDocumentsFailed"]:
+    print(job.get("failureReasons"))
 ```
 
-### FastAPI
+This is the third client, `bedrock-agent`. It's for setting up and managing. Look at the last number above all. A sync can be reported as complete, although some files couldn't be read. If nobody looks at "failed", these documents are simply missing, and you only find out when a user complains.
+
+### api.py: the country comes from the login
 
 ```python
-from fastapi import FastAPI, Depends
-from pydantic import BaseModel
+"""api.py: the endpoint for the users"""
+from typing import Annotated
+
+from fastapi import Depends, FastAPI
+from pydantic import BaseModel, Field
+
+from own_answer import answer
 
 app = FastAPI()
 
-class Q(BaseModel):
-    question: str
 
-def current_user():
-    # In production: verify the JWT (Cognito) and read claims. Never trust client-sent country.
-    return {"country": "IN"}
+class Question(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+def current_user() -> dict:
+    # In production, the token of the login is checked here, and the country is read from it.
+    return {"id": "meera", "country": "IN"}
+
 
 @app.post("/ask")
-def ask(q: Q, user=Depends(current_user)):
-    return {"answer": answer(q.question, user["country"])}
+def ask(question: Question, user: Annotated[dict, Depends(current_user)]) -> dict:
+    return {"answer": answer(question.text, user["country"])}
 ```
 
-### LangChain
+The class `Question` has only one field. A user could send `"country": "DE"` along, but nobody would read it. The country comes from `current_user`, and in a real application from a checked token ([40: Authentication and CI/CD](../topic_09_production_architecture/40_auth_cicd_aws.md)). This is the difference between a filter that improves the results and one that protects data.
+
+### LangChain: the Knowledge Base as a retriever
 
 ```python
 from langchain_aws import AmazonKnowledgeBasesRetriever, ChatBedrockConverse
 from langchain_core.prompts import ChatPromptTemplate
 
+from settings import KB_ID, MODEL_ID, REGION
+
 retriever = AmazonKnowledgeBasesRetriever(
-    knowledge_base_id=KB_ID, region_name="ap-south-1",
-    retrieval_config={"vectorSearchConfiguration": {"numberOfResults": 5}})
-llm = ChatBedrockConverse(model=MODEL_ID, region_name="ap-south-1")
-prompt = ChatPromptTemplate.from_template("Use only this context:\n{context}\n\nQuestion: {q}")
-docs = retriever.invoke("leave carry forward")
-print(llm.invoke(prompt.format(context="\n".join(d.page_content for d in docs), q="Can I carry forward leave?")).text)
+    knowledge_base_id=KB_ID,
+    region_name=REGION,
+    retrieval_config={"vectorSearchConfiguration": {"numberOfResults": 5}},
+)
+llm = ChatBedrockConverse(model=MODEL_ID, region_name=REGION)
+prompt = ChatPromptTemplate.from_template(
+    "Use only this text:\n{context}\n\nQuestion: {question}")
+
+documents = retriever.invoke("carry leave forward")
+context = "\n".join(document.page_content for document in documents)
+messages = prompt.invoke({"context": context, "question": "Can I carry forward my leave?"})
+print(llm.invoke(messages).text)
 ```
 
-### LangGraph
+A **retriever** in LangChain is everything that takes a question and returns documents. If you exchange the Knowledge Base for your own database later, you change only this one object.
 
-Use the KB retriever as a tool or node; add a "grade documents" node and a "rewrite query" node for corrective RAG; route to "I don't know" when grades are low.
+### LangGraph and agents
 
-### Agents
+In a graph, the search is one node or one tool. With additional nodes, you can check the passages and write the question again in other words if they don't fit. If nothing useful is found even then, the graph leads to "I don't know". An agent uses the Knowledge Base as a tool: it decides by itself when it has to look something up. In [19: Bedrock Agents](19_bedrock_agents.md), you'll see how this is connected.
 
-Bedrock Agents can attach a knowledge base directly ([sub-topic 19](19_bedrock_agents.md)); AgentCore/Strands agents can call `Retrieve` as a tool.
+### Containers and Lambda
 
-### Docker / compute
-
-KB querying is just API calls: Lambda or a small Fargate service is enough.
+Your application only sends requests. A Lambda function or the smallest container is enough. The work of reading, dividing and storing is done by Bedrock.
 
 ---
 
 ## PART F: Practical Implementation
 
-> **BILLABLE:** an OpenSearch Serverless **Classic** collection has a minimum capacity charge per hour even when idle, which can add up to thousands of rupees a month. **NextGen** collections scale compute to zero when idle but still bill storage, and the first request after idling takes about 10 seconds. For learning, prefer **S3 Vectors** as the vector store, and **delete the knowledge base and vector store the same day** if you use OpenSearch Serverless. Embedding and generation calls are cheap for a few documents.
+> **BILLABLE, please read this first:** the vector store decides what this lab costs. With **S3 Vectors**, a few small files cost practically nothing. With **OpenSearch Serverless** in the older **Classic** version, you pay a minimum amount for every hour, even without a single question. That can add up to thousands of rupees a month. The newer **NextGen** version switches off its computing power when nobody uses it, but the storage still costs something. So choose S3 Vectors for this lab, and delete everything on the same day.
 
-### 1. Prerequisites
+You'll put four small files into a bucket, create a Knowledge Base by clicking, ask it questions, and see how a filter changes the answer.
 
-SSO admin profile for setup; embedding model and a generation model available in your Region; an S3 bucket with 3 to 5 small PDFs or text files (no confidential data).
+### Step 1: What you need
 
-### 2. Console steps
+You need the profile `learn` from [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md), and access to Titan Text Embeddings V2 and to a chat model in your Region. Don't use confidential documents for this lab.
 
-1. S3: create `kb-lab-<account>-aps1`, upload documents; optionally add `file.pdf.metadata.json` sidecars.
-2. Bedrock > **Knowledge Bases** > Create > *Knowledge Base with vector store*.
-3. Name it, let Bedrock **create a new service role**.
-4. Data source: S3, and choose your bucket. Parsing: default. Chunking: default (try hierarchical in a second KB later).
-5. Embedding model: Titan Text Embeddings V2 (1,024 dims).
-6. Vector store: **S3 Vectors** (quick create) for low cost, or OpenSearch Serverless quick create.
-7. Create the Knowledge Base, open the data source, and choose **Sync**. Wait until complete; check the sync history for failures.
-8. **Test knowledge base** panel: ask a question; toggle "Generate responses"; inspect citations and retrieved chunks.
+### Step 2: Prepare the documents
 
-### 3. CLI
+Create a folder `docs` with these four files. `leave-india.txt`:
+
+```text
+Leave policy for employees in India.
+Every employee gets 24 days of paid leave per year. Up to 10 unused days can be
+carried forward to the next year if the manager agrees by 15 December.
+```
+
+`leave-india.txt.metadata.json`:
+
+```json
+{"metadataAttributes": {"country": "IN", "department": "hr"}}
+```
+
+`leave-germany.txt`:
+
+```text
+Leave policy for employees in Germany.
+Every employee gets 30 days of paid leave per year. Unused days expire on
+31 March of the next year.
+```
+
+`leave-germany.txt.metadata.json`:
+
+```json
+{"metadataAttributes": {"country": "DE", "department": "hr"}}
+```
+
+The name of the second file has to be exactly the name of the document with `.metadata.json` at the end. Even a small typing error means that the document has no country, and that it's never found with a filter.
+
+Now create a bucket with the beginning `kb-lab` in the S3 console, as you learnt in [4: Amazon S3](../topic_02_storage_compute_network/04_amazon_s3.md), and upload the folder. Write the complete name of your bucket instead of `YOUR_BUCKET`:
+
+```shell
+aws s3 sync docs s3://YOUR_BUCKET/ --profile learn
+aws s3 ls s3://YOUR_BUCKET/ --profile learn
+```
+
+### Step 3: Create the Knowledge Base in the console
+
+1. Open **Bedrock**, choose **Knowledge Bases** and then **Create**. Take the kind **with vector store**. If the console offers you the managed version, you can try it out later. There, you wouldn't see the parts that we want to understand here.
+2. Give it the name `kb-lab`. Let Bedrock **create a new service role**. It then gets exactly the permissions that it needs for your bucket and your model.
+3. As the data source, choose S3 and then your bucket. Leave the standard for reading (parsing) and for dividing (chunking). Our files are so short that each one becomes a single section.
+4. As the embedding model, choose **Titan Text Embeddings V2** with 1,024 dimensions.
+5. As the vector store, choose **Quick create** and **S3 Vectors**.
+6. Check everything on the last page and create the Knowledge Base. This takes some minutes.
+7. When it's finished, open the data source and choose **Sync**. Wait until it's complete, and then open the history of the syncs. It should say that two documents were added and none failed. The metadata files aren't counted as documents of their own.
+8. Choose **Test**, select a model, and ask: "How many days of leave do I get?" You'll probably get a mixture of both countries. Look at the sources of the answer.
+9. Open the settings of the test, and add the filter `country = IN`. Ask again. Now only the file for India is used.
+
+Copy the ID of the Knowledge Base and the ID of the data source from the console. You'll need them now.
+
+### Step 4: Ask with commands
+
+```shell
+aws bedrock-agent list-knowledge-bases --profile learn
+aws bedrock-agent list-data-sources --knowledge-base-id YOUR_KB_ID --profile learn
+aws bedrock-agent-runtime retrieve --knowledge-base-id YOUR_KB_ID --retrieval-query "text=leave policy" --profile learn
+```
+
+The third command shows the bare search results, without a model that writes an answer. Get used to this view. Whenever an answer is wrong, look here first to see what the model was given.
+
+### Step 5: Run the programs
+
+Put the files from Part E into one folder and write your IDs into `settings.py`:
+
+```text
+kb-lab/
+├── docs/                 the four files from step 2
+├── settings.py
+├── own_answer.py
+├── managed_answer.py
+├── sync.py
+├── api.py
+└── requirements.txt      boto3[crt], fastapi, uvicorn and langchain-aws, one per line
+```
+
+Tell your terminal which profile it should take:
+
+**Windows (PowerShell):**
 
 ```powershell
-aws bedrock-agent list-knowledge-bases --profile learn --region ap-south-1
-aws bedrock-agent start-ingestion-job --knowledge-base-id <KB_ID> --data-source-id <DS_ID> --profile learn --region ap-south-1
-aws bedrock-agent-runtime retrieve --knowledge-base-id <KB_ID> `
-  --retrieval-query '{\"text\":\"leave policy\"}' --profile learn --region ap-south-1
+$env:AWS_PROFILE = "learn"
 ```
 
-### 4. Project structure
+**Mac and Linux:**
 
-```
-kb-lab/
-├── docs/                    # sample files + .metadata.json sidecars
-├── sync.py                  # start ingestion job, poll status
-├── retrieve_only.py         # Retrieve + own Converse prompt
-├── rag_managed.py           # RetrieveAndGenerate with citations
-├── eval_questions.jsonl     # question, expected source
-└── api.py                   # FastAPI /ask
+```bash
+export AWS_PROFILE=learn
 ```
 
-### 5. IAM
+```shell
+python own_answer.py
+python managed_answer.py
+```
 
-Caller (app) permissions:
+Then try out the most frequent misunderstanding yourself. Change the number of days in `leave-india.txt` to 26 and upload the folder again, as in step 2. Ask once more with `own_answer.py`. The answer is still 24. Only after `python sync.py` does the Knowledge Base know the new number. In the output, you see that one document was changed.
+
+### Step 6: Which permissions are needed?
+
+There are two roles, and they're often mixed up.
+
+**Your application** only asks. It needs this, and in addition `bedrock:InvokeModel` for the model that writes the answer:
 
 ```json
 {
-  "Effect": "Allow",
-  "Action": ["bedrock:Retrieve", "bedrock:RetrieveAndGenerate"],
-  "Resource": "arn:aws:bedrock:ap-south-1:<ACCOUNT_ID>:knowledge-base/<KB_ID>"
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["bedrock:Retrieve", "bedrock:RetrieveAndGenerate"],
+      "Resource": "arn:aws:bedrock:ap-south-1:YOUR_ACCOUNT_ID:knowledge-base/YOUR_KB_ID"
+    }
+  ]
 }
 ```
 
-Plus `bedrock:InvokeModel` on the generation model (for RetrieveAndGenerate or your own Converse call). The KB **service role** needs `s3:GetObject`/`s3:ListBucket` on the data bucket, `bedrock:InvokeModel` on the embedding model, and access to the vector store (for example `aoss:APIAccessAll` on the collection, or S3 Vectors permissions). The console creates it for you; review it.
+**The service role of the Knowledge Base** does the loading. It needs `s3:GetObject` and `s3:ListBucket` for the bucket, `bedrock:InvokeModel` for the embedding model, and access to the vector store. For OpenSearch Serverless, that's `aoss:APIAccessAll`, and for S3 Vectors, the permissions of this service. The console has created it for you. Open it once in IAM and read its policies.
 
-### 6. Network
+### Step 7: Network
 
-Use VPC interface endpoints for `bedrock-agent-runtime` and `bedrock-runtime` from private subnets. OpenSearch Serverless collections can be restricted with network policies and VPC endpoints.
+From a private subnet, you need two interface endpoints: `bedrock-agent-runtime` for the search and `bedrock-runtime` for the model. If you use OpenSearch Serverless, you can also set for the collection that it can only be reached from your network.
 
-### 7. Security best practices
+### Step 8: The security rules that matter most
 
-- Derive filters from authenticated identity.
-- Separate KBs (or strict filters) per tenant/sensitivity.
-- KMS encryption for data source, vector store and transient ingestion data.
-- Guardrails on generated answers.
-- Review what's in the bucket: anything ingested can be retrieved.
+1. **Build the filter from the checked login,** never from what the user sends.
+2. **Use separate Knowledge Bases** for customers or areas that must never see each other's data.
+3. **Encrypt with your own KMS key** if the documents are sensitive: the bucket, the vector store, and the data that Bedrock keeps for a short time during the sync.
+4. **Use a guardrail** for the answers.
+5. **Look at what's in the bucket.** Everything that was loaded can be found, including the forgotten file with the salaries.
 
-### 8. Common errors
+### Step 9: Errors you'll probably meet
 
-| Error | Cause | Fix |
+| What you see | What it means | What to do |
 |---|---|---|
-| Sync completes with failed documents | Unsupported format, file too large, metadata JSON invalid | Check sync failure details; fix files |
-| `AccessDeniedException` on Retrieve | Caller lacks `bedrock:Retrieve` | Add permission on KB ARN |
-| Ingestion fails writing to store | Service role lacks vector store access, wrong index/field mapping | Fix role/data access policy, index config |
-| Answers ignore new document | Not synced | Run sync (or direct ingestion) |
-| Filter returns nothing | Key name/type mismatch, metadata file not named `<file>.metadata.json` | Check metadata naming and types |
-| `ValidationException` on modelArn | Model not supported for RetrieveAndGenerate or wrong ARN | Use a supported model/profile ARN |
+| The sync is complete, but some documents failed | The file type isn't supported, the file is too large, or the JSON with the metadata is invalid | Look at the details of the sync, and correct these files |
+| `AccessDeniedException` when asking | Your application has no permission for `bedrock:Retrieve` | Add it for the ARN of this Knowledge Base |
+| The sync stops when writing into the vector store | The service role has no access, or the fields in the index have other names | Check the role and the settings of the index |
+| A new document isn't found | There hasn't been a sync since then | Start one |
+| With a filter, nothing is found | The name of the metadata file is wrong, or a number was stored as a text | Compare name and type exactly, then start a sync again |
+| `ValidationException` that mentions `modelArn` | The model isn't supported for this, or the ARN is wrong | Look at the page of the model, and copy the ARN of the inference profile |
 
-### 9. Debugging
+### Step 10: How to find the cause
 
-Use the console test panel to see retrieved chunks and scores. Use `Retrieve` to inspect what the model would see. Track ingestion job statistics (scanned, indexed, failed). Enable KB logging to CloudWatch for ingestion events.
+**Use the test window in the console.** It shows the sections with their scores for each answer.
 
-### 10. Cost
+**Call `Retrieve`** with the same question. So you see exactly what the model saw.
 
-Choose S3 Vectors for low-traffic or large, cheap storage; OpenSearch Serverless for low-latency, hybrid search at higher cost; limit `numberOfResults`; rerank instead of sending many chunks; advanced parsing only for complex documents.
+**Check the numbers of the last sync:** looked at, new, changed, failed.
 
-### 11. Cleanup (do this!)
+**Switch on the logs of the Knowledge Base** in CloudWatch. There, you see for every single document what happened when it was loaded.
 
-1. Delete the knowledge base (and its data source).
-2. Delete the vector store: OpenSearch Serverless **collection** (and its policies) or S3 vector bucket/index. Deleting the KB may not delete the store.
-3. Delete the S3 documents bucket.
-4. Delete the service role if no longer needed.
-5. Check Billing next day.
+### Step 11: What costs money
 
-### Development vs production
+The vector store is the biggest decision. S3 Vectors is cheap and suits few questions or very many documents. OpenSearch Serverless answers faster and can also search for exact words, but costs more. Each section that you give to the model costs tokens, so five good ones are better than 20 mixed ones. And use a foundation model for reading only for documents that need it.
 
-| Dev | Prod |
+### Step 12: Clean-up, please don't skip it
+
+1. Delete the Knowledge Base in the console, together with its data source.
+2. **Check whether the vector store is still there.** It isn't always deleted with it. For S3 Vectors, look under **Vector buckets** in the S3 console. For OpenSearch Serverless, delete the collection and its policies.
+3. Empty and delete the bucket with the documents.
+4. Delete the service role in IAM if nothing else uses it.
+5. Look at your bill on the next day. Nothing should've been added.
+
+### Development versus production
+
+| While you're learning or developing | In production |
 |---|---|
-| Quick create, default chunking | Evaluated chunking/parsing per document type |
-| Manual sync | Scheduled/event-driven sync, monitored |
-| No filters | Identity-derived metadata filters |
-| Console testing | Evaluation set + Bedrock RAG evaluation in CI |
+| Quick create with the standard settings | Reading and dividing are chosen for each kind of document, and measured |
+| You start the sync by hand | It runs on a schedule or after each upload, and an alarm reports failed files |
+| No filter | The filter is built from the login, and a test checks it with each change |
+| You try out questions in the console | A fixed set of questions with the right answers runs automatically |
 
 ---
 
 ## PART G: Interview Preparation
 
-**Question 1: Explain how Amazon Bedrock Knowledge Bases works end to end.**
+**Question 1: Explain how a Bedrock Knowledge Base works, from the document to the answer.**
 
 **Answer:**
-You create a knowledge base with an embedding model, a vector store and a service role, then add data sources such as S3, Confluence or SharePoint, each with parsing and chunking settings. A sync (ingestion job) reads the documents, parses them, chunks them, embeds each chunk and writes vectors with text and metadata to the vector store; later syncs are incremental. At query time, the `Retrieve` API embeds the question and returns the most relevant chunks (semantic or hybrid search, optional metadata filters and reranking). `RetrieveAndGenerate` additionally builds a prompt with those chunks, calls a foundation model, and returns an answer with citations, with optional guardrails and session context.
+First, I set it up: a data source, usually a bucket in S3, an embedding model, a vector store and a role that may use all of this. Then I start a sync. Bedrock reads the documents, divides them into sections, turns each one into a vector, and stores it together with the text and the metadata. With later syncs, it only processes what has changed. When a question comes, there are two ways. With `Retrieve`, Bedrock turns the question into a vector and returns the sections that fit best. If I want, it also searches for keywords, filters by metadata and sorts the results again with a reranker. With `RetrieveAndGenerate`, it additionally builds the prompt, calls a model and returns a finished answer with sources.
 
 **Why:**
-Tests whether you understand the managed RAG pipeline, not just the console.
+The interviewer wants to know whether you understand what happens behind the button in the console.
 
 **Real-world example:**
-An HR assistant syncing S3 policies nightly and answering with citations filtered by country.
+An HR assistant loads the policies from S3 every night. It answers questions with a link to the source, and only from the documents that apply to the country of the employee.
 
 **Possible follow-up question:**
-When would you use Retrieve instead of RetrieveAndGenerate?
+When do you use `Retrieve` instead of `RetrieveAndGenerate`?
 
 **Follow-up answer:**
-When you need full control over the prompt, model choice, output format (structured JSON), multi-step logic, or you're using retrieval inside an agent or LangGraph workflow. RetrieveAndGenerate is best for a quick, standard Q&A with citations.
+As soon as I want to decide something myself: my own prompt, a certain format such as JSON, a second source, or a check of the results before the model sees them. Also when the search is one step in an agent or a graph. For a quick first version with normal questions and answers, `RetrieveAndGenerate` is ideal, because it needs only a few lines.
 
 ---
 
-**Question 2: How do you implement document-level access control in a Knowledge Base?**
+**Question 2: How do you make sure that every user only finds documents that they're allowed to see?**
 
 **Answer:**
-Attach metadata to each document (for S3, a `<file>.metadata.json` sidecar with attributes such as department, country or allowed groups), sync, then pass a metadata filter on every Retrieve/RetrieveAndGenerate call. Crucially, the filter values come from the authenticated user's verified identity (for example Cognito JWT claims) on the server side, never from client input. For strong isolation between tenants or highly sensitive data, use separate knowledge bases or vector indexes, with IAM restricting which KB each application role can query.
+I store with each document who may see it, for example the country, the department or the groups. For S3, this is in a small JSON file next to the document. With every question, I pass a filter with these values. The decisive point is where they come from. My server reads them from the checked token of the login and never from what the browser sends. If two groups must never see each other's data, for example two customers, I don't rely on a filter alone. Then I use separate Knowledge Bases, and the IAM role of the application may only ask its own. And I write a test that signs in as a normal employee and asks for a document for managers. The answer has to be "I don't know".
 
 **Why:**
-Data leakage across users is the biggest enterprise RAG risk.
+A chatbot that tells somebody the salary of a colleague is the nightmare of every company. That's why this question comes in almost every interview about RAG.
 
 **Real-world example:**
-Employees in India only retrieve India policies; HR managers additionally retrieve manager-only documents via an `audience` attribute.
+Employees in India only find the policies for India. HR managers additionally find documents whose field `audience` has the value `managers`.
 
 **Possible follow-up question:**
-What's the weakness of metadata filtering alone?
+What's the weak point if you only use filters?
 
 **Follow-up answer:**
-It depends on correct metadata on every document and correct filter construction in code; one missing filter or mislabelled document leaks data. Separate indexes/KBs plus IAM give a stronger boundary, and tests should verify filters are always applied.
+Everything has to be right every time. If the metadata of one document is missing or wrong, or if a developer forgets the filter in a new function, the data are visible, and there's no error message. Separate Knowledge Bases with separate permissions are safer, because a mistake in the code can't cross this border. For the filters, I therefore want automatic tests.
 
 ---
 
-**Question 3: Users say answers miss obvious facts from the documents. How do you improve a Knowledge Base?**
+**Question 3: Users say that the assistant doesn't know things that are clearly in the documents. What do you do?**
 
 **Answer:**
-First inspect retrieval with `Retrieve` or the test panel for failing questions. If the right chunk isn't retrieved: fix parsing (use foundation-model parsing for tables/scans), change chunking (hierarchical for long structured docs, semantic for topic shifts), enable hybrid search for exact terms, add metadata filters to remove noise, increase candidates and add reranking, or use query decomposition for multi-part questions. If the chunk is retrieved but the answer is wrong: adjust the prompt template, use a stronger model, or reduce irrelevant context. Measure with an evaluation set and Bedrock's RAG evaluation (retrieval and generation metrics) before and after.
+First, I find out on which side the mistake is. I call `Retrieve` with exactly the same question and look at whether the right section is there. If it's missing, the search is the problem. Then I check whether the document was loaded at all, and whether its text was read correctly, especially with tables and scans. After that, I try out other settings, one at a time: another way of dividing, a search for keywords in addition, more results with a reranker, or dividing a complicated question into two. If the right section is there and the answer is still wrong, it's about the model or the prompt. Then I reduce the number of sections, make the instruction clearer or take a stronger model. And I measure each change with a fixed set of questions, because otherwise, I only fix one question and break another.
 
 **Why:**
-Shows a systematic retrieval-vs-generation debugging approach.
+The most important sentence is the first one: divide search and answer. Whoever begins to change the prompt at once often loses days.
 
 **Real-world example:**
-Switching scanned policy PDFs to FM-based parsing and hierarchical chunking raised the correct-answer rate on 100 test questions from 62% to 84%.
+In a project, 62 of 100 test questions were answered correctly. The policies were scanned, and the standard parser couldn't read their tables. With a foundation model for reading and with hierarchical chunking, it was 84.
 
 **Possible follow-up question:**
-Can you change chunking on an existing data source?
+Can you change the way of dividing for an existing data source?
 
 **Follow-up answer:**
-Chunking is configured when the data source is created, so changing it generally means creating a new data source (or knowledge base) with the new settings and re-syncing, then switching traffic after evaluation.
+No, it's fixed when the data source is created. I create a second one with the new settings, load the documents again, and compare both with my test questions. Only then do I switch over and delete the old one. So it's worth testing with 20 documents before you load 20,000.
 
 ---
 
-**Question 4: Which vector store would you choose for a Knowledge Base, and why?**
+**Question 4: Which vector store do you choose for a Knowledge Base, and why?**
 
 **Answer:**
-It depends on scale, latency, features and existing skills. OpenSearch Serverless is the default, supports hybrid search and low latency; Classic collections have a minimum capacity cost, while NextGen collections can scale compute to zero when idle. S3 Vectors is very cheap and serverless for large corpora where sub-second but not ultra-low latency is fine. Aurora PostgreSQL with pgvector suits teams already on Postgres who want SQL and hybrid search. Neptune Analytics enables GraphRAG for relationship-heavy questions. Pinecone, Redis or MongoDB Atlas fit organisations standardised on those. I'd pick based on cost at expected volume, needed features (hybrid, filters), latency SLOs and operational familiarity.
+That depends on how many documents there are, how fast it has to be, and what the team already knows. S3 Vectors is very cheap and needs no server. I take it for tests, for few questions, or for very large archives. OpenSearch Serverless is faster and can also search for exact words. For this, it costs more, and with the older Classic version, I pay a minimum amount every hour. If the team already works with PostgreSQL, Aurora with pgvector is a good choice, because the vectors are then next to the normal data, and I can use SQL. If the questions are about relationships, for example "which projects depend on this supplier?", I look at Neptune Analytics with GraphRAG. And if the company already uses Pinecone, Redis or MongoDB, I take that. If I don't want to decide this at all, there's the Managed Knowledge Base, where AWS also takes care of the store.
 
 **Why:**
-Architecture choices with cost trade-offs are core AI engineer interview material.
+There's no single right answer here. The interviewer listens to whether you compare costs, speed and functions, or whether you only name your favourite.
 
 **Real-world example:**
-A startup prototyped on OpenSearch Serverless, then moved an archive of 20 million rarely queried chunks to S3 Vectors to cut cost.
+A start-up began with OpenSearch Serverless. Later, it moved an archive with 20 million sections, in which hardly anybody searched, to S3 Vectors. The costs fell clearly, and nobody noticed the slightly longer waiting time.
 
 **Possible follow-up question:**
-What hidden cost catches teams with OpenSearch Serverless labs?
+Which costs surprise many teams with OpenSearch Serverless?
 
 **Follow-up answer:**
-With Classic collections, the minimum OCU capacity is billed hourly even with no traffic, so forgotten lab collections cost money every hour. NextGen collections scale compute to zero after about 10 idle minutes, but storage is still billed and the first request after idling is slower. Either way, delete collections after experiments and set budgets.
+With a Classic collection, you pay for a minimum capacity every hour, whether somebody uses it or not. So a forgotten test costs money day and night. The newer NextGen collections switch off their computing power after about ten minutes without requests. Then only the storage costs something, but the first request after a break takes longer. In both cases: delete the collection after the test, and set a budget with an e-mail.
 
 ---
 
@@ -691,6 +879,8 @@ This simple distinction saves an enormous amount of time. It's also an excellent
 
 - [How Amazon Bedrock Knowledge Bases work](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html)
 - [How content chunking works for knowledge bases](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html)
+- [Connect a data source to your knowledge base](https://docs.aws.amazon.com/bedrock/latest/userguide/data-source-connectors.html)
+- [Managed and customer-managed knowledge bases compared](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-build-managed.html)
 - [Retrieval-augmented generation options: fully managed Bedrock (AWS Prescriptive Guidance)](https://docs.aws.amazon.com/prescriptive-guidance/latest/retrieval-augmented-generation-options/rag-fully-managed-bedrock.html)
 - [StorageConfiguration (vector store types)](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_StorageConfiguration.html)
 - [The next generation of Amazon OpenSearch Serverless (AWS Big Data blog)](https://aws.amazon.com/blogs/big-data/the-next-generation-of-amazon-opensearch-serverless-built-from-the-ground-up-for-agents/)

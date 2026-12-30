@@ -175,7 +175,7 @@ Not every task is equally urgent. Bedrock lets you choose:
 
 **Batch** isn't a single request but an entire job. You put a file with thousands of prompts in S3, and get a file with answers back some hours later. This often costs only half. It's the right choice whenever nobody is waiting: sorting all of yesterday's e-mails, for example.
 
-For customers with a very large and steady amount, there's also **reserved capacity**. You pay for it whether you use it or not. The older form is called **Provisioned Throughput**. Not every model supports every mode, so check this.
+For customers with a very large and steady amount, there's also **reserved capacity**. You pay for it whether you use it or not. The older form is called **Provisioned Throughput**. Not every model supports every mode, so look at the page of your model. Claude Haiku 5.5, for example, only has the standard mode at the moment and no batch. Then you take another model for the work at night, such as Amazon Nova.
 
 ### 9. Limits, and what happens when you reach them
 
@@ -377,293 +377,414 @@ It would work and be simple. But calculate: sorting with the large model in norm
 
 ## PART E: Integration with AI Engineering Technologies
 
-### boto3: discover models
+### boto3: which models can I use here?
+
+You don't have to remember model IDs. Ask Bedrock. Save this program as `list_models.py`:
+
+```python
+"""list_models.py: shows the models and profiles in my Region"""
+import boto3
+
+bedrock = boto3.Session(profile_name="learn", region_name="ap-south-1").client("bedrock")
+
+print("Models that write text:")
+for model in bedrock.list_foundation_models(byOutputModality="TEXT")["modelSummaries"]:
+    print("  ", model["modelId"], model.get("inferenceTypesSupported"))
+
+print("Profiles:")
+for page in bedrock.get_paginator("list_inference_profiles").paginate():
+    for profile in page["inferenceProfileSummaries"]:
+        print("  ", profile["inferenceProfileId"])
+```
+
+The client is called `bedrock` here and not `bedrock-runtime`, because we only want to look at something. In the first list, the word in the square brackets is important. `ON_DEMAND` means that you can call the model directly by its ID. If only `INFERENCE_PROFILE` is there, you need one of the IDs from the second list, with a prefix such as `in.` or `global.`.
+
+### boto3: one question, one answer
+
+Now we call a model. For this, we need the other client:
 
 ```python
 import boto3
 
-session = boto3.Session(profile_name="learn", region_name="ap-south-1")
-bedrock = session.client("bedrock")          # control plane
-
-for m in bedrock.list_foundation_models(byOutputModality="TEXT")["modelSummaries"]:
-    print(m["modelId"], m["providerName"], m.get("inferenceTypesSupported"))
-
-for p in bedrock.list_inference_profiles()["inferenceProfileSummaries"]:
-    print(p["inferenceProfileId"], p["inferenceProfileName"])
-```
-
-### boto3: one call with Converse (details in sub-topic 16)
-
-```python
-runtime = session.client("bedrock-runtime")
+runtime = boto3.Session(profile_name="learn", region_name="ap-south-1").client("bedrock-runtime")
 MODEL_ID = "in.anthropic.claude-haiku-5-5"     # outside India: us., eu., jp., au. or global. at the front
 
-resp = runtime.converse(
+response = runtime.converse(
     modelId=MODEL_ID,
-    system=[{"text": "You are a concise insurance assistant."}],
-    messages=[{"role": "user", "content": [{"text": "Summarise this claim: ..."}]}],
+    system=[{"text": "You are an assistant for an insurance company. Answer briefly."}],
+    messages=[{"role": "user", "content": [{"text": "What does the word deductible mean?"}]}],
     inferenceConfig={"maxTokens": 1000},
 )
-blocks = resp["output"]["message"]["content"]
+blocks = response["output"]["message"]["content"]
 print("".join(block["text"] for block in blocks if "text" in block))
-print(resp["usage"])          # inputTokens, outputTokens, totalTokens
+print(response["stopReason"])
+print(response["usage"])
 ```
 
-### FastAPI
+`system` contains the instructions that apply to the whole conversation. `messages` contains the conversation itself, here only one question. `maxTokens` is the upper limit for the answer.
 
-Create the `bedrock-runtime` client once at startup, read model IDs from config, stream responses with `StreamingResponse` ([16: Bedrock APIs](16_bedrock_apis.md) shows the streaming code), and return `usage` to your metrics.
+The line with `join` looks more complicated than necessary, but it has a reason. The content of the answer is a **list** of blocks. A model that thinks first sends a block with its thinking before the block with the text. Whoever writes `content[0]["text"]` gets a `KeyError` with such a model. So we take all blocks that contain text and put them together.
 
-### LangChain
+Always look at the two last lines while you're developing. `stopReason` tells you why the model stopped. `end_turn` means that it had finished. `max_tokens` means that the answer was cut off. `usage` shows the number of tokens, and so the price of this call. All other possibilities of this function are in [16: Bedrock APIs](16_bedrock_apis.md).
+
+### FastAPI: one client for all requests
 
 ```python
-# pip install langchain-aws
-from langchain_aws import ChatBedrockConverse, BedrockEmbeddings
+"""main.py: a small API that asks a model"""
+import os
+from contextlib import asynccontextmanager
 
-llm = ChatBedrockConverse(model="in.anthropic.claude-haiku-5-5", region_name="ap-south-1", max_tokens=1000)
-emb = BedrockEmbeddings(model_id="amazon.titan-embed-text-v2:0", region_name="ap-south-1")
-print(llm.invoke("Hello").text)
+import boto3
+from fastapi import FastAPI, Request
+from pydantic import BaseModel, Field
+
+MODEL_ID = os.getenv("MODEL_ID", "in.anthropic.claude-haiku-5-5")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.bedrock = boto3.client(
+        "bedrock-runtime", region_name=os.getenv("AWS_REGION", "ap-south-1"))
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+class Question(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+
+
+@app.post("/ask")
+def ask(question: Question, request: Request) -> dict:
+    response = request.app.state.bedrock.converse(
+        modelId=MODEL_ID,
+        messages=[{"role": "user", "content": [{"text": question.text}]}],
+        inferenceConfig={"maxTokens": 1000},
+    )
+    blocks = response["output"]["message"]["content"]
+    return {
+        "answer": "".join(block["text"] for block in blocks if "text" in block),
+        "usage": response["usage"],
+    }
 ```
 
-### LangGraph
+Four decisions in this short program are worth copying:
 
-Use `ChatBedrockConverse` in graph nodes; for tool-calling agents, bind tools with `llm.bind_tools([...])`. Bedrock's Converse API supports tool use for many models, which LangGraph relies on.
+- **The client is created once,** when the application starts. Creating one takes some tens of milliseconds, and an existing one keeps its connection open.
+- **The endpoint is a normal `def` and not `async def`.** boto3 waits for the answer and blocks everything during this time. With `def`, FastAPI runs it in a thread of its own, and other users can go on working. With `async def`, one slow answer would stop the whole application.
+- **The model ID comes from the configuration.** You can change it without touching the code.
+- **The question has a maximum length.** Nobody can send you a whole book at your expense.
 
-### OpenAI SDK compatibility
+The answer appears only when it's complete. How to send it to the user word by word is shown in [16: Bedrock APIs](16_bedrock_apis.md).
 
-Bedrock exposes OpenAI-compatible Chat Completions and Responses APIs on `bedrock-runtime` (and `bedrock-mantle` for some models/features), authenticated with **Bedrock API keys** (prefer short-term keys, max 12 hours, derived from IAM). Useful for migrating existing OpenAI-SDK code by changing the base URL and model ID.
+### LangChain: the ready-made classes
 
-### Docker / compute
+```python
+from langchain_aws import BedrockEmbeddings, ChatBedrockConverse
 
-Containers need only the AWS SDK and an IAM role; no GPU. That's why Bedrock apps run happily on Fargate or Lambda.
+llm = ChatBedrockConverse(
+    model="in.anthropic.claude-haiku-5-5",
+    region_name="ap-south-1",
+    credentials_profile_name="learn",
+    max_tokens=1000,
+)
+embeddings = BedrockEmbeddings(
+    model_id="amazon.titan-embed-text-v2:0",
+    region_name="ap-south-1",
+    credentials_profile_name="learn",
+)
+
+print(llm.invoke("Explain in one sentence what a deductible is.").text)
+print(len(embeddings.embed_query("What does the insurance pay?")))
+```
+
+You install the package with `pip install langchain-aws`. The class is called `ChatBedrockConverse` because it uses the same function `converse` in the background. `.text` puts the text blocks together for you. The second line prints 1024, because Titan turns every text into a list of 1,024 numbers. On AWS, leave out `credentials_profile_name`. There, the program gets its role automatically.
+
+### LangGraph: a model that may use tools
+
+In LangGraph, you use the same `ChatBedrockConverse` in a node of your graph. If the model should be able to call functions, for example to look up an order, you give them to it with `llm.bind_tools([...])`. This works because the Converse API understands tools for many models. Not every model can do it, and small ones choose the wrong tool more often. So test this with your own examples before you decide ([sub-topic 19](19_bedrock_agents.md)).
+
+### Code that was written for OpenAI
+
+Many programs use the Python library of OpenAI. Bedrock offers addresses that understand the same format, both for Chat Completions and for the newer Responses API. So you can move such a program by changing the address and the name of the model. For the login, you need a **Bedrock API key**. If you use this way, take the short-term keys, which are valid for at most 12 hours and are made from your IAM role. A long-term key is a secret like any other, with all the problems from [8: Secrets Manager](../topic_02_storage_compute_network/08_secrets_manager.md).
+
+For new programs, I recommend `converse`. It needs no key at all.
+
+### Containers and Lambda: no GPU needed
+
+Since the model runs at AWS, your own container only needs boto3 and an IAM role. It's small, starts quickly and runs on the cheapest size of Fargate or in a Lambda function. This is one of the greatest advantages compared with a model of your own.
 
 ---
 
 ## PART F: Practical Implementation
 
-> **Cost:** each test call costs a tiny amount (fractions of a rupee for short prompts on small models). Bigger models and long prompts cost more. Nothing keeps running after the call; no cleanup needed unless you enable logging or provisioned throughput (don't for this lab).
+> **Cost:** a short question to a small model costs a fraction of a rupee. Long texts and large models cost more. After the answer, nothing keeps running. Don't switch on Provisioned Throughput to try it out, because it's paid by the hour, whether you use it or not.
 
-### 1. Prerequisites
+You'll look for a model in the console, try it out there, ask it with a command, and at the end write a small program that also handles errors.
 
-SSO profile `learn`; boto3 recent enough to include the Converse API (`pip install -U boto3`); a Region where your chosen model is available (check the catalog).
+### Step 1: What you need
 
-### 2. Console
+You need the profile `learn` from [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md), a new version of boto3 (`pip install -U "boto3[crt]"`), and a Region in which your model is available. If you don't live in India, look at the table with the prefixes in [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md).
 
-1. Open **Amazon Bedrock** in `ap-south-1` (or a Region with the model you want).
-2. **Model catalog**: filter by provider/modality; open a model card: see model ID, context window, supported features, Regions, pricing link, EULA.
-3. For older Anthropic models, submit the one-time use-case form if prompted.
-4. **Playgrounds > Chat**: select a model, send a prompt, adjust the maximum length and, if the model has it, the temperature. Use **View API request** to see the equivalent API call.
-5. **Settings > Model invocation logging**: see where logging would be configured (leave off for now).
+If you see an error about a payment method when you call a Claude model, read the remark about it there too. Models from Anthropic are sold through the AWS Marketplace and need a valid card.
 
-### 3. CLI
+### Step 2: Look around in the console
 
-```powershell
-aws bedrock list-foundation-models --region ap-south-1 --profile learn `
-  --query "modelSummaries[].[modelId,providerName]" --output table
+1. Open **Amazon Bedrock** and check the Region at the top right.
+2. Choose **Model catalog**. On the left, you can filter by provider and by what a model can do. Open the page of Claude Haiku 5.5. Look for four things there: the model ID, the size of the context window, the Regions, and the link to the prices.
+3. If the console asks you for a short form about your use case, fill it in. This is only necessary for older Claude models.
+4. Open the **Playground** for chats, choose the model, and ask it something. On the side, you can change the maximum length, and for some models the temperature. Newer models from Anthropic no longer have this setting.
+5. Look for the button that shows the **API request**. The console then shows you exactly the call that it has just made. You can compare it with the program from Part E.
+6. Under **Settings**, you'll find **Model invocation logging**. Leave it off, but remember the place. This is where you'd switch on that complete questions and answers are stored.
 
-aws bedrock list-inference-profiles --region ap-south-1 --profile learn `
-  --query "inferenceProfileSummaries[].inferenceProfileId" --output table
+### Step 3: Ask a model with a command
 
-aws bedrock-runtime converse --region ap-south-1 --profile learn `
-  --model-id "in.anthropic.claude-haiku-5-5" `
-  --messages '[{\"role\":\"user\",\"content\":[{\"text\":\"Explain RAG in one sentence.\"}]}]' `
-  --inference-config '{\"maxTokens\":1000}'
+The first two commands show the same lists as the program `list_models.py`:
+
+```shell
+aws bedrock list-foundation-models --query "modelSummaries[].[modelId,providerName]" --output table --profile learn
+aws bedrock list-inference-profiles --query "inferenceProfileSummaries[].inferenceProfileId" --output table --profile learn
 ```
 
-| Command | Meaning |
-|---|---|
-| `list-foundation-models` | Models in this Region |
-| `list-inference-profiles` | Cross-Region and application profiles you can call |
-| `bedrock-runtime converse` | Run one model call |
+For the question itself, create a file called `messages.json`. It has the same form as `messages` in Python:
 
-### 4. Python project
-
+```json
+[
+  {"role": "user", "content": [{"text": "Explain RAG in one sentence."}]}
+]
 ```
+
+```shell
+aws bedrock-runtime converse --model-id in.anthropic.claude-haiku-5-5 --messages file://messages.json --inference-config maxTokens=1000 --profile learn
+```
+
+In the answer, you see the blocks with the content, `stopReason`, and the number of tokens. If this command works, you know that three things are right: your login, your permission, and the model ID. So it's a good first test whenever a program can't reach a model.
+
+### Step 4: A program that copes with errors
+
+Create this folder:
+
+```text
 bedrock-lab/
-├── config.py         # REGION, MODEL_ID (read from env/Parameter Store)
-├── list_models.py
-├── ask.py            # converse call with error handling
-└── requirements.txt  # boto3
+├── list_models.py       from Part E
+├── ask.py
+└── requirements.txt     contains one line: boto3[crt]
 ```
 
-`ask.py`:
+This is `ask.py`:
 
 ```python
+"""ask.py: asks a model, repeats when necessary, and explains errors"""
 import os
+
 import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
 REGION = os.getenv("AWS_REGION", "ap-south-1")
-MODEL_ID = os.getenv("MODEL_ID", "in.anthropic.claude-haiku-5-5")   # any ID from list_models.py
+MODEL_ID = os.getenv("MODEL_ID", "in.anthropic.claude-haiku-5-5")
 
 runtime = boto3.Session(profile_name="learn").client(
-    "bedrock-runtime", region_name=REGION,
+    "bedrock-runtime",
+    region_name=REGION,
     config=Config(retries={"max_attempts": 6, "mode": "adaptive"}, read_timeout=120),
 )
 
+
 def ask(question: str) -> str:
     try:
-        r = runtime.converse(
+        response = runtime.converse(
             modelId=MODEL_ID,
             messages=[{"role": "user", "content": [{"text": question}]}],
             inferenceConfig={"maxTokens": 1000},
         )
-    except ClientError as e:
-        code = e.response["Error"]["Code"]
-        raise RuntimeError(f"Bedrock error {code}: {e.response['Error']['Message']}") from e
-    u = r["usage"]
-    print(f"[tokens in={u['inputTokens']} out={u['outputTokens']} latency={r['metrics']['latencyMs']} ms]")
-    return "".join(block["text"] for block in r["output"]["message"]["content"] if "text" in block)
+    except ClientError as error:
+        code = error.response["Error"]["Code"]
+        message = error.response["Error"]["Message"]
+        raise RuntimeError(f"Bedrock says {code}: {message}") from error
+
+    usage = response["usage"]
+    print(f'[{usage["inputTokens"]} tokens in, {usage["outputTokens"]} out, '
+          f'{response["metrics"]["latencyMs"]} ms, {response["stopReason"]}]')
+    blocks = response["output"]["message"]["content"]
+    return "".join(block["text"] for block in blocks if "text" in block)
+
 
 if __name__ == "__main__":
     print(ask("Give three uses of embeddings in a RAG system."))
 ```
 
-### 5. IAM permissions (least privilege)
+The most important lines are in `Config`:
+
+- `max_attempts` says that boto3 should try up to six times if Bedrock is busy for a moment. With `adaptive`, the pauses get longer, and the program also sends fewer requests by itself if it's refused often.
+- `read_timeout` is the time that boto3 waits for the answer. The default of 60 seconds is too short for long answers. Without this setting, boto3 gives up and starts the same question again, and you pay for both.
+
+The line in square brackets is a very small form of monitoring. For each question, you see immediately what it needed. Try out how the numbers change when you ask for a long story instead of three points.
+
+Then provoke an error on purpose: write a letter too many in the model ID, and run the program again. You'll see `ValidationException` with the message that the model identifier is invalid. It's better to see this message in peace today than for the first time on the day of a launch.
+
+### Step 5: Which permissions does the application need?
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
-    {"Effect": "Allow", "Action": ["bedrock:ListFoundationModels", "bedrock:ListInferenceProfiles"], "Resource": "*"},
-    {"Effect": "Allow",
-     "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
-     "Resource": [
-       "arn:aws:bedrock:ap-south-1::foundation-model/amazon.titan-embed-text-v2:0",
-       "arn:aws:bedrock:ap-south-1:<ACCOUNT_ID>:inference-profile/in.anthropic.claude-haiku-5-5",
-       "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5"
-     ]}
+    {
+      "Sid": "LookAtModels",
+      "Effect": "Allow",
+      "Action": ["bedrock:ListFoundationModels", "bedrock:ListInferenceProfiles"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "UseTheseModelsOnly",
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      "Resource": [
+        "arn:aws:bedrock:ap-south-1::foundation-model/amazon.titan-embed-text-v2:0",
+        "arn:aws:bedrock:ap-south-1:YOUR_ACCOUNT_ID:inference-profile/in.anthropic.claude-haiku-5-5",
+        "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5"
+      ]
+    }
   ]
 }
 ```
 
-For cross-Region profiles, allow the profile ARN **and** the foundation model ARNs in the destination Regions (hence the `*` Region on the last line, or list the Regions).
+There's no permission called `bedrock:Converse`. The function `converse` needs `bedrock:InvokeModel`, and if the answer should come word by word, `bedrock:InvokeModelWithResponseStream`.
 
-### 6. Network setup
+Look at the last two lines of the resources. The model is called through a profile, so the role needs **both**: the profile in your account, and the model behind it in every Region to which the profile may send the request. That's why there's a `*` in place of the Region. If your security team wants it more exactly, list the Regions one by one.
 
-Laptop: public endpoint. Private subnets: interface endpoint `com.amazonaws.ap-south-1.bedrock-runtime` (plus `bedrock-agent-runtime` for KBs/agents).
+### Step 6: Network
 
-### 7. Security best practices
+From your laptop, you reach Bedrock over the internet, encrypted. From a private subnet, you need an interface endpoint with the name `com.amazonaws.ap-south-1.bedrock-runtime`. If you use Knowledge Bases or agents, add one for `bedrock-agent-runtime`.
 
-1. Least-privilege model ARNs; SCP allow-list of approved models.
-2. VPC endpoints for production; endpoint policies.
-3. Invocation logging only with a clear purpose, encrypted, access-restricted, with retention limits.
-4. Guardrails for user-facing apps ([sub-topic 20](20_bedrock_guardrails.md)).
-5. Treat model output as untrusted (validate JSON, never execute it blindly).
-6. Don't put secrets or unnecessary PII in prompts.
+### Step 7: The security rules that matter most
 
-### 8. Common errors
+1. **Name the permitted models in the IAM policy.** In a large company, a rule for the whole organisation (SCP) says in addition which models may be used at all.
+2. **Use a private endpoint in production,** with a policy of its own.
+3. **Switch on the logging of questions and answers only if you have a reason for it.** Then encrypt the logs, let only a few people read them, and delete them after a fixed time.
+4. **Use guardrails** for everything that users can see ([sub-topic 20](20_bedrock_guardrails.md)).
+5. **Don't trust the answer of the model.** Check JSON before you use it, and never run code or commands from it without a check.
+6. **Don't send any secrets,** and personal data only if they're needed for the task.
 
-| Error | Cause | Fix |
+### Step 8: Errors you'll probably meet
+
+| Error message | What it means | What to do |
 |---|---|---|
-| `AccessDeniedException` | IAM/SCP, or, for older Claude models, the use-case form wasn't submitted | Check policy ARNs; submit form |
-| `ValidationException: ... model identifier is invalid` / "on-demand throughput isn't supported" | Wrong ID, model not in Region, or model requires an inference profile | Use a listed model ID or the profile ID |
-| `ThrottlingException` | Over RPM/TPM quota | Backoff + jitter, profiles, quota increase, batch |
-| `ModelTimeoutException` / read timeout | Long generation | Increase client `read_timeout`, stream, reduce `maxTokens` |
-| `ServiceUnavailableException` | Transient capacity | Retry with backoff |
-| `ModelErrorException` | Model failed on input | Check input format/size |
+| `AccessDeniedException` | The model or the profile is missing in the policy, a rule of the organisation forbids it, or the form for older Claude models is missing | Compare the ARNs letter by letter, then look at the other two |
+| `ValidationException`: the model identifier is invalid | A typing error, or the model doesn't exist in this Region | Copy the ID from `list_models.py` |
+| `ValidationException`: on-demand throughput isn't supported | The model can only be called through a profile | Use the ID with a prefix such as `in.` |
+| `ThrottlingException` | Too many requests or tokens per minute | Repeat with growing pauses, use a profile, ask for a higher limit, move work into a batch job |
+| `ModelTimeoutException` or a read timeout | The answer took too long | Set a higher `read_timeout`, let the answer come word by word, or reduce `maxTokens` |
+| `ServiceUnavailableException` | Bedrock is overloaded for a moment | Repeat with growing pauses |
+| `ModelErrorException` | The model itself had a problem with this input | Check the format and the size of what you send |
 
-### 9. Debugging
+### Step 9: How to find the cause
 
-- Print `resp["usage"]` and `resp["metrics"]["latencyMs"]`.
-- CloudWatch metrics (namespace `AWS/Bedrock`): Invocations, InvocationLatency, InputTokenCount, OutputTokenCount, InvocationThrottles, InvocationClientErrors.
-- CloudTrail for who called which model (not content).
-- Invocation logs (if enabled) for content-level debugging in dev.
+**Print `usage`, `stopReason` and `latencyMs`** for every call. Most problems with speed and costs can be seen here.
 
-### 10. Cost considerations
+**Look at the metrics in CloudWatch.** Under the name `AWS/Bedrock`, you'll find the number of calls (`Invocations`), the duration (`InvocationLatency`), the tokens (`InputTokenCount` and `OutputTokenCount`), and how often you were refused (`InvocationThrottles`).
 
-Pick the smallest model that passes your evaluation; cap output tokens; trim retrieved context; use prompt caching for long static prefixes; batch/Flex for offline work; tag application inference profiles for cost allocation; set budgets and CloudWatch alarms on token metrics.
+**Look into CloudTrail** if you want to know who called which model. The content isn't there.
 
-### 11. Cleanup
+**Switch on the logging of the content** for a short time in your development environment if you have to see the exact prompt.
 
-Nothing persistent was created. If you enabled invocation logging or created provisioned throughput, disable/delete them.
+### Step 10: What costs money
 
-### Development vs production
+You pay for tokens. So the most important steps are: the smallest model that passes your test, shorter answers, fewer text passages in the prompt, prompt caching for what's always the same, and batch or Flex for everything that can wait.
 
-| Development | Production |
+To see in the bill which application needed how much, create an **application inference profile** for each one and give it a tag. You then call this profile instead of the model, and in Cost Explorer, you can filter by the tag. In addition, set a budget with an e-mail, and an alarm for the number of tokens.
+
+### Step 11: Clean-up
+
+In this lab, you haven't created anything that costs money. If you switched on the logging or created Provisioned Throughput, switch it off or delete it now.
+
+### Development versus production
+
+| While you're learning or developing | In production |
 |---|---|
-| Playground and ad-hoc scripts | Config-driven model IDs, evaluation before switching |
-| Broad `bedrock:*` in sandbox | Model-ARN allow-lists, SCPs |
-| Public endpoint | VPC endpoints |
-| No guardrails | Guardrails, output validation, monitoring, budgets |
+| You try things out in the playground and with small scripts | The model ID is in the configuration, and a test decides before every change |
+| Your user may use all models | The policy names every permitted model |
+| The way over the internet is enough | A private endpoint |
+| No guardrails | Guardrails, a check of every answer, monitoring and a budget |
 
 ---
 
 ## PART G: Interview Preparation
 
-**Question 1: What is Amazon Bedrock and why would an enterprise choose it over calling a model provider's API directly?**
+**Question 1: What's Amazon Bedrock, and why does a company use it instead of the API of a model provider?**
 
 **Answer:**
-Bedrock is a fully managed AWS service that provides foundation models from Amazon and other providers through a unified API, plus managed RAG (Knowledge Bases), agents, guardrails, evaluation and customisation. Enterprises choose it because requests stay within AWS's security boundary: access is controlled with IAM and SCPs, traffic can stay private through VPC endpoints, data is encrypted with KMS, calls are audited with CloudTrail, and prompts aren't used to train models or shared with providers. It also gives model choice under one bill and integrates with existing AWS data in S3 and databases. A direct provider API means separate credentials to manage, data leaving AWS, and separate compliance reviews.
+Bedrock is a service of AWS that runs models from Amazon and many other companies. I call them all with the same API and pay per token. In addition, there are ready-made parts for RAG, agents, guardrails and tests. For a company, though, the most important reason is a different one. The data stay in the environment that the company already knows and has checked. Access is controlled by IAM roles, so there's no API key that could be stolen. The connection can be private. The data are encrypted with the company's own keys, and CloudTrail records every call. AWS doesn't use the prompts to train the base models, and the makers of the models don't see them. With the API of a provider, the company would need another contract, another check of data protection and another key to look after.
 
 **Why:**
-Interviewers want the security, governance and integration argument, not just "it hosts models".
+"It has many models" isn't enough here. The interviewer wants to hear why the security department agrees to it.
 
 **Real-world example:**
-A bank approved Bedrock for a RAG assistant because it could enforce an SCP allow-list of models, use PrivateLink, and keep documents and logs encrypted with its own keys.
+A bank allowed a RAG assistant only with Bedrock. A rule for the whole organisation says which models may be used, the connection runs through a private endpoint, and the documents and logs are encrypted with the bank's own keys.
 
 **Possible follow-up question:**
-Does Bedrock use your prompts to train models?
+Does Bedrock use my prompts to train models?
 
 **Follow-up answer:**
-No. Bedrock doesn't use prompts or completions to train AWS or third-party models and doesn't share them with model providers. Invocation logging is off by default; if you enable it, logs go to your own CloudWatch or S3.
+No. AWS doesn't train the base models with the prompts and answers, and doesn't give them to the makers of the models. By default, the content isn't logged for me either. If I switch this on, the logs are in my own S3 bucket or in CloudWatch, and I'm responsible for protecting them.
 
 ---
 
-**Question 2: Explain the difference between on-demand, cross-Region inference, batch inference and Provisioned Throughput.**
+**Question 2: What's the difference between on-demand, cross-Region inference, batch and Provisioned Throughput?**
 
 **Answer:**
-On-demand is pay-per-token on shared capacity, subject to per-model quotas; it's the default. Cross-Region inference uses an inference profile so Bedrock can route requests to other Regions in a geography (or globally) to get more throughput and resilience, priced at the source Region's rates; some models are only available that way. Batch inference processes JSONL files in S3 asynchronously at a discount, suited to offline jobs. Provisioned Throughput buys dedicated model units per hour for guaranteed throughput and is needed to serve some custom models. Bedrock also offers per-request service tiers (Standard, Priority, Flex) and a Reserved tier for supported models.
+On-demand is the normal way: I send a request, pay per token and share the machines with others. There are limits per minute. With cross-Region inference, I call an inference profile instead of a single model. Bedrock then chooses one of several Regions, for example within India or worldwide. This gives me higher limits, and if one Region is busy, another one helps out. Many newer models are only available in this way. Batch is for work that nobody is waiting for. I put a file with thousands of prompts into S3 and get the answers later, often for half the price. With Provisioned Throughput, I rent fixed capacity by the hour. It's worthwhile only with a high and steady load, and some models that I've trained further need it. In addition, I can choose for a single request whether it has priority or can wait. These are the service tiers Standard, Priority and Flex, and for large customers there's a reserved one.
 
 **Why:**
-Choosing the right inference mode is a key cost and reliability decision.
+With this choice, you decide about the costs, the speed and the reliability of the whole application.
 
 **Real-world example:**
-Real-time chat on on-demand with a cross-Region profile, nightly classification of 50,000 documents via batch inference.
+A chat for customers uses on-demand with a profile. In the night, the same company sorts 50,000 documents with a batch job, and pays half for it.
 
 **Possible follow-up question:**
-What compliance question does cross-Region inference raise?
+What does the data protection officer ask you about cross-Region inference?
 
 **Follow-up answer:**
-Prompts and outputs may be processed in another Region within the profile's geography (or any Region for global profiles), even though data at rest stays in the source Region. For strict data residency you need in-Region inference or a geography the compliance team approves, and you can restrict profiles and Regions with IAM/SCP conditions.
+Where the text is processed. With a profile for a part of the world, it can be any Region in this part, and with a global one, any Region at all. What's stored stays in my own Region, but the processing happens elsewhere. If the data must not leave the country, I use a model in the Region itself or a profile that stays in the country, such as the one with `in.` for India. And I forbid the others with a policy, so that nobody uses them by mistake.
 
 ---
 
-**Question 3: Your Bedrock-based chatbot gets `ThrottlingException` during peak hours. What do you do?**
+**Question 3: Your chatbot on Bedrock gets a `ThrottlingException` at busy times. What do you do?**
 
 **Answer:**
-Short term: make sure the SDK retries with exponential backoff and jitter (adaptive retry mode), and stream responses so users see progress. Then add capacity: use a cross-Region inference profile, request quota increases for requests and tokens per minute, and consider the Priority tier for critical traffic or Provisioned/Reserved capacity for predictable load. Reduce demand: trim prompt length and retrieved context, cap output tokens, cache repeated answers or prompt prefixes, route simple requests to a smaller model, and move non-interactive work to batch or Flex. Monitor `InvocationThrottles` and token metrics in CloudWatch with alarms.
+First, I make sure that the user hardly notices it. boto3 should repeat the request with growing and slightly random pauses, and the answer should appear word by word. Then I look for more room: I use a profile that covers several Regions, ask AWS for higher limits for requests and tokens, and give the chat the Priority tier if it's important. At the same time, I reduce what I need. I send fewer text passages, limit the length of the answer, use prompt caching, answer frequent questions from a cache, and let a small model do the simple ones. Work in the background moves to batch or Flex. And I set an alarm for `InvocationThrottles`, so that I know about it before the users call.
 
 **Why:**
-Throttling is the most common Bedrock production issue.
+Sooner or later, this error appears in every successful application. The interviewer wants to hear more than "I'll try again".
 
 **Real-world example:**
-A support bot that hit TPM limits because each request carried 20 retrieved chunks; reranking to 5 chunks cut tokens by 70% and removed most throttles.
+A support bot sent 20 text passages with every question and reached the limit for tokens every day at eleven. With a reranker, five good ones were enough. The number of tokens fell by 70 percent, and the error almost disappeared.
 
 **Possible follow-up question:**
-How do quotas relate to tokens?
+What do the limits have to do with the length of the prompts?
 
 **Follow-up answer:**
-Bedrock has tokens-per-minute quotas per model and Region in addition to requests per minute. Long prompts and large `maxTokens` consume quota quickly, so throughput depends heavily on prompt and output size, not just request count.
+There are two limits: requests per minute and tokens per minute. With long prompts, I reach the second one long before the first. The space that I reserve with `maxTokens` can count too, even if the answer is short. So ten requests with 20,000 tokens each are harder for my limit than a hundred short ones.
 
 ---
 
-**Question 4: How would you design your application so you can switch Bedrock models easily?**
+**Question 4: How do you build an application so that you can easily change the model?**
 
 **Answer:**
-Use the Converse API, which provides one request/response format across models, so switching is mostly a model ID change. Keep model IDs and inference parameters in configuration (Parameter Store or AppConfig), not code. Wrap model calls behind a small interface in the app (or use LangChain's `ChatBedrockConverse`). Maintain an evaluation dataset and run automated evaluations (Bedrock model evaluation or your own LLM-as-judge) before switching. Use application inference profiles to track cost per model/app, roll out gradually with feature flags, and monitor quality, latency and cost after the switch.
+I use the Converse API, because it has the same format for all models. Then a change is mostly another model ID. This ID and the settings are in the configuration, for example in AppConfig or Parameter Store, and not in the code. In the code, there's one place that calls the model, and everything else uses this function. The most important part is a set of real examples with the right answers. Before each change, I let the new model run through it and compare quality, speed and price. If it passes, I first send a small part of the users to the new model and watch the numbers. If something goes wrong, I change the configuration back.
 
 **Why:**
-Models change quickly; abstraction plus evaluation is what makes switching safe.
+New models appear all the time, and old ones are switched off. Whoever can change them quickly and safely saves money and always has a good one.
 
 **Real-world example:**
-A team moved from a large model to a smaller, cheaper one for summarisation after evaluation showed equal quality, cutting cost by more than half via a config change.
+A team used a large model for summaries. The test showed that a smaller one was just as good for this. By changing one line in the configuration, they reduced the costs by more than half.
 
 **Possible follow-up question:**
-What can break when switching models even with Converse?
+What can go wrong with the change, even with the Converse API?
 
 **Follow-up answer:**
-Prompt behaviour differs between models (formatting, verbosity, refusal style), tool-calling reliability varies, context window and max output differ, some features (vision, document input, caching, specific parameters) aren't supported everywhere, and structured output may need adjusted prompts or validation. That's why evaluation is mandatory.
+The format is the same, but the behaviour isn't. The new model may write longer answers, format them differently, refuse other questions, or choose tools less reliably. The context window may be smaller. Some functions, such as images or caching, don't exist for every model, and newer models refuse settings that older ones accepted, for example the temperature. That's why the test before the change isn't optional.
 
 ---
 
@@ -714,7 +835,7 @@ In this order: a smaller model for simple tasks, fewer and better text passages,
 2. AWS doesn't train the base models with your data, and the model makers don't see it.
 3. Access is controlled by IAM, without API keys. Always name the allowed models.
 4. Tokens decide the price, the speed and what fits in.
-5. A prefix such as `apac.` or `global.` means that your request may be processed in another Region.
+5. A prefix such as `in.`, `apac.` or `global.` means that your request may be processed in another Region.
 6. Take the smallest model that solves your task, and prove it with real examples.
 7. Work for which nobody is waiting belongs in a batch job.
 

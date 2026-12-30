@@ -98,7 +98,7 @@ Every AWS service belongs to one of three groups. It's worth knowing them, becau
 
 **A few services are global.** IAM, the DNS service Route 53 and the content network CloudFront exist once for your whole account. A role that you create is valid in all Regions.
 
-S3 has a special feature that's often asked in interviews. The **name** of a bucket must normally be unique in the whole world, but the **data** is in one Region.
+S3 has a special feature that's often asked in interviews. The **name** of a bucket must normally be unique in the whole world, but the **data** is in one Region. ([Sub-topic 4](../topic_02_storage_compute_network/04_amazon_s3.md) shows a newer kind of name that belongs only to your account.)
 
 ```mermaid
 flowchart TB

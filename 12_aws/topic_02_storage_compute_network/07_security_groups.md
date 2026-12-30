@@ -325,149 +325,201 @@ The team builds a separate process for reading documents. The first test ends in
 
 ## PART E: Integration with AI Engineering Technologies
 
-### boto3: create SGs with references
+### boto3: create two groups, where one refers to the other
+
+This program builds the most important link of the chain from [Part B](#3-a-chain-from-the-internet-to-the-database): the database lets in only the application. Save it as `create_groups.py`. It uses the default VPC of your account, so you don't have to look up an ID:
 
 ```python
+"""create_groups.py: one group for the application, one for the database"""
 import boto3
 
 ec2 = boto3.Session(profile_name="learn", region_name="ap-south-1").client("ec2")
-VPC_ID = "vpc-xxxxxxxx"
+vpc = ec2.describe_vpcs(Filters=[{"Name": "is-default", "Values": ["true"]}])["Vpcs"][0]["VpcId"]
 
-app_sg = ec2.create_security_group(GroupName="sg-app", Description="RAG API tasks", VpcId=VPC_ID)["GroupId"]
-db_sg = ec2.create_security_group(GroupName="sg-db", Description="pgvector DB", VpcId=VPC_ID)["GroupId"]
+app = ec2.create_security_group(
+    GroupName="py-app-sg", Description="containers of the RAG API", VpcId=vpc)["GroupId"]
+db = ec2.create_security_group(
+    GroupName="py-db-sg", Description="database with the vectors", VpcId=vpc)["GroupId"]
 
-# Allow Postgres into the DB only from the app SG
 ec2.authorize_security_group_ingress(
-    GroupId=db_sg,
+    GroupId=db,
     IpPermissions=[{
         "IpProtocol": "tcp", "FromPort": 5432, "ToPort": 5432,
-        "UserIdGroupPairs": [{"GroupId": app_sg, "Description": "From RAG API"}],
+        "UserIdGroupPairs": [{"GroupId": app, "Description": "questions from the RAG API"}],
     }],
 )
+print("application:", app)
+print("database:   ", db)
 ```
 
-### Audit for risky open rules
+First, look at which group gets the rule: it's `db`, because the rule always belongs to the side that's **called**. `ingress` means incoming. `FromPort` and `ToPort` are the beginning and the end of a range, and with the same number twice, it's exactly one port. `UserIdGroupPairs` is a strange name for "the source is another security group". If you wanted to permit an address instead, you'd write `IpRanges` there.
+
+The application gets no incoming rule here. In a complete system, the group of the load balancer would come next: the application allows its port only from there.
+
+### boto3: find dangerous rules
+
+Over the years, rules collect that somebody opened "just for a moment". This program finds the ones that are open to the whole world on a port that should never be:
 
 ```python
-RISKY_PORTS = {22, 3389, 5432, 6379, 8000, 8888, 9200}
-for sg in ec2.describe_security_groups()["SecurityGroups"]:
-    for perm in sg["IpPermissions"]:
-        open_world = any(r["CidrIp"] == "0.0.0.0/0" for r in perm.get("IpRanges", []))
-        port = perm.get("FromPort")
-        if open_world and (port in RISKY_PORTS or perm["IpProtocol"] == "-1"):
-            print(f'RISK: {sg["GroupId"]} ({sg["GroupName"]}) open to world on {port or "ALL"}')
+"""audit_groups.py: finds sensitive ports that are open to everyone"""
+import boto3
+
+RISKY = {22: "SSH", 3389: "Windows", 5432: "PostgreSQL", 6379: "Redis",
+         8000: "model server", 8888: "Jupyter", 9200: "OpenSearch"}
+
+ec2 = boto3.Session(profile_name="learn", region_name="ap-south-1").client("ec2")
+
+for page in ec2.get_paginator("describe_security_groups").paginate():
+    for group in page["SecurityGroups"]:
+        for rule in group["IpPermissions"]:
+            open_v4 = any(r["CidrIp"] == "0.0.0.0/0" for r in rule["IpRanges"])
+            open_v6 = any(r["CidrIpv6"] == "::/0" for r in rule["Ipv6Ranges"])
+            if not (open_v4 or open_v6):
+                continue
+            first, last = rule.get("FromPort", 0), rule.get("ToPort", 65535)
+            for port, name in RISKY.items():
+                if first <= port <= last:
+                    print(f'{group["GroupId"]} {group["GroupName"]}: {name} (port {port}) is open to everyone')
 ```
 
-### FastAPI, LangChain, LangGraph
+Three details make the difference between a check that looks good and one that really finds something:
 
-No code changes: SGs decide whether `psycopg` can connect to pgvector, whether LangChain's `PGVector` store works, or whether a LangGraph tool can reach an internal service. When a tool call hangs, think SGs first.
+- **IPv6:** `::/0` means "the whole world" for the newer kind of addresses. Many people close `0.0.0.0/0` and forget the second one.
+- **Ranges:** a rule for the ports 5000 to 6000 contains 5432 too. That's why the program asks whether the port lies **within** the range.
+- **"All traffic":** such a rule has no ports at all. Then `.get()` returns 0 and 65535, so every port counts as open.
 
-### Docker/ECS
+If the program prints nothing, that's the result you want.
 
-In `awsvpc` mode (required for Fargate), each task gets its own ENI and SGs, specified in the service's network configuration. On EKS, enable security groups for pods for per-pod rules.
+### FastAPI, LangChain and LangGraph: nothing to change, but good to know
 
-### Bedrock
+Security groups don't appear in the code of your application. But they decide whether `psycopg` gets a connection to the database, whether the vector store of LangChain can be reached, and whether a tool of your agent finds an internal service. Remember the typical picture: a tool of the agent doesn't report an error, but **hangs**. The first thing you should then think of is a security group, not your prompt.
 
-Bedrock calls through an interface endpoint require the endpoint's SG to allow 443 from callers; calls via NAT require outbound 443 on the caller's SG.
+That's also why every tool that opens a connection needs a time limit of its own, for example 5 seconds. Otherwise, the user waits for a minute until they hear that something is wrong.
+
+### Docker and ECS: every container has its own group
+
+On Fargate, each task has a network connection of its own, and therefore also a security group of its own. You choose it in the network settings of the service. So two containers on the same service from AWS can have completely different rights in the network.
+
+On your own laptop, this is different. There, `docker compose` puts all containers into one network, and they can all reach each other. An application that works there can therefore still end in a timeout on AWS. On EKS, all pods of a server share the group of this server at first. If you need a group for each pod, you have to switch on **security groups for pods**.
+
+### Bedrock: which side needs which rule?
+
+It depends on the way that your calls take:
+
+- **Through an interface endpoint:** the group of the **endpoint** has to let in port 443 from your application.
+- **Through a NAT gateway:** then the outgoing rules of your **application** have to permit port 443. By default, everything is permitted there. Only if somebody has limited them do you have to think of it.
 
 ---
 
 ## PART F: Practical Implementation
 
-> **Cost:** security groups are free. If you launch instances to test, terminate them afterwards.
+> **Cost:** security groups are free. If you start servers to try out the rules, terminate them afterwards.
 
-### 1. Prerequisites
+You'll create two groups by clicking, look closely at the source of a rule, and then do the same with commands. At the end, you check your account with the program from above.
 
-A VPC (default VPC is fine), SSO profile, boto3.
+### Step 1: What you need
 
-### 2. Console
+You need the profile `learn` from [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md), and Python with boto3. The default VPC of your account is enough as a network.
 
-1. EC2 > **Security Groups** > **Create security group**: `lab-app-sg`, default VPC, no inbound rules. Then create it.
-2. Create `lab-db-sg`. Under **Inbound rules**, add a rule with the type **PostgreSQL** (5432). As the source, choose **Custom**, select `lab-app-sg`, and write "From app" as the description. Then save.
-3. Observe the source shows `sg-...` rather than an IP.
-4. Look at the default **outbound** rule (all traffic) on both.
+### Step 2: Create two groups in the console
 
-### 3. CLI
+1. Open **EC2**, choose **Security Groups** on the left, and then **Create security group**.
+2. Name the first one `lab-app-sg`, and as the description, write "containers of the RAG API". Choose the default VPC. Don't add any incoming rule, and create the group. So nobody can open a connection to the application at first.
+3. Create a second group with the name `lab-db-sg`. Under **Inbound rules**, choose **Add rule** and the type **PostgreSQL**. The console then fills in port 5432 by itself.
+4. As the source, choose **Custom**. Begin to type `lab-app-sg` in the field beside it, and select the group from the list. As the description, write "questions from the RAG API". Create the group.
+5. Open the group again and look at the rule. In the column for the source, there's no address, but the ID of the other group. This is the idea from Part B, section 2, in a real rule.
+6. Now look at the tab **Outbound rules** of both groups. You haven't written anything there, and still there's a rule: all traffic to all destinations. This comes with every new group.
 
-```powershell
-$VPC = aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query "Vpcs[0].VpcId" --output text --profile learn --region ap-south-1
-$APP = aws ec2 create-security-group --group-name lab-app-sg --description "app tier" --vpc-id $VPC --query GroupId --output text --profile learn --region ap-south-1
-$DB  = aws ec2 create-security-group --group-name lab-db-sg --description "db tier" --vpc-id $VPC --query GroupId --output text --profile learn --region ap-south-1
+### Step 3: The same with commands
 
-aws ec2 authorize-security-group-ingress --group-id $DB --protocol tcp --port 5432 --source-group $APP --profile learn --region ap-south-1
+The following commands create a second pair with other names, so that they don't get in the way of the first one. First you need the ID of your default VPC. Write the answer instead of `YOUR_VPC_ID`:
 
-aws ec2 describe-security-groups --group-ids $DB --profile learn --region ap-south-1 `
-  --query "SecurityGroups[0].IpPermissions"
-
-aws ec2 describe-security-group-rules --filters Name=group-id,Values=$DB --profile learn --region ap-south-1
+```shell
+aws ec2 describe-vpcs --filters "Name=is-default,Values=true" --query "Vpcs[0].VpcId" --output text --profile learn
+aws ec2 create-security-group --group-name cli-app-sg --description "containers of the RAG API" --vpc-id YOUR_VPC_ID --query GroupId --output text --profile learn
+aws ec2 create-security-group --group-name cli-db-sg --description "database with the vectors" --vpc-id YOUR_VPC_ID --query GroupId --output text --profile learn
 ```
 
-### 4. Python/boto3
+The last two commands answer with an ID each. Write the first one instead of `YOUR_APP_GROUP`, and the second one instead of `YOUR_DB_GROUP`. Then add the rule to the group of the database:
 
-See [Part E](#part-e-integration-with-ai-engineering-technologies) (create, reference, audit).
-
-### 5. Project structure
-
+```shell
+aws ec2 authorize-security-group-ingress --group-id YOUR_DB_GROUP --protocol tcp --port 5432 --source-group YOUR_APP_GROUP --profile learn
+aws ec2 describe-security-group-rules --filters "Name=group-id,Values=YOUR_DB_GROUP" --output table --profile learn
 ```
+
+The second command shows all rules of the group, one after the other. There are two of them: yours, and the outgoing one for all traffic. The field `IsEgress` tells you the direction: `False` is incoming and `True` is outgoing. Each rule also has an ID of its own that begins with `sgr-`. In a change log, you can therefore see exactly which rule somebody has changed.
+
+Now try to run the first command a second time. You get `InvalidPermission.Duplicate`. A program that creates rules has to expect this message, because the rule already existing isn't a problem.
+
+### Step 4: Check your account
+
+Run `audit_groups.py` from Part E. If you did the exercise with an EC2 instance and Jupyter, or if you ever opened something "just for a moment", you'll perhaps see a line. Then delete this rule in the console.
+
+The folder of this lab:
+
+```text
 sg-lab/
-├── create_sgs.py
-├── audit_sgs.py
-└── requirements.txt
+├── create_groups.py
+├── audit_groups.py
+└── requirements.txt     contains one line: boto3[crt]
 ```
 
-### 6. IAM permissions
+### Step 5: Which permissions does this lab need?
 
-`ec2:CreateSecurityGroup`, `ec2:AuthorizeSecurityGroupIngress/Egress`, `ec2:RevokeSecurityGroupIngress/Egress`, `ec2:DescribeSecurityGroups`, `ec2:DescribeSecurityGroupRules`, `ec2:DeleteSecurityGroup`.
+To look at the groups, you need `ec2:DescribeSecurityGroups` and `ec2:DescribeSecurityGroupRules`. To create and delete them, `ec2:CreateSecurityGroup` and `ec2:DeleteSecurityGroup`. For the rules, there are two pairs: `ec2:AuthorizeSecurityGroupIngress` and `ec2:RevokeSecurityGroupIngress` for incoming ones, and the same two with `Egress` at the end for outgoing ones. In a company, only few people have the right to change rules, because a single one can open a database to the world.
 
-### 7. Network setup
+### Step 6: Where can a group be used?
 
-SGs belong to a VPC. Resources must be in the same VPC (or a peered VPC in the same Region) to reference each other's SGs.
+A security group belongs to one VPC. A rule can therefore refer only to a group in the same network, or in a network in the same Region that's connected with it through VPC peering or a Transit Gateway. For everything that's further away, for example the office of your company, you have to use addresses.
 
-### 8. Security best practices
+### Step 7: The security rules that matter most
 
-1. One SG per tier/role, chained by SG references.
-2. No world-open admin/data ports.
-3. Restrict outbound in sensitive environments.
-4. Lock down the default SG (remove its rules) and don't use it.
-5. Descriptions and tags on every rule/SG.
-6. Continuous checks via AWS Config/Security Hub; Firewall Manager for organisations.
+1. **One group for each part of the system**, and rules that refer to each other. So you see the chain, and nobody has to maintain addresses.
+2. **Never open a port for administration or for data to the world.** This means SSH, databases, Redis, OpenSearch and notebooks.
+3. **Limit the outgoing rules too** if the system works with sensitive data, or if an agent runs tools in it.
+4. **Delete the rules of the group `default`** and don't use it. Then a server that gets it by accident can reach nothing, and somebody notices the mistake at once.
+5. **Write a description for every rule,** so that somebody dares to delete it in two years.
+6. **Let AWS Config or Security Hub check permanently** whether somebody has opened a sensitive port. In a large organisation, **Firewall Manager** takes care that the same rules apply in all accounts.
 
-### 9. Common errors
+### Step 8: Errors you'll probably meet
 
-| Error/symptom | Cause | Fix |
+| Error message | What it means | What to do |
 |---|---|---|
-| Connection timed out | Missing inbound rule on target SG (or NACL) | Add rule from caller's SG |
-| `InvalidPermission.Duplicate` | Rule already exists | Ignore or check before adding |
-| `DependencyViolation` on delete | SG still attached or referenced by another SG | Detach/remove references first |
-| `RulesPerSecurityGroupLimitExceeded` | Too many rules | Use prefix lists, consolidate |
-| ALB targets unhealthy | Target SG doesn't allow ALB SG on the health check port | Add rule |
+| Your program hangs, then a timeout | At the destination, there's no rule for the group of the caller | Add it there, and don't forget the network ACL if somebody has changed it |
+| `InvalidPermission.Duplicate` | Exactly this rule already exists | Nothing. A program should catch this message and go on |
+| `DependencyViolation` when deleting | The group is still used by something, or another group refers to it | First remove it there, then delete it |
+| `RulesPerSecurityGroupLimitExceeded` | There are too many rules in this group | Put long lists of addresses into a prefix list, and combine rules |
+| The load balancer says that the containers are "unhealthy" | The group of the containers doesn't let the load balancer in on the port of the health check | Add this port with the group of the load balancer as the source |
 
-### 10. Debugging techniques
+### Step 9: How to find the cause
 
-- Timeout = blocked (SG/NACL/route). Refused = reached host but nothing listening.
-- VPC Reachability Analyzer shows which SG rule blocks a path.
-- Flow logs: `REJECT` records.
-- `describe-network-interfaces` to see which SGs are actually on an ENI.
+**Watch how it fails.** If it takes long and ends in a timeout, the connection is blocked. If "connection refused" comes immediately, it has arrived, but no program is listening there. In this case, the security group is innocent.
 
-### 11. Cost
+**Ask the Reachability Analyzer.** You name the start and the destination, and it tells you which rule in which group blocks the way.
 
-Free.
+**Look into the Flow Logs** for lines with `REJECT`.
 
-### 12. Cleanup
+**Check which groups are really attached.** You're perhaps changing the right rule in the wrong group. In the console, open the server, the task or the database, and look at the list of its groups there. With the command `aws ec2 describe-network-interfaces`, you see it for every network connection.
 
-```powershell
-aws ec2 revoke-security-group-ingress --group-id $DB --protocol tcp --port 5432 --source-group $APP --profile learn --region ap-south-1
-aws ec2 delete-security-group --group-id $DB --profile learn --region ap-south-1
-aws ec2 delete-security-group --group-id $APP --profile learn --region ap-south-1
+### Step 10: Clean-up
+
+A group can't be deleted while another one refers to it. So the order matters: first the rule, then the group of the database, then the group of the application:
+
+```shell
+aws ec2 revoke-security-group-ingress --group-id YOUR_DB_GROUP --protocol tcp --port 5432 --source-group YOUR_APP_GROUP --profile learn
+aws ec2 delete-security-group --group-id YOUR_DB_GROUP --profile learn
+aws ec2 delete-security-group --group-id YOUR_APP_GROUP --profile learn
 ```
 
-### Development vs production
+Delete the groups `lab-db-sg` and `lab-app-sg` in the console, and in the same order the two from the Python program, `py-db-sg` and `py-app-sg`. They don't cost anything, but in a tidy account you'll later see at a glance what's important.
 
-| Development | Production |
+### Development versus production
+
+| While you're learning or developing | In production |
 |---|---|
-| Broad rules from your IP to test | SG chaining only; no direct access |
-| Default outbound all | Restricted outbound where sensitive |
-| Console edits | infrastructure as code with policy checks |
+| You permit your own address with `/32` for a test | Only groups that refer to each other. Nobody connects directly from their laptop |
+| Everything may go out | Outgoing rules are limited where data are sensitive |
+| You click rules together in the console | The rules are code, and a check in the pipeline refuses dangerous ones |
 
 ---
 
@@ -476,81 +528,84 @@ aws ec2 delete-security-group --group-id $APP --profile learn --region ap-south-
 **Question 1: What's the difference between a security group and a network ACL?**
 
 **Answer:**
-A security group is a stateful firewall attached to an ENI with allow-only rules; all rules are evaluated and any match allows traffic, and responses to allowed traffic are automatically allowed. A network ACL is stateless and attached to a subnet, supports allow and deny rules evaluated in number order with first match winning, and needs explicit rules for return traffic on ephemeral ports. Security groups are the primary fine-grained control; NACLs are a coarse subnet guardrail, useful for explicitly blocking IP ranges.
+A security group protects a single resource, for example a container or a database. It contains only rules that allow something. All of them are read, and if one fits, the connection is allowed. It remembers connections, so the answer may go back without a rule of its own. This is called stateful. A network ACL protects a whole subnet. It can allow and forbid, and its rules have numbers. The first one that fits decides, beginning with the smallest number. It doesn't remember anything, so I have to allow the answers separately, on the high ports. I do my daily work with security groups. I use a network ACL only for something rough, for example to block a range of addresses for a whole subnet.
 
 **Why:**
-A near-certain interview question; the stateful/stateless distinction explains many debugging cases.
+This question comes in almost every interview about AWS. Whoever really understands "remembers" and "doesn't remember" can also explain many timeouts.
 
 **Real-world example:**
-Using SG chaining for a RAG stack while a NACL denies a known malicious CIDR across public subnets.
+In a RAG system, the security groups of the load balancer, the API and the database refer to each other. In addition, a network ACL blocks a range of addresses in all public subnets from which attacks had come.
 
 **Possible follow-up question:**
-You added a NACL inbound rule for 443 but users still can't connect. Why?
+You added an incoming rule for port 443 to a network ACL, but the users still can't connect. Why?
 
 **Follow-up answer:**
-NACLs are stateless, so the outbound NACL must also allow the response traffic to the clients' ephemeral ports (1024-65535). Also check the SG on the target.
+The network ACL doesn't remember that it let the request in. So it also needs an outgoing rule for the answers. They go to the port that the user's computer chose at random, so I have to allow the range from 1024 to 65535. If that's right too, I check the security group of the destination.
 
 ---
 
-**Question 2: How would you design security groups for a three-tier AI application?**
+**Question 2: How do you design the security groups for an AI application with a load balancer, an API and a database?**
 
 **Answer:**
-I'd create one SG per tier and chain them by reference: the ALB SG allows 443 from the internet or corporate ranges; the application SG allows the app port only from the ALB SG; the database or vector store SG allows its port only from the application SG; interface endpoint SGs allow 443 from the application SG; a GPU model server SG allows its port only from the app SG. In sensitive environments I'd also restrict outbound rules to exactly those destinations plus required prefix lists. No IP addresses are needed, so autoscaling works automatically.
+I give each part a group of its own and connect them to a chain. The load balancer lets in port 443, from the internet or, for an internal tool, only from the network of the company. The API lets in its port only from the group of the load balancer. The database lets in its port only from the group of the API. If there's an endpoint for Bedrock, it lets in port 443 from the API, and a model server on a GPU also lets in only the API. If the data are sensitive, I also limit where the API may connect to, to exactly these destinations. I don't need a single IP address for all this. When new containers start, they get the group and may connect immediately.
 
 **Why:**
-Shows least privilege and how SG references fit dynamic infrastructure.
+The answer shows two things: that you give each part only what it needs, and that you've understood why groups are better than addresses.
 
 **Real-world example:**
-FastAPI on Fargate, pgvector on Aurora, Bedrock via endpoint, each tier only reachable from the previous one.
+FastAPI runs on Fargate, the vectors are in Aurora, and Bedrock is reached through an endpoint. Each part can be reached only from the one before it.
 
 **Possible follow-up question:**
-Why not just allow the whole VPC CIDR to the database?
+Why don't you simply allow the whole address range of the VPC at the database?
 
 **Follow-up answer:**
-It allows every resource in the VPC (including compromised or unrelated ones) to reach the database. SG references allow only members of the app tier, which is least privilege and limits lateral movement.
+Because then everything in the network could reach it: a forgotten test server, a tool of another team, or a container that somebody has taken over. With the group of the API as the source, only the API gets in. If an attacker gets into another part, they can't simply move on to the database.
 
 ---
 
-**Question 3: Can you block a specific IP address with a security group?**
+**Question 3: Can you block a certain IP address with a security group?**
 
 **Answer:**
-No. Security groups only support allow rules; anything not allowed is implicitly denied, so you can't write "allow everyone except X". To block a specific IP or range, use a network ACL deny rule on the subnet, or AWS WAF on the ALB/API Gateway/CloudFront for HTTP traffic, or AWS Network Firewall for more advanced filtering.
+No. A security group can only allow. What isn't allowed is refused, but I can't write "everybody except this one". If I want to block an address, I have three possibilities. For a website or an API, I use WAF on the load balancer, on API Gateway or on CloudFront. For a whole subnet, I use a rule in the network ACL that forbids it. And if a company needs more complex rules for its whole network, there's AWS Network Firewall.
 
 **Why:**
-Tests understanding of allow-only semantics.
+A trick question. It checks whether you know that security groups only contain rules that allow.
 
 **Real-world example:**
-A bot hammering a public chatbot API is blocked with a WAF IP set and rate-based rule rather than security groups.
+A bot sends thousands of questions to a public chatbot, and each one costs money because a model answers it. The team blocks its addresses in WAF, and in addition sets a limit for the number of requests per address.
 
 **Possible follow-up question:**
-What happens when you remove an SG rule while connections are open?
+What happens with open connections when you delete a rule?
 
 **Follow-up answer:**
-Tracked connections may continue until they're closed or time out, depending on how the rule and traffic were tracked; new connections are blocked immediately. For an immediate cut-off of existing flows, NACL changes apply to all packets because NACLs are stateless.
+New connections are refused immediately. A connection that's already open may continue for a while, because the security group remembers it. If I have to cut it off at once, I use a rule in the network ACL. It looks at every single packet and doesn't care whether the connection is old or new.
 
 ---
 
-**Question 4: A new Fargate service can't connect to OpenSearch in the same VPC. Walk through your checks.**
+**Question 4: A new service on Fargate can't connect to OpenSearch in the same VPC. What do you check?**
 
 **Answer:**
-1. Confirm DNS resolves the OpenSearch VPC endpoint to private IPs.
-2. Check OpenSearch's SG allows 443 from the new service's SG (it likely only allows the old service's SG).
-3. Check the Fargate task's SG outbound rules allow 443 to OpenSearch's SG.
-4. Check NACLs on both subnets if customised.
-5. If the network path works (TLS handshake succeeds) but requests fail with 403, it's authorisation: the OpenSearch domain access policy or fine-grained access control needs the new task role.
-Use Reachability Analyzer and Flow Logs to confirm.
+I go along the way of the connection:
+
+1. Does the name of the OpenSearch domain lead to a private address?
+2. Does the security group of OpenSearch let in port 443 from the group of the **new** service? That's probably the reason, because until now, only the old service was in the rule.
+3. Are the outgoing rules of the new service limited, and is port 443 to OpenSearch missing there?
+4. Has somebody changed the network ACLs of the two subnets?
+5. If the connection works but the answer is 403, the network is fine. Then OpenSearch itself doesn't know the role of the new service, and I have to add it in the access policy or in the user administration of OpenSearch.
+
+To be sure, I use the Reachability Analyzer and look into the Flow Logs.
 
 **Why:**
-Separates network blocking from authorisation errors, which candidates often confuse.
+Many people mix up two completely different problems: "the connection doesn't come through" and "I'm not allowed to do this". The interviewer wants to see that you keep them apart.
 
 **Real-world example:**
-A new ingestion service timed out until its SG was added to the vector store's inbound rule, then got 403 until its role was mapped in OpenSearch fine-grained access control.
+A new service for importing documents ended in a timeout. After its group had been added at the vector store, the answer was suddenly 403. This wasn't a step back, but progress: the network was right now, and only the role had to be registered in OpenSearch.
 
 **Possible follow-up question:**
-How do you tell network failures from authorisation failures quickly?
+How do you quickly see whether it's the network or the permissions?
 
 **Follow-up answer:**
-Timeouts indicate network blocking (SG, NACL, route). An HTTP 403/401 or an AWS `AccessDenied` means the network path works and the request was rejected by authentication/authorisation.
+By the way it fails. If I wait for a long time and then get a timeout, the network is the problem. If I quickly get an answer such as 401, 403 or `AccessDenied`, then something has answered. So the way is free, and the permissions are missing.
 
 ---
 

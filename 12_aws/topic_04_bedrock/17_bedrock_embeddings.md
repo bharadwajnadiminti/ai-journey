@@ -346,263 +346,373 @@ Before going live, they collect 60 real questions and note which section contain
 
 ## PART E: Integration with AI Engineering Technologies
 
-### boto3: embed and compare
+### embed.py: turn texts into vectors and compare them
 
 ```python
-import json, math
+"""embed.py: turns texts into vectors and compares them"""
+import json
+import os
+
 import boto3
 
-rt = boto3.Session(profile_name="learn").client("bedrock-runtime", region_name="ap-south-1")
-EMBED_ID = "amazon.titan-embed-text-v2:0"
+MODEL_ID = "amazon.titan-embed-text-v2:0"
+client = boto3.client("bedrock-runtime", region_name=os.getenv("AWS_REGION", "ap-south-1"))
 
-def embed(text: str, dims: int = 1024) -> list[float]:
-    body = {"inputText": text, "dimensions": dims, "normalize": True}
-    r = rt.invoke_model(modelId=EMBED_ID, body=json.dumps(body),
-                        contentType="application/json", accept="application/json")
-    return json.loads(r["body"].read())["embedding"]
 
-def cosine(a, b):
-    # vectors are normalised, so the dot product is the cosine similarity
-    return sum(x * y for x, y in zip(a, b))
+def embed(text: str, dimensions: int = 1024) -> list[float]:
+    body = {"inputText": text, "dimensions": dimensions, "normalize": True}
+    response = client.invoke_model(
+        modelId=MODEL_ID,
+        body=json.dumps(body),
+        contentType="application/json",
+        accept="application/json",
+    )
+    return json.loads(response["body"].read())["embedding"]
 
-q = embed("I'm locked out of my account")
-for s in ["How do I reset my password?", "I was charged twice", "Can't sign in to the portal"]:
-    print(f"{cosine(q, embed(s)):.3f}  {s}")
+
+def similarity(a: list[float], b: list[float]) -> float:
+    return sum(x * y for x, y in zip(a, b))      # enough, because the vectors are normalised
+
+
+if __name__ == "__main__":
+    question = embed("I'm locked out of my account")
+    for text in ["How do I reset my password?", "I was charged twice", "Can't sign in to the portal"]:
+        print(f"{similarity(question, embed(text)):.3f}  {text}")
 ```
 
-### Chunk-and-embed helper with hashing
+The function `similarity` is shorter than the formula from [Part B, section 2](#2-how-similar-are-two-vectors). Because of `"normalize": True`, all vectors have the length 1, so there's nothing left to divide by. Each number of the first vector is multiplied by the number at the same place in the second one, and everything is added up. This is the **dot product**.
+
+When you run the file, the sentence about signing in to the portal should get the highest value, followed by the one about the password. The one about the money should be clearly lower. Notice that "locked out" and "can't sign in" don't have a single word in common. A keyword search would've found nothing.
+
+### chunking.py: divide a document, and skip what you already know
 
 ```python
+"""chunking.py: divides a text and embeds only what's new"""
 import hashlib
+from pathlib import Path
+
+from embed import MODEL_ID, embed
+
 
 def chunk_words(text: str, size: int = 350, overlap: int = 40) -> list[str]:
     words = text.split()
     step = size - overlap
     return [" ".join(words[i:i + size]) for i in range(0, max(len(words) - overlap, 1), step)]
 
-def chunk_records(doc_id: str, text: str, seen_hashes: set[str]) -> list[dict]:
+
+def records_for(doc_id: str, text: str, known: set[str]) -> list[dict]:
     records = []
-    for i, chunk in enumerate(chunk_words(text)):
-        h = hashlib.sha256(chunk.encode()).hexdigest()
-        if h in seen_hashes:          # unchanged chunk: skip re-embedding
+    for number, chunk in enumerate(chunk_words(text)):
+        fingerprint = hashlib.sha256(chunk.encode()).hexdigest()
+        if fingerprint in known:                 # this text hasn't changed
             continue
-        records.append({"id": f"{doc_id}#{i}", "doc_id": doc_id, "text": chunk, "hash": h,
-                        "vector": embed(chunk), "model_id": EMBED_ID, "dims": 1024})
+        records.append({
+            "id": f"{doc_id}#{number}",
+            "doc_id": doc_id,
+            "text": chunk,
+            "hash": fingerprint,
+            "vector": embed(chunk),
+            "model_id": MODEL_ID,
+            "dimensions": 1024,
+        })
     return records
+
+
+if __name__ == "__main__":
+    text = Path("data/policies.txt").read_text(encoding="utf-8")
+    known: set[str] = set()
+    for run in (1, 2):
+        new = records_for("policies", text, known)
+        known.update(record["hash"] for record in new)
+        print(f"run {run}: {len(new)} chunks embedded")
 ```
 
-(Word count is a rough stand-in for tokens. For production use a tokenizer or structure-aware splitter.)
+`chunk_words` cuts after 350 words each. The next piece begins only 310 words later, so the last 40 words of one piece also stand at the beginning of the next one. That's the overlap from Part B, section 6. Counting words is only a rough replacement for counting tokens. For real documents, a method that follows headings and paragraphs is better ([Chunking](../../07_rag/topic_01_retrieval_basics/03_chunking.md)).
 
-### FastAPI semantic search endpoint (in-memory demo)
+`hashlib.sha256` calculates the fingerprint. The same text always gives the same one, and a single changed letter gives a completely different one. In the second run of the example, nothing is new, so the program doesn't call Bedrock a single time. In a real system, the known fingerprints aren't in a variable but in the database next to the vectors.
+
+Also look at what's stored with each vector: where the text comes from, and with which model and how many dimensions the vector was made. You'll need this on the day when you change the model.
+
+### search_api.py: a search by meaning as an API
 
 ```python
+"""search_api.py: a small search by meaning"""
 from fastapi import FastAPI
+
+from embed import embed, similarity
+
+DOCUMENTS = [
+    "Employees get 24 days of paid leave per year.",
+    "Laptops are replaced every three years.",
+    "Expense claims must be handed in within 30 days.",
+]
+VECTORS = [embed(document) for document in DOCUMENTS]      # only once, at the start
+
 app = FastAPI()
-DOCS = ["Employees get 24 days of paid leave.", "Laptops are replaced every 3 years.",
-        "Expense claims must be filed within 30 days."]
-VECS = [embed(d) for d in DOCS]          # done once at startup
+
 
 @app.get("/search")
-def search(q: str, k: int = 2):
-    qv = embed(q)
-    scored = sorted(zip(DOCS, (cosine(qv, v) for v in VECS)), key=lambda x: -x[1])
-    return [{"text": t, "score": round(s, 3)} for t, s in scored[:k]]
+def search(q: str, k: int = 2) -> list[dict]:
+    question = embed(q)
+    scores = [(similarity(question, vector), text) for vector, text in zip(VECTORS, DOCUMENTS)]
+    best = sorted(scores, reverse=True)[:k]
+    return [{"score": round(score, 3), "text": text} for score, text in best]
 ```
 
-Use a real vector store instead of a Python list beyond a few thousand chunks.
+These 20 lines contain the whole idea of a vector database: prepare the vectors of the documents once, turn only the question into a vector for each request, and return the nearest ones. The difference is only the size. This program compares the question with **every** document. With a few thousand sections, that's still fast enough. With a million, you need the index of a real vector database.
 
-### LangChain
+### LangChain: the same in five lines
 
 ```python
 from langchain_aws import BedrockEmbeddings
 from langchain_core.vectorstores import InMemoryVectorStore
 
-emb = BedrockEmbeddings(model_id=EMBED_ID, region_name="ap-south-1",
-                        model_kwargs={"dimensions": 512, "normalize": True})
-store = InMemoryVectorStore.from_texts(DOCS, embedding=emb)
-print(store.similarity_search("how many holidays do I get?", k=1))
+embeddings = BedrockEmbeddings(
+    model_id="amazon.titan-embed-text-v2:0",
+    region_name="ap-south-1",
+    model_kwargs={"dimensions": 512, "normalize": True},
+)
+store = InMemoryVectorStore.from_texts(
+    ["Employees get 24 days of paid leave per year.", "Laptops are replaced every three years."],
+    embedding=embeddings,
+)
+print(store.similarity_search("How many holidays do I get?", k=1)[0].page_content)
 ```
 
-Swap `InMemoryVectorStore` for `OpenSearchVectorSearch` or `PGVector` in later topics.
+`InMemoryVectorStore` keeps the vectors only in memory. When the program ends, they're gone. This is ideal for trying things out. Later, you replace this one class with the one for your database. The rest of your program stays as it is, because all vector stores in LangChain have the same functions. How this looks for OpenSearch and PostgreSQL is shown in [sub-topic 22](../topic_05_vector_databases_and_rag/22_opensearch_vector_engine.md) and [sub-topic 23](../topic_05_vector_databases_and_rag/23_aurora_pgvector.md).
 
-### LangGraph
+### LangGraph: a search that checks itself
 
-A retrieval node embeds the question and queries the vector store; a grading node decides whether results are relevant enough or the query should be rewritten (corrective RAG), all using the same `BedrockEmbeddings` instance.
+In a graph, the search becomes one node. It turns the question into a vector and fetches the passages. The next node can then check whether they're really useful. If not, a third node writes the question in other words, and the search starts again. This is called **corrective RAG**. It's important that all nodes use the same `embeddings` object. Then nobody can accidentally search with another model or with other dimensions.
 
-### Vector databases
+### In a vector database
 
-Configure the index dimension (for example 1,024) and metric (cosine/inner product) to match the model. Store `model_id` and `dims` in metadata so you can detect mixed vectors.
+When you create the index, you have to state two things that must fit your model: the number of **dimensions**, for example 1,024, and the **measure** of similarity. For normalised vectors, take cosine or the inner product, which is another name for the dot product. Also store `model_id` and `dimensions` with each entry. Then a simple query shows you whether two kinds of vectors have been mixed up in your index.
 
-### Docker / compute
+### Containers and large amounts
 
-Embedding calls need only boto3 and an IAM role. Bulk ingestion: Lambda fan-out from SQS, ECS tasks, or Bedrock batch inference for millions of chunks.
+Creating embeddings doesn't need a GPU on your side, only boto3 and a role. For a few thousand sections, a loop is enough. For more, distribute the work: a queue in SQS with Lambda functions or ECS tasks behind it, or a batch job in Bedrock for millions of sections.
 
 ---
 
 ## PART F: Practical Implementation
 
-> **Cost:** embedding a few hundred sentences costs a fraction of a rupee. Nothing persists unless you create a vector store (not in this lab).
+> **Cost:** turning a few hundred sentences into vectors costs a fraction of a rupee. Since you don't create a database in this lab, nothing keeps running.
 
-### 1. Prerequisites
+You'll create a vector with a command first, then run the three programs from Part E, and at the end do a small experiment that teaches you more about embeddings than any text.
 
-[16: Bedrock APIs](16_bedrock_apis.md) setup; Titan Text Embeddings V2 available in your Region (check the model catalog; if not in `ap-south-1`, use a Region where it is, and note that in your config).
+### Step 1: What you need
 
-### 2. Console
+You need the profile `learn` from [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md) and a Region in which Titan Text Embeddings V2 is available. If you're not in Mumbai, look it up in the model catalog. If you have to take another Region, write it into the configuration of your project, because the documents and the questions must always go to the same model.
 
-Open the **Model catalog**, search for "Titan Text Embeddings V2", and open its card. There you'll find the model ID, the dimensions, the Regions and the price. The chat playground doesn't apply to embeddings; use code.
+### Step 2: Look at the model in the console
 
-### 3. CLI
+Open the **Model catalog** in Bedrock, search for "Titan Text Embeddings V2" and open its page. You'll find the model ID, the possible numbers of dimensions, the Regions and the price per 1,000 or per million tokens there. Compare this price with the one of a chat model. You can't try out embeddings in the playground for chats, because the answer isn't a text.
 
-```powershell
-aws bedrock-runtime invoke-model --profile learn --region ap-south-1 `
-  --model-id amazon.titan-embed-text-v2:0 `
-  --body '{\"inputText\":\"What is RAG?\",\"dimensions\":256,\"normalize\":true}' `
-  --cli-binary-format raw-in-base64-out emb.json
-Get-Content emb.json | ConvertFrom-Json | Select-Object inputTextTokenCount
-```
+### Step 3: One vector with a command
 
-### 4. Project structure
-
-```
-embeddings-lab/
-├── embed.py          # embed(), cosine()
-├── chunking.py       # chunk_words(), hashing
-├── compare_dims.py   # same queries at 256/512/1024, compare rankings
-├── search_api.py     # FastAPI /search
-└── data/policies.txt
-```
-
-### 5. Experiment: does dimension matter for your data?
-
-1. Write 20 short policy sentences and 10 questions with the known correct sentence.
-2. Embed everything at 256, 512 and 1,024 dims.
-3. For each question, check if the correct sentence is the top-1 and in the top-3 (hit rate).
-4. Compare hit rates and storage. This is a miniature retrieval evaluation, the habit you'll use in [24: Hybrid search and reranking](../topic_05_vector_databases_and_rag/24_retrieval_techniques.md) and [25: Production RAG](../topic_05_vector_databases_and_rag/25_production_rag_aws.md).
-
-### 6. IAM
+Create a file called `text.json`:
 
 ```json
-{"Effect": "Allow", "Action": "bedrock:InvokeModel",
- "Resource": "arn:aws:bedrock:ap-south-1::foundation-model/amazon.titan-embed-text-v2:0"}
+{"inputText": "What is RAG?", "dimensions": 256, "normalize": true}
 ```
 
-### 7. Network
+```shell
+aws bedrock-runtime invoke-model --model-id amazon.titan-embed-text-v2:0 --body fileb://text.json vector.json --profile learn
+python -c "import json; print(json.load(open('vector.json'))['inputTextTokenCount'])"
+```
 
-Same `bedrock-runtime` endpoint as chat models; VPC interface endpoint for private workloads.
+The first command writes the answer into the file `vector.json`. Open it once and look at the 256 numbers. The second command prints only the number of tokens that you've paid for.
 
-### 8. Security
+### Step 4: Run the three programs
 
-Embeddings are derived from your data and can leak information (approximate text can sometimes be reconstructed), so protect vector stores like the source data: encryption, access control, per-tenant filtering. Don't embed secrets.
+Create this folder with the files from Part E. As `policies.txt`, take any text of a few pages, for example the terms of an online shop:
 
-### 9. Common errors
+```text
+embeddings-lab/
+├── embed.py
+├── chunking.py
+├── search_api.py
+├── data/
+│   └── policies.txt
+└── requirements.txt     boto3[crt], fastapi and uvicorn, one per line
+```
 
-| Error | Cause | Fix |
+Tell your terminal which profile it should take:
+
+**Windows (PowerShell):**
+
+```powershell
+$env:AWS_PROFILE = "learn"
+```
+
+**Mac and Linux:**
+
+```bash
+export AWS_PROFILE=learn
+```
+
+```shell
+python embed.py
+python chunking.py
+uvicorn search_api:app
+```
+
+With the API running, open `http://127.0.0.1:8000/search?q=How many holidays do I have` in the browser. The sentence about paid leave should be at the top, although the word "holidays" isn't in it.
+
+Then ask something that isn't in the documents, for example about the weather. You still get two results. This is an important lesson: a vector search **always** returns something, namely the nearest, even if it's far away. Look at the score. It's much lower. In a real system, you have to decide what happens then ([25: Production RAG](../topic_05_vector_databases_and_rag/25_production_rag_aws.md)).
+
+### Step 5: An experiment: how many dimensions do you need?
+
+1. Write down 20 short sentences with rules, as in `search_api.py`, and 10 questions. For each question, note which sentence is the right one.
+2. Turn everything into vectors three times: with 256, 512 and 1,024 dimensions.
+3. For each question, check whether the right sentence is in first place, and whether it's among the first three. The share of the questions for which this is true is called the **hit rate**.
+4. Compare the three hit rates, and calculate how much memory each version needs.
+
+This is a small evaluation of a search, and exactly what you'll do on a large scale in [24: Hybrid search and reranking](../topic_05_vector_databases_and_rag/24_retrieval_techniques.md) and in [25: Production RAG](../topic_05_vector_databases_and_rag/25_production_rag_aws.md). In exercise 2 of this topic, you do it with real data.
+
+### Step 6: Which permissions does the application need?
+
+Only a single one, and only for this model:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModel",
+      "Resource": "arn:aws:bedrock:ap-south-1::foundation-model/amazon.titan-embed-text-v2:0"
+    }
+  ]
+}
+```
+
+### Step 7: Network
+
+Embeddings use the same address as the chat models. In a private subnet, you need the interface endpoint for `bedrock-runtime`.
+
+### Step 8: The security rules that matter most
+
+1. **Protect the vectors like the documents themselves.** From a vector, a part of the text can be reconstructed. So encrypt the database, limit the access, and filter by customer.
+2. **Don't embed any secrets.** What's in the index can be found.
+3. **Check who may see a section while you're searching,** and not only when the answer is finished.
+
+### Step 9: Errors you'll probably meet
+
+| What you see | What it means | What to do |
 |---|---|---|
-| `ValidationException: Malformed input request` | Wrong field names (for example `text` instead of `inputText`) | Use the documented body |
-| `ValidationException` on empty input | Empty string | Skip empty chunks |
-| `ValidationException` on too-long input | > 8,192 tokens / 50,000 chars | Chunk first |
-| Dimension mismatch in vector DB | Index 1,536, model 1,024 | Recreate index with correct dimension |
-| `ThrottlingException` | RPM quota during bulk loads | Backoff, lower concurrency, batch inference |
-| Poor results | Mixed models/dims, no normalisation, bad chunking | Re-embed consistently; evaluate |
+| `ValidationException`: malformed input request | A field has the wrong name, for example `text` instead of `inputText` | Compare it with the documentation of exactly this model |
+| `ValidationException` with some sections | The text is empty | Skip empty sections |
+| `ValidationException` with a long text | It has more than 8,192 tokens or 50,000 characters | Divide it first |
+| The database refuses the vector | The index was created for another number of dimensions, for example 1,536 instead of 1,024 | Create the index again with the right number |
+| `ThrottlingException` when loading a lot | Too many requests per minute | Fewer at the same time, longer pauses, or a batch job |
+| The results are bad, but there's no error | Two models are mixed up, normalisation is missing, or the sections are badly divided | Calculate everything again in the same way, and measure |
 
-### 10. Debugging
+### Step 10: How to find the cause
 
-Print vector length and the norm (should be ~1.0 when normalised). Inspect top-k results for test questions. Check `inputTextTokenCount` to understand cost.
+**Print the length of the list.** Is it really 1,024?
 
-### 11. Cost
+**Calculate the length of the vector**, so the root of the sum of all squares. For a normalised one, it's very close to 1.
 
-Embed once; hash to skip unchanged chunks; choose dims based on evaluation; use batch inference for big backfills.
+**Read the five best results** for some test questions yourself. This is the most important check, and the one that's done least often.
 
-### 12. Cleanup
+**Look at `inputTextTokenCount`** if the costs surprise you.
 
-Delete `emb.json`. Nothing else was created.
+### Step 11: What costs money
 
-### Development vs production
+The embeddings themselves are cheap. It becomes expensive if you calculate everything again each night, although almost nothing has changed. So compare the fingerprints. Decide on the number of dimensions with a test, because it determines how much memory the database needs. And use a batch job for the first big load.
 
-| Dev | Prod |
+### Step 12: Clean-up
+
+Delete `vector.json`. You haven't created anything in AWS.
+
+### Development versus production
+
+| While you're learning or developing | In production |
 |---|---|
-| Python list + cosine | Vector DB with ANN index |
-| Re-embed on every run | Hash-based incremental ingestion |
-| Fixed-size chunks | Structure-aware chunking, evaluated |
-| No metadata | `doc_id`, section, version, ACL tags, `model_id`, `dims` |
+| A Python list and a loop over everything | A vector database with an index |
+| Everything is calculated again with each run | Only what has changed, thanks to the fingerprints |
+| Sections of a fixed size | Sections that follow the structure of the document, checked with a test |
+| Only the text is stored | In addition the document, section, version, permissions, model and dimensions |
 
 ---
 
 ## PART G: Interview Preparation
 
-**Question 1: What is an embedding and how is it used in RAG?**
+**Question 1: What's an embedding, and what's its role in RAG?**
 
 **Answer:**
-An embedding is a fixed-length numeric vector that captures the semantic meaning of content, so similar meanings produce nearby vectors. In RAG, documents are split into chunks, each chunk is embedded and stored in a vector database with its text and metadata. At query time the question is embedded with the same model, the vector database returns the nearest chunks by cosine similarity (or dot product), and those chunks are passed to the LLM as context to generate a grounded answer with citations.
+An embedding is a list of numbers that describes the meaning of a text. Texts with a similar meaning get similar numbers, even if they use other words. In a RAG system, I divide the documents into sections, turn each one into such a list, and store it in a vector database together with the text and its origin. When a question comes, I turn it into numbers with the same model. The database returns the sections whose numbers are nearest, usually measured with cosine similarity. I then give these sections to the language model, and it writes an answer from them and names its sources.
 
 **Why:**
-It's the foundation of every retrieval system.
+Every search by meaning is based on this. If you can explain it in simple words, the interviewer knows that you've understood it and not only learnt it.
 
 **Real-world example:**
-An HR assistant embedding 400 policy PDFs with Titan V2 and retrieving the top 5 chunks for each employee question.
+An HR assistant has divided 400 guidelines into sections and turned them into vectors with Titan V2. For every question, it fetches the five nearest ones and answers from them.
 
 **Possible follow-up question:**
-Why not just use keyword search?
+Why isn't a normal keyword search enough?
 
 **Follow-up answer:**
-Keyword search misses synonyms and paraphrases ("leave" vs "holiday"), while embeddings capture meaning. But embeddings can miss exact matches like product codes or error IDs, so production systems often use hybrid search combining BM25 and vectors, then rerank.
+It only finds the words that are really there. Somebody who asks about "holidays" doesn't find a text about "paid leave". Embeddings do find it. But they have their weaknesses with codes, names and error numbers, because these hardly have a meaning. That's why many production systems do both, combine the results, and let a reranker sort them.
 
 ---
 
-**Question 2: How do you choose the embedding dimension, and what happens if you change it later?**
+**Question 2: How do you choose the number of dimensions, and what happens if you want to change it later?**
 
 **Answer:**
-Higher dimensions usually give better retrieval quality but cost more storage, memory and search latency. Titan V2 supports 1,024, 512 and 256. I'd run a retrieval evaluation on a labelled set of questions (hit rate, recall@k, MRR) at each dimension and pick the smallest that meets the quality bar given corpus size. Changing dimension (or model) later means re-embedding the entire corpus and rebuilding the index, because vectors from different models or dimensions aren't comparable.
+More dimensions usually mean slightly better results, but also more memory, higher costs and a slower search. Titan V2 offers 1,024, 512 and 256. I don't decide this by feeling. I take a set of questions with the right sections, measure for each version how often the right one is found, and choose the smallest that's good enough. With a small amount of data, I simply take 1,024. If I want to change it later, I have to turn all documents into vectors again and create a new index. The old and the new vectors can't be compared.
 
 **Why:**
-It's a real cost/quality trade-off and a migration risk.
+It's a decision that you can't easily change after a year. The interviewer wants to see that you test before you commit yourself.
 
 **Real-world example:**
-A team with 50 million chunks chose 512 dims after evaluation showed a 1% recall drop but half the storage and faster queries.
+A team with 50 million sections took 512 dimensions. In the test, they lost one percent of the hits, but only needed half the memory, and the search was faster.
 
 **Possible follow-up question:**
-How would you migrate to a new embedding model with zero downtime?
+How do you change to a new embedding model without interrupting the service?
 
 **Follow-up answer:**
-Build a new index in parallel, re-embed everything into it (batch inference), dual-write new documents to both, evaluate the new index offline and with shadow traffic, then switch reads via config, and delete the old index after a rollback window.
+I build a second index next to the old one. All documents are turned into vectors again with the new model, best with a batch job. During this time, new documents go into both. Then I compare both with my test questions, and let real questions run through the new one in the background without showing the results. If it's better, I switch over in the configuration. I keep the old index for some days, so that I can go back.
 
 ---
 
-**Question 3: Your RAG system retrieves irrelevant chunks. How do you debug embedding-related causes?**
+**Question 3: Your RAG system finds sections that don't fit. What do you check?**
 
 **Answer:**
-First confirm consistency: the same model, dimensions and normalisation for documents and queries, and the vector index metric matches (cosine/inner product for normalised vectors). Check chunking: chunks too large dilute meaning, too small lose context, and splitting tables or headings breaks coherence. Inspect retrieved chunks for test questions, and build an evaluation set to measure recall@k. Check language mismatch (query language vs document language). Add metadata filters to narrow the search, try hybrid search for exact terms, and add a reranker. Finally compare embedding models on your data.
+First, I read the sections that were found. That often shows the reason at once. Then I check the basics: were the documents and the questions processed with the same model, the same dimensions and the same normalisation, and does the measure in the index fit? After that, I look at the way the documents were divided. If a section is too large, its meaning gets blurred. If it's too small, or cut in the middle of a table, nobody can understand it. Then I check the languages: do the users ask in Hindi, while the documents are in English? If codes or names are important, I add a keyword search. I use filters to search only in the right area, and a reranker to sort the results. And all this with a set of test questions, so that I see whether a change really helps.
 
 **Why:**
-Retrieval quality usually limits RAG quality more than the LLM.
+In most RAG systems, the search is the weak point and not the language model. Whoever begins with the prompt searches in the wrong place.
 
 **Real-world example:**
-A team found half their index used an old model's vectors after a partial migration; re-embedding fixed precision.
+A team changed the model, but the job stopped halfway. Half of the index still consisted of old vectors, and nobody saw an error. After everything had been calculated again, the search was good again.
 
 **Possible follow-up question:**
 What's a reranker?
 
 **Follow-up answer:**
-A cross-encoder model (for example Cohere Rerank or Amazon Rerank on Bedrock) that scores the query and a chunk together as a pair. You retrieve, say, 50 candidates by vectors and rerank to the best 5, improving precision at modest cost. Covered in [24: Hybrid search and reranking](../topic_05_vector_databases_and_rag/24_retrieval_techniques.md).
+It's a model that reads the question and a section **together** and gives a score for how well they fit. That's more exact than comparing two separate vectors, but also slower. So I first fetch about 50 candidates with the vector search and let the reranker find the best five. On Bedrock, there are models from Cohere and Amazon for this. More about it in [24: Hybrid search and reranking](../topic_05_vector_databases_and_rag/24_retrieval_techniques.md).
 
 ---
 
-**Question 4: What is a semantic cache and what are its risks?**
+**Question 4: What's a semantic cache, and what can go wrong with it?**
 
 **Answer:**
-A semantic cache stores previous question embeddings and their answers. When a new question's embedding is very close to a cached one (above a similarity threshold), you return the cached answer instead of calling the LLM, cutting cost and latency. Risks: returning a wrong answer when two questions are similar but differ in a key detail (dates, product names, user-specific data), serving stale answers after source documents change, and leaking one user's personalised answer to another. Mitigate with conservative thresholds, caching only non-personalised answers, scoping cache entries by tenant and document version, and TTLs.
+A semantic cache remembers questions and their answers, and it finds them by meaning. When a new question arrives, I compare its vector with those of the earlier ones. If one is very similar, I return its answer and don't need the language model at all. This saves money and time. But it's risky. Two questions can be very similar and still need different answers, for example "What did we sell in 2025?" and "What did we sell in 2026?". An answer can be out of date because the document has changed. And in the worst case, one user gets the personal answer of another. So I set the threshold high, store only answers that are the same for everybody, keep the entries of different customers apart, let every entry expire after a fixed time, and delete it earlier if the document changes.
 
 **Why:**
-It's a common cost optimisation question.
+A popular question about saving costs. The interviewer listens to whether you also see the dangers.
 
 **Real-world example:**
-An internal IT helpdesk bot served 35% of questions from cache with a 0.93 threshold and per-department cache scopes.
+The assistant of an IT department answers a third of all questions from the cache. Each department has its own area in it, and questions about one's own account are never stored.
 
 **Possible follow-up question:**
-How do you choose the threshold?
+How do you find the right threshold?
 
 **Follow-up answer:**
-Label pairs of questions as "same answer" or "different answer", compute similarity distributions for both, and pick a threshold that keeps false matches very low; monitor user feedback after launch.
+With examples. I collect pairs of questions and mark whether they need the same answer. Then I look at the similarity of both groups. I choose the value in such a way that wrong matches almost never occur, even if I use the cache less often because of it. A wrong answer costs more than a call to the model. After the launch, I watch the feedback of the users.
 
 ---
 

@@ -342,308 +342,451 @@ In the diagram, there's no secret on the arrow to Bedrock. The program uses its 
 
 ## PART E: Integration with AI Engineering Technologies
 
-### boto3 basics
+### boto3: save a secret and read it again
 
 ```python
 import json
 import boto3
 
-sm = boto3.Session(profile_name="learn", region_name="ap-south-1").client("secretsmanager")
+secrets = boto3.Session(profile_name="learn", region_name="ap-south-1").client("secretsmanager")
 
-sm.create_secret(
-    Name="dev/rag-lab/vector-db",
-    SecretString=json.dumps({"username": "rag_app", "password": "change-me", "host": "localhost"}),
+secrets.create_secret(
+    Name="dev/rag-lab/first-try",
+    SecretString=json.dumps({"username": "rag_app", "password": "an-example-only", "host": "localhost"}),
     Tags=[{"Key": "project", "Value": "rag-lab"}],
 )
 
-value = json.loads(sm.get_secret_value(SecretId="dev/rag-lab/vector-db")["SecretString"])
-print(value["username"])   # never print the password
+answer = secrets.get_secret_value(SecretId="dev/rag-lab/first-try")
+login = json.loads(answer["SecretString"])
+print(login["username"])      # never print the password
 ```
 
-### Simple cache for FastAPI
+Secrets Manager stores a text and doesn't care what's in it. `json.dumps` turns the dictionary into a text before it's saved, and `json.loads` turns the text back into a dictionary after reading. If you forget the second step, `login["username"]` ends in an error, because a text has no fields.
+
+In real life, your application only **reads** secrets. They're created by a person or by a tool, and the role of the application has no permission for `create_secret` at all.
+
+### FastAPI: ask once, then remember it
+
+This is the file `config.py`, which you can use in almost every project. It asks Secrets Manager only if it doesn't know the value yet, or if the value is older than ten minutes:
 
 ```python
+"""config.py: fetches secrets and remembers them for ten minutes"""
 import json
 import time
+
 import boto3
 
-_sm = boto3.client("secretsmanager")
-_cache: dict[str, tuple[float, dict]] = {}
 TTL_SECONDS = 600
+_client = boto3.client("secretsmanager", region_name="ap-south-1")
+_cache: dict[str, tuple[float, dict]] = {}
 
-def get_secret(secret_id: str) -> dict:
-    now = time.time()
-    if secret_id in _cache and now - _cache[secret_id][0] < TTL_SECONDS:
-        return _cache[secret_id][1]
-    value = json.loads(_sm.get_secret_value(SecretId=secret_id)["SecretString"])
-    _cache[secret_id] = (now, value)
+
+def get_secret(name: str) -> dict:
+    now = time.monotonic()
+    if name in _cache:
+        fetched_at, value = _cache[name]
+        if now - fetched_at < TTL_SECONDS:
+            return value
+    print("asking Secrets Manager for", name)
+    value = json.loads(_client.get_secret_value(SecretId=name)["SecretString"])
+    _cache[name] = (now, value)
     return value
 
-def invalidate(secret_id: str) -> None:
-    _cache.pop(secret_id, None)   # call this on an authentication failure, then retry once
+
+def forget(name: str) -> None:
+    _cache.pop(name, None)
 ```
 
-Or use the official caching library:
+`_cache` is a normal dictionary. For each name, it remembers two things: the moment of the last request, and the value. TTL means "time to live", so how long a value may be used. `time.monotonic()` is a clock that only runs forwards. It's better here than the normal time, which can jump when the computer adjusts its clock. The line with `print` only shows the name of the secret and never the value.
+
+`forget` is for the rule from [Part B, section 3](#3-dont-ask-each-time-caching): if a login fails, get the secret again and try once more. For a database, it looks like this:
 
 ```python
-# pip install aws-secretsmanager-caching
-import botocore.session
-from aws_secretsmanager_caching import SecretCache, SecretCacheConfig
+"""db.py: connects to the database and survives a changed password"""
+import psycopg
 
-client = botocore.session.get_session().create_client("secretsmanager")
-cache = SecretCache(config=SecretCacheConfig(), client=client)
-secret_string = cache.get_secret_string("prod/rag/external-llm-key")
+from app.config import forget, get_secret
+
+SECRET = "dev/rag-lab/vector-db"
+
+
+def open_connection() -> psycopg.Connection:
+    db = get_secret(SECRET)
+    return psycopg.connect(host=db["host"], port=db["port"], dbname="postgres",
+                           user=db["username"], password=db["password"])
+
+
+def connect() -> psycopg.Connection:
+    try:
+        return open_connection()
+    except psycopg.OperationalError as error:
+        if "password authentication failed" not in str(error):
+            raise
+        forget(SECRET)                 # somebody has probably changed the password
+        return open_connection()       # the second attempt fetches the new one
 ```
 
-### LangChain / LangGraph
+Note that the program doesn't repeat every error. If the database can't be reached at all, a new password doesn't help, and the error is passed on. And it tries only **once** more. If the new password is wrong too, something else is the matter.
 
-Fetch the key and pass it explicitly rather than relying on environment variables baked into images:
+If you'd rather not write this yourself, there's a ready-made library from AWS. Install it with `pip install aws-secretsmanager-caching`:
+
+```python
+import boto3
+from aws_secretsmanager_caching import SecretCache
+
+client = boto3.Session(profile_name="learn", region_name="ap-south-1").client("secretsmanager")
+cache = SecretCache(client=client)
+text = cache.get_secret_string("dev/rag-lab/vector-db")
+```
+
+It returns the text, so you still need `json.loads`. By default, it asks again after one hour. After a failed login, call `cache.refresh_secret_now("dev/rag-lab/vector-db")`, which does the same as our `forget`.
+
+### LangChain and LangGraph: hand over the key, and keep it out of the state
+
+Most libraries look for the key in an environment variable. That's convenient, but then it often ends up in the image or in the settings of a container. Fetch it and hand it over yourself:
 
 ```python
 from langchain_openai import ChatOpenAI
 
-key = get_secret("prod/rag/external-llm-key")["api_key"]
-fallback_llm = ChatOpenAI(model="<provider-model>", api_key=key)
+from app.config import get_secret
+
+key = get_secret("dev/rag-lab/llm-key")["api_key"]
+fallback_llm = ChatOpenAI(model="gpt-6.2-sol", api_key=key)
 ```
 
-For pgvector with LangChain's `PGVector`, build the connection string from the secret at startup. In LangGraph, tool nodes that need OAuth tokens should fetch them at call time from Secrets Manager (cached), never store them in graph state (state is often checkpointed to a database).
+For the vector store on PostgreSQL, you build the address of the database from the parts of the secret. Here's a trap: passwords that a machine has created often contain characters such as `/`, `@` or `#`, and these have a special meaning in an address. `quote_plus` replaces them, so that the address stays valid:
 
-### Lambda extension
+```python
+from urllib.parse import quote_plus
 
-Add the AWS Parameters and Secrets Lambda Extension layer, then:
+from app.config import get_secret
+
+db = get_secret("dev/rag-lab/vector-db")
+connection = (f'postgresql+psycopg://{db["username"]}:{quote_plus(db["password"])}'
+              f'@{db["host"]}:{db["port"]}/postgres')
+```
+
+**In LangGraph**, there's one more rule. A tool that needs a token fetches it itself, at the moment when it's called, with `get_secret`. Never put it into the state of the graph. LangGraph saves this state in a database after each step, and then your token would be there in plain text.
+
+### Lambda: the ready-made extension
+
+AWS offers an extension for Lambda. You add it as a **layer**, and it then runs as a small helper beside your function. It fetches the secrets and remembers them, even between several calls. Your function asks it over a local address:
 
 ```python
 import json
 import os
 import urllib.request
 
+
+def get_secret(name: str) -> dict:
+    request = urllib.request.Request(
+        f"http://localhost:2773/secretsmanager/get?secretId={name}",
+        headers={"X-Aws-Parameters-Secrets-Token": os.environ["AWS_SESSION_TOKEN"]},
+    )
+    with urllib.request.urlopen(request, timeout=3) as response:
+        answer = json.loads(response.read())
+    return json.loads(answer["SecretString"])
+
+
 def handler(event, context):
-    url = "http://localhost:2773/secretsmanager/get?secretId=prod/rag/external-llm-key"
-    req = urllib.request.Request(url, headers={"X-Aws-Parameters-Secrets-Token": os.environ["AWS_SESSION_TOKEN"]})
-    secret = json.loads(json.loads(urllib.request.urlopen(req).read())["SecretString"])
-    ...
+    key = get_secret("prod/rag/external-llm-key")["api_key"]
+    # call the model with the key here
+    return {"statusCode": 200, "body": "ok"}
 ```
 
-### Docker / ECS
+The header with the session token proves to the helper that the request really comes from your function. You don't need boto3 for this, so the function also starts a bit faster. `json.loads` appears twice, because the answer of the helper is JSON, and the secret within it is JSON as well.
 
-Never `COPY .env` into images. In the task definition:
+### Docker and ECS: hand over the secret at the start
+
+First, the most important rule: a `.env` file never belongs in an image. Whoever has the image can read it, and even if you delete the file in a later line of the Dockerfile, it stays in the older layer. Write `.env` into the file `.dockerignore`.
+
+On ECS, you write in the task definition which secret the container should get as an environment variable:
 
 ```json
 "secrets": [
-  {"name": "DB_PASSWORD", "valueFrom": "arn:aws:secretsmanager:ap-south-1:123456789012:secret:prod/rag/pgvector-app-AbCdEf:password::"}
+  {
+    "name": "DB_PASSWORD",
+    "valueFrom": "arn:aws:secretsmanager:ap-south-1:123456789012:secret:prod/rag/pgvector-app-AbCdEf:password::"
+  }
 ]
 ```
 
-The `:password::` suffix extracts one JSON key. Injected values are fixed at task start; a rotation requires new tasks (or fetch at runtime instead).
+The task definition contains only the address of the secret and not the value. The end, `:password::`, says that only this one field of the JSON text should be handed over. The two colons after it stay empty. You could name a certain version there.
+
+Remember from Part B, section 8: the value is read once, when the container starts. After a change of the password, you need new containers. If your application should notice changes by itself, it has to fetch the secret with `get_secret`.
 
 ---
 
 ## PART F: Practical Implementation
 
-> **Cost:** a secret is billed per month (prorated) plus per API call. A lab secret deleted the same day costs very little; new accounts' credits cover it. Delete it at the end.
+> **Cost:** you pay a small amount per month for each secret, calculated by the hour, and a tiny amount per 10,000 requests. If you delete the secrets of this lab today, it costs less than one rupee, and the credits of a new account cover it.
 
-### 1. Prerequisites
+You'll save two secrets, once by clicking and once with commands. Then you'll change one and see what happens to the old version, and at the end a small API uses the secret without ever showing it.
 
-SSO profile, boto3.
+### Step 1: What you need
 
-### 2. Console
+You need the profile `learn` from [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md), and Python with boto3. Use only invented values in this lab, never a real key.
 
-1. Secrets Manager > **Store a new secret** > **Other type of secret**.
-2. Key/value: `api_key` = `dummy-value-for-lab`. Encryption key: `aws/secretsmanager`. Then **Next**.
-3. Name `dev/rag-lab/llm-key`, description, tag `project=rag-lab`. Then **Next**.
-4. Rotation: leave off (no rotation Lambda for a dummy key). Then **Next** and **Store**.
-5. Open the secret, and choose **Retrieve secret value**. Note the ARN suffix and the **Sample code** section.
+### Step 2: Create a secret in the console
 
-### 3. CLI
+1. Open **Secrets Manager** and choose **Store a new secret**.
+2. As the type, choose **Other type of secret**. The other types are for databases, where AWS already knows which fields it needs.
+3. Under **Key/value pairs**, write `api_key` on the left and `dummy-value-for-lab` on the right. As the encryption key, leave `aws/secretsmanager`. This is the standard key of AWS, and it's free. Choose **Next**.
+4. As the name, enter `dev/rag-lab/llm-key`. Write a short description, and add the tag `project` with the value `rag-lab`. Choose **Next**.
+5. Leave automatic rotation switched off. It needs a program that can create a new key at the provider, and for our invented key, there's no provider. Choose **Next**, and then **Store**.
+6. Open the secret again. You don't see the value at first. Only when you choose **Retrieve secret value** does it appear. AWS records that you did this.
+7. Look at the **Secret ARN**. At the end, there are the six random characters from Part B, section 1. Further down, under **Sample code**, AWS shows you ready-made code for several languages.
 
-```powershell
-aws secretsmanager create-secret --name dev/rag-lab/llm-key `
-  --secret-string '{\"api_key\":\"dummy-value-for-lab\"}' --profile learn --region ap-south-1
+### Step 3: The same with commands
 
-aws secretsmanager get-secret-value --secret-id dev/rag-lab/llm-key `
-  --query SecretString --output text --profile learn --region ap-south-1
+A secret doesn't belong directly in a command, because your terminal remembers every command that you've ever typed. So create a file called `db.json`:
 
-aws secretsmanager put-secret-value --secret-id dev/rag-lab/llm-key `
-  --secret-string '{\"api_key\":\"dummy-value-v2\"}' --profile learn --region ap-south-1
-
-aws secretsmanager list-secret-version-ids --secret-id dev/rag-lab/llm-key --profile learn --region ap-south-1
-
-aws secretsmanager describe-secret --secret-id dev/rag-lab/llm-key --profile learn --region ap-south-1
+```json
+{"username": "rag_app", "password": "an-example-only", "host": "localhost", "port": 5432}
 ```
 
-| Command | Meaning |
-|---|---|
-| `create-secret` | New secret (first version labelled `AWSCURRENT`) |
-| `get-secret-value` | Read current value (logged in CloudTrail) |
-| `put-secret-value` | New version; labels move (`AWSPREVIOUS` on old) |
-| `list-secret-version-ids` | Versions and their staging labels |
-| `describe-secret` | Metadata, rotation config, KMS key, never the value |
+Now create a second secret from it, and then read the first one:
 
-(In PowerShell, inner double quotes in JSON need escaping as shown, or put the JSON in a file and use `file://secret.json`.)
-
-### 4. Python/boto3
-
-Use the `get_secret` cache from [Part E](#part-e-integration-with-ai-engineering-technologies) with `dev/rag-lab/llm-key`.
-
-### 5. Project structure
-
+```shell
+aws secretsmanager create-secret --name dev/rag-lab/vector-db --secret-string file://db.json --tags "Key=project,Value=rag-lab" --profile learn
+aws secretsmanager get-secret-value --secret-id dev/rag-lab/llm-key --query SecretString --output text --profile learn
 ```
+
+**Delete the file `db.json` afterwards.** Its job is done, and it's the only place where the password is still in plain text.
+
+### Step 4: Change a value, and find the old one again
+
+Create a file called `new-key.json` with a new value:
+
+```json
+{"api_key": "dummy-value-number-2"}
+```
+
+```shell
+aws secretsmanager put-secret-value --secret-id dev/rag-lab/llm-key --secret-string file://new-key.json --profile learn
+aws secretsmanager list-secret-version-ids --secret-id dev/rag-lab/llm-key --profile learn
+aws secretsmanager get-secret-value --secret-id dev/rag-lab/llm-key --version-stage AWSPREVIOUS --query SecretString --output text --profile learn
+```
+
+`put-secret-value` doesn't overwrite anything, but adds a new version. In the list from the second command, you see two versions. The new one has the label `AWSCURRENT`, and the old one now has `AWSPREVIOUS`. The third command reads the old one. This is your way back if somebody has saved a wrong value.
+
+One more command is useful in daily work. It shows everything **about** a secret, for example when it was last changed and which key encrypts it, but never the value. So you can also show the result to a colleague:
+
+```shell
+aws secretsmanager describe-secret --secret-id dev/rag-lab/llm-key --profile learn
+```
+
+### Step 5: Use the secret in a small API
+
+Create this folder, with `config.py` from Part E:
+
+```text
 secrets-lab/
 ├── app/
-│   ├── config.py      # get_secret() with cache
-│   └── main.py        # FastAPI using config.get_secret
-├── requirements.txt   # boto3, fastapi, uvicorn
-└── .gitignore         # .env, never commit secrets
+│   ├── config.py         get_secret() with the memory of ten minutes
+│   └── main.py           the API
+├── requirements.txt      boto3[crt], fastapi, uvicorn, one per line
+└── .gitignore            contains .env and *.json with secrets
 ```
 
-### 6. IAM permissions (app role)
+This is `main.py`. It proves that the key was found, but doesn't give it away:
+
+```python
+"""main.py: uses the secret, but never shows it"""
+from fastapi import FastAPI
+
+from app.config import get_secret
+
+app = FastAPI()
+
+
+@app.get("/health")
+def health() -> dict:
+    key = get_secret("dev/rag-lab/llm-key")["api_key"]
+    return {"llm_key_loaded": len(key) > 0}
+```
+
+There's no profile in the code, because it should run on AWS later without any change. So tell your terminal which one to take, and then start the API in the folder `secrets-lab`:
+
+**Windows (PowerShell):**
+
+```powershell
+$env:AWS_PROFILE = "learn"
+uvicorn app.main:app
+```
+
+**Mac and Linux:**
+
+```bash
+export AWS_PROFILE=learn
+uvicorn app.main:app
+```
+
+Open `http://127.0.0.1:8000/health` in the browser and reload the page several times. In the terminal, the line `asking Secrets Manager for dev/rag-lab/llm-key` appears only **once**, although you've sent several requests. That's the cache at work. If you now change the secret as in step 4, the API still has the old value for up to ten minutes. This is exactly the situation for which `forget` was written.
+
+### Step 6: Which permissions does the application need?
+
+You need a lot of permissions for the lab, but the application only needs to read. Its role gets this policy:
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
-    {"Effect": "Allow", "Action": "secretsmanager:GetSecretValue",
-     "Resource": "arn:aws:secretsmanager:ap-south-1:<ACCOUNT_ID>:secret:dev/rag-lab/*"},
-    {"Effect": "Allow", "Action": "kms:Decrypt",
-     "Resource": "arn:aws:kms:ap-south-1:<ACCOUNT_ID>:key/<KEY_ID>",
-     "Condition": {"StringEquals": {"kms:ViaService": "secretsmanager.ap-south-1.amazonaws.com"}}}
+    {
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": "arn:aws:secretsmanager:ap-south-1:YOUR_ACCOUNT_ID:secret:dev/rag-lab/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:ap-south-1:YOUR_ACCOUNT_ID:key/YOUR_KEY_ID",
+      "Condition": {
+        "StringEquals": {"kms:ViaService": "secretsmanager.ap-south-1.amazonaws.com"}
+      }
+    }
   ]
 }
 ```
 
-(The KMS statement is needed only with a customer managed key.)
+The first part permits everything that begins with `dev/rag-lab/`. Here you see why a good pattern for names is worth it. You need the second part only if you use a **KMS key of your own**. The condition says: this role may use the key, but only through Secrets Manager, and not for anything else.
 
-### 7. Network setup
+### Step 7: Network
 
-From private subnets: interface endpoint `com.amazonaws.ap-south-1.secretsmanager` (or NAT). Rotation Lambdas need network access to both the target database and Secrets Manager.
+If your application is in a private subnet, it needs a way to Secrets Manager: an interface endpoint with the name `com.amazonaws.ap-south-1.secretsmanager`, or a NAT gateway. A function for rotation even needs **two** ways: one to Secrets Manager, and one to the database whose password it should change. If one is missing, the rotation gets stuck halfway.
 
-### 8. Security best practices
+### Step 8: The security rules that matter most
 
-1. One secret per credential per environment; naming like `env/app/purpose`.
-2. Least-privilege access by ARN prefix or tags.
-3. Customer managed KMS key for sensitive and cross-account secrets.
-4. Rotation enabled wherever possible; alarms on rotation failures.
-5. Cache, but refresh on auth failures.
-6. Never log, print or put secrets in LLM prompts, traces or graph state.
-7. Secret scanning in CI (for example git-secrets, GitHub secret scanning) as a backstop.
+1. **One secret for each login and each environment,** with a name such as `prod/rag-api/pgvector`.
+2. **Every role may only read what it needs,** by the beginning of the name or by tags.
+3. **For very sensitive secrets, use a KMS key of your own,** and always if another account should read them.
+4. **Switch on rotation wherever it's possible,** and set an alarm for when it fails.
+5. **Remember the value for some minutes, but fetch it again if a login fails.**
+6. **Never write a secret into a log, a prompt, a trace or the state of an agent.**
+7. **Let a tool search for secrets in your code** as a last safety net, for example the secret scanning of GitHub or `git-secrets`.
 
-### 9. Common errors
+### Step 9: Errors you'll probably meet
 
-| Error | Cause | Fix |
+| Error message | What it means | What to do |
 |---|---|---|
-| `ResourceNotFoundException` | Wrong name/Region | Check Region; use full ARN |
-| `AccessDeniedException` | Missing `GetSecretValue` or `kms:Decrypt` | Add both; check resource policy |
-| `DecryptionFailure` | KMS key policy/permission | Fix key policy/grants |
-| `InvalidRequestException: ... scheduled for deletion` | Secret pending deletion | `restore-secret` or wait |
-| Rotation stuck with `AWSPENDING` | Rotation Lambda failed mid-way | Check Lambda logs, network to DB, fix and retry rotation |
-| ECS task fails: "unable to pull secrets" | Task **execution** role lacks permission or no network path | Grant execution role; add endpoint/NAT |
+| `ResourceNotFoundException` | There's no secret with this name in this Region | Check the name and the Region. From another account, you need the complete ARN |
+| `AccessDeniedException` | The role isn't allowed to read it, or it may not use the key | Add `secretsmanager:GetSecretValue`, for your own key also `kms:Decrypt`, and look at the policy of the secret |
+| `DecryptionFailure` | Secrets Manager can't use the KMS key | Look at the key policy, and whether the key is switched off |
+| `InvalidRequestException`, with "scheduled for deletion" or "marked for deletion" | The secret was deleted and is still in the waiting time | Bring it back with `restore-secret`, or choose another name |
+| A version keeps the label `AWSPENDING` | The rotation stopped halfway | Look into the log of the rotation function and check its way to the database, then start the rotation again |
+| The ECS task doesn't start: `unable to pull secrets` | The **execution role** has no permission, or there's no way to Secrets Manager | Give the permission to this role, or create the endpoint |
 
-### 10. Debugging
+### Step 10: How to find the cause
 
-- CloudTrail `GetSecretValue` events show who accessed what (and failures).
-- Rotation Lambda CloudWatch Logs show the failing step.
-- `describe-secret` shows rotation status and last rotated date.
+**Look into CloudTrail.** Every reading of a secret is recorded there with the name `GetSecretValue`: who it was, when, and whether it was allowed. If a secret has got into the wrong hands, this is also where you begin.
 
-### 11. Cost considerations
+**Read the log of the rotation function** in CloudWatch. It shows in which of the four steps it stopped.
 
-Monthly per-secret fee (replicas included) + per-10,000-call fee. Combine related values into one JSON secret where they share a lifecycle; cache to reduce calls; use Parameter Store for non-secret config.
+**Ask with `describe-secret`** whether rotation is switched on, and when it last worked.
 
-### 12. Cleanup
+### Step 11: What costs money
 
-```powershell
-aws secretsmanager delete-secret --secret-id dev/rag-lab/llm-key --force-delete-without-recovery --profile learn --region ap-south-1
+You pay per secret and month, and copies in other Regions count as well. The requests cost almost nothing, as long as you remember the value. So you can save like this: put values that belong together into one secret, for example user, password and address of the same database. Settings that aren't secret don't belong here at all. In Parameter Store, they're free in the standard version.
+
+### Step 12: Clean-up
+
+```shell
+aws secretsmanager delete-secret --secret-id dev/rag-lab/llm-key --force-delete-without-recovery --profile learn
+aws secretsmanager delete-secret --secret-id dev/rag-lab/vector-db --force-delete-without-recovery --profile learn
+aws secretsmanager delete-secret --secret-id dev/rag-lab/first-try --force-delete-without-recovery --profile learn
 ```
 
-(`--force-delete-without-recovery` skips the recovery window; use it only for lab secrets.)
+If you haven't run the first example from Part E, the last command reports that this secret doesn't exist, and that's fine. The long option deletes at once, without the waiting time of 30 days. For a lab, that's right, because you can use the names again. In production, never use it. Also delete the two JSON files if they're still there.
 
-### Development vs production
+### Development versus production
 
-| Development | Production |
+| While you're learning or developing | In production |
 |---|---|
-| Local `.env` file (git-ignored) or a dev secret | Secrets Manager with rotation, KMS customer managed key, VPC endpoint |
-| Manual updates | Rotation Lambdas / managed rotation, alarms |
-| Broad read access | Per-secret least privilege, resource policies |
+| A `.env` file on your own computer that's in `.gitignore`, or a separate secret for development | Secrets Manager with rotation, a KMS key of your own, and a private endpoint |
+| You change values by hand | AWS changes them automatically, and an alarm tells you if it fails |
+| You may read all secrets of your lab | Every role reads only its own secrets |
 
 ---
 
 ## PART G: Interview Preparation
 
-**Question 1: How do you manage an external LLM provider API key in a production AI app on AWS?**
+**Question 1: Your AI application on AWS uses a model from an external provider. How do you handle the API key?**
 
 **Answer:**
-Store it in Secrets Manager encrypted with a customer managed KMS key, named per environment (for example `prod/rag-api/llm-provider`). The application's runtime role (ECS task role or Lambda execution role) gets `secretsmanager:GetSecretValue` on that secret ARN and `kms:Decrypt` on the key, nothing broader. The app fetches the key at startup through a VPC endpoint and caches it in memory with a TTL, refreshing on authentication errors. It's never in code, Docker images, plain environment variables in task definitions, logs, traces or prompts. CloudTrail audits access. For rotation, I create a new key at the provider, put it as a new secret version, let caches refresh, then revoke the old key.
+I store the key in Secrets Manager, with a name that contains the environment, for example `prod/rag-api/llm-provider`, and encrypt it with a KMS key of our own. The role of the application may read exactly this one secret and use this one key, nothing else. The application fetches the key when it starts, through a private endpoint, and remembers it in memory for some minutes. If the provider refuses the key, the application fetches it again. The key is never in the code, in the image, in a log, in a trace or in a prompt. With CloudTrail, I can see who has read it. To change it, I create a second key at the provider, save it as a new version, wait until all containers have it, and only then delete the old one.
 
 **Why:**
-Shows a complete lifecycle: storage, access, retrieval, caching, rotation, audit.
+The interviewer wants to hear the whole life of a secret: where it's stored, who may read it, how the program gets it, and how it's changed.
 
 **Real-world example:**
-A LangGraph agent that falls back to an external model when Bedrock throttles; its key lives in Secrets Manager and is fetched once per container.
+An agent uses Bedrock, and if Bedrock refuses requests because there are too many, it switches to an external model. The key for this is in Secrets Manager, and each container fetches it only once every ten minutes.
 
 **Possible follow-up question:**
-Why not just use an environment variable?
+Why don't you simply use an environment variable?
 
 **Follow-up answer:**
-Plain environment variables in task definitions or Lambda config are visible to anyone who can read the configuration, end up in images or CI logs, and can't be rotated without redeploys. Injecting from Secrets Manager (or fetching at runtime) keeps the source of truth encrypted, access-controlled and auditable.
+If the value is written directly in the settings of the container or the function, everybody who may look at these settings can read it. It also likes to end up in images and in the logs of the pipeline, and to change it, I have to deploy again. With Secrets Manager, the value is encrypted in one place, I decide who may read it, and I can see who did. The application may still get it as an environment variable at the start, but then the settings contain only the address of the secret.
 
 ---
 
-**Question 2: Secrets Manager vs Parameter Store: when do you use each?**
+**Question 2: When do you use Secrets Manager, and when Parameter Store?**
 
 **Answer:**
-Secrets Manager is for secrets with a lifecycle: built-in rotation, cross-account resource policies, multi-Region replication, larger values (64 KB), at a per-secret monthly cost. Parameter Store is for configuration and simple secrets: hierarchical parameters, free standard tier with 4 KB values, SecureString encryption with KMS, but no built-in rotation. I'd keep database credentials and third-party API keys in Secrets Manager, and model IDs, prompt template versions, endpoint URLs and non-sensitive config in Parameter Store (or AppConfig if I need safe rollout and feature flags).
+Secrets Manager is for real secrets, especially if they have to be changed regularly. It can do this automatically, it can share secrets with other accounts and copy them to other Regions, and a value may have up to 64 KB. For this, I pay a small amount per secret and month. Parameter Store is for settings. They're arranged like folders, the standard version is free, and a value may have up to 4 KB. It can encrypt values too, but it doesn't change them by itself. So I put passwords of databases and API keys into Secrets Manager. The name of the model, the version of the prompt and addresses go into Parameter Store. If I want to roll out a setting carefully, or switch a function on and off, I take AppConfig.
 
 **Why:**
-A classic comparison question; choosing correctly saves cost and effort.
+A classic comparison. With the right choice, you save money and work, and you show that not every setting is a secret.
 
 **Real-world example:**
-`/rag/prod/model_id` and `/rag/prod/top_k` in Parameter Store; `prod/rag/pgvector` in Secrets Manager with managed rotation.
+`/rag/prod/model_id` and `/rag/prod/top_k` are in Parameter Store. The login for the vector database, `prod/rag/pgvector`, is in Secrets Manager, and its password is changed automatically.
 
 **Possible follow-up question:**
-Can Parameter Store reference a Secrets Manager secret?
+Can an application that only knows Parameter Store also read a secret from Secrets Manager?
 
 **Follow-up answer:**
-Yes. Parameter Store can retrieve Secrets Manager secrets through the reserved path `/aws/reference/secretsmanager/<secret-name>`, which helps apps that already read config from Parameter Store.
+Yes. There's a special path for this, `/aws/reference/secretsmanager/` followed by the name of the secret. Parameter Store then fetches the value from Secrets Manager. This helps with applications that already read all their settings from Parameter Store.
 
 ---
 
-**Question 3: How does secret rotation work, and how do you avoid downtime?**
+**Question 3: How does the automatic change of a password work, and how do you prevent an interruption?**
 
 **Answer:**
-Rotation is driven by a rotation function (or managed rotation for supported AWS databases). It creates a new credential as an `AWSPENDING` version, applies it to the target system, tests it, then moves `AWSCURRENT` to the new version and labels the old one `AWSPREVIOUS`. To avoid downtime, use the alternating-users strategy for databases (two users; the one not in use gets the new password, so existing connections keep working), keep app caches short or refresh on authentication failure, and use connection pools that re-read credentials for new connections. Monitor rotation failures with EventBridge/CloudWatch alarms.
+A function does it in four steps. It creates a new password and saves it as a version with the label `AWSPENDING`. It sets this password in the database. It logs in with it to test it. And only if that works does the label `AWSCURRENT` move to the new version, and the old one becomes `AWSPREVIOUS`. For databases from Amazon, AWS already offers this ready-made. To prevent an interruption, I use two database users with the same rights. Only the one that's not in use gets a new password, so all running programs can continue with the old one. In addition, my application only remembers the password for a short time, and if a login fails, it fetches it again and tries once more. And I set an alarm for when the change fails.
 
 **Why:**
-Rotation without outages is a real operational concern.
+It's easy to say "we change our passwords regularly". The interviewer wants to know whether you can do it while thousands of users are working.
 
 **Real-world example:**
-Aurora pgvector credentials rotating every 30 days under a high-traffic RAG API with zero failed requests.
+The password of an Aurora database with vectors changes every 30 days. The RAG API in front of it answers many requests per second, and not a single one fails, because there are two users.
 
 **Possible follow-up question:**
-What if your app injects the secret as an ECS environment variable?
+What happens if ECS hands over the password as an environment variable at the start?
 
 **Follow-up answer:**
-The value is fixed when the task starts, so after rotation existing tasks keep the old value. With alternating users that still works until the next rotation; otherwise you need to restart tasks (a new deployment) after rotation, or switch the app to fetch the secret at runtime with caching.
+Then the running container still has the old value after the change, because the variable is set only once. With two users, that still works until the next change, because the old one remains valid that long. Otherwise, I have to start new containers after each change. It's better if the application fetches the secret itself and remembers it for some minutes.
 
 ---
 
-**Question 4: Your ECS tasks fail to start with "ResourceInitializationError: unable to pull secrets". What do you check?**
+**Question 4: Your ECS tasks don't start. The message is "ResourceInitializationError: unable to pull secrets". What do you check?**
 
 **Answer:**
-1. The **task execution role** (not the task role) must have `secretsmanager:GetSecretValue` on the secret and `kms:Decrypt` if a customer managed key is used.
-2. Network path: tasks in private subnets need a NAT gateway or a Secrets Manager interface endpoint (and ECR/logs endpoints if no NAT).
-3. The `valueFrom` ARN and JSON key syntax are correct and in the same Region.
-4. The secret isn't scheduled for deletion, and any resource policy doesn't deny the execution role.
+
+1. **The right role.** ECS fetches the secret before my program runs. So the **task execution role** needs the permission `secretsmanager:GetSecretValue`, and `kms:Decrypt` if we use our own key. The permission is often given to the task role by mistake.
+2. **The way.** In a private subnet, the task needs a NAT gateway or an endpoint for Secrets Manager. Without a NAT gateway, it also needs the endpoints for ECR and for the logs.
+3. **The address.** Is the ARN in `valueFrom` complete, is the Region right, and is the name of the JSON field at the end correct?
+4. **The secret itself.** Has somebody deleted it, or does its own policy forbid access?
 
 **Why:**
-Tests the task role vs execution role distinction and VPC awareness.
+This error happens in almost every project once. It shows whether you know the difference between the two roles, and whether you think of the network.
 
 **Real-world example:**
-Moving a RAG service into no-NAT private subnets broke startup until the Secrets Manager endpoint was added.
+A RAG service was moved into private subnets without a NAT gateway. From then on, no container started any more. An endpoint for Secrets Manager solved it.
 
 **Possible follow-up question:**
 What's the difference between the task role and the task execution role?
 
 **Follow-up answer:**
-The task execution role is used by the ECS agent to set up the task: pull images from ECR, send logs to CloudWatch, and fetch secrets for injection. The task role is assumed by your application code inside the container for its own AWS calls, such as Bedrock or S3.
+The task execution role belongs to ECS. ECS uses it to prepare the start: it fetches the image from ECR, reads the secrets and sends the logs to CloudWatch. The task role belongs to my program. With it, my code calls other services of AWS while it's running, for example Bedrock or S3.
 
 ---
 

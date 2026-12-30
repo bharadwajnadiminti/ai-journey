@@ -387,10 +387,13 @@ Copying would be easier: one job each night, and no permissions between accounts
 
 ## PART E: Integration with AI Engineering Technologies
 
-### Python/boto3: write and read a bucket policy
+### Python and boto3: put a policy on a bucket and read it again
+
+A resource-based policy is attached to the thing itself, so you use the client of that service. For a bucket, it's the S3 client. This program puts the rule from [Part B](#3-the-dangerous-star) on a bucket, "nobody may use it without an encrypted connection":
 
 ```python
 import json
+
 import boto3
 
 s3 = boto3.Session(profile_name="learn").client("s3")
@@ -411,13 +414,19 @@ s3.put_bucket_policy(Bucket=BUCKET, Policy=json.dumps(policy))
 print(json.loads(s3.get_bucket_policy(Bucket=BUCKET)["Policy"]))
 ```
 
-### Python/boto3: allow S3 to invoke an ingestion Lambda (resource-based policy on Lambda)
+AWS wants the policy as text, and that's why there's `json.dumps` on the way in and `json.loads` on the way out. Under `Resource`, there are two addresses: the bucket itself and the files in it. If one of them were missing, half of the actions would still be possible without encryption.
+
+There's one thing to be careful about. **A bucket has exactly one policy, and `put_bucket_policy` replaces it completely.** If there was already a rule for another team in it, that rule is gone now. So in a real program, you first read the existing policy, add your statement to the list, and then write the whole list back.
+
+### Python and boto3: S3 may start your Lambda function
+
+You want every uploaded document to start your function `rag-ingest`. The function has a role that says what the function may do. But here, it's the other way round: S3 wants to do something with **your function**. So the function needs a policy of its own that lets S3 in:
 
 ```python
 import boto3
 
-lam = boto3.client("lambda", region_name="ap-south-1")
-lam.add_permission(
+lambda_client = boto3.client("lambda", region_name="ap-south-1")
+lambda_client.add_permission(
     FunctionName="rag-ingest",
     StatementId="AllowS3Invoke",
     Action="lambda:InvokeFunction",
@@ -427,143 +436,202 @@ lam.add_permission(
 )
 ```
 
-### FastAPI / LangChain / LangGraph
+With `add_permission`, you don't write any JSON. boto3 adds one more statement to the policy of the function. The last two lines protect you against the confused deputy from [Part B](#7-when-aws-services-act-for-you). Without them, the rule would only say "S3 may start this function", and S3 works for all customers of AWS. If you connect the bucket and the function by clicking in the console, AWS creates this permission for you. If you do it in code, it's easy to forget, and then nothing happens after an upload, without any error message.
 
-Your app code doesn't change between identity- and resource-based access. A LangChain `AmazonKnowledgeBasesRetriever` or a boto3 `s3.get_object` call just runs with the runtime role; whether access was granted by the identity policy, a bucket policy, or both, is decided in AWS. What changes is **where** you debug when it fails.
+### FastAPI, LangChain and LangGraph: your code doesn't notice the difference
 
-### Bedrock
+Whether access comes from a policy on your role, from a policy on the bucket or from both, the line in your code is the same. `s3.get_object(...)` or the retriever for Knowledge Bases from LangChain (`AmazonKnowledgeBasesRetriever`) simply runs with the role of your application, and AWS decides whether it's allowed.
 
-- **Knowledge Base service role** needs a trust policy for `bedrock.amazonaws.com` and permissions for S3, the embeddings model and the vector store.
-- **Agent action group Lambda** needs a Lambda **resource-based** policy allowing `bedrock.amazonaws.com` with `aws:SourceArn` = the agent ARN.
+What changes is the place where you search when something fails. If both sides belong to your account, look at the role first. If the bucket belongs to another account, you have to look at both sides, and one of them you may not even be able to see. In this case, send the other team the exact error message, the ARN of your role and the time of the attempt. With this, they can find it in their CloudTrail.
 
-### Docker / ECR
+### Bedrock: two typical places
 
-Cross-account image pulls: the ECR repository policy in the CI account allows the prod account's task execution role `ecr:BatchGetImage` and `ecr:GetDownloadUrlForLayer`; the prod role's identity policy allows them too.
+**A Knowledge Base has a role of its own.** When it reads your documents, Bedrock is working on your behalf. So it needs a role whose trust policy names `bedrock.amazonaws.com`. The permissions of this role must cover three things: reading the bucket, calling the embedding model, and writing into the vector store. If one of them is missing, the synchronisation fails, and the message tells you at which of the three steps.
+
+**The Lambda function behind an agent has a policy of its own.** When a Bedrock agent uses a tool, Bedrock starts your Lambda function. It's the same situation as with S3 above: the function needs a resource-based policy that allows `bedrock.amazonaws.com`, with `aws:SourceArn` set to the ARN of exactly this agent.
+
+### Docker and ECR: an image from another account
+
+In many companies, the pipeline builds the images in one account, and production runs in another. When ECS in the production account wants to start a container, it has to fetch the image across the border between two accounts. As always in this case, both sides must agree:
+
+- In the build account, the ECR repository has a policy that allows the role from the production account to use `ecr:BatchGetImage` and `ecr:GetDownloadUrlForLayer`.
+- In the production account, the role needs the same permissions in its own policy. It's the **task execution role**, the role with which ECS prepares the container, and not the role of your application.
 
 ---
 
 ## PART F: Practical Implementation
 
-> **Cost:** an empty S3 bucket and a few policy calls cost essentially nothing (well within free allowances). Delete the bucket afterwards.
+> **Cost:** practically nothing. An empty bucket is free, and the few requests of this lab cost far less than a cent. Delete the bucket at the end anyway.
 
-### 1. Prerequisites
+You'll put a policy on a bucket, look at it, and then ask AWS how it would decide with and without an encrypted connection.
 
-[2: IAM](02_iam_fundamentals.md) setup (SSO profile `learn`), boto3.
+### Step 1: What you need
 
-### 2. Console: add a bucket policy
+You need the profile `learn` from [0: Set up your AWS account](00_set_up_aws.md), and Python with boto3. Then you need your account number, because it's part of the name of the bucket:
 
-1. S3 > **Create bucket**. Name it `yourname-policy-lab-<random>`, choose the Region `ap-south-1`, keep **Block all public access** on, and create it.
-2. Open the bucket > **Permissions** > **Bucket policy** > **Edit**.
-3. Paste the `DenyInsecureTransport` policy (replace the bucket name), and choose **Save**.
-4. Note the **Policy generator** link and the **Access Analyzer** findings shown on this page.
-
-### 3. CLI
-
-```powershell
-aws s3api create-bucket --bucket yourname-policy-lab-123 `
-    --region ap-south-1 --create-bucket-configuration LocationConstraint=ap-south-1 --profile learn
-
-aws s3api put-bucket-policy --bucket yourname-policy-lab-123 `
-    --policy file://deny-insecure.json --profile learn
-
-aws s3api get-bucket-policy --bucket yourname-policy-lab-123 --profile learn
-aws s3api get-bucket-policy-status --bucket yourname-policy-lab-123 --profile learn   # IsPublic?
+```shell
+aws sts get-caller-identity --query Account --output text --profile learn
 ```
 
-| Command | Meaning |
-|---|---|
-| `create-bucket ... LocationConstraint` | Outside `us-east-1` you must state the Region |
-| `put-bucket-policy` | Attaches/replaces the resource-based policy |
-| `get-bucket-policy-status` | Tells you whether the policy makes the bucket public |
+Write this number wherever you see `YOUR_ACCOUNT_ID` in this lab.
 
-### 4. Python: check a role's effective access with a resource policy
+### Step 2: Create a bucket and its policy in the console
+
+1. Open **S3** and choose **Create bucket**. Look at the Region at the top right: it should be Mumbai.
+2. As the name, enter `policy-lab`, and choose that the name should belong to your account (**account regional namespace**). AWS then adds an ending with your account number and the Region, for example `policy-lab-111122223333-ap-south-1-an`. No other customer can ever have a bucket with this ending.
+3. Leave **Block all public access** switched on. This is a second lock: even if you write a policy that opens the bucket to everybody, AWS refuses it. Create the bucket.
+4. Open the bucket, then the tab **Permissions**, look for **Bucket policy**, and choose **Edit**.
+5. Paste the policy from Step 3, with your own account number, and save it.
+6. Look around on this page. There's a link to the **Policy generator**, which puts a policy together from questions and answers. And there are the results of **IAM Access Analyzer**, which warns you when somebody from outside can reach the bucket.
+
+### Step 3: The same with commands
+
+Skip this step if you've already created the bucket in the console, or use it to see how the same thing works without clicking.
+
+```shell
+aws s3 mb s3://policy-lab-YOUR_ACCOUNT_ID-ap-south-1-an --profile learn
+```
+
+`mb` stands for "make bucket". Because the name ends with your account number, the Region and `-an`, the command creates it in the part that's reserved for your account. You'll also see an older command in many instructions, `aws s3api create-bucket`. With it, you have to name the Region once more as `--create-bucket-configuration LocationConstraint=ap-south-1`, everywhere except in `us-east-1`. If you forget this, you get the error `IllegalLocationConstraintException`.
+
+Now create a file called `deny-insecure.json`:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyInsecureTransport",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::policy-lab-YOUR_ACCOUNT_ID-ap-south-1-an",
+        "arn:aws:s3:::policy-lab-YOUR_ACCOUNT_ID-ap-south-1-an/*"
+      ],
+      "Condition": { "Bool": { "aws:SecureTransport": "false" } }
+    }
+  ]
+}
+```
+
+This command puts it on the bucket. If there's already a policy, it's replaced:
+
+```shell
+aws s3api put-bucket-policy --bucket policy-lab-YOUR_ACCOUNT_ID-ap-south-1-an --policy file://deny-insecure.json --profile learn
+```
+
+Read it back, and ask AWS whether the bucket is public because of it:
+
+```shell
+aws s3api get-bucket-policy --bucket policy-lab-YOUR_ACCOUNT_ID-ap-south-1-an --profile learn
+aws s3api get-bucket-policy-status --bucket policy-lab-YOUR_ACCOUNT_ID-ap-south-1-an --profile learn
+```
+
+The second command answers with `"IsPublic": false`. This may surprise you, because the policy contains `"Principal": "*"`. But it's a Deny. It takes something away from everybody and gives nothing to anybody. Only an Allow with a star would make the bucket public.
+
+### Step 4: Ask AWS how it would decide
+
+In [2: IAM](02_iam_fundamentals.md), you simulated a request with only the policies of a role. Here, the policy of the bucket has to be part of the calculation as well. You hand it over as `ResourcePolicy`. Save this as `simulate.py`:
 
 ```python
-import json
+"""simulate.py: would my user get a file from the bucket, with and without an encrypted connection?"""
 import boto3
 
-iam = boto3.Session(profile_name="learn").client("iam")
-s3 = boto3.Session(profile_name="learn").client("s3")
+ACCOUNT_ID = "YOUR_ACCOUNT_ID"
+BUCKET = f"policy-lab-{ACCOUNT_ID}-ap-south-1-an"
 
-bucket_policy = s3.get_bucket_policy(Bucket="yourname-policy-lab-123")["Policy"]
+session = boto3.Session(profile_name="learn")
+bucket_policy = session.client("s3").get_bucket_policy(Bucket=BUCKET)["Policy"]
+iam = session.client("iam")
 
-result = iam.simulate_principal_policy(
-    PolicySourceArn="arn:aws:iam::<ACCOUNT_ID>:role/rag-lambda-role",
-    ActionNames=["s3:GetObject"],
-    ResourceArns=["arn:aws:s3:::yourname-policy-lab-123/doc.pdf"],
-    ResourcePolicy=bucket_policy,          # include the resource-based policy in the simulation
-    ContextEntries=[{
-        "ContextKeyName": "aws:SecureTransport",
-        "ContextKeyValues": ["false"],
-        "ContextKeyType": "boolean",
-    }],
-)
-for r in result["EvaluationResults"]:
-    print(r["EvalActionName"], r["EvalDecision"])   # expect explicitDeny (non-TLS)
+for encrypted in ("true", "false"):
+    result = iam.simulate_principal_policy(
+        PolicySourceArn=f"arn:aws:iam::{ACCOUNT_ID}:user/learn-admin",
+        ActionNames=["s3:GetObject"],
+        ResourceArns=[f"arn:aws:s3:::{BUCKET}/doc.pdf"],
+        ResourcePolicy=bucket_policy,
+        ContextEntries=[{
+            "ContextKeyName": "aws:SecureTransport",
+            "ContextKeyValues": [encrypted],
+            "ContextKeyType": "boolean",
+        }],
+    )
+    decision = result["EvaluationResults"][0]["EvalDecision"]
+    print(f"encrypted connection: {encrypted:5}  decision: {decision}")
 ```
 
-### 5. Project structure
+`learn-admin` is the daily user from [0: Set up your AWS account](00_set_up_aws.md). If yours has another name, change it. With **`ContextEntries`**, you tell AWS under which circumstances the request takes place, here with or without encryption.
 
-```
+You should see `allowed` for `true` and `explicitDeny` for `false`. Think about what this means: your user is an administrator and may do everything. The bucket still says no, because a Deny always wins, wherever it's written.
+
+One limit is good to know. AWS can only include a resource-based policy in the simulation for an IAM **user**, and not for a role. If you want to know how a bucket policy works together with a role, make a real attempt with a test file, and look at the error message.
+
+### Step 5: How the files are organised
+
+```text
 policy-lab/
 ├── policies/
 │   ├── deny-insecure.json
 │   └── lambda-allow-s3.json
 ├── simulate.py
-└── requirements.txt
+└── requirements.txt     contains one line: boto3[crt]
 ```
 
-### 6. IAM permissions needed
+As with all policies, these files belong in Git. A change to who may read the documents of your customers deserves the same check by a second person as a change to the code.
 
-`s3:CreateBucket`, `s3:PutBucketPolicy`, `s3:GetBucketPolicy`, `s3:GetBucketPolicyStatus`, `s3:DeleteBucket`, `iam:SimulatePrincipalPolicy`.
+### Step 6: Which permissions does this lab need?
 
-### 7. Network setup
+Your daily user has everything. A small policy for this lab would contain `s3:CreateBucket` and `s3:DeleteBucket` for the bucket itself, `s3:PutBucketPolicy`, `s3:GetBucketPolicy`, `s3:GetBucketPolicyStatus` and `s3:DeleteBucketPolicy` for its rules, and `iam:SimulatePrincipalPolicy` for the simulation. You don't need any network settings.
 
-None.
+### Step 7: The security rules that matter most
 
-### 8. Security best practices
+1. **Leave S3 Block Public Access switched on for the whole account.** Then a single careless policy can't open a bucket to the world.
+2. **Never write `"Principal": "*"` together with `Allow`,** unless you really mean everybody on the internet. And if you do, limit it with a condition.
+3. **If a service is the principal, add `aws:SourceArn` and `aws:SourceAccount`.** Then the rule means your bucket and not any bucket.
+4. **Use SCPs and RCPs for rules that apply to the whole company.** A rule that has to be repeated in 300 bucket policies will be missing in one of them.
+5. **Switch on IAM Access Analyzer.** It goes through all policies and shows you which things can be reached from outside your account.
+6. **Don't list 40 account numbers in a policy.** With the condition `aws:PrincipalOrgID`, you say "everybody from our organisation", and a new account is included automatically.
 
-1. Keep **S3 Block Public Access** on at account level.
-2. Never use `"Principal": "*"` with `Allow` unless you truly mean public, and then add conditions.
-3. Add `aws:SourceArn` / `aws:SourceAccount` for service principals.
-4. Use RCPs/SCPs for organisation-wide rules.
-5. Enable IAM Access Analyzer to detect external and public access.
-6. Prefer `aws:PrincipalOrgID` over listing many account IDs.
+### Step 8: Errors you'll see and what they mean
 
-### 9. Common errors
-
-| Error | Cause | Fix |
+| Error message | What it means | What to do |
 |---|---|---|
-| `MalformedPolicy: Invalid principal in policy` | Role ARN doesn't exist (or was deleted and recreated) | Create the role first; recreated roles get a new internal ID, so re-save the policy |
-| `AccessDenied` on `put-bucket-policy` | Block Public Access rejects a public policy | Don't make it public, or (rarely) adjust BPA deliberately |
-| Cross-account `AccessDenied` | Only one side allows | Add both identity and resource policy statements |
-| S3 works, but reads fail with KMS error | Key policy doesn't allow the caller | Update the key policy ([9: KMS](../topic_02_storage_compute_network/09_aws_kms.md)) |
-| Lambda not triggered by S3 | Missing Lambda resource policy | `add_permission` with S3 principal |
+| `MalformedPolicy: Invalid principal in policy` | The policy names a role that doesn't exist, or no longer exists | Create the role first. If it was deleted and created again, save the policy once more. AWS internally remembers a number for each role, and the new one has a different number, although the name is the same |
+| `AccessDenied` for `put-bucket-policy`, although you're an administrator | Your policy would make the bucket public, and Block Public Access prevents it | Usually, the policy is wrong. Only change Block Public Access if the content really is meant for everybody |
+| `AccessDenied` between two accounts | Only one side allows it | Add the missing side: the policy on the role, or the policy on the resource |
+| Listing the files works, but reading fails with a message about KMS | The file is encrypted, and the policy of the key doesn't let you in | Extend the key policy ([9: KMS](../topic_02_storage_compute_network/09_aws_kms.md)) |
+| Files arrive in the bucket, but the Lambda function never starts | The function has no policy that lets S3 in | Call `add_permission` as in [Part E](#part-e-integration-with-ai-engineering-technologies) |
 
-### 10. Debugging techniques
+### Step 9: How to find the cause
 
-- Error messages often say **which** policy type denied: "no identity-based policy allows", "no resource-based policy allows", "explicit deny in a service control policy", "...resource control policy", "...permissions boundary".
-- Policy simulator with `ResourcePolicy`.
-- `aws lambda get-policy --function-name rag-ingest` to see the Lambda's resource policy.
-- Access Analyzer findings.
+**Read the message to the end.** AWS often names the kind of policy that was responsible: "no identity-based policy allows", "no resource-based policy allows", or "with an explicit deny in" followed by a service control policy, a resource control policy or a permissions boundary. Then you know in which document you have to look, and whether you can change it yourself.
 
-### 11. Cost
+**Look at the policy of the resource.** For a Lambda function, this command shows who may start it. If S3 is missing there, you've found the reason:
 
-Free (policies). The bucket costs nothing while empty.
-
-### 12. Cleanup
-
-```powershell
-aws s3api delete-bucket-policy --bucket yourname-policy-lab-123 --profile learn
-aws s3 rb s3://yourname-policy-lab-123 --force --profile learn
+```shell
+aws lambda get-policy --function-name rag-ingest --profile learn
 ```
 
-### Development vs production
+**Simulate the request**, with the policy of the bucket as `ResourcePolicy` as in Step 4.
 
-| Development | Production |
+**Ask Access Analyzer.** It answers the opposite question: not "why can't my role read this?" but "who else can read this?"
+
+### Step 10: Clean-up
+
+```shell
+aws s3api delete-bucket-policy --bucket policy-lab-YOUR_ACCOUNT_ID-ap-south-1-an --profile learn
+aws s3 rb s3://policy-lab-YOUR_ACCOUNT_ID-ap-south-1-an --force --profile learn
+```
+
+`rb` stands for "remove bucket", and `--force` deletes the files in it first. Policies cost nothing, and neither does an empty bucket. But forgotten buckets are exactly the places where nobody looks after the permissions any more.
+
+### Development versus production
+
+| While you're learning or developing | In production |
 |---|---|
-| Single account, identity policies only | Multi-account with bucket/key policies, SCPs, RCPs |
-| Manual console edits | Policies in infrastructure as code with Access Analyzer validation in CI |
+| One account, and permissions only on the roles | Several accounts, with policies on buckets and keys, and with SCPs and RCPs above them |
+| You change policies in the console | Policies are written as code, and the pipeline lets Access Analyzer check them before they go live |
 
 ---
 
@@ -572,81 +640,83 @@ aws s3 rb s3://yourname-policy-lab-123 --force --profile learn
 **Question 1: What's the difference between identity-based and resource-based policies? When do you need both?**
 
 **Answer:**
-Identity-based policies are attached to a user, group or role and describe what that identity can do; they have no `Principal` element. Resource-based policies are attached to a resource such as an S3 bucket, KMS key, Lambda function or SQS queue and describe who can access it, so they include a `Principal`. Within one account, an allow in either is generally enough. Across accounts you need both: the caller's account must allow the action in its identity policy, and the resource's account must allow that caller in the resource policy. You also need resource-based policies whenever an AWS service invokes your resource, like S3 triggering a Lambda.
+An identity-based policy is attached to a user, a group or a role, and it says what this identity may do. It doesn't need to say who's meant, because it hangs on that identity. A resource-based policy is attached to a thing, for example an S3 bucket, a KMS key, a Lambda function or an SQS queue, and it says who may use this thing. That's why it has a `Principal`. If both sides are in the same account, an Allow on one of them is normally enough. If they're in two different accounts, I need both: the account of the caller allows its role to go out, and the account of the owner allows this role to come in. I also need a resource-based policy when a service of AWS starts something of mine, for example when S3 starts a Lambda function after an upload.
 
 **Why:**
-It explains cross-account design and the most common "I have permission but get AccessDenied" case.
+With this difference, you can explain the most common riddle in larger companies: "I have the permission, and I still get AccessDenied."
 
 **Real-world example:**
-A RAG app account reading a data-lake bucket owned by a data platform account: the app role's identity policy allows `s3:GetObject`, and the bucket policy allows that role.
+A RAG application in one account reads documents from the bucket of the data team in another account. The role of the application allows `s3:GetObject` for this bucket, and the policy of the bucket names this role. If you take away one of the two, nothing works.
 
 **Possible follow-up question:**
-What's special about KMS key policies?
+What's special about the policies of KMS keys?
 
 **Follow-up answer:**
-Every KMS key must have a key policy, and IAM identity policies only work for a key if the key policy allows it (typically through a statement giving the account root principal access, which enables IAM policies). Without that, even an administrator can't use the key, which is why a missing key policy statement breaks encrypted S3 reads.
+Every key has a key policy, and it has the last word. The usual rule "one Allow in the same account is enough" doesn't apply here. The policies on my roles only count if the key policy says so. Usually, it contains a sentence that allows the whole account, and this means "the IAM policies of this account count too". If this sentence is missing, and the role isn't named either, not even an administrator can use the key. That's a common reason why reading an encrypted file from S3 fails, although the permission for S3 is correct.
 
 ---
 
-**Question 2: Explain SCPs, RCPs and permissions boundaries. Do any of them grant permissions?**
+**Question 2: Explain SCPs, RCPs and permissions boundaries. Does any of them give permissions?**
 
 **Answer:**
-None of them grant permissions; they only set maximums. An SCP, attached to an organisation root, OU or account, limits what principals in those accounts can do, for example denying all actions outside approved Regions. An RCP limits how resources in those accounts can be accessed, for example denying access to S3 buckets and KMS keys from any principal outside the organisation. A permissions boundary is attached to an individual user or role and caps its effective permissions to the intersection of its identity policy and the boundary; it's commonly used to let developers create roles without being able to escalate privileges.
+No, none of them gives anything. All three only draw a line that the other policies can't cross. An SCP applies to accounts in an AWS organisation, and it limits what the users and roles in these accounts can do. For example, it can forbid everything outside the permitted Regions. An RCP looks at it from the other side and limits who can reach the resources in these accounts. For example, it can say that nobody from outside the organisation gets to our buckets and keys, whatever a single bucket policy says. A permissions boundary is attached to one single user or role. What this role can really do is only what's in its own policy **and** in the boundary. Companies use this so that developers can create roles themselves, without being able to give themselves more power.
 
 **Why:**
-These are the controls that enterprises use to enforce compliance regardless of individual mistakes.
+With these three, a company makes sure that a rule holds even if a single person makes a mistake.
 
 **Real-world example:**
-A GenAI platform with an SCP restricting Bedrock to India Regions for data residency, and an RCP preventing any external principal from reading document buckets.
+A company runs a platform for GenAI. An SCP permits Bedrock only in the two Indian Regions, because the data has to stay in the country. An RCP makes sure that nobody outside the company can read the document buckets.
 
 **Possible follow-up question:**
-Does an SCP affect the management account or service-linked roles?
+Does an SCP also apply to the management account?
 
 **Follow-up answer:**
-No. SCPs don't apply to the management account, and they don't restrict service-linked roles. That's one reason workloads should never run in the management account.
+No. The management account is the one from which the organisation is controlled, and SCPs have no effect on it. They don't limit service-linked roles either, which AWS services create for themselves. That's one reason why no application should run in the management account. The rules that protect all others don't work there.
 
 ---
 
-**Question 3: How do you let S3 trigger a Lambda function securely?**
+**Question 3: How do you let S3 start a Lambda function in a secure way?**
 
 **Answer:**
-Configure the bucket's event notification to the function, and add a resource-based policy on the Lambda function allowing `lambda:InvokeFunction` for the principal `s3.amazonaws.com`, with `aws:SourceArn` set to the bucket ARN and `aws:SourceAccount` set to my account ID. The function's own execution role then needs identity permissions to read the uploaded object (and KMS decrypt if encrypted).
+Three things belong together. First, I configure the bucket so that it sends an event to the function after each upload. Second, the function gets a resource-based policy that allows the principal `s3.amazonaws.com` to use `lambda:InvokeFunction`. I limit it with two conditions: `aws:SourceArn` is the ARN of my bucket, and `aws:SourceAccount` is the number of my account. Third, the function needs its own role with the permission to read the uploaded file. If the bucket is encrypted with a key of my own, the role also needs `kms:Decrypt`.
 
 **Why:**
-The `SourceArn`/`SourceAccount` conditions prevent the confused deputy problem: without them, any bucket (including someone else's with a similar setup) could invoke the function.
+Without the two conditions, the rule says that S3 may start the function, for whichever customer of AWS. This is the confused deputy problem, and the interviewer wants to see whether you think of it yourself.
 
 **Real-world example:**
-Upload a PDF to `incoming/`. Lambda extracts the text, cuts it into chunks, calls Titan Embeddings and writes the vectors.
+Somebody uploads a PDF into the folder `incoming/`. S3 starts the function, and it extracts the text, cuts it into chunks, creates embeddings with Amazon Titan and writes them into the vector store.
 
 **Possible follow-up question:**
-Why might bucket names make `SourceAccount` important?
+The ARN of the bucket is already unique. Why do you add `aws:SourceAccount` as well?
 
 **Follow-up answer:**
-Bucket names are globally unique but can be deleted and recreated by another account. If you delete your bucket and someone else creates one with the same name, a policy with only `SourceArn` could match their bucket. `SourceAccount` pins it to your account.
+The ARN of a bucket contains only its name and no account number. If I delete my bucket one day, a normal name becomes free again, and somebody else can create a bucket with the same name. The rule on my function would then fit the bucket of a stranger. With `aws:SourceAccount`, it only fits as long as the bucket belongs to me. Since March 2026, there's a second protection: buckets whose name ends with the account number, the Region and `-an` can only be created by this one account.
 
 ---
 
-**Question 4: A role in account B can't read objects from a bucket in account A even though the bucket policy allows the role. What could be wrong?**
+**Question 4: A role in account B can't read files from a bucket in account A, although the bucket policy names the role. What could be wrong?**
 
 **Answer:**
-1. The role's **identity policy** in account B doesn't allow `s3:GetObject` on that bucket: cross-account needs both sides.
-2. Objects are encrypted with **SSE-KMS** and the key policy (and the role's identity policy) don't allow `kms:Decrypt`.
-3. The bucket policy names the role ARN, but the role was **deleted and recreated**, so the policy now references a stale principal ID.
-4. An **SCP** in B or **RCP** in A denies it.
-5. Old objects written with ACLs by another account might be owned by that writer if Object Ownership isn't set to "bucket owner enforced".
-6. Wrong resource ARN (missing `/*`) or the object key is under a different prefix than allowed.
+I'd check these points, beginning with the most common one:
+
+1. **The role itself has no permission.** Between two accounts, both sides must allow it. The bucket policy alone isn't enough. The role in account B also needs `s3:GetObject` for this bucket.
+2. **The files are encrypted with a KMS key.** Then the role also needs `kms:Decrypt`, and here too on both sides: in its own policy and in the key policy.
+3. **The role was deleted and created again.** The name in the bucket policy is the same, but internally, it still points to the old role. Saving the policy again repairs it.
+4. **A rule from above forbids it.** That could be an SCP in account B, or an RCP in account A.
+5. **The files belong to somebody else.** In old buckets, a file belongs to the account that uploaded it. If the setting "bucket owner enforced" is missing, the policy of the bucket doesn't apply to these files.
+6. **The address in the policy doesn't fit.** Often the `/*` at the end is missing, or the file is in another folder than the one that's allowed.
 
 **Why:**
-It covers the realistic layers: both-sides rule, encryption, principal IDs, guardrails, ownership.
+A good answer goes through the layers in an order: both sides, encryption, identity, company-wide rules, owner. A weak answer is "I'd add more permissions".
 
 **Real-world example:**
-A Knowledge Base sync failing across accounts because the data lake used a customer managed KMS key whose policy didn't include the KB role.
+A Knowledge Base in one account should read documents from the data lake in another account. The bucket policy was right, but every synchronisation failed. The files were encrypted with a key, and the policy of this key didn't name the role of the Knowledge Base.
 
 **Possible follow-up question:**
-How would you quickly see which layer denies it?
+How do you quickly find out which of these layers says no?
 
 **Follow-up answer:**
-Read the error message (it often names the policy type), check CloudTrail in both accounts for the failed event and its error code, and use the policy simulator with the bucket policy as the resource policy. For KMS, CloudTrail shows a separate `Decrypt` failure.
+I read the complete error message first, because it often names the kind of policy. Then I look at CloudTrail in both accounts for the time of the attempt. There's an error code there, and a failed `Decrypt` appears as an entry of its own, so I can see at once whether the key is the reason. If it's still not clear, I test the parts one after another: first a file without encryption, then one with it.
 
 ---
 

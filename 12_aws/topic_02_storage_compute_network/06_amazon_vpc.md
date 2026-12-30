@@ -374,11 +374,27 @@ A developer adds a tool that calls a weather API. It works on their laptop. In p
 
 ## PART E: Integration with AI Engineering Technologies
 
-### boto3 and endpoints
+### boto3: your code doesn't notice the private way
 
-With **private DNS enabled**, you change nothing in code: `boto3.client("bedrock-runtime", region_name="ap-south-1")` resolves to the endpoint's private IPs automatically. Without private DNS, pass `endpoint_url="https://vpce-xxxx.bedrock-runtime.ap-south-1.vpce.amazonaws.com"`.
+Suppose there's an interface endpoint for Bedrock in your network, and **private DNS** is switched on. Then you don't change a single line. `boto3.client("bedrock-runtime", region_name="ap-south-1")` calls the same name as always, but inside your network, this name now leads to the private address of the endpoint. The same container runs on your laptop over the internet, and in AWS over the private way.
 
-### Discover your network with boto3
+Only if private DNS is switched off do you have to tell boto3 the way yourself, with the address of the endpoint:
+
+```python
+import boto3
+
+bedrock = boto3.client(
+    "bedrock-runtime",
+    region_name="ap-south-1",
+    endpoint_url="https://vpce-0123456789abcdef0.bedrock-runtime.ap-south-1.vpce.amazonaws.com",
+)
+```
+
+Avoid this if you can. The address then has to be in the configuration of every application, and it's different in every environment.
+
+### boto3: look at your network
+
+This program lists your networks, their subnets and the endpoints. It only reads, so you can try it right away. You'll see the default VPC that every new account has:
 
 ```python
 import boto3
@@ -386,167 +402,228 @@ import boto3
 ec2 = boto3.Session(profile_name="learn", region_name="ap-south-1").client("ec2")
 for vpc in ec2.describe_vpcs()["Vpcs"]:
     print("VPC", vpc["VpcId"], vpc["CidrBlock"], "default" if vpc.get("IsDefault") else "")
-for sn in ec2.describe_subnets()["Subnets"]:
-    print("  subnet", sn["SubnetId"], sn["CidrBlock"], sn["AvailabilityZone"],
-          "public-ip-on-launch" if sn["MapPublicIpOnLaunch"] else "")
-for ep in ec2.describe_vpc_endpoints()["VpcEndpoints"]:
-    print("  endpoint", ep["ServiceName"], ep["VpcEndpointType"], ep["State"])
+for subnet in ec2.describe_subnets()["Subnets"]:
+    print("  subnet", subnet["SubnetId"], subnet["CidrBlock"], subnet["AvailabilityZone"],
+          "gives public addresses" if subnet["MapPublicIpOnLaunch"] else "")
+for endpoint in ec2.describe_vpc_endpoints()["VpcEndpoints"]:
+    print("  endpoint", endpoint["ServiceName"], endpoint["VpcEndpointType"], endpoint["State"])
 ```
 
-### FastAPI / LangChain / LangGraph
+"Gives public addresses" means that every server you start in this subnet gets a public address automatically. In the default VPC, that's the case for all subnets, and that's practical for learning. In a network for production, this should appear at most for the subnets of the load balancers.
 
-Application code is network-agnostic; what matters is that the runtime (ECS task, Lambda, EC2) sits in subnets with routes or endpoints to every dependency: the vector DB, Bedrock, Secrets Manager, and any third-party API (which needs NAT). LangGraph agents with web-search tools need **outbound internet** (NAT) or a proxy; plan this explicitly and restrict with egress controls.
+### FastAPI, LangChain and LangGraph: make a list of what your application talks to
 
-### Docker / ECS
+The code of an application doesn't know anything about networks. What matters is that there's a way from the place where it runs to everything that it needs. So before you move an application into a private subnet, write down every address that it calls. For a typical RAG service, this list contains the vector database, Bedrock, Secrets Manager, and perhaps S3 and the logs. For each entry, you then decide how it's reached: inside the network, through an endpoint, or through the internet.
 
-Fargate tasks in private subnets pull images from ECR via NAT or via `ecr.api`, `ecr.dkr` and the S3 gateway endpoint, and send logs via `logs` endpoint or NAT.
+**Agents need special attention here.** A tool for searching the web can't work through an endpoint. It needs a way to the internet, so a NAT gateway or a proxy. At the same time, an agent with free access to the internet is a risk, because a manipulated document could persuade it to send data somewhere. So plan this on purpose: let only this one tool go out, and only to the addresses that it needs.
 
-### Lambda
+### Docker and ECS: even the start needs a way out
+
+A container on Fargate in a private subnet can fail before your code has even started. ECS first has to fetch the image from ECR, and later send the logs to CloudWatch. For this, there are two ways:
+
+- Through a **NAT gateway**. Then everything works without further settings.
+- Through **endpoints**. Then you need four: `ecr.api` for the login at the registry, `ecr.dkr` for the image, the gateway endpoint for S3, because ECR stores the layers of the images there, and `logs` for CloudWatch.
+
+The endpoint for S3 is the one that's usually forgotten. The error message then says that the image can't be loaded, and nobody thinks of S3.
+
+### Lambda: connect a function with your network
+
+If a function has to reach a database in a private subnet, you tell it which subnets and which security group it should use:
 
 ```python
-# Lambda VPC config (boto3)
-lam = boto3.client("lambda", region_name="ap-south-1")
-lam.update_function_configuration(
+import boto3
+
+lambda_client = boto3.client("lambda", region_name="ap-south-1")
+lambda_client.update_function_configuration(
     FunctionName="rag-query",
-    VpcConfig={"SubnetIds": ["subnet-aaa", "subnet-bbb"], "SecurityGroupIds": ["sg-lambda"]},
+    VpcConfig={
+        "SubnetIds": ["subnet-0aaaaaaaaaaaaaaaa", "subnet-0bbbbbbbbbbbbbbbb"],
+        "SecurityGroupIds": ["sg-0cccccccccccccccc"],
+    },
 )
 ```
 
-The execution role needs `AWSLambdaVPCAccessExecutionRole` (ENI management permissions).
+Take two subnets in different zones, so that the function still works when one zone fails. Lambda then creates network connections in your subnets. For this, the role of the function needs an additional permission, which is in the ready-made policy `AWSLambdaVPCAccessExecutionRole`. Remember the riddle from [Part B](#7-why-your-lambda-function-suddenly-cant-reach-bedrock): from this moment on, the function can only reach what your subnets can reach.
 
 ---
 
 ## PART F: Practical Implementation
 
-> **Cost warning:** VPCs, subnets, route tables and gateway endpoints are free. **NAT gateways and interface endpoints are billed hourly** even with no traffic. This lab creates **no NAT gateway** by default. If you add one, delete it the same day.
+> **Cost warning:** a VPC, subnets, route tables, an internet gateway and gateway endpoints are free. **NAT gateways and interface endpoints cost money for every hour, even if nobody uses them.** This lab creates neither of the two. If you add one to try it out, delete it on the same day.
 
-### 1. Prerequisites
+You'll build a network with public and private subnets by clicking, then build a small one by hand to see what the console did for you, and at the end check with a program which of your subnets are public.
 
-SSO profile `learn`; boto3.
+### Step 1: What you need
 
-### 2. Console: create a VPC with "VPC and more"
+You need the profile `learn` from [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md), and Python with boto3.
 
-1. VPC console > **Create VPC** > **VPC and more**.
-2. Name `rag-lab`, IPv4 CIDR `10.0.0.0/16`.
-3. Number of AZs: **2**; public subnets: **2**; private subnets: **2**.
-4. NAT gateways: **None** (to stay free). VPC endpoints: **S3 Gateway**.
-5. DNS hostnames and resolution: enabled. Then choose **Create VPC**.
-6. Open the **Resource map** tab: see subnets, route tables, IGW and endpoint wired together.
-7. Inspect each route table: the public one sends `0.0.0.0/0` to the `igw`, and the private one sends the S3 prefix list to the `vpce`.
+### Step 2: Build a network in the console
 
-### 3. CLI (core pieces by hand)
+1. Open **VPC**, choose **Create VPC**, and then **VPC and more**. With "VPC only", you'd get an empty network, and you'd have to create everything else one by one.
+2. Name it `rag-lab`, and leave `10.0.0.0/16` as the address range.
+3. Choose **2 Availability Zones**, **2 public subnets** and **2 private subnets**. So each zone gets one of each kind.
+4. For **NAT gateways**, choose **None**, so that this lab stays free. For **VPC endpoints**, choose **S3 Gateway**.
+5. Leave the two settings for DNS switched on. You know from Part B, section 8 that private endpoints don't work without them.
+6. On the right, you see a preview of the whole network. Look at it for a minute before you choose **Create VPC**, and compare it with [Diagram 1](#diagram-1-a-typical-network-for-an-ai-application).
+7. When it's finished, open the tab **Resource map** of the new VPC. Click on one of the public subnets. A line shows which route table belongs to it, and that this table leads to the internet gateway.
+8. Now open the route tables one by one. The public one contains the line `0.0.0.0/0` with a destination that begins with `igw-`. In the private ones, this line is missing. Instead, there's a line whose destination begins with `vpce-`. That's the endpoint for S3.
 
-```powershell
-$VPC = aws ec2 create-vpc --cidr-block 10.1.0.0/16 --query Vpc.VpcId --output text --profile learn --region ap-south-1
-aws ec2 modify-vpc-attribute --vpc-id $VPC --enable-dns-hostnames --profile learn --region ap-south-1
+This is the most important moment of the lab. There's no switch anywhere that says "private". The difference really is just this one line.
 
-$SUB = aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.1.1.0/24 --availability-zone ap-south-1a `
-       --query Subnet.SubnetId --output text --profile learn --region ap-south-1
+### Step 3: The same by hand
 
-$IGW = aws ec2 create-internet-gateway --query InternetGateway.InternetGatewayId --output text --profile learn --region ap-south-1
-aws ec2 attach-internet-gateway --internet-gateway-id $IGW --vpc-id $VPC --profile learn --region ap-south-1
+With **VPC and more**, the console did about 15 steps for you. Do the most important ones yourself once, with a second, small network. Each command answers with an ID, and you need it in the next ones.
 
-$RT = aws ec2 create-route-table --vpc-id $VPC --query RouteTable.RouteTableId --output text --profile learn --region ap-south-1
-aws ec2 create-route --route-table-id $RT --destination-cidr-block 0.0.0.0/0 --gateway-id $IGW --profile learn --region ap-south-1
-aws ec2 associate-route-table --route-table-id $RT --subnet-id $SUB --profile learn --region ap-south-1
+**1. The network.** Write the answer, for example `vpc-0123456789abcdef0`, instead of `YOUR_VPC_ID` in the following commands:
 
-aws ec2 create-vpc-endpoint --vpc-id $VPC --service-name com.amazonaws.ap-south-1.s3 `
-    --vpc-endpoint-type Gateway --route-table-ids $RT --profile learn --region ap-south-1
+```shell
+aws ec2 create-vpc --cidr-block 10.1.0.0/16 --tag-specifications "ResourceType=vpc,Tags=[{Key=Name,Value=rag-lab-by-hand}]" --query Vpc.VpcId --output text --profile learn
+aws ec2 modify-vpc-attribute --vpc-id YOUR_VPC_ID --enable-dns-hostnames --profile learn
 ```
 
-| Step | Meaning |
-|---|---|
-| `create-vpc` | The private network |
-| `create-subnet` | A range in one AZ |
-| `create/attach-internet-gateway` | The door to the internet |
-| `create-route` 0.0.0.0/0 to the IGW | Makes the subnet public |
-| `associate-route-table` | Applies routes to the subnet |
-| `create-vpc-endpoint` Gateway | Free private path to S3 |
+The second command switches on the names for the addresses. In a network that you create with a command, this is off at first.
 
-### 4. Python/boto3: audit which subnets are public
+**2. A subnet in one zone.** The answer is `YOUR_SUBNET_ID`:
+
+```shell
+aws ec2 create-subnet --vpc-id YOUR_VPC_ID --cidr-block 10.1.1.0/24 --availability-zone ap-south-1a --query Subnet.SubnetId --output text --profile learn
+```
+
+**3. The door to the internet.** First you create it, and the answer is `YOUR_GATEWAY_ID`. Then you attach it to your network. Without the second command, it stands around without any use:
+
+```shell
+aws ec2 create-internet-gateway --query InternetGateway.InternetGatewayId --output text --profile learn
+aws ec2 attach-internet-gateway --internet-gateway-id YOUR_GATEWAY_ID --vpc-id YOUR_VPC_ID --profile learn
+```
+
+**4. The route table.** The first command creates it, and the answer is `YOUR_ROUTE_TABLE_ID`. The second one adds the famous line: everything that isn't in our network goes to the internet gateway. The third one says for which subnet this table applies:
+
+```shell
+aws ec2 create-route-table --vpc-id YOUR_VPC_ID --query RouteTable.RouteTableId --output text --profile learn
+aws ec2 create-route --route-table-id YOUR_ROUTE_TABLE_ID --destination-cidr-block 0.0.0.0/0 --gateway-id YOUR_GATEWAY_ID --profile learn
+aws ec2 associate-route-table --route-table-id YOUR_ROUTE_TABLE_ID --subnet-id YOUR_SUBNET_ID --profile learn
+```
+
+After the second command, nothing has changed yet for your subnet. Only the third one turns it into a public subnet.
+
+**5. The private way to S3.** This gateway endpoint adds one more line to the route table:
+
+```shell
+aws ec2 create-vpc-endpoint --vpc-id YOUR_VPC_ID --service-name com.amazonaws.ap-south-1.s3 --vpc-endpoint-type Gateway --route-table-ids YOUR_ROUTE_TABLE_ID --profile learn
+```
+
+In real projects, nobody types these commands. The network is described as code, and a tool creates it ([sub-topic 41](../topic_09_production_architecture/41_iac_ha_dr.md)). But once you've done it by hand, you understand what's written in such a file.
+
+### Step 4: Which of my subnets are really public?
+
+A subnet with the name `private-1` isn't necessarily private. Only its route table counts. This program looks at it. Save it as `vpc_audit.py`:
 
 ```python
-"""vpc_audit.py - classify subnets as public/private by their route tables."""
+"""vpc_audit.py: finds out from the route tables whether a subnet is public"""
 import boto3
 
 ec2 = boto3.Session(profile_name="learn", region_name="ap-south-1").client("ec2")
 tables = ec2.describe_route_tables()["RouteTables"]
 
+
 def table_for(subnet_id: str, vpc_id: str) -> dict:
-    for t in tables:
-        if any(a.get("SubnetId") == subnet_id for a in t.get("Associations", [])):
-            return t
-    return next(t for t in tables if t["VpcId"] == vpc_id
-                and any(a.get("Main") for a in t.get("Associations", [])))
+    for table in tables:
+        if any(a.get("SubnetId") == subnet_id for a in table["Associations"]):
+            return table
+    # without a table of its own, a subnet uses the main table of the network
+    return next(table for table in tables
+                if table["VpcId"] == vpc_id and any(a.get("Main") for a in table["Associations"]))
 
-for sn in ec2.describe_subnets()["Subnets"]:
-    routes = table_for(sn["SubnetId"], sn["VpcId"])["Routes"]
-    default = next((r for r in routes if r.get("DestinationCidrBlock") == "0.0.0.0/0"), None)
-    target = (default or {}).get("GatewayId") or (default or {}).get("NatGatewayId") or "none"
-    kind = "public" if target.startswith("igw-") else "private (NAT)" if target.startswith("nat-") else "isolated"
-    print(f'{sn["SubnetId"]} {sn["CidrBlock"]:15} {sn["AvailabilityZone"]} -> {kind}')
+
+def kind_of(table: dict) -> str:
+    for route in table["Routes"]:
+        if route.get("DestinationCidrBlock") == "0.0.0.0/0":
+            if route.get("GatewayId", "").startswith("igw-"):
+                return "public"
+            if "NatGatewayId" in route:
+                return "private, with a way out through NAT"
+            return "has another way out"
+    return "isolated, no way to the internet"
+
+
+for subnet in ec2.describe_subnets()["Subnets"]:
+    table = table_for(subnet["SubnetId"], subnet["VpcId"])
+    print(f'{subnet["SubnetId"]} {subnet["CidrBlock"]:15} {subnet["AvailabilityZone"]}  {kind_of(table)}')
 ```
 
-### 5. Project structure
+The program needs two steps for each subnet. First, it looks for the right table. A subnet can have one of its own, and if it doesn't, the **main table** of the network applies. This is a trap in real life too: somebody adds the line for the internet to the main table, and suddenly, all subnets without a table of their own are public. In the second step, the program looks for the line `0.0.0.0/0` and at where it leads.
 
-```
+You should see `isolated` for the private subnets of `rag-lab`, because you didn't create a NAT gateway, and `public` for the others.
+
+The folder of this lab:
+
+```text
 vpc-lab/
 ├── vpc_audit.py
-└── requirements.txt
+└── requirements.txt     contains one line: boto3[crt]
 ```
 
-### 6. IAM permissions
+### Step 5: Which permissions does this lab need?
 
-`ec2:CreateVpc`, `ec2:CreateSubnet`, `ec2:CreateInternetGateway`, `ec2:AttachInternetGateway`, `ec2:CreateRouteTable`, `ec2:CreateRoute`, `ec2:AssociateRouteTable`, `ec2:CreateVpcEndpoint`, `ec2:Describe*`, and the matching `Delete*`/`Detach*` actions.
+To look at networks, `ec2:Describe*` is enough. To build one, you need the action for each step: `ec2:CreateVpc`, `ec2:CreateSubnet`, `ec2:CreateInternetGateway`, `ec2:AttachInternetGateway`, `ec2:CreateRouteTable`, `ec2:CreateRoute`, `ec2:AssociateRouteTable` and `ec2:CreateVpcEndpoint`. To clean up, you need the matching ones that begin with `Delete` and `Detach`. In companies, only a small team has these permissions, because a wrong route can cut off a whole application.
 
-### 7. Network setup notes
+### Step 6: Three things to plan before you build a real network
 
-- Use at least 2 AZs (3 for production).
-- Size subnets generously: EKS pods and Lambda ENIs consume IPs.
-- Reserve non-overlapping address ranges (CIDRs) per environment (for example dev `10.10.0.0/16`, prod `10.20.0.0/16`).
+- **How many zones?** At least two, and three for production. Many services, for example load balancers and Aurora, demand at least two.
+- **How large are the subnets?** Choose them larger than you think you need. Every container on Fargate, every pod on EKS and many Lambda connections take an address of their own. When they run out, nothing new can start, and you can't simply make a subnet larger later.
+- **Which addresses?** Give every environment its own range, for example `10.10.0.0/16` for development and `10.20.0.0/16` for production. Networks with the same addresses can never be connected with each other later.
 
-### 8. Security best practices
+### Step 7: The security rules that matter most
 
-1. Workloads in private subnets; only load balancers in public subnets.
-2. Databases and vector stores in isolated subnets.
-3. VPC endpoints with restrictive endpoint policies for sensitive services.
-4. Flow logs on; GuardDuty on.
-5. Security groups referencing each other instead of address ranges (CIDRs).
-6. No `0.0.0.0/0` inbound except on public load balancers (ports 80/443).
+1. **Put your applications into private subnets.** In the public ones, there are only load balancers and NAT gateways.
+2. **Put databases and vector stores into isolated subnets,** without any way to the internet.
+3. **Give endpoints a policy** that only permits what you need, for example only the buckets of your own organisation.
+4. **Switch on Flow Logs** for important networks, and **GuardDuty** for the account. It looks for suspicious patterns in them.
+5. **Let security groups refer to each other** instead of to lists of addresses ([sub-topic 7](07_security_groups.md)).
+6. **Permit `0.0.0.0/0` for incoming connections only at the public load balancer,** and there only on the ports 80 and 443.
 
-### 9. Common errors
+### Step 8: What you'll notice, and what's behind it
 
-| Symptom | Cause | Fix |
+| What you notice | What's behind it | What to do |
 |---|---|---|
-| Lambda in VPC times out calling Bedrock/S3 | No NAT or endpoint | Add interface endpoint (Bedrock) / gateway endpoint (S3) or NAT |
-| Instance in "public" subnet can't reach internet | No public IP, or route table missing IGW route | Enable public IP; fix route |
-| Private instance can't `pip install` | No NAT gateway | Add NAT (per AZ) or use a package mirror/CodeArtifact |
-| Interface endpoint not used | Private DNS off or VPC DNS attributes disabled | Enable both |
-| `DependencyViolation` deleting VPC | ENIs, endpoints, gateways still exist | Delete dependents first (Lambda ENIs can take time to release) |
-| Peering doesn't work | Overlapping address ranges (CIDRs), missing routes in both VPCs, SGs | Non-overlapping address ranges (CIDRs); routes both ways |
+| A Lambda function in the VPC waits for Bedrock or S3 until it's aborted | Its subnet has no way to this service | An interface endpoint for Bedrock and a gateway endpoint for S3, or a NAT gateway |
+| A server in a "public" subnet can't reach the internet | It has no public address, or the route to the internet gateway is missing | Give it a public address, and look at the route table |
+| On a private server, `pip install` doesn't work | There's no NAT gateway | Create one in each zone, or fetch the packages from a mirror in AWS, for example CodeArtifact |
+| You've created an interface endpoint, but the traffic doesn't use it | Private DNS is off, or one of the two DNS settings of the network | Switch on all three |
+| The VPC can't be deleted, `DependencyViolation` | Something is still in it: network connections, endpoints or gateways | Delete these first. The connections of a Lambda function disappear only some minutes after you've deleted it |
+| Two connected networks can't reach each other | They use the same addresses, the route is missing on one of the two sides, or a security group blocks it | Different address ranges, and routes in **both** networks |
 
-### 10. Debugging techniques
+### Step 9: How to find the cause
 
-- **VPC Reachability Analyzer:** checks a path between two resources and tells you which component blocks it.
-- **Flow logs:** `REJECT` entries reveal SG/NACL blocks.
-- From an instance: `nslookup bedrock-runtime.ap-south-1.amazonaws.com` (private IP = endpoint working), `curl -v https://...` for TLS/connectivity.
-- Check in this order: route table, NACL, security group, DNS, endpoint policy.
+**Let AWS search.** The **VPC Reachability Analyzer** checks the way between two things, for example from your container to the database. It doesn't send a real packet, but calculates the way from all settings. If something blocks it, it names exactly the component. Each check costs a small amount, and it saves you an hour of clicking.
 
-### 11. Cost considerations
+**Look into the Flow Logs.** The word `REJECT` means that a security group or a network ACL has refused the connection.
 
-NAT gateways (hourly + per GB) and interface endpoints (hourly per AZ + per GB) are the main costs. Use gateway endpoints for S3/DynamoDB; share interface endpoints centrally in larger organisations; avoid cross-AZ NAT routing.
+**Ask for the name.** If you can open a terminal on a server or container in the network, try `nslookup bedrock-runtime.ap-south-1.amazonaws.com`. If the answer is a private address, such as `10.0.1.77`, the endpoint is being used. If it's a public one, private DNS isn't working. With `curl -v` and the address, you then see how far the connection gets.
 
-### 12. Cleanup
+**Keep to an order.** First the route table, then the network ACL, then the security group, then DNS, and at the end the policy of the endpoint. If you jump back and forth, you change three things at once, and in the end, you don't know which one helped.
 
-In the console, open **VPC**, select `rag-lab`, and choose **Delete VPC** (it deletes subnets, route tables, IGW, endpoints with it after you confirm). If deletion fails, delete NAT gateways, endpoints, ENIs and load balancers first. Release unused Elastic IPs.
+### Step 10: What costs money
 
-### Development vs production
+Two things make up most of the bill: NAT gateways, per hour and per gigabyte, and interface endpoints, per hour, per zone and per gigabyte. You keep this small like this:
 
-| Development | Production |
+- Create the free gateway endpoints for S3 and DynamoDB in every network.
+- In a large organisation, many networks can share the same interface endpoints in one central network.
+- Send the traffic of each zone through the NAT gateway in the same zone. Otherwise, you also pay for the way between the zones.
+
+### Step 11: Clean-up
+
+Open **VPC** in the console, select `rag-lab`, and choose **Actions**, then **Delete VPC**. The console shows a list of everything that's deleted with it: the subnets, the route tables, the internet gateway and the endpoint. Confirm it, and do the same with `rag-lab-by-hand`.
+
+If it doesn't work, there's still something in the network. Look for NAT gateways, interface endpoints, load balancers and servers, and delete them first. Then look under **Elastic IPs** for addresses that are no longer used, because they cost money too.
+
+### Development versus production
+
+| While you're learning or developing | In production |
 |---|---|
-| Default VPC, public subnets | Custom VPC, 3 AZs, public/private/isolated tiers |
-| No NAT, no endpoints | NAT per AZ (if internet needed) + endpoints for AWS services |
-| Manual console setup | infrastructure as code (CDK/Terraform), CIDR plan, flow logs, Reachability Analyzer in reviews |
+| The default VPC, where everything is public | A network of your own over three zones, with public, private and isolated subnets |
+| No NAT gateway and no interface endpoints | Endpoints for the services of AWS, and one NAT gateway per zone if something really needs the internet |
+| You click it together in the console | The network is described as code, the address ranges are written down in a plan, Flow Logs are on |
 
 ---
 
@@ -555,82 +632,84 @@ In the console, open **VPC**, select `rag-lab`, and choose **Delete VPC** (it de
 **Question 1: What's the difference between a public and a private subnet?**
 
 **Answer:**
-It's defined by the subnet's route table. A public subnet has a route `0.0.0.0/0` to an internet gateway, so resources with public IPs can send and receive internet traffic. A private subnet has no route to the internet gateway; for outbound internet it routes `0.0.0.0/0` to a NAT gateway in a public subnet, which allows outbound connections but not inbound ones. An isolated subnet has no internet route at all. In production, only load balancers and NAT gateways go in public subnets; application servers go in private subnets and databases in isolated ones.
+Only the route table. In a public subnet, there's a line that sends everything outside the network, `0.0.0.0/0`, to an internet gateway. So a server with a public address there can reach the internet and can be reached from it. In a private subnet, this line is missing. If something in it needs to go out, the line leads to a NAT gateway instead. It lets connections out, but nobody in. And if there's no such line at all, we call the subnet isolated. In production, I only put load balancers and NAT gateways into the public subnets, applications into the private ones, and databases into the isolated ones.
 
 **Why:**
-It's the core of VPC design and a frequent opener.
+This is where most conversations about networks begin. The interviewer wants to hear the word "route table" and not "there's a setting for it".
 
 **Real-world example:**
-A RAG API: ALB in public subnets, Fargate tasks in private subnets, Aurora pgvector in isolated subnets.
+In a RAG application, the load balancer is in the public subnets, the containers on Fargate are in the private ones, and the Aurora database with the vectors is in the isolated ones.
 
 **Possible follow-up question:**
-If I put an EC2 instance in a public subnet without a public IP, can it reach the internet?
+You start an EC2 instance in a public subnet, but without a public IP address. Can it reach the internet?
 
 **Follow-up answer:**
-No. Traffic through an internet gateway requires a public IPv4 address (or Elastic IP) on the instance. Without it, the route exists but the instance can't communicate with the internet.
+No. The route to the internet gateway exists, but the gateway only passes on traffic from machines that have a public address. Without one, no answer could find its way back. The instance needs a public address or an Elastic IP, or it has to go through a NAT gateway.
 
 ---
 
-**Question 2: Your Lambda function was moved into a VPC to query OpenSearch, and now its Bedrock calls time out. Why and how do you fix it?**
+**Question 2: You connected a Lambda function to a VPC so that it can query OpenSearch. Now its calls to Bedrock end in a timeout. Why, and what do you do?**
 
 **Answer:**
-When a Lambda function is attached to a VPC, its traffic goes through ENIs in the chosen subnets and it no longer has the default internet access it had outside the VPC. Bedrock's public endpoint is unreachable unless there's a path. Fix options: create an interface VPC endpoint for `bedrock-runtime` with private DNS enabled and a security group allowing 443 from the Lambda's security group, which keeps traffic private; or route the private subnets' `0.0.0.0/0` to a NAT gateway. I'd prefer the endpoint for privacy, and also add endpoints for any other AWS services it calls (Secrets Manager, S3 via gateway endpoint, logs if needed).
+Without a VPC, the function uses a network of AWS that can reach all public addresses. As soon as I connect it to my VPC, its traffic goes through my subnets, and only their route table counts. This knows the way to OpenSearch, but no way to Bedrock, because Bedrock isn't in my network. So the packets go nowhere, and the function waits until it's aborted. There are two solutions. I can create an interface endpoint for `bedrock-runtime`, with private DNS switched on, and with a security group that lets the function in on port 443. Or I can send the traffic of the private subnets through a NAT gateway. I prefer the endpoint, because the data then don't leave the network of AWS. I also check which other services the function uses, for example Secrets Manager or S3, because they have the same problem.
 
 **Why:**
-A very common real-world issue that tests VPC + Lambda knowledge together.
+Nearly every team with a RAG system on Lambda runs into this problem once. It shows whether you really understand how routes work.
 
 **Real-world example:**
-A RAG query Lambda that worked in testing outside the VPC failed in production after VPC attachment for the vector DB.
+A function worked well in all tests. For production, it was connected to the VPC, because the vector database was there. From this moment on, every question ended after 30 seconds without an answer. An endpoint for Bedrock solved it, without any change to the code.
 
 **Possible follow-up question:**
-Why not put the Lambda in a public subnet instead?
+Why don't you simply put the function into a public subnet?
 
 **Follow-up answer:**
-Lambda ENIs never get public IP addresses, so a public subnet doesn't give the function internet access. You need NAT or endpoints.
+Because the connections that Lambda creates in a subnet never get a public address. The route to the internet gateway would be there, but it's of no use without a public address. So it needs an endpoint or a NAT gateway in any case.
 
 ---
 
-**Question 3: Explain gateway endpoints vs interface endpoints.**
+**Question 3: Explain the difference between gateway endpoints and interface endpoints.**
 
 **Answer:**
-Gateway endpoints exist only for S3 and DynamoDB. They work by adding a route to the service's prefix list in your route tables, cost nothing, and are controlled with endpoint policies. Interface endpoints, powered by AWS PrivateLink, create elastic network interfaces with private IPs in your subnets for a specific service such as Bedrock, Secrets Manager, ECR or SQS. With private DNS, the service's normal hostname resolves to those private IPs. They cost per hour per AZ plus per GB, and are protected by security groups and endpoint policies.
+Both are private ways to services of AWS. Gateway endpoints exist only for S3 and DynamoDB. They're an entry in the route table and cost nothing. Interface endpoints exist for nearly all other services, for example Bedrock, Secrets Manager, ECR and SQS. Here, AWS places a network connection with a private address into my subnets. The technology behind it is called PrivateLink. With private DNS, the normal name of the service then leads to this private address, and I don't have to change my code. They cost money per hour and zone, and for every gigabyte. I protect an interface endpoint with a security group, and I can give both kinds a policy that limits what may be reached through them.
 
 **Why:**
-Shows you can design private connectivity and control cost.
+With this answer, you show that you can build a private connection and also know what it costs.
 
 **Real-world example:**
-A training pipeline reading terabytes from S3 through a free gateway endpoint instead of a NAT gateway, saving significant data processing charges, while Bedrock calls use an interface endpoint.
+A training job reads several terabytes from S3 every night. With the free gateway endpoint, this traffic no longer goes through the NAT gateway, and the largest item on the network bill disappears. The calls to Bedrock from the same network go through an interface endpoint.
 
 **Possible follow-up question:**
-How would you prevent data exfiltration to someone else's S3 bucket from inside your VPC?
+How do you prevent a program in your network from copying data into the S3 bucket of a stranger?
 
 **Follow-up answer:**
-Attach an endpoint policy to the S3 gateway endpoint allowing access only to buckets in our organisation (using `aws:ResourceOrgID` or explicit bucket ARNs), remove direct internet egress (no NAT, or restrict egress with Network Firewall/proxy), and combine with bucket policies requiring access via our endpoint.
+I give the endpoint for S3 a policy that only permits buckets of our own organisation, for example with the condition `aws:ResourceOrgID`. Then I close the way around it: no NAT gateway, or a firewall that only lets known addresses through. In addition, the policies of our own buckets can demand that requests come through our endpoint. Then stolen credentials don't help anybody outside our network either.
 
 ---
 
-**Question 4: How would you troubleshoot "connection timed out" from an ECS task to Aurora?**
+**Question 4: A container on ECS gets "connection timed out" when it wants to reach the Aurora database. How do you search for the reason?**
 
 **Answer:**
-I'd check layer by layer:
-1. DNS: is the task resolving the correct cluster endpoint?
-2. Route tables: are the task's and database's subnets in the same VPC (local route) or connected via peering/TGW with routes both ways?
-3. Security groups: the database SG must allow 5432 inbound **from the task's SG**; the task SG must allow outbound.
-4. NACLs: if customised, both directions and ephemeral ports must be allowed.
-5. Database status and whether it's in the expected subnets/AZs.
-Tools: VPC Reachability Analyzer between the task ENI and the DB, and Flow Logs to see REJECTs. A timeout usually means network blocking (SG/NACL/route); "connection refused" or auth errors mean the network path works.
+The word "timed out" already tells me something: there's no answer at all. So something on the way swallows the packets. If the message were "connection refused", or if the password were wrong, the way itself would be fine. I then check from the outside to the inside:
+
+1. **The name:** does the container use the right address of the database, and does it lead to a private address?
+2. **The way:** are both in the same network? If not, are there routes in both directions?
+3. **The security group of the database:** does it allow port 5432, and from the security group of **this** container? This is the reason in most cases.
+4. **The network ACLs:** has somebody changed them? Then the answers have to be allowed separately, on the high ports.
+5. **The database itself:** is it running, and is it in the subnets that I expect?
+
+To save time, I let the VPC Reachability Analyzer check the way between the two, and I look for `REJECT` in the Flow Logs.
 
 **Why:**
-Structured network troubleshooting is a must-have skill.
+The interviewer wants to see an order. Whoever changes three settings at once and then tries again will find the reason only by accident.
 
 **Real-world example:**
-A new Fargate service couldn't reach pgvector because the DB security group allowed the old EC2 security group but not the new task security group.
+A team moved its service from EC2 to Fargate. The new containers couldn't reach the database, because its security group only allowed the group of the old servers. One new rule solved it.
 
 **Possible follow-up question:**
-Why reference security groups instead of CIDR ranges?
+Why does the rule name a security group and not the addresses of the containers?
 
 **Follow-up answer:**
-Security group references allow traffic from any resource with that SG regardless of IP, so autoscaled tasks with changing IPs are covered automatically and the rule expresses intent ("app tier can reach DB tier") instead of brittle IP ranges.
+The containers get new addresses all the time, whenever one is replaced or added. If I permit their security group, the rule applies to every container that belongs to it, now and in the future. It also says what's meant: "the application may talk to the database". A list of addresses would be outdated tomorrow, and nobody would know why an entry is in it.
 
 ---
 

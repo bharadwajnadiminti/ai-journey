@@ -87,7 +87,7 @@ There are 217 sub-topics here, and nobody needs all of them for a first applicat
 
 **Two subjects depend on your goal.** You need [Data structures and algorithms](17_dsa/README.md) if you want to apply for jobs with coding tests, and the two core notes help everybody. [Interview preparation](16_interview_preparation/README.md) is for the time when you begin to apply.
 
-**How long does it take?** The core has about 290,000 words, not counting the code. That's around 30 hours of reading, but the reading is the small part. Most of your time goes into typing the examples and solving the exercises, and that's where you learn. So count in months and not in weeks.
+**How long does it take?** The core has about 300,000 words, not counting the code. That's around 35 hours of reading, but the reading is the small part. Most of your time goes into typing the examples and solving the exercises, and that's where you learn. So count in months and not in weeks.
 
 ## How to work with a topic
 

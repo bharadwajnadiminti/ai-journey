@@ -672,7 +672,7 @@ The questions rated as bad in operation become your best test cases. Store them 
 
 ### Step 1: Create a protected place for the texts
 
-The name of a bucket must be unique in the whole world. That's why your account number is part of it. You'll see your number with this command:
+The name of the bucket ends with your account number, the Region and the letters `an`. Only your account can create a name with this ending ([4: Amazon S3](../topic_02_storage_compute_network/04_amazon_s3.md)). You'll see your number with this command:
 
 ```shell
 aws sts get-caller-identity --query Account --output text --profile learn
@@ -694,8 +694,8 @@ Write it instead of `YOUR_ACCOUNT_ID` in all the following commands and files. F
 Then create the bucket and give it this rule:
 
 ```shell
-aws s3 mb s3://llm-logs-YOUR_ACCOUNT_ID --profile learn
-aws s3api put-bucket-lifecycle-configuration --bucket llm-logs-YOUR_ACCOUNT_ID --lifecycle-configuration file://lifecycle.json --profile learn
+aws s3 mb s3://llm-logs-YOUR_ACCOUNT_ID-ap-south-1-an --profile learn
+aws s3api put-bucket-lifecycle-configuration --bucket llm-logs-YOUR_ACCOUNT_ID-ap-south-1-an --lifecycle-configuration file://lifecycle.json --profile learn
 ```
 
 New buckets are already blocked for public access. The rule deletes the texts after 30 days on its own.
@@ -712,7 +712,7 @@ Create a file called `bucket-policy.json`:
     "Effect": "Allow",
     "Principal": {"Service": "bedrock.amazonaws.com"},
     "Action": "s3:PutObject",
-    "Resource": "arn:aws:s3:::llm-logs-YOUR_ACCOUNT_ID/bedrock/AWSLogs/YOUR_ACCOUNT_ID/BedrockModelInvocationLogs/*",
+    "Resource": "arn:aws:s3:::llm-logs-YOUR_ACCOUNT_ID-ap-south-1-an/bedrock/AWSLogs/YOUR_ACCOUNT_ID/BedrockModelInvocationLogs/*",
     "Condition": {
       "StringEquals": {"aws:SourceAccount": "YOUR_ACCOUNT_ID"},
       "ArnLike": {"aws:SourceArn": "arn:aws:bedrock:ap-south-1:YOUR_ACCOUNT_ID:*"}
@@ -722,7 +722,7 @@ Create a file called `bucket-policy.json`:
 ```
 
 ```shell
-aws s3api put-bucket-policy --bucket llm-logs-YOUR_ACCOUNT_ID --policy file://bucket-policy.json --profile learn
+aws s3api put-bucket-policy --bucket llm-logs-YOUR_ACCOUNT_ID-ap-south-1-an --policy file://bucket-policy.json --profile learn
 ```
 
 The two conditions at the end protect you from the confused deputy that you know from [34: Security hardening and WAF](34_security_hardening.md).
@@ -733,7 +733,7 @@ Create a file called `logging.json`. It says where the texts go, and that pictur
 
 ```json
 {
-  "s3Config": {"bucketName": "llm-logs-YOUR_ACCOUNT_ID", "keyPrefix": "bedrock"},
+  "s3Config": {"bucketName": "llm-logs-YOUR_ACCOUNT_ID-ap-south-1-an", "keyPrefix": "bedrock"},
   "textDataDeliveryEnabled": true,
   "imageDataDeliveryEnabled": false,
   "embeddingDataDeliveryEnabled": false
@@ -864,7 +864,7 @@ If you've set up traces as in [33: CloudWatch, CloudTrail and X-Ray](33_observab
 
 ```shell
 aws bedrock delete-model-invocation-logging-configuration --profile learn
-aws s3 rb s3://llm-logs-YOUR_ACCOUNT_ID --force --profile learn
+aws s3 rb s3://llm-logs-YOUR_ACCOUNT_ID-ap-south-1-an --force --profile learn
 ```
 
 `--force` also deletes everything in the bucket.

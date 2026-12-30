@@ -387,75 +387,94 @@ Would Bedrock have been enough? With Bedrock, your data also isn't used to train
 
 ## PART E: Integration with AI Engineering Technologies
 
-### boto3: launch and manage instances
+### boto3: start a server with a few lines of code
+
+This program answers the six questions from [Part B](#1-what-you-decide-when-you-start-an-instance) in code instead of in a form. Starting an instance costs money, so read it first, and only run it if you want to do the lab in Part F this way:
 
 ```python
 import boto3
 
 ec2 = boto3.Session(profile_name="learn", region_name="ap-south-1").client("ec2")
 
-resp = ec2.run_instances(
-    ImageId="ami-xxxxxxxx",                 # look up the current Amazon Linux 2023 AMI (see Part F)
+response = ec2.run_instances(
+    ImageId="resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64",
     InstanceType="t3.micro",
     MinCount=1, MaxCount=1,
-    IamInstanceProfile={"Name": "lab-ssm-profile"},
-    MetadataOptions={"HttpTokens": "required"},   # IMDSv2 only
+    IamInstanceProfile={"Name": "lab-ssm-role"},
+    MetadataOptions={"HttpTokens": "required"},   # only IMDSv2
     TagSpecifications=[{"ResourceType": "instance",
                         "Tags": [{"Key": "Name", "Value": "lab-box"}, {"Key": "env", "Value": "dev"}]}],
 )
-instance_id = resp["Instances"][0]["InstanceId"]
+instance_id = response["Instances"][0]["InstanceId"]
 ec2.get_waiter("instance_running").wait(InstanceIds=[instance_id])
 print("running:", instance_id)
 ```
 
-### Calling a self-hosted model from FastAPI/LangChain
+- **`ImageId`** is the AMI. Every AMI has its own ID in each Region, and AWS publishes a new one with every update. So instead of copying an ID that's outdated next month, this line says "take the newest Amazon Linux 2023". AWS keeps the current ID under this long name in a service called Parameter Store.
+- **`MinCount` and `MaxCount`** say how many instances you want. With 5 and 10, AWS would start up to ten, and refuse the order if it can't start at least five.
+- **`IamInstanceProfile`** is the role for the server. You'll create it in Part F.
+- **`HttpTokens="required"`** switches off the old, insecure version of the metadata service.
+- **The tags** are labels. They cost nothing, and in half a year, they'll tell you who started this server and why.
 
-vLLM exposes an OpenAI-compatible API, so LangChain's OpenAI chat class can point at it:
+The **waiter** at the end asks AWS every few seconds until the instance is running. "Running" only means that the machine is switched on. Your own program on it may still need a few minutes.
+
+### FastAPI and LangChain: use a model that runs on your own server
+
+If you run an open model yourself, you usually take **vLLM**, a program that makes a model available on a server for many users at once. It speaks the same language as the API of OpenAI. So you use the class for OpenAI in LangChain, and only change the address:
 
 ```python
 from langchain_openai import ChatOpenAI
 
 llm = ChatOpenAI(
-    base_url="http://internal-llm-alb.example.internal/v1",   # internal ALB DNS
-    api_key="not-needed",                                     # vLLM can be configured without a key inside the VPC
+    base_url="http://internal-llm-alb.example.internal/v1",
+    api_key="not-needed",
     model="meta-llama/Llama-3.1-8B-Instruct",
 )
-print(llm.invoke("Summarise: ...").content)
+print(llm.invoke("Summarise this ticket in one sentence: ...").content)
 ```
 
-In LangGraph, this `llm` is used inside nodes exactly like a Bedrock model, which lets you mix self-hosted and Bedrock models in one graph.
+`base_url` is the address of the load balancer in front of your GPU servers. It's only reachable inside your own network. The class insists on an `api_key`, so you give it any text. If other teams can reach this address too, set a real key in vLLM.
 
-### Credentials on EC2
+In LangGraph, you use this `llm` exactly like a model from Bedrock. So you can mix them in one graph: a small model of your own sorts the requests, and only the difficult ones go to a large model in Bedrock.
 
-Code on the instance uses `boto3.client("s3")` with no keys: the instance profile provides them through IMDSv2. Never copy `~/.aws/credentials` onto an instance.
+### Credentials: the server already has them
 
-### Docker on EC2
+Code on the instance simply writes `boto3.client("s3")`, without a key and without a profile. boto3 fetches the temporary credentials of the role from the metadata service and renews them in time. Never copy the folder `.aws` from your laptop to a server. Everybody who can log in to this server could then work with your personal rights.
 
-Run containers directly (`docker run --gpus all ...` with the NVIDIA container toolkit on GPU AMIs), or let ECS/EKS schedule containers onto EC2 instances ([27: ECS and Fargate](../topic_06_containers_on_aws/27_ecs_fargate.md) and [28: EKS](../topic_06_containers_on_aws/28_eks.md)).
+### Docker on a server with a GPU
+
+You can start your containers directly on the instance with `docker run --gpus all`. For this, the machine needs the **NVIDIA Container Toolkit**, which connects the containers with the graphics card. On the Deep Learning AMIs, it's already installed. With one server, this is enough. As soon as you have several, you'd have to decide yourself which container runs where, and restart it when it crashes. That's the job of ECS or EKS, and both can use your EC2 instances ([27: ECS and Fargate](../topic_06_containers_on_aws/27_ecs_fargate.md) and [28: EKS](../topic_06_containers_on_aws/28_eks.md)).
 
 ---
 
 ## PART F: Practical Implementation
 
-> **Cost warning:** launching an instance is **billable** (a `t3.micro`/`t4g.micro` may be covered by free credits/allowances on new accounts; GPUs are not cheap). Public IPv4 addresses are billed hourly. **Terminate everything at the end.**
+> **Cost warning:** a running instance costs money for every second. A `t3.micro` is very cheap, and on the Free plan, your credits cover it. The public IPv4 address also costs a little per hour. Large machines, above all those with a GPU, cost many dollars per hour. **Terminate the instance at the end of the lab, and not tomorrow.**
 
-### 1. Prerequisites
+You'll start a small Linux server, connect to it without a key and without an open port, look at how it gets its credentials, and delete it again.
 
-SSO profile `learn`; a default VPC in `ap-south-1` (new accounts have one); an IAM role for SSM.
+### Step 1: What you need
 
-### 2. Create the SSM role (console)
+You need the profile `learn` from [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md) and the **default VPC**, a ready-made network that every new account has in each Region. To connect from your own terminal, you also need the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) for the AWS CLI. If you'd rather connect in the browser, you can do without it.
 
-Open **IAM > Roles > Create role**, choose **AWS service** and **EC2**, attach `AmazonSSMManagedInstanceCore`, and name the role `lab-ssm-role`. (The console automatically creates an instance profile with the same name.)
+### Step 2: Create the role for the server
 
-### 3. Launch an instance (console)
+1. Open **IAM**, then **Roles**, and choose **Create role**.
+2. Choose **AWS service** and, as the use case, **EC2**.
+3. Search for the policy `AmazonSSMManagedInstanceCore`, and tick it. It allows the server to talk to Session Manager, and nothing more.
+4. Name the role `lab-ssm-role`, and create it.
 
-1. EC2 > **Launch instance** > Name `lab-box`.
-2. AMI: **Amazon Linux 2023**. Instance type: **t3.micro** (or t4g.micro for ARM).
-3. Key pair: **Proceed without a key pair** (we'll use Session Manager).
-4. Network: default VPC, a subnet, auto-assign public IP enabled (needed for SSM without VPC endpoints), security group with **no inbound rules**.
-5. Storage: 8 GiB gp3, encrypted.
-6. Advanced details: IAM instance profile `lab-ssm-role`; **Metadata version: V2 only**.
-7. User data:
+The console does something else in the background: it creates an **instance profile** with the same name. That's the wrapper with which a role is attached to a server. If you create roles with the command line, you have to create this wrapper yourself.
+
+### Step 3: Start the instance
+
+1. Open **EC2**, and choose **Launch instance**. Name it `lab-box`.
+2. As the AMI, take **Amazon Linux 2023**, and as the type **t3.micro**. (`t4g.micro` is a little cheaper. It has an ARM processor, and then the AMI must also be the one for ARM.)
+3. Under **Key pair**, choose **Proceed without a key pair**. You'll connect with Session Manager, and it doesn't need one.
+4. Under **Network settings**, leave the default VPC, and make sure that the instance gets a public IP address. The server needs it to reach Session Manager on the internet. Create a security group **without any inbound rule**. Remove the rule for SSH, which the form suggests. Nobody from outside can then open a connection to your server.
+5. As the disk, 8 GiB of the type gp3 are enough. Switch on the encryption.
+6. Open **Advanced details**. As the **IAM instance profile**, choose `lab-ssm-role`. For **Metadata version**, choose **V2 only**.
+7. At the bottom of the same section, there's the field **User data**. Paste this script. The server runs it once, at its first start:
 
 ```bash
 #!/bin/bash
@@ -463,183 +482,239 @@ dnf install -y python3-pip
 pip3 install fastapi uvicorn
 ```
 
-8. Launch. After a couple of minutes: select the instance and choose **Connect > Session Manager > Connect**.
+8. Choose **Launch instance**.
 
-### 4. CLI
+### Step 4: Connect, and look around
 
-```powershell
-# Find the latest Amazon Linux 2023 AMI via the public SSM parameter
-aws ssm get-parameter --region ap-south-1 --profile learn `
-  --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 `
-  --query "Parameter.Value" --output text
+Wait for two or three minutes. Then select the instance and choose **Connect**, then **Session Manager**, and **Connect** again. A terminal opens in your browser. Now you're working on the server. These three commands are worth trying there:
 
-aws ec2 describe-instances --profile learn --region ap-south-1 `
-  --filters "Name=tag:Name,Values=lab-box" `
-  --query "Reservations[].Instances[].[InstanceId,State.Name,InstanceType,Placement.AvailabilityZone]" --output table
-
-aws ssm start-session --target i-0123456789abcdef0 --profile learn --region ap-south-1   # needs the Session Manager plugin
-
-aws ec2 stop-instances --instance-ids i-0123456789abcdef0 --profile learn --region ap-south-1
-aws ec2 terminate-instances --instance-ids i-0123456789abcdef0 --profile learn --region ap-south-1
+```bash
+aws sts get-caller-identity
+curl -s -o /dev/null -w "%{http_code}\n" http://169.254.169.254/latest/meta-data/
+sudo tail -n 5 /var/log/cloud-init-output.log
 ```
 
-| Command | What it does |
-|---|---|
-| `ssm get-parameter .../al2023-ami...` | Returns the current AMI ID (AMI IDs differ per Region and change over time) |
-| `describe-instances` | Lists instances; filters + query narrow the output |
-| `ssm start-session` | Shell access without SSH |
-| `stop-instances` | Stops compute billing (EBS still billed) |
-| `terminate-instances` | Deletes the instance |
+1. The first one shows who the server is. In the answer, you find `assumed-role/lab-ssm-role`. You didn't log in and didn't copy any key. The credentials come from the role.
+2. The second one asks the metadata service in the old way, without a token. You get the number `401`, which means "not permitted". This is the protection from [Part B](#9-giving-the-server-permissions). A tricked application that simply opens this address gets nothing.
+3. The third one shows the last lines of the log of your user data script. You can see whether the packages were installed. If something is missing on a server later, look here first.
 
-### 5. Python/boto3: list running instances and their monthly-cost risk
+### Step 5: The same from your own terminal
+
+**Find the current AMI.** This command asks for the ID of the newest Amazon Linux 2023 in your Region:
+
+```shell
+aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query "Parameter.Value" --output text --profile learn
+```
+
+**Find your instance.** The filter looks for the tag with the name, and the query picks four columns:
+
+```shell
+aws ec2 describe-instances --filters "Name=tag:Name,Values=lab-box" --query "Reservations[].Instances[].[InstanceId,State.Name,InstanceType,Placement.AvailabilityZone]" --output table --profile learn
+```
+
+The first column is the ID, for example `i-0123456789abcdef0`. Write it instead of `YOUR_INSTANCE_ID` in the next commands.
+
+**Open a terminal on the server.** This needs the Session Manager plugin from Step 1. With `exit`, you leave the server:
+
+```shell
+aws ssm start-session --target YOUR_INSTANCE_ID --profile learn
+```
+
+**Switch the server off and on again:**
+
+```shell
+aws ec2 stop-instances --instance-ids YOUR_INSTANCE_ID --profile learn
+aws ec2 start-instances --instance-ids YOUR_INSTANCE_ID --profile learn
+```
+
+While it's stopped, you no longer pay for the computer, but still for the disk. After the start, it has a new public IP address, because the old one was only borrowed.
+
+### Step 6: A program that finds forgotten servers
+
+Save this as `ec2_audit.py`. It lists everything that's running at the moment:
 
 ```python
-"""ec2_audit.py - find running instances so nothing is forgotten."""
+"""ec2_audit.py: shows all running instances, so that none is forgotten"""
 import boto3
 
 ec2 = boto3.Session(profile_name="learn", region_name="ap-south-1").client("ec2")
-paginator = ec2.get_paginator("describe_instances")
-for page in paginator.paginate(Filters=[{"Name": "instance-state-name", "Values": ["running"]}]):
-    for res in page["Reservations"]:
-        for inst in res["Instances"]:
-            name = next((t["Value"] for t in inst.get("Tags", []) if t["Key"] == "Name"), "-")
-            imds = inst["MetadataOptions"]["HttpTokens"]
-            print(f'{inst["InstanceId"]} {inst["InstanceType"]:12} {name:15} IMDS={imds}')
+running = [{"Name": "instance-state-name", "Values": ["running"]}]
+
+for page in ec2.get_paginator("describe_instances").paginate(Filters=running):
+    for reservation in page["Reservations"]:
+        for instance in reservation["Instances"]:
+            tags = {tag["Key"]: tag["Value"] for tag in instance.get("Tags", [])}
+            started = instance["LaunchTime"].strftime("%d %b %H:%M")
+            metadata = instance["MetadataOptions"]["HttpTokens"]
+            print(f'{instance["InstanceId"]} {instance["InstanceType"]:12} {tags.get("Name", "-"):15} since {started} IMDSv2 {metadata}')
 ```
 
-### 6. Project structure
+For each server, you see the type, the name, since when it's been running, and whether IMDSv2 is `required` or only `optional`. Many teams run such a script every evening and send the result to a chat channel. A name that nobody recognises is worth a question.
 
-```
+Remember that this program only looks at one Region. To be sure, run it for every Region in which you've ever tried something.
+
+The folder of this lab:
+
+```text
 ec2-lab/
 ├── user-data.sh
 ├── ec2_audit.py
-└── requirements.txt
+└── requirements.txt     contains one line: boto3[crt]
 ```
 
-### 7. IAM permissions
+### Step 7: Which permissions does this lab need?
 
-For you: `ec2:RunInstances`, `ec2:Describe*`, `ec2:StopInstances`, `ec2:TerminateInstances`, `ec2:CreateTags`, `iam:PassRole` (on `lab-ssm-role` only), `ssm:StartSession`. For the instance: `AmazonSSMManagedInstanceCore`.
+There are two sides here, and it's important not to confuse them.
 
-### 8. Network setup
+**You**, the person who starts the server, need `ec2:RunInstances`, `ec2:Describe*`, `ec2:StopInstances`, `ec2:StartInstances`, `ec2:TerminateInstances` and `ec2:CreateTags`, and `ssm:StartSession` to connect. You also need `iam:PassRole` for exactly the role `lab-ssm-role`. This is the permission to hand a role over to a server. If somebody could hand over any role, they could start a server with the rights of an administrator and work from there.
 
-Default VPC public subnet for this lab. Production: private subnets + SSM VPC interface endpoints (`ssm`, `ssmmessages`, `ec2messages`) or NAT ([6: Amazon VPC](06_amazon_vpc.md)).
+**The server** only has what's in `AmazonSSMManagedInstanceCore`. If your program on it should read from S3, you add this permission to the role of the server, and not to your own user.
 
-### 9. Security best practices
+### Step 8: How the network differs in production
 
-IMDSv2 required, no inbound SSH, Session Manager, encrypted EBS, least-privilege role, patching, Inspector, private subnets, tagging for ownership.
+In this lab, the server is in a public subnet, because this is the simplest way to reach Session Manager. In production, servers are in private subnets, without a public address. For Session Manager, they then need either a NAT gateway or three VPC endpoints (`ssm`, `ssmmessages` and `ec2messages`). [6: Amazon VPC](06_amazon_vpc.md) explains both.
 
-### 10. Common errors
+### Step 9: The security rules that matter most
 
-| Error | Cause | Fix |
+- **Demand IMDSv2 on every instance.** You can also set this as the default for the whole account.
+- **Open no port for SSH.** With Session Manager, you don't need one, and every session can be recorded.
+- **Encrypt all disks.** It costs nothing extra, and you can set it as the default too.
+- **Give the server a small role.** Whoever takes over the server has the rights of this role.
+- **Install updates.** For the server, you're responsible, and not AWS. **Amazon Inspector** tells you which installed packages have known security holes.
+- **Put servers into private subnets,** with a load balancer in front of them.
+- **Give every server a tag with an owner.** Otherwise, nobody will dare to delete it later.
+
+### Step 10: Errors you'll see and what they mean
+
+| Error message | What it means | What to do |
 |---|---|---|
-| `UnauthorizedOperation` with an encoded message | Missing permission (often `iam:PassRole`) | Decode with `aws sts decode-authorization-message` |
-| `InsufficientInstanceCapacity` | No capacity for that type in that AZ | Try another AZ/type, or Capacity Reservations |
-| `VcpuLimitExceeded` / `MaxSpotInstanceCountExceeded` | Account vCPU quota (common for GPUs) | Request a quota increase in Service Quotas |
-| Session Manager not available | No role/agent, no route to SSM endpoints | Attach role, public IP/NAT or VPC endpoints, wait a few minutes |
-| Can't reach app on port | Security group or app bound to 127.0.0.1 | Fix SG; bind to `0.0.0.0` |
-| `InvalidAMIID.NotFound` | AMI from another Region | Look up per Region |
+| `UnauthorizedOperation`, followed by a very long, unreadable text | You're missing a permission, often `iam:PassRole`. The long text is an encoded explanation | Decode it with `aws sts decode-authorization-message --encoded-message` and the text |
+| `InsufficientInstanceCapacity` | AWS has no free machine of this type in this zone at the moment. With GPUs, this happens often | Try another zone or a similar type, or reserve capacity in advance |
+| `VcpuLimitExceeded` or `MaxSpotInstanceCountExceeded` | Your account may not start so many processors of this family. For GPU families, a new account often has the limit 0 | Ask for a higher limit under **Service Quotas**. This can take a few days |
+| Session Manager stays grey | The server has no role, or it can't reach Session Manager | Check the instance profile, the public IP address or the endpoints, and wait for five minutes after the start |
+| Your program is running, but you can't reach it from outside | The security group doesn't allow the port, or the program only listens to `127.0.0.1`, so only to the server itself | Open the port for the right source, and start the program with `--host 0.0.0.0` |
+| `InvalidAMIID.NotFound` | The ID of the AMI is from another Region | Ask for the ID in the Region in which you're working |
 
-### 11. Debugging
+### Step 11: How to find the cause
 
-- **Instance status checks** (system vs instance).
-- **Get system log** / **EC2 serial console** for boot problems.
-- `/var/log/cloud-init-output.log` for user-data output.
-- CloudWatch agent for memory/disk metrics (not collected by default).
+**The status checks** show two results for each instance. The **system check** concerns the hardware of AWS. If it fails, stop the instance and start it again, and it usually moves to another machine. The **instance check** concerns your operating system. If it fails, the reason is inside, for example a full disk.
 
-### 12. Cost considerations
+**The system log** (under **Actions > Monitor and troubleshoot > Get system log**) shows what the server printed when it started. You need this if you can't connect at all. The **EC2 serial console** is a terminal that works even when the network of the server is broken.
 
-Per-second compute, EBS, snapshots, public IPv4, data transfer. Use Savings Plans for baseline, Spot for interruptible jobs, right-size with Compute Optimizer, stop dev instances at night (Instance Scheduler), and alarm on GPU spend.
+**The log of your user data script** is in `/var/log/cloud-init-output.log`, as in Step 4.
 
-### 13. Cleanup
+**The memory isn't measured at first.** CloudWatch shows the load of the processor by itself, but not how full the memory and the disk are. For this, you install the **CloudWatch agent**. For AI servers, it's important, because a full memory is the most common reason why a program suddenly disappears.
 
-Terminate the instance; check **Volumes** for leftover unattached EBS volumes; release any Elastic IPs; delete snapshots/AMIs you created; delete the role if no longer needed.
+### Step 12: Keeping the costs under control
 
-### Development vs production
+- **Find out what you need permanently, and what you don't.** The part that runs day and night belongs in a Savings Plan. Jobs that can be interrupted run on Spot.
+- **Choose the right size.** AWS Compute Optimizer looks at the last weeks and tells you when a machine is too large.
+- **Switch off development servers at night.** A server that only runs during working hours costs about a quarter. AWS has a ready-made solution for this, the Instance Scheduler.
+- **Set an alarm for GPUs.** A budget with a small amount only for this kind of machine warns you earlier than the one for the whole account.
+- **Don't forget the small items:** disks of stopped servers, old snapshots, public IPv4 addresses, and data that go out to the internet.
 
-| Development | Production |
+### Step 13: Clean-up
+
+This command deletes the server and its main disk for ever:
+
+```shell
+aws ec2 terminate-instances --instance-ids YOUR_INSTANCE_ID --profile learn
+```
+
+Then check whether a disk was left over. The list should be empty:
+
+```shell
+aws ec2 describe-volumes --filters "Name=status,Values=available" --query "Volumes[].[VolumeId,Size,CreateTime]" --output table --profile learn
+```
+
+If you've reserved a fixed address (an **Elastic IP**) or created snapshots or AMIs, delete these too. The role `lab-ssm-role` costs nothing. You can keep it for the next lab, or delete it.
+
+### Development versus production
+
+| While you're learning or developing | In production |
 |---|---|
-| Single instance in default VPC | ASG across AZs in private subnets behind ALB |
-| Manual setup | Launch templates, golden AMIs, infrastructure as code |
-| On-Demand | Savings Plans + Spot mix |
-| Console access | Session Manager with logging, no SSH |
+| One instance in the default VPC | An Auto Scaling group in private subnets, spread over several zones, behind a load balancer |
+| You install everything by hand | A launch template and an AMI of your own that contains everything, described as code |
+| You pay the On-Demand price | A mix of Savings Plans and Spot |
+| You connect through the console | Session Manager with a record of all sessions, and as rarely as possible |
 
 ---
 
 ## PART G: Interview Preparation
 
-**Question 1: When would you self-host an LLM on EC2 instead of using Bedrock?**
+**Question 1: When would you run a language model on EC2 yourself instead of using Bedrock?**
 
 **Answer:**
-Bedrock is my default: no infrastructure, pay per token, managed scaling and security, and many models. I'd consider EC2 (or SageMaker/EKS on GPU instances) when: I need a model Bedrock doesn't offer, including my own fine-tuned open-weights model with a specific serving stack; I need full control of the inference engine (vLLM settings, custom decoding, LoRA adapters swapping); usage is very high and steady so a well-utilised GPU fleet is cheaper per token than on-demand pricing; or there are strict isolation requirements. The trade-off is that I own capacity planning, GPU availability, scaling, patching, monitoring and the cost of idle GPUs.
+I begin with Bedrock, because I don't have to take care of any servers there, I pay per token, and I can choose between many models. I think about running a model myself in four cases. First, if I need a model that Bedrock doesn't offer, for example an open model that we've fine-tuned and that needs special software. Second, if I have to control how the model is served, for example with special settings in vLLM, or with several LoRA adapters that are exchanged while it's running. Third, if we have so many requests, evenly over the whole day, that a well-used graphics card is cheaper than the price per token. And fourth, if the rules demand that nobody else is involved. In return, I take over a lot of work: getting GPUs at all, scaling, updates, monitoring, and paying for GPUs that are waiting for work.
 
 **Why:**
-Interviewers test whether you can weigh managed vs self-managed with cost and operations in mind.
+The interviewer wants to know whether you can weigh up a finished service against your own work, and whether you count the operation as part of the costs.
 
 **Real-world example:**
-A company serving millions of daily classification requests with a fine-tuned 8B model on an auto-scaled `g6` fleet with vLLM.
+A company sorts several million short texts every day with a small model of its own with 8 billion parameters. The servers of the type `g6` with vLLM are busy around the clock, and their number follows the length of the queue. Here, running it themselves pays off.
 
 **Possible follow-up question:**
-How would you estimate which is cheaper?
+How would you find out which of the two is cheaper?
 
 **Follow-up answer:**
-Compute cost per million tokens for both: for EC2, instance hourly cost divided by measured tokens per hour at realistic utilisation (including idle time and redundancy across AZs); for Bedrock, the model's input/output token prices for my average prompt and response sizes. Include engineering and operations time. Self-hosting usually only wins with high, steady utilisation.
+I calculate the price for one million tokens for both. For EC2, I measure how many tokens the server really creates per hour with our texts, and divide the hourly price by it. I use the real load and not the maximum, so I also include the nights and the second server that's only there in case the first one fails. For Bedrock, I take the prices for input and output and the average length of our prompts and answers. Then I add the working time of the people who operate the servers. In most cases, running a model yourself only wins if the load is high and steady.
 
 ---
 
-**Question 2: What are the EC2 purchasing options and how would you use them for an AI platform?**
+**Question 2: In which ways can you pay for EC2, and how would you use them for an AI platform?**
 
 **Answer:**
-On-Demand for experiments and unpredictable workloads; Savings Plans (or Reserved Instances) for steady baseline usage with 1- or 3-year commitments; Spot for interruptible work at large discounts with a two-minute interruption notice; Capacity Reservations or Capacity Blocks for ML to guarantee GPU capacity for planned training runs. For an AI platform I'd put the always-on API baseline under a Compute Savings Plan, run batch embedding and checkpointed training on Spot with multiple instance types, and use On-Demand for burst capacity.
+On-Demand is the normal price per second, without any obligation. I use it for tests and for peaks that I can't predict. With a Savings Plan, I promise a certain amount per hour for one or three years, and get a clearly lower price. This suits everything that always runs. Spot is unused capacity of AWS with a large discount, but AWS can take the machine back with two minutes' notice. This suits work that can be interrupted. And with Capacity Reservations or Capacity Blocks, I reserve GPUs, so that they're really there on the day of the training. On an AI platform, I'd mix them: the basic load of the API under a Savings Plan, embeddings and training with intermediate saves on Spot, with several types of machines, and the peaks On-Demand.
 
 **Why:**
-Cost optimisation is a core expectation at 3-5 years.
+On a platform with GPUs, the way of paying often makes a larger difference than any technical optimisation.
 
 **Real-world example:**
-Nightly re-embedding of a 50-million-chunk corpus on Spot `g5`/`g6` instances, processing from an SQS queue so interrupted work is retried.
+Every night, a company creates new embeddings for 50 million chunks of text on Spot machines of the types `g5` and `g6`. The tasks are in an SQS queue. If a machine is taken away, its unfinished task becomes visible again in the queue, and another machine takes it over.
 
 **Possible follow-up question:**
-How do you handle Spot interruptions?
+What do you do so that an interruption of Spot does no harm?
 
 **Follow-up answer:**
-Design work to be idempotent and resumable: pull tasks from a queue, checkpoint training to S3 regularly, listen for the interruption notice (via instance metadata or EventBridge) to finish or hand back the current task, and diversify across instance types and AZs to reduce interruption likelihood.
+I design the work so that it can be repeated and continued. Each machine fetches a small task from a queue and only deletes it when the result is stored. A training saves its state to S3 every few minutes. The program also listens for the warning, which arrives two minutes in advance through the metadata service or EventBridge, and then finishes the current task or gives it back. And I allow several types and zones, because then not all machines are taken away at the same time.
 
 ---
 
-**Question 3: What is IMDSv2 and why does it matter?**
+**Question 3: What's IMDSv2, and why is it important?**
 
 **Answer:**
-The Instance Metadata Service provides instance information and the temporary credentials of the instance role at `169.254.169.254`. IMDSv1 answered simple GET requests, which allowed server-side request forgery (SSRF) bugs in an application to steal role credentials. IMDSv2 requires a session token obtained with a PUT request and sent in a header, and limits hops, which blocks most SSRF attacks. You enforce it with `HttpTokens=required` on instances and launch templates, and can enforce it account-wide.
+Every EC2 instance can ask the address `169.254.169.254` for information about itself. This service is called IMDS, and among other things, it gives out the temporary credentials of the server's role. In the first version, a simple request was enough. This became dangerous when an application could be tricked into opening an address for somebody else. This attack is called SSRF, and the attacker got the credentials as an answer. In version 2, you first have to request a token with a `PUT` request, and then send it along in a header. With a simple trick, an attacker can't do this. The token also normally doesn't get further than the server itself. I make version 2 mandatory with `HttpTokens=required`, on each instance, in the launch templates and as the default of the account.
 
 **Why:**
-A real breach pattern; shows security awareness.
+Large real data thefts happened in exactly this way. The question shows whether you think of security when you start a server.
 
 **Real-world example:**
-An AI app that fetches user-supplied URLs (a "summarise this web page" tool) is a classic SSRF risk; IMDSv2 prevents it from leaking the instance role credentials.
+An AI application has a tool that summarises web pages. A user enters the address of the metadata service instead of a web page. With the old version, the credentials of the server would appear in the summary. With IMDSv2, the tool only gets an error.
 
 **Possible follow-up question:**
-What else would you do for that URL-fetching tool?
+What else would you do for such a tool that opens web pages?
 
 **Follow-up answer:**
-Validate and allow-list URL schemes and hosts, block private and link-local IP ranges after DNS resolution, run the fetcher with a minimal role (or none), and put it in an isolated subnet with egress controls.
+I'd only permit `http` and `https`, and check the address after the name has been resolved, so that nobody gets to private addresses in our own network. If the tool only needs a few websites, I'd permit exactly these. The program that fetches the pages runs separately from the rest, with a role that may do nothing, and in a part of the network from which it can reach the internet but not our databases.
 
 ---
 
-**Question 4: Your GPU instances in an Auto Scaling group take 10 minutes to become healthy. How do you improve scaling?**
+**Question 4: Your GPU servers need ten minutes until they can answer. How do you improve this?**
 
 **Answer:**
-Reduce startup time and avoid scaling too late: bake dependencies and drivers into a custom AMI; cache model weights on the AMI or an EBS volume created from a snapshot, or download them in parallel from S3; use warm pools in the ASG so pre-initialised stopped instances can start quickly; keep a higher minimum capacity during business hours with scheduled scaling; scale on leading indicators such as queue depth or pending requests instead of CPU; and set the health check grace period correctly so instances aren't killed while loading.
+I work on two sides: the start should become faster, and I should begin earlier. For a faster start, I put the driver, the libraries and the model into an AMI of my own, so that nothing has to be downloaded. If the model is too large for this, I load it from a disk that's created from a snapshot, or from S3 with many connections at the same time. An Auto Scaling group can also have a **warm pool**, in which prepared servers are waiting in a stopped state. For the second side, I keep more servers running during working hours with a schedule. I also scale by the number of waiting requests and not by the processor load, because the processor hardly has any work with an LLM. And I set the waiting time for the health check long enough, so that the group doesn't kill a server that's still loading its model.
 
 **Why:**
-GPU cold starts are a real production pain point.
+This problem appears in every company that runs its own models. A good answer names several causes and doesn't just say "more servers".
 
 **Real-world example:**
-A team cut instance readiness from 9 minutes to under 2 by baking the model into the AMI and using an ASG warm pool.
+A team reduced the time from 9 minutes to less than 2. The model was now part of the AMI, and three prepared servers were always waiting in a warm pool.
 
 **Possible follow-up question:**
-What happens to user requests during the scale-out gap?
+What happens to the requests until the new servers are ready?
 
 **Follow-up answer:**
-They should be queued or rejected gracefully: apply backpressure (429 with retry-after), use an async job queue for non-interactive work, and possibly route overflow to a managed fallback such as a Bedrock model.
+They mustn't simply disappear or wait for ever. For a chat, I limit how many requests may wait, and answer the others honestly with status 429 and the time after which they can try again. Work that nobody is waiting for goes into a queue and is done later. And for important requests, I can plan an alternative, for example a model in Bedrock that takes over until our own servers are ready.
 
 ---
 
