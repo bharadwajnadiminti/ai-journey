@@ -10,6 +10,8 @@
 
 NumPy calculates with whole columns and tables of numbers at once, without a loop in Python. For AI, that's essential, because an **embedding** is a list of numbers, and a search compares thousands of them.
 
+You don't need to know NumPy beforehand. The first section begins with three numbers. If you've already worked with it, go on with [2](#2-shape-the-word-youll-see-most-often).
+
 **After this sub-topic you can**
 
 - calculate with arrays and read their shape
@@ -21,7 +23,43 @@ NumPy calculates with whole columns and tables of numbers at once, without a loo
 
 ## 1. Why not just lists?
 
-You know NumPy from Pandas, which is built on it. For AI, it's important for one reason: **embeddings are lists of numbers**, and you have to calculate with thousands of them at the same time.
+Imagine that a model needed 1.2, 0.9 and 3.4 seconds for three questions, and you want all times in milliseconds. With a normal list, you need a loop, because `[1.2, 0.9, 3.4] * 1000` doesn't calculate anything. It repeats the list a thousand times.
+
+**NumPy** is Python's library for calculating with large amounts of numbers. Its most important part is the **array**. An array looks like a list, but it contains only numbers of the same type, and they lie directly next to each other in memory. That's why NumPy can calculate with all of them in one go.
+
+NumPy doesn't come with Python. Install it once in your virtual environment:
+
+```shell
+python -m pip install numpy
+```
+
+Then you make an array out of a list. NumPy is always imported under the short name `np`:
+
+```python
+import numpy as np
+
+seconds = np.array([1.2, 0.9, 3.4])
+print(seconds * 1000)          # [1200.  900. 3400.]
+print(seconds.max())           # 3.4
+print(seconds.mean().round(2)) # 1.83
+print(len(seconds))            # 3
+print(seconds[0], seconds[-1]) # 1.2 3.4
+```
+
+`seconds * 1000` has multiplied every number by 1000, without a loop. `max()` and `mean()` calculate with the whole array. Single elements are selected as in a list, with a position that begins at 0.
+
+The point after `1200.` isn't a mistake. It shows that these are decimal numbers. All numbers in an array have the same type, and you can ask for it:
+
+```python
+print(np.array([1, 2, 3]).dtype)        # int64
+print(np.array([1, 2.5, 3]).dtype)      # float64
+```
+
+In the second array, there's one decimal number, so NumPy stored all three as decimal numbers. If a text gets in between, for example because of an empty field in a CSV file, everything becomes text, and calculating is no longer possible. When a calculation with an array fails without a reason that you can see, print its `dtype` first.
+
+Many other libraries depend on NumPy. Pandas and scikit-learn use its arrays inside, and PyTorch works in a very similar way. For AI, it's important for one reason: **embeddings are lists of numbers**, and you have to calculate with thousands of them at the same time.
+
+A few more calculations, now with prices:
 
 ```python
 import numpy as np
@@ -29,12 +67,27 @@ import numpy as np
 prices = np.array([10.0, 20.0, 30.0])
 print(prices * 2)              # [20. 40. 60.]
 print(prices + 1)              # [11. 21. 31.]
+print(prices > 15)             # [False  True  True]
 print(prices[prices > 15])     # [20. 30.]
 ```
 
+A comparison gives `True` or `False` for each number. If you put this into the square brackets, NumPy keeps the numbers with `True`. This is how you filter an array.
+
 With a list, `[10, 20, 30] * 2` would have given `[10, 20, 30, 10, 20, 30]`. NumPy calculates with **every element**, without a loop. This is called **vectorised**. It's not only shorter but also often 50 times faster, because the loop runs in optimised C code.
 
+Two arrays of the same length are calculated element by element, the first with the first, the second with the second:
+
+```python
+tokens = np.array([1000, 400, 2500])
+price_per_1000 = np.array([0.5, 0.5, 5.0])
+print(tokens / 1000 * price_per_1000)          # [ 0.5  0.2 12.5]
+```
+
+That's the cost of three requests, in one line. If the two arrays have different lengths, NumPy stops with an error message, because it doesn't know what belongs together.
+
 ## 2. Shape: the word you'll see most often
+
+So far, each array was a single row of numbers. An array can also be a table, with rows and columns. You create it from a list of lists, and `shape` tells you how large it is:
 
 ```python
 matrix = np.array([

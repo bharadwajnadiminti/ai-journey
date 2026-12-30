@@ -508,7 +508,7 @@ You can also use an API in the other direction. AgentCore Gateway can turn your 
 
 ### Step 1: Prerequisites
 
-You need the SSO profile `learn`, access to one text model in Bedrock, and the ability to create a Lambda function ([sub-topic 10](10_lambda.md)).
+You need the profile `learn` from [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md), access to one text model in Bedrock, and the ability to create a Lambda function ([sub-topic 10](10_lambda.md)).
 
 ### Step 2: Create the Lambda function
 

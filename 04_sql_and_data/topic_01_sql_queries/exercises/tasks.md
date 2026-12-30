@@ -2,7 +2,7 @@
 
 [All topics](../../README.md)
 
-**Sub-topics:** [1: Joins, grouping and subqueries](../01_joins_and_grouping.md) · [2: CTEs and window functions](../02_ctes_and_window_functions.md)
+**Sub-topics:** [0: SQL from zero](../00_sql_from_zero.md) · [1: Joins, grouping and subqueries](../01_joins_and_grouping.md) · [2: CTEs and window functions](../02_ctes_and_window_functions.md)
 
 Write your answers directly in the files. Read the hints only after you've tried for ten minutes.
 

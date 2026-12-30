@@ -499,7 +499,7 @@ If your main goal is to run agents, also look at Bedrock AgentCore Runtime ([sub
 
 ### Step 1: Prerequisites
 
-You need the image from [26: Docker and ECR](26_docker_ecr.md) in ECR, the AWS CLI in a recent version with your profile `learn`, and access to a Bedrock model. The commands are for PowerShell.
+You need the image from [26: Docker and ECR](26_docker_ecr.md) in ECR, the AWS CLI with your profile `learn` ([0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md)), and access to a Bedrock model.
 
 ### Step 2: Create the execution role
 

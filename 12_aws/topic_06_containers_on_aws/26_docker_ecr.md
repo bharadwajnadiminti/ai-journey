@@ -435,13 +435,15 @@ services:
       AWS_PROFILE: learn
       DATABASE_URL: postgresql://postgres:localonly@db:5432/rag
     volumes:
-      - ${USERPROFILE}/.aws:/home/appuser/.aws   # lets the container use your SSO login, only on your laptop
+      - ${USERPROFILE}/.aws:/home/appuser/.aws   # lets the container use your login, only on your laptop
     depends_on: [db]
   db:
     image: pgvector/pgvector:pg17
     environment: {POSTGRES_PASSWORD: localonly}
     ports: ["5432:5432"]
 ```
+
+On Mac and Linux, write `${HOME}/.aws` instead of `${USERPROFILE}/.aws`. Your login from [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md) is in this folder, and boto3 in the container finds it there. For the login with `aws login`, the image also needs `boto3[crt]`.
 
 Inside Compose, containers find each other by name. That's why the address of the database is `db` and not `localhost`. From inside the `api` container, `localhost` is the `api` container itself. On AWS, the managed database replaces `db`, and you only change `DATABASE_URL`.
 

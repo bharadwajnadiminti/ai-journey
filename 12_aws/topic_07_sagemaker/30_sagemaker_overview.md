@@ -414,7 +414,7 @@ Your FastAPI service on ECS calls the endpoint with `classify`, as shown above. 
 
 ### Step 1: Prerequisites
 
-An AWS account with the profile `learn`, the Region `ap-south-1` and permission to create SageMaker resources and IAM roles.
+An AWS account with the profile `learn` ([0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md)), the Region `ap-south-1` and permission to create SageMaker resources and IAM roles.
 
 ### Step 2: Create a domain
 

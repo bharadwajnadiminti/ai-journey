@@ -2,13 +2,13 @@
 
 [All topics](../../README.md)
 
-**Sub-topics:** [1: AWS Global Infrastructure: Regions, Availability Zones and Edge Locations](../01_global_infrastructure.md) · [2: IAM: Users, Roles, Policies and Permissions](../02_iam_fundamentals.md) · [3: Identity-Based vs Resource-Based Policies](../03_iam_policy_types.md)
+**Sub-topics:** [0: Set up your AWS account](../00_set_up_aws.md) · [1: AWS Global Infrastructure: Regions, Availability Zones and Edge Locations](../01_global_infrastructure.md) · [2: IAM: Users, Roles, Policies and Permissions](../02_iam_fundamentals.md) · [3: Identity-Based vs Resource-Based Policies](../03_iam_policy_types.md)
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | A safe account | [2](../02_iam_fundamentals.md) | [`ex1.md`](ex1.md) | to do |
+| Exercise 1 | A safe account | [0](../00_set_up_aws.md), [2](../02_iam_fundamentals.md) | [`ex1.md`](ex1.md) | to do |
 | Exercise 2 | Choosing a Region with numbers | [1](../01_global_infrastructure.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) | to do |
 | Exercise 3 | A role with the smallest rights | [2](../02_iam_fundamentals.md), [3](../03_iam_policy_types.md) | [`policy.json`](policy.json), [`trust.json`](trust.json), [`ex3.py`](ex3.py) | to do |
 | Exercise 4 | Decide like IAM | [3](../03_iam_policy_types.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) | to do |
@@ -18,28 +18,34 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 ## Exercise 1: A safe account
 
-**File:** [`ex1.md`](ex1.md) · **Sub-topics:** [2](../02_iam_fundamentals.md)
+**File:** [`ex1.md`](ex1.md) · **Sub-topics:** [0](../00_set_up_aws.md), [2](../02_iam_fundamentals.md)
 
-Set up your AWS account in such a way that nothing expensive or dangerous can happen by mistake.
+Set up your AWS account with [0: Set up your AWS account](../00_set_up_aws.md). Then check it like somebody who doesn't believe you, and prove that nothing expensive or dangerous can happen by mistake.
 
 **The full task**
 
 ```text
-1. Protect the root user with MFA, make sure it has no access keys, and don't use it again after that.
-2. Set up a daily login with IAM Identity Center or an IAM user with MFA.
-3. A budget of 5 dollars with an email at 50, 80 and 100%. Look at where the costs of each service are shown.
-4. Log in on the command line without a permanent key. Prove it with aws sts get-caller-identity.
-5. In ex1.md: a checklist with 10 points for a new account, without account number and without email address.
+1. Work through the setup page from the first to the last step.
+2. Prove with commands and not with screenshots: the root user has MFA and no access keys, your daily user has MFA
+   and no access keys, and nobody has used the root user since you finished the setup.
+3. Change your budget of 5 dollars so that it sends an email at 50, 80 and 100%. Look at where the costs of each
+   service are shown.
+4. Log in on the command line without a permanent key, and prove it with aws sts get-caller-identity. Then log out
+   with aws logout and run the same command again. What has changed?
+5. In ex1.md: the commands from point 2 with what they told you, and your own checklist with 10 points for a new
+   account. Without account number and without email address.
 ```
 
 **Hints**
 
-- `aws configure sso` or `aws login` give you short-lived credentials.
+- `aws iam get-account-summary` contains two values about the root user: `AccountMFAEnabled` and `AccountAccessKeysPresent`.
+- `aws iam generate-credential-report` creates a table with all users of the account and when they last logged in. `aws iam get-credential-report` gets it. In the terminal, the text is encoded in Base64. In Python, `get_credential_report()["Content"].decode()` gives you the readable table.
 - CloudShell in the browser already has the credentials of your login.
 
 **Expected result**
 
-- `get-caller-identity` shows a role or a user, never root. There's no file with a permanent key on your computer.
+- `AccountMFAEnabled` is 1, and `AccountAccessKeysPresent` is 0.
+- `get-caller-identity` shows a user or a role, never root. There's no file with a permanent key on your computer.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **[Topic 2: CI/CD and Kubernetes](../README.md#topic-2-cicd-and-kubernetes)** · **Sub-topic 6 of 6** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
 
-**Previous:** [5: Deployment and releases](05_deployment_strategies.md) · **Next:** [AWS Global Infrastructure: Regions, Availability Zones and Edge Locations (AWS for AI engineering)](../../12_aws/topic_01_foundations_and_iam/01_global_infrastructure.md)
+**Previous:** [5: Deployment and releases](05_deployment_strategies.md) · **Next:** [Set up your AWS account (AWS for AI engineering)](../../12_aws/topic_01_foundations_and_iam/00_set_up_aws.md)
 
 ---
 
@@ -374,4 +374,4 @@ After ten minutes, it's running. The platform team only has to look at your pull
 
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of CI/CD and Kubernetes.
 
-**Previous:** [5: Deployment and releases](05_deployment_strategies.md) · **Next:** [AWS Global Infrastructure: Regions, Availability Zones and Edge Locations (AWS for AI engineering)](../../12_aws/topic_01_foundations_and_iam/01_global_infrastructure.md)
+**Previous:** [5: Deployment and releases](05_deployment_strategies.md) · **Next:** [Set up your AWS account (AWS for AI engineering)](../../12_aws/topic_01_foundations_and_iam/00_set_up_aws.md)

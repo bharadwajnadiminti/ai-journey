@@ -2,17 +2,19 @@
 
 **Subject 4 of 17** · [All subjects](../README.md)
 
-Builds on experience with SQL and adds what applications need.
+The data of almost every application is in a database, and an AI feature reads and writes there too.
 
-You already write SQL for analysis. Topic 1 refreshes this quickly and goes a little further. The new part is Topic 2: how an application uses a database, with many users at the same time, and with code that has to work every time.
+**Where to start:** if you've never written SQL, or only a little, begin with [0: SQL from zero](topic_01_sql_queries/00_sql_from_zero.md). It shows how to install PostgreSQL, and it leads from the first table to the first evaluation. If `SELECT`, `WHERE` and `GROUP BY` are familiar to you, start with [1: Joins, grouping and subqueries](topic_01_sql_queries/01_joins_and_grouping.md).
 
-**What you need:** PostgreSQL 16 or newer. The easiest ways are the [installer for Windows](https://www.postgresql.org/download/windows/), which includes the tool pgAdmin and the command `psql`, or a free database at a provider such as Neon or Supabase. With Docker, it's a single command, which comes in [Containers and images](../11_docker_and_cicd/topic_01_docker/01_docker_basics.md).
+Topic 1 is about questions to the data. Topic 2 is about something else: how an application uses a database, with many users at the same time, and with code that has to work every time.
+
+**What you need:** PostgreSQL 16 or newer. [The start page](topic_01_sql_queries/00_sql_from_zero.md#2-installing-postgresql) shows how to install it on Windows, Mac and Linux, and which free databases there are in the browser. With Docker, it's a single command, which comes in [Containers and images](../11_docker_and_cicd/topic_01_docker/01_docker_basics.md).
 
 ## Topics
 
 | Topic | Sub-topics | Exercises |
 |---|---|---|
-| [1. SQL for analysis](#topic-1-sql-for-analysis) | 1 to 2 | [5 exercises](topic_01_sql_queries/exercises/tasks.md) |
+| [1. SQL for analysis](#topic-1-sql-for-analysis) | 0 to 2 | [5 exercises](topic_01_sql_queries/exercises/tasks.md) |
 | [2. PostgreSQL for applications](#topic-2-postgresql-for-applications) | 3 to 7 | [5 exercises](topic_02_postgres_for_applications/exercises/tasks.md) |
 | [3. Data pipelines](#topic-3-data-pipelines) | 8 to 9 | [5 exercises](topic_03_data_pipelines/exercises/tasks.md) |
 
@@ -20,6 +22,7 @@ You already write SQL for analysis. Topic 1 refreshes this quickly and goes a li
 
 | Sub-topic | What's inside |
 |---|---|
+| [0. SQL from zero](topic_01_sql_queries/00_sql_from_zero.md) | What a table is, installing PostgreSQL, and the first queries: SELECT, WHERE, ORDER BY, counting, INSERT and UPDATE |
 | [1. Joins, grouping and subqueries](topic_01_sql_queries/01_joins_and_grouping.md) | Join types, duplicated rows, HAVING, NULL, EXISTS |
 | [2. CTEs and window functions](topic_01_sql_queries/02_ctes_and_window_functions.md) | Queries in steps, ranking, running totals, latest row per group, recursion |
 

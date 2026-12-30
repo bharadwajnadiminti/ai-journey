@@ -2,13 +2,13 @@
 
 **[Topic 1: SQL for analysis](../README.md#topic-1-sql-for-analysis)** · **Sub-topic 1 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
 
-**Previous:** [Python interview preparation (Professional Python)](../../03_professional_python/topic_05_python_project_and_interviews/18_interview_prep.md) · **Next:** [2: CTEs and window functions](02_ctes_and_window_functions.md)
+**Previous:** [0: SQL from zero](00_sql_from_zero.md) · **Next:** [2: CTEs and window functions](02_ctes_and_window_functions.md)
 
 ---
 
 ## Overview
 
-This sub-topic refreshes joins, grouping and subqueries, with data from an AI application. You know most of it from your work as an analyst. So the focus is on the places where a query runs without an error and still gives a wrong number.
+In a real application, the data is spread over several tables: the users in one, their conversations in another, and the calls to the model in a third one. This sub-topic is about putting them together again, with joins, grouping and subqueries. It expects that you can read a simple query with `SELECT`, `WHERE` and `GROUP BY`. If not, begin with [0: SQL from zero](00_sql_from_zero.md). The focus is on the places where a query runs without an error and still gives a wrong number.
 
 **After this sub-topic you can**
 
@@ -496,4 +496,4 @@ Before you send the number, check it against a simple one: `SELECT sum(cost_usd)
 
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of SQL for analysis.
 
-**Previous:** [Python interview preparation (Professional Python)](../../03_professional_python/topic_05_python_project_and_interviews/18_interview_prep.md) · **Next:** [2: CTEs and window functions](02_ctes_and_window_functions.md)
+**Previous:** [0: SQL from zero](00_sql_from_zero.md) · **Next:** [2: CTEs and window functions](02_ctes_and_window_functions.md)

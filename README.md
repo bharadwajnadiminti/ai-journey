@@ -15,7 +15,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 1 | [Python basics](01_python_basics/README.md) | Every later subject is written in Python, so this comes first | 19 |
 | 2 | [Git and the command line](02_git_and_command_line/README.md) | Used every day from here on, for every exercise and project | 8 |
 | 3 | [Professional Python](03_professional_python/README.md) | Turns scripts into software that others can use and trust | 18 |
-| 4 | [SQL and databases](04_sql_and_data/README.md) | Builds on experience with SQL and adds what applications need | 9 |
+| 4 | [SQL and databases](04_sql_and_data/README.md) | The data of almost every application is in a database, and an AI feature reads and writes there too | 9 |
 | 5 | [APIs with FastAPI](05_fastapi/README.md) | The way an AI feature reaches a website, an app or another team | 11 |
 | 6 | [LLM engineering](06_llm_engineering/README.md) | The heart of the job, and the basis for RAG and agents | 12 |
 | 7 | [Retrieval-augmented generation](07_rag/README.md) | Lets a model answer from your own documents | 11 |
@@ -175,6 +175,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: SQL for analysis**
 
+- [0. SQL from zero](04_sql_and_data/topic_01_sql_queries/00_sql_from_zero.md)
 - [1. Joins, grouping and subqueries](04_sql_and_data/topic_01_sql_queries/01_joins_and_grouping.md)
 - [2. CTEs and window functions](04_sql_and_data/topic_01_sql_queries/02_ctes_and_window_functions.md)
 - [Exercises](04_sql_and_data/topic_01_sql_queries/exercises/tasks.md)
@@ -403,6 +404,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 
 **Topic 1: Foundations and access**
 
+- [0. Set up your AWS account](12_aws/topic_01_foundations_and_iam/00_set_up_aws.md)
 - [1. AWS Global Infrastructure: Regions, Availability Zones and Edge Locations](12_aws/topic_01_foundations_and_iam/01_global_infrastructure.md)
 - [2. IAM: Users, Roles, Policies and Permissions](12_aws/topic_01_foundations_and_iam/02_iam_fundamentals.md)
 - [3. Identity-Based vs Resource-Based Policies](12_aws/topic_01_foundations_and_iam/03_iam_policy_types.md)

@@ -8,10 +8,13 @@
 
 ## Overview
 
-You already know Pandas from data analysis. This sub-topic refreshes it with a new purpose: evaluating models, reading logs, and calculating costs. It's the part of AI engineering in which your experience is an advantage.
+**Pandas** is Python's library for tables. You load data from a file, a database or a log, and then you clean, filter, group and summarise it with a few lines instead of long loops. An AI Engineer needs it again and again: for evaluating models, reading logs, and calculating costs.
+
+You don't need to know anything about it beforehand. The first section begins with a table of four rows. If you've already worked with Pandas, skip it and go on with [1](#1-loading-and-looking).
 
 **After this sub-topic you can**
 
+- create a table, and take out exactly the rows and columns that you need
 - clean a log and judge missing values correctly
 - compare models by topic, with accuracy, time and cost
 - state p50 and p95 and explain why the average misleads
@@ -19,7 +22,161 @@ You already know Pandas from data analysis. This sub-topic refreshes it with a n
 
 **Why an AI Engineer needs it:** "Which model should we take?" isn't answered with a feeling but with a table. Whoever can build this table, and knows its weaknesses, makes the decisions in the team.
 
+## From zero: your first table
+
+**What Pandas is for.** Imagine that you've sent four questions to two models, and for each one you've noted the model, the time and the number of tokens. In plain Python, that would be a list of dicts. For the average time of one model, you'd write a loop with a sum, a counter and an `if`. For the next question, you'd write another loop. Pandas gives you a **table** instead, and for each of these questions there's one short expression.
+
+**Installing it.** Pandas doesn't come with Python. Install it once in your virtual environment:
+
+```shell
+python -m pip install pandas
+```
+
+At the top of a file, it's always imported under the short name `pd`. It's only an agreement, but you'll see it everywhere:
+
+```python
+import pandas as pd
+
+calls = pd.DataFrame({
+    "model": ["small", "large", "small", "large"],
+    "seconds": [1.2, 3.4, 0.9, 2.8],
+    "tokens": [420, 910, 380, 760],
+})
+print(calls)
+```
+```text
+   model  seconds  tokens
+0  small      1.2     420
+1  large      3.4     910
+2  small      0.9     380
+3  large      2.8     760
+```
+
+You gave Pandas a dict. Each key has become the name of a column, and each list has become the values in it. All lists must have the same length, because otherwise there'd be holes in the table.
+
+The table is called a **DataFrame**. These are its parts:
+
+```text
+                columns
+                   |
+        +----------+----------+
+        v          v          v
+      model     seconds     tokens
+ 0    small       1.2         420
+ 1    large       3.4         910     <- a row: everything about one request
+ 2    small       0.9         380
+ 3    large       2.8         760
+ ^                 ^
+ |                 a column (a "Series"): the same thing for all requests
+ the index: the label of each row
+```
+
+**How to read this diagram**
+
+It's the table from above, with names for its parts. You'll need these names to understand every manual and every error message.
+
+1. **Each row** is one request to a model. Row 1 says: the large model needed 3.4 seconds and 910 tokens.
+2. **Each column** contains the same kind of value for all requests. If you take out a single column, it's called a **Series**.
+3. **The index** on the far left isn't a column. It's the label of the row. If you don't say anything, Pandas counts from 0, as with a list.
+
+The usual mistake is to think that the index is the row number. At the beginning, it is. But when you filter the table, the rows keep their labels, and afterwards you may have only the rows 1 and 3.
+
+**Taking out a column.** Write its name in square brackets, as with a dict:
+
+```python
+print(calls["seconds"].max())       # 3.4
+print(calls["seconds"].mean())      # 2.075
+print(calls["tokens"].sum())        # 2470
+```
+
+A column knows how to calculate with itself. You don't need a loop for the largest value, the average or the sum.
+
+For several columns, write a list with their names. That's why there are two pairs of brackets. The outer one means "take out", and the inner one is the list:
+
+```python
+print(calls[["model", "tokens"]].head(2))
+```
+```text
+   model  tokens
+0  small     420
+1  large     910
+```
+
+`head(2)` shows only the first two rows. Without a number, it shows five. With a table of 100,000 rows, that's the normal way to have a look.
+
+**Calculating a new column.** You write the calculation once, and Pandas does it for every row:
+
+```python
+calls["tokens_per_second"] = (calls["tokens"] / calls["seconds"]).round(1)
+print(calls)
+```
+```text
+   model  seconds  tokens  tokens_per_second
+0  small      1.2     420              350.0
+1  large      3.4     910              267.6
+2  small      0.9     380              422.2
+3  large      2.8     760              271.4
+```
+
+**Only certain rows.** This looks strange at first, so do it in two steps. A comparison with a column doesn't give one answer but one for each row:
+
+```python
+is_slow = calls["seconds"] > 2
+print(is_slow.tolist())             # [False, True, False, True]
+print(calls[is_slow])
+```
+```text
+   model  seconds  tokens  tokens_per_second
+1  large      3.4     910              267.6
+3  large      2.8     760              271.4
+```
+
+If you put this list of `True` and `False` into the square brackets, Pandas keeps the rows with `True`. Most people write it in one line: `calls[calls["seconds"] > 2]`. Look at the index on the left: the rows are still called 1 and 3.
+
+**One value per group.** What's the average time for each model? `groupby` makes one group for each model, and the rest of the line says what's calculated in it:
+
+```python
+print(calls.groupby("model")["seconds"].mean())
+```
+```text
+model
+large    3.10
+small    1.05
+Name: seconds, dtype: float64
+```
+
+Read it from left to right: take `calls`, make groups by `model`, take the column `seconds`, and calculate the average. This one line replaces the loop from the beginning. [Section 4](#4-grouping-the-most-important-tool-for-evaluations) shows it in detail.
+
+**Saving and loading.** In real work, you rarely type in a table. It comes from a file:
+
+```python
+calls.to_csv("calls.csv", index=False)
+loaded = pd.read_csv("calls.csv")
+print(loaded.shape)                 # (4, 4)
+```
+
+`shape` gives the number of rows and then the number of columns. `index=False` leaves out the labels of the rows. If you forget it, you get an additional column called `Unnamed: 0` when you load the file.
+
+If you've used a spreadsheet before, this comparison helps you to find your way:
+
+| In a spreadsheet | In Pandas |
+|---|---|
+| Look at the first rows | `calls.head()` |
+| Sum of a column | `calls["tokens"].sum()` |
+| A new column with a formula | `calls["cost"] = calls["tokens"] * 0.001` |
+| Filter | `calls[calls["model"] == "small"]` |
+| Sort | `calls.sort_values("seconds")` |
+| Pivot table | `calls.groupby("model")["seconds"].mean()` |
+
+Three things go wrong for almost everybody in the first week:
+
+- **`KeyError: 'Seconds'`** means that there's no column with this name. Capital letters count, and so does a space at the end. `print(calls.columns)` shows the exact names.
+- **The table doesn't seem to change.** `calls.sort_values("seconds")` gives you a **new** sorted table, and `calls` stays as it is. If you want to keep the result, store it: `calls = calls.sort_values("seconds")`.
+- **`ValueError: The truth value of a Series is ambiguous`** appears when you connect two conditions with `and`. For columns, you write `&`, with brackets around each condition. There's an example in [section 3](#3-selecting-and-changing).
+
 ## 1. Loading and looking
+
+Now a table that looks like real data. It's a small log with one row per request to a model, and it has typical problems: a missing time, different spellings of a topic, and a row that appears twice. `io.StringIO` makes a text behave like a file, so that you can run the example without creating one.
 
 ```python
 import io
@@ -38,7 +195,17 @@ print(df.isna().sum().sum()) # 1    one missing value
 print(df["topic"].dtype)     # str
 ```
 
-In a new dataset, always look at these first: `df.head()`, `df.info()`, `df.describe()`, `df.isna().sum()` and `df["column"].value_counts()`. Most wrong evaluations come from dirty data and not from wrong formulas.
+`df.isna()` marks every empty cell, and the two `.sum()` count them, first per column and then in total.
+
+In a new dataset, always look at these first:
+
+- `df.head()` shows the first five rows.
+- `df.info()` lists the columns with their types, and how many values each one has.
+- `df.describe()` calculates the minimum, the maximum, the average and more for the columns with numbers.
+- `df.isna().sum()` counts the missing values per column.
+- `df["column"].value_counts()` shows how often each value appears. This is how you find different spellings.
+
+Most wrong evaluations come from dirty data and not from wrong formulas.
 
 **New since Pandas 3:** columns with text have the type `str`. Before, it was `object`. In older instructions, you'll still see `object`.
 
@@ -192,7 +359,7 @@ small    0.0030
 Name: cost, dtype: float64
 ```
 
-That's a `LEFT JOIN`, as you know it from SQL. `validate="many_to_one"` checks that each model appears only once in the price list. Without it, a duplicate price would silently double your rows, and your costs along with them.
+`merge` puts two tables together through a common column. For each row in `usage`, it looks for the row with the same `model` in `prices` and adds the price. `how="left"` keeps every row of the left table, even if there's no price for it. In SQL, it's called a `LEFT JOIN` ([Joins, grouping and subqueries](../../04_sql_and_data/topic_01_sql_queries/01_joins_and_grouping.md)). `validate="many_to_one"` checks that each model appears only once in the price list. Without it, a duplicate price would silently double your rows, and your costs along with them.
 
 ## 6. Percentiles: why the average lies
 

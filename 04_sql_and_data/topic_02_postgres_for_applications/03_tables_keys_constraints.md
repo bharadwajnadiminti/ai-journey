@@ -8,7 +8,7 @@
 
 ## Overview
 
-As an analyst, you've used tables that somebody else designed. As an engineer, you design them. Whatever you decide here stays for years, because moving data is much more work than changing code.
+So far, you've worked with tables that somebody else designed. As an engineer, you design them yourself. Whatever you decide here stays for years, because moving data is much more work than changing code.
 
 **After this sub-topic you can**
 

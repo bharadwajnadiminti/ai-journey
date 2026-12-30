@@ -8,7 +8,7 @@
 
 ## Overview
 
-ETL stands for extract, transform, load: get data from a source, clean it, and write it where it's needed. You know the content from your time as an analyst. New here is that it runs automatically every night, without anybody watching.
+ETL stands for extract, transform, load: get data from a source, clean it, and write it where it's needed. Many people do this by hand at first: download a file, tidy it up, load it. A pipeline does the same thing automatically every night, without anybody watching. That's exactly what makes it difficult.
 
 **After this sub-topic you can**
 

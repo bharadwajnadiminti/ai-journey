@@ -501,7 +501,7 @@ You push this image to Amazon ECR ([sub-topic 26](../topic_06_containers_on_aws/
 
 ### Step 1: Prerequisites
 
-You need the SSO profile `learn` from [Topic 1](../README.md#topic-1-foundations-and-access), an S3 bucket ([sub-topic 4](../topic_02_storage_compute_network/04_amazon_s3.md)) and access to Titan Text Embeddings V2 in your Region.
+You need the profile `learn` from [0: Set up your AWS account](../topic_01_foundations_and_iam/00_set_up_aws.md), an S3 bucket ([sub-topic 4](../topic_02_storage_compute_network/04_amazon_s3.md)) and access to Titan Text Embeddings V2 in your Region.
 
 ### Step 2: Create the function in the console
 

@@ -6,7 +6,9 @@ Now there are real applications to deploy.
 
 The focus is building, securing, scaling and running real AI applications (RAG, agents, model serving) on AWS, and being able to explain those designs.
 
-Every sub-topic has the same nine parts:
+**Start here:** [0: Set up your AWS account](topic_01_foundations_and_iam/00_set_up_aws.md) shows how to create an account, protect it, and log in from your terminal and from Python. All other AWS notes expect that you've done this once.
+
+The numbered sub-topics all have the same nine parts:
 
 | Part | Contents |
 |---|---|
@@ -20,13 +22,15 @@ Every sub-topic has the same nine parts:
 | H. Production notes | Recommendations, common mistakes, tables for troubleshooting |
 | I. Quick revision | The ideas to be able to explain in your own words |
 
-**Cost:** the practical parts say which steps create something that costs money, and end with the clean-up.
+**Cost:** the practical parts say which steps create something that costs money, and end with the clean-up. A few services, such as OpenSearch, EKS or a SageMaker endpoint, cost money for every hour in which they exist. If you don't want to pay for those, read the notes and leave out Part F.
+
+**The Region:** the examples use Mumbai, `ap-south-1`. If you live somewhere else, the setup page shows which Region and which model name to take instead.
 
 ## Topics
 
 | Topic | Sub-topics | Exercises |
 |---|---|---|
-| [1. Foundations and access](#topic-1-foundations-and-access) | 1 to 3 | [5 exercises](topic_01_foundations_and_iam/exercises/tasks.md) |
+| [1. Foundations and access](#topic-1-foundations-and-access) | 0 to 3 | [5 exercises](topic_01_foundations_and_iam/exercises/tasks.md) |
 | [2. Storage, compute and network](#topic-2-storage-compute-and-network) | 4 to 9 | [5 exercises](topic_02_storage_compute_network/exercises/tasks.md) |
 | [3. Serverless applications](#topic-3-serverless-applications) | 10 to 14 | [5 exercises](topic_03_serverless_applications/exercises/tasks.md) |
 | [4. Amazon Bedrock](#topic-4-amazon-bedrock) | 15 to 21 | [5 exercises](topic_04_bedrock/exercises/tasks.md) |
@@ -40,6 +44,7 @@ Every sub-topic has the same nine parts:
 
 | Sub-topic | What's inside |
 |---|---|
+| [0. Set up your AWS account](topic_01_foundations_and_iam/00_set_up_aws.md) | Which account to choose, protecting it, a budget alarm, the AWS CLI, logging in without keys, Region and model |
 | [1. AWS Global Infrastructure: Regions, Availability Zones and Edge Locations](topic_01_foundations_and_iam/01_global_infrastructure.md) | Regions, Availability Zones, edge locations, choosing a region for AI |
 | [2. IAM: Users, Roles, Policies and Permissions](topic_01_foundations_and_iam/02_iam_fundamentals.md) | Users, groups, roles, policies, how a request is decided |
 | [3. Identity-Based vs Resource-Based Policies](topic_01_foundations_and_iam/03_iam_policy_types.md) | Both policy types, cross-account access, confused deputy |
