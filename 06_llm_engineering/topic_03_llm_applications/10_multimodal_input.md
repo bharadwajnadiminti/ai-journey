@@ -170,22 +170,29 @@ Don't use general models to recognise people by their faces. The providers forbi
 
 ## 5. Speech
 
-For speech, there are models of their own that turn recordings into text (**speech to text**, STT). The best-known open one is **Whisper**:
+For speech, there are models of their own that turn recordings into text (**speech to text**, STT). With a provider, it looks like this:
 
 ```python
 from openai import OpenAI
 
 with open("call.mp3", "rb") as audio:
-    transcript = OpenAI().audio.transcriptions.create(model="whisper-1", file=audio, language="en")
+    transcript = OpenAI().audio.transcriptions.create(
+        model="gpt-transcribe",
+        file=audio,
+        languages=["en"],                       # the languages that you expect
+        keywords=["Premium plan", "invoice"],   # words that will probably be said
+    )
 print(transcript.text)
 ```
 
-It can also run on your own computer, for example with `faster-whisper`. This is important when recordings mustn't leave the company. Cloud services such as Amazon Transcribe additionally recognise who's speaking (**diarization**).
+One file can have up to 25 MB. In older examples, you'll often see the model `whisper-1` here. OpenAI switches it off on 26 February 2027 ([list of all models that end](https://developers.openai.com/api/docs/deprecations)).
+
+The best-known open model is **Whisper**. It runs on your own computer, for example with the library `faster-whisper`. This is important when recordings mustn't leave the company. Cloud services such as Amazon Transcribe additionally recognise who's speaking (**diarization**).
 
 What you have to know about it:
 
 - **Long recordings** have to be divided, best at pauses, with a small overlap.
-- **Proper names and technical terms** are often wrong. Many services take a list of words as a hint. Afterwards, a language model with your list of products can correct the text.
+- **Proper names and technical terms** are often wrong. Many services take a list of words as a hint, such as `keywords` above. Afterwards, a language model with your list of products can correct the text.
 - **Silence** can lead to invented sentences with some models. Cut it out beforehand.
 - **Quality is measured with the word error rate (WER)**: the share of words that are wrong, missing or superfluous.
 
@@ -313,6 +320,7 @@ And for the test set, you take the real distribution, including crumpled and cro
 - [Claude: vision](https://platform.claude.com/docs/en/build-with-claude/vision): sizes and limits
 - [Claude: PDF support](https://platform.claude.com/docs/en/build-with-claude/pdf-support): PDFs directly
 - [Docling](https://github.com/docling-project/docling): an open tool that keeps the layout
+- [OpenAI: speech to text](https://developers.openai.com/api/docs/guides/speech-to-text): formats, limits and hints
 - [Whisper](https://github.com/openai/whisper): the open speech model
 
 ---

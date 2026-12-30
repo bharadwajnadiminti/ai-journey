@@ -270,6 +270,8 @@ Why two sizes? Small pieces can be found better, because each is about only one 
 
 This is called **hierarchical chunking**: search small, read large.
 
+If two of the small pieces that were found belong to the same section, the section comes back only once. So don't be surprised when you get fewer results than you asked for with `numberOfResults`.
+
 Official reference: [How content chunking works for knowledge bases](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html)
 
 ---

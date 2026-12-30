@@ -167,6 +167,8 @@ Read the `=` as "gets the name" and not as "is equal to". On the right, there's 
 
 Why bother? Suppose the model name appears in ten places in your program, and next month you change the model. With a variable, you change one line.
 
+`small-model` isn't a real model. In these first topics, model names are only text to practise with, also `gpt-4o-mini`, which is an old model. The real names and your first real call come in [Calling LLM APIs](../../06_llm_engineering/topic_01_llm_foundations/02_calling_llm_apis.md).
+
 ## 6. The four basic types
 
 Every value has a **type**, which says what kind of thing it is and what you can do with it.
