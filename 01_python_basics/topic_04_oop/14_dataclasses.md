@@ -118,23 +118,23 @@ Same rule as functions: fields **with** defaults must come after fields **withou
 Here's the mutable default problem one more time. Dataclasses actually **refuse** it:
 ```python
 @dataclass
-class Document:
-    text: str
-    tags: list = []     # ValueError: mutable default <class 'list'> for field tags is not allowed: use default_factory
+class Conversation:
+    user: str
+    messages: list = []     # ValueError: mutable default <class 'list'> for field messages is not allowed: use default_factory
 ```
 The fix:
 ```python
 from dataclasses import dataclass, field
 
 @dataclass
-class Document:
-    text: str
-    tags: list[str] = field(default_factory=list)
+class Conversation:
+    user: str
+    messages: list[str] = field(default_factory=list)
 
-a = Document("leave policy")
-b = Document("vpn guide")
-a.tags.append("hr")
-print(a.tags, b.tags)   # ['hr'] []   each object got its own new list
+a = Conversation("asha")
+b = Conversation("ben")
+a.messages.append("What is RAG?")
+print(a.messages, b.messages)   # ['What is RAG?'] []   each object got its own new list
 ```
 `default_factory=list` means "call `list()` to make a **fresh** empty list for every new object". Use `default_factory=dict` for dicts.
 
@@ -144,42 +144,42 @@ The generated `__init__` just stores values. To check or clean them, add `__post
 
 ```python
 @dataclass
-class Document:
-    doc_id: str
-    text: str
+class ModelConfig:
+    name: str
+    max_tokens: int = 500
 
     def __post_init__(self):
-        self.text = self.text.strip()
-        if not self.text:
-            raise ValueError(f"document {self.doc_id} has no text")
+        self.name = self.name.lower()
+        if self.max_tokens <= 0:
+            raise ValueError(f"max_tokens must be positive, not {self.max_tokens}")
 
-    def word_count(self):
-        return len(self.text.split())
+    def is_short(self):
+        return self.max_tokens <= 200
 
-d = Document("d1", "   Notice period is 60 days.  ")
-print(repr(d.text))      # 'Notice period is 60 days.'
-print(d.word_count())    # 5
-Document("d2", "   ")    # ValueError: document d2 has no text
+config = ModelConfig("Small-Model", 150)
+print(config.name)          # small-model
+print(config.is_short())    # True
+ModelConfig("small-model", 0)    # ValueError: max_tokens must be positive, not 0
 ```
 
 ```mermaid
 flowchart LR
-    A["Document('', 5)"] --> B["generated __init__<br/>stores the values"] --> C{"your __post_init__<br/>are they valid?"}
+    A["ModelConfig('Small-Model', 0)"] --> B["generated __init__<br/>stores the values"] --> C{"your __post_init__<br/>are they valid?"}
     C -->|"yes"| D["finished object"]
     C -->|"no"| E["ValueError<br/>no broken object gets out"]
 ```
 
 **How to read this diagram**
 
-Read it from left to right. The example is a document without a title.
+Read it from left to right. The example is a configuration that allows an answer of 0 tokens.
 
-1. **You write `Document('', 5)`.**
+1. **You write `ModelConfig('Small-Model', 0)`.**
 2. **The generated `__init__`** stores both values. It doesn't check anything.
-3. **Your `__post_init__`** runs automatically right after that. Here, you write your own rules, for example "the title mustn't be empty".
+3. **Your `__post_init__`** runs automatically right after that. Here, you write your own rules. In this example, it changes the name to lower case and checks that the number of tokens is positive.
 4. **If everything fits,** you get the finished object.
 5. **If not,** you raise a `ValueError`. The object never gets out, so nobody can go on working with it.
 
-**Why check it so early?** Without the check, the empty title would travel through your program and cause a strange error somewhere else, perhaps in the search index. With the check, the error message appears exactly where the wrong value came from.
+**Why check it so early?** Without the check, the 0 would travel through your program and cause a strange error somewhere else, for example a refusal by the API of the model in the middle of a conversation. With the check, the error message appears exactly where the wrong value came from.
 
 ## 6. Frozen (read-only) dataclasses
 
@@ -218,7 +218,7 @@ And back from a dict, using `**` unpacking from [06: Functions and arguments](..
 data = {"question": "2 + 2?", "expected": "4", "predicted": "5", "correct": False}
 r2 = EvalResult(**data)
 ```
-This "load JSON → dict → object" path is how you'll handle datasets and API responses.
+First load the JSON, then you have a dict, and from the dict you make an object. That's how you'll handle datasets and API responses.
 
 ## 8. Normal class or dataclass?
 
@@ -310,7 +310,7 @@ The search returns `Passage` objects, the prompt builder receives them, and the 
 
 ## Common mistakes
 
-- `tags: list = []` in a dataclass → use `field(default_factory=list)`.
+- Writing `tags: list = []` in a dataclass. Use `field(default_factory=list)` instead.
 - Believing that the types are checked. `Passage(text=5, source=None, score="high")` works without an error. For data from outside, use Pydantic.
 - Writing a field with a default before a field without one. This gives a `TypeError` when the class is defined.
 - Forgetting the type: `score = 0.0` without `: float` isn't a field but a class attribute that's shared.

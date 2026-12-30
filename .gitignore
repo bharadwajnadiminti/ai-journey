@@ -235,19 +235,15 @@ secrets.*
 scratch/
 
 # Files the exercises create when you run them
-1_python/**/prompts.txt
-1_python/**/parsed_replies.json
-1_python/**/eval_data.jsonl
-1_python/**/eval_report.json
-1_python/**/documents.json
-1_python/**/model_comparison.json
-1_python/**/temp_prompt.txt
-1_python/**/*cache*.json
-1_python/**/results/
-1_python/**/experiment.json
-1_python/**/train.jsonl
-1_python/**/raw_log.txt
-1_python/**/clean_log.txt
-1_python/**/sample_docs/
-1_python/**/prompt_versions/
-1_python/**/report.md
+**/exercises/prompts.txt
+**/exercises/parsed_replies.json
+**/exercises/eval_data.jsonl
+**/exercises/eval_report.json
+**/exercises/documents.json
+**/exercises/model_comparison.json
+**/exercises/temp_prompt.txt
+**/exercises/requests.jsonl
+**/exercises/hr_policy.txt
+**/exercises/sample_docs/
+**/exercises/results/
+**/exercises/data.db

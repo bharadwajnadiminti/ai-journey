@@ -45,8 +45,8 @@ class Cat(Animal):
         return "Meow"
 
 d = Dog("Rex")
-print(d.describe())   # I am Rex   ← inherited from Animal, not written in Dog
-print(d.speak())      # Woof       ← Dog's own version
+print(d.describe())   # I am Rex   (inherited from Animal, not written in Dog)
+print(d.speak())      # Woof       (Dog's own version)
 print(Cat("Tom").speak())   # Meow
 ```
 - `class Dog(Animal):` means "Dog is a kind of Animal".
@@ -205,7 +205,7 @@ print(bot.conversation.message_count())  # 2
 ```
 A chatbot isn't a kind of LLM client, so it shouldn't inherit from one. It **uses** one.
 
-**Rule of thumb:** prefer composition; use inheritance for a genuine "is-a" with a shared interface. Keep inheritance shallow (one or two levels). Deep chains like `A → B → C → D` become very hard to follow.
+**Rule of thumb:** prefer composition; use inheritance for a genuine "is-a" with a shared interface. Keep inheritance shallow (one or two levels). Deep chains like `A(B)`, `B(C)`, `C(D)` become very hard to follow.
 
 ```mermaid
 flowchart LR

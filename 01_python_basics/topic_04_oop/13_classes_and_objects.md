@@ -99,8 +99,8 @@ A **class** bundles the data and the functions that work on it into one unit.
 - A **class** is a **blueprint**. It describes what something has and what it can do.
 - An **object** (also called an **instance**) is one actual thing built from that blueprint.
 
-One `House` blueprint → many actual houses, each with its own address and paint colour.
-One `Conversation` class → many conversation objects, each with its own messages.
+One `House` blueprint gives you many actual houses, each with its own address and paint colour.
+One `Conversation` class gives you many conversation objects, each with its own messages.
 
 You've used objects all along without knowing it:
 ```python
@@ -390,31 +390,34 @@ In a chatbot, the left version means that a user sees messages from a stranger. 
 
 ## 9. Validating in `__init__`
 
-An object should never be built in a broken state. Check inputs at creation time:
+An object should never be built in a broken state. So check the inputs when it's created. The example is a small chunker. It cuts a long text into overlapping pieces, as you need them for a search over documents:
 
 ```python
-class TokenBudget:
-    def __init__(self, limit):
-        if limit <= 0:
-            raise ValueError("limit must be positive")
-        self.limit = limit
-        self.used = 0
+class Chunker:
+    def __init__(self, size, overlap=0):
+        if size <= 0:
+            raise ValueError("size must be positive")
+        if not 0 <= overlap < size:
+            raise ValueError(f"overlap must be between 0 and {size - 1}, not {overlap}")
+        self.size = size
+        self.overlap = overlap
 
-    def spend(self, tokens):
-        if tokens < 0:
-            raise ValueError("tokens can't be negative")
-        if self.used + tokens > self.limit:
-            raise ValueError(f"over budget: {self.used + tokens} > {self.limit}")
-        self.used += tokens
+    def split(self, text):
+        if not text.strip():
+            raise ValueError("text must not be empty")
+        step = self.size - self.overlap
+        return [text[i:i + self.size] for i in range(0, len(text), step)]
 
-    def remaining(self):
-        return self.limit - self.used
-
-budget = TokenBudget(1000)
-budget.spend(400)
-print(budget.remaining())   # 600
-budget.spend(700)           # ValueError: over budget: 1100 > 1000
+chunker = Chunker(size=20, overlap=5)
+print(chunker.split("Employees get 24 days of paid leave per year."))
+# ['Employees get 24 day', '4 days of paid leave', 'leave per year.']
+Chunker(size=20, overlap=20)   # ValueError: overlap must be between 0 and 19, not 20
 ```
+
+What would happen without the check? An overlap of 20 gives a step of 0, and `split` crashes later with `range() arg 3 must not be zero`. This message says nothing about the overlap, and it appears far away from the line with the mistake. With the check, the error appears exactly where the wrong value came in.
+
+Methods can check their arguments in the same way. `split` refuses an empty text before it does anything. This order matters most in methods that change the object: **check first, change afterwards**. If the check fails, the object is still exactly as it was.
+
 This is the "fail fast" idea from [10: Exceptions](../topic_03_data_and_errors/10_exceptions.md), applied to objects.
 
 ## 10. "Private" attributes and properties
@@ -422,21 +425,23 @@ This is the "fail fast" idea from [10: Exceptions](../topic_03_data_and_errors/1
 Python has no truly private attributes. Instead there's a convention: a name starting with **one underscore** means "internal, please don't touch from outside".
 
 ```python
-class TokenBudget:
-    def __init__(self, limit):
-        self.limit = limit
-        self._used = 0           # internal: change it only through spend()
+class LatencyLog:
+    def __init__(self):
+        self._seconds = []           # internal: change it only through add()
 
-    def spend(self, tokens):
-        self._used += tokens
+    def add(self, seconds):
+        self._seconds.append(seconds)
 
     @property
-    def remaining(self):
-        return self.limit - self._used
+    def average(self):
+        if not self._seconds:
+            return 0.0
+        return sum(self._seconds) / len(self._seconds)
 
-b = TokenBudget(1000)
-b.spend(250)
-print(b.remaining)    # 750, no brackets!
+log = LatencyLog()
+log.add(1.2)
+log.add(1.8)
+print(log.average)    # 1.5, no brackets!
 ```
 `@property` turns a method into something you read like an attribute. Use it for values that are **calculated** from other attributes, so they can never get out of sync. (The `@` syntax is a "decorator", covered properly in [Decorators](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_01_advanced_python/02_decorators.md). For now, treat `@property` as "read this like a value".)
 
@@ -488,9 +493,9 @@ The settings are given once, in the constructor. After that, every call only nee
 
 ## Common mistakes
 
-- Forgetting `self` as the first parameter of a method → `TypeError: ... takes 1 positional argument but 2 were given`.
-- Forgetting `self.` inside a method (`name` instead of `self.name`) → `NameError`.
-- Creating lists/dicts as **class** attributes instead of in `__init__` → shared between all objects.
+- Forgetting `self` as the first parameter of a method. You get `TypeError: ... takes 1 positional argument but 2 were given`.
+- Forgetting `self.` inside a method (`name` instead of `self.name`). You get a `NameError`.
+- Creating lists/dicts as **class** attributes instead of in `__init__`. They're then shared between all objects.
 - Calling a method without brackets: `rex.bark` gives the method itself, `rex.bark()` calls it. (The opposite with `@property`: no brackets.)
 - Building a class when a simple function would do. Not everything needs to be a class.
 

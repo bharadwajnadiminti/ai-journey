@@ -462,7 +462,7 @@ words = ["rag", "agent", "rag", "eval"]
 print(Counter(words).most_common(1))    # [('rag', 2)]
 ```
 
-**Why:** each element is looked at once, so O(n). Calling `list.count()` for every element would be O(n²).
+**Why:** each element is looked at once, so O(n). Calling `list.count()` for every element would be O(n^2).
 
 **Follow-up:** And if there's a tie? **Answer:** `most_common` keeps the order in which they first appeared. If all of them are wanted, I take the highest number and collect all the elements that have it.
 
