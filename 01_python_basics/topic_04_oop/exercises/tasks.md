@@ -39,7 +39,7 @@ Build a class that tracks how many tokens a user has spent against a limit.
         - otherwise add tokens to used
     remaining(self)      -> tokens left
     percent_used(self)   -> used / limit as a float between 0 and 1
-    __str__(self)        -> e.g.  "asha: 400/1000 tokens used (40.0%)"
+    __str__(self)        -> for example "asha: 400/1000 tokens used (40.0%)"
 
 Then:
   1. Create budgets for two users with limits 1000 and 500.
@@ -125,7 +125,7 @@ Write a base class and three models that all have the same method, and use them 
       __init__(self, name)            store name, and start self.calls at 0
       generate(self, prompt)          raise NotImplementedError
       ask(self, prompt)               add 1 to self.calls, then return self.generate(prompt)
-      __repr__                        e.g. "EchoLLM(name='echo-1', calls=2)"  (use type(self).__name__)
+      __repr__                        for example "EchoLLM(name='echo-1', calls=2)"  (use type(self).__name__)
 
   class EchoLLM(BaseLLM):             generate returns "echo: " + prompt
 

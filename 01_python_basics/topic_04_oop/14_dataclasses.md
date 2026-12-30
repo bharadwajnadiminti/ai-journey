@@ -226,7 +226,7 @@ First load the JSON, then you have a dict, and from the dict you make an object.
 |---|---|
 | it's mostly data with a few helper methods | it's mostly behaviour (doing things) |
 | you want free `__repr__` and `==` | `__init__` needs complex setup |
-| e.g. `Document`, `ChatMessage`, `EvalResult`, `Config` | e.g. `LLMClient`, `Retriever`, `Agent` |
+| For example `Document`, `ChatMessage`, `EvalResult`, `Config` | For example `LLMClient`, `Retriever`, `Agent` |
 
 Later you'll meet **Pydantic** models, which look just like dataclasses but also **check the types** at runtime. FastAPI is built on them.
 

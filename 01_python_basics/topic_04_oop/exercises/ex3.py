@@ -4,7 +4,7 @@
 #       __init__(self, name)            store name, and start self.calls at 0
 #       generate(self, prompt)          raise NotImplementedError
 #       ask(self, prompt)               add 1 to self.calls, then return self.generate(prompt)
-#       __repr__                        e.g. "EchoLLM(name='echo-1', calls=2)"  (use type(self).__name__)
+#       __repr__                        for example "EchoLLM(name='echo-1', calls=2)"  (use type(self).__name__)
 #
 #   class EchoLLM(BaseLLM):             generate returns "echo: " + prompt
 #

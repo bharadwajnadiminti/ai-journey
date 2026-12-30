@@ -90,7 +90,7 @@ Read it left to right as a sentence:
 
 ```python
 [s * 100   for s in scores]
-#  ↑            ↑
+#  ^            ^
 #  what to     where the items
 #  put in the  come from
 #  new list

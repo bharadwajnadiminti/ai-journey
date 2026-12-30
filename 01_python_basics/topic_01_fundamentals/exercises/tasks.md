@@ -80,7 +80,7 @@ Hints:
   - Do all the dollar maths first, convert to rupees last.
   - Put fixed numbers (prices, rate, days) in clearly named variables,
     never type 85 or 30 directly inside a formula.
-  - Try the ":," and ":.2f" format specs, e.g. f"{x:,.2f}".
+  - Try the ":," and ":.2f" format specs, for example f"{x:,.2f}".
 ```
 
 **Expected result**
@@ -104,12 +104,12 @@ Clean a role and a question, and put them together into one prompt with clear se
 **The full task**
 
 ```text
-1. Using input(), ask the user for their role (e.g. "SQL expert")
+1. Using input(), ask the user for their role (for example "SQL expert")
    and a question.
 2. Clean the question: strip extra spaces, and make sure it ends with "?".
 3. Build a multi-line f-string prompt with:
      - a role line   (You are a ...)
-     - one rule      (e.g. answer in 3 bullet points)
+     - one rule      (for example answer in 3 bullet points)
      - the question
 4. Print the prompt and its character count.
 
@@ -124,7 +124,7 @@ Hints:
 With the inputs `SQL expert`, `What is a window function?`:
 
 ```text
-Enter your role (e.g. SQL expert): Enter your question:
+Enter your role (for example SQL expert): Enter your question:
 Generated prompt:
 You are a SQL expert.
 Answer in exactly 3 bullet points.
@@ -398,7 +398,7 @@ Chat APIs (OpenAI, Anthropic, Gemini) take the conversation as a list
 of dicts like {"role": "user", "content": "..."}. Build that list.
 
   1. Keep asking the user for a message with input(), in a while loop.
-  2. If they type "exit" (any case, e.g. "EXIT"), stop the loop.
+  2. If they type "exit" (any case, for example "EXIT"), stop the loop.
   3. If the message is empty or only spaces, print a warning and ask again
      without saving it.
   4. Otherwise, append {"role": "user", "content": <cleaned message>}
