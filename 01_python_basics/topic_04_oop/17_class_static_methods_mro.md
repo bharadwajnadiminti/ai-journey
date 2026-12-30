@@ -158,7 +158,7 @@ print(Chunker.clean("  a   b "))               # a b
 ```mermaid
 flowchart TD
     Q{"What does the<br/>method need?"} -->|"data of one object"| I["normal method<br/>def f(self)"]
-    Q -->|"only the class, e.g.<br/>to create an object"| C["@classmethod<br/>def f(cls)"]
+    Q -->|"only the class, for example<br/>to create an object"| C["@classmethod<br/>def f(cls)"]
     Q -->|"neither"| S["@staticmethod or a<br/>normal function"]
 ```
 

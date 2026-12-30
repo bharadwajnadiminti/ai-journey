@@ -15,6 +15,6 @@
 #   - Do all the dollar maths first, convert to rupees last.
 #   - Put fixed numbers (prices, rate, days) in clearly named variables,
 #     never type 85 or 30 directly inside a formula.
-#   - Try the ":," and ":.2f" format specs, e.g. f"{x:,.2f}".
+#   - Try the ":," and ":.2f" format specs, for example f"{x:,.2f}".
 
 # Write your code below

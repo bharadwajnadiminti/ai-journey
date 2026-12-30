@@ -25,7 +25,7 @@
 ```mermaid
 flowchart LR
     D["Dockerfile<br/>(recipe)"] -->|"docker build"| I["Image<br/>(finished package)"]
-    I -->|"docker push"| R["Registry<br/>(storage, e.g. ECR)"]
+    I -->|"docker push"| R["Registry<br/>(storage, for example ECR)"]
     R -->|"docker pull"| I2["Image on the server"]
     I2 -->|"docker run"| C1["Container 1"]
     I2 -->|"docker run"| C2["Container 2"]

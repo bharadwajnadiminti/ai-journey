@@ -197,7 +197,7 @@ class DocumentUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=200)
 
 class DocumentOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)     # can also read objects, e.g. from SQLAlchemy
+    model_config = ConfigDict(from_attributes=True)     # can also read objects, for example from SQLAlchemy
     id: int
     title: str
     status: Literal["waiting", "indexed", "failed"]

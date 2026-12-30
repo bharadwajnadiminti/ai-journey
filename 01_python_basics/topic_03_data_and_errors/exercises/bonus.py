@@ -1,12 +1,12 @@
 # Topic 3 - Bonus: Mini eval pipeline with JSONL (everything together)
 #
 #   1. Write `dataset` below to "eval_data.jsonl" (one JSON object per line).
-#      Then append ONE broken line, e.g. "not json at all".
+#      Then append ONE broken line, for example "not json at all".
 #   2. Write  load_jsonl(path)  that returns (records, bad_line_count),
 #      skipping blank lines and lines that aren't valid JSON.
 #   3. Score each record: correct if predicted matches expected ignoring case
 #      and spaces. Use comprehensions where they fit.
-#   4. Build a per-category report as a dict, e.g.
+#   4. Build a per-category report as a dict, for example:
 #        {"geo": {"correct": 1, "total": 2, "accuracy": 0.5}, "math": {...}}
 #   5. Save the full report to "eval_report.json":
 #        {"overall_accuracy": ..., "by_category": {...}, "failures": [...questions...],

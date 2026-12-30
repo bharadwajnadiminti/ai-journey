@@ -14,7 +14,7 @@ test_cases = [
     (300, False, "premium"),
     (300, False, "free"),
 ]
-# Print one line per case, e.g.
+# Print one line per case, for example:
 #   9500 tokens | urgent=False | tier=free -> large-context-model
 #
 # Also call it once with keyword arguments only, in a different order:

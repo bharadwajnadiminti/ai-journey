@@ -4,7 +4,7 @@
 # of dicts like {"role": "user", "content": "..."}. Build that list.
 #
 #   1. Keep asking the user for a message with input(), in a while loop.
-#   2. If they type "exit" (any case, e.g. "EXIT"), stop the loop.
+#   2. If they type "exit" (any case, for example "EXIT"), stop the loop.
 #   3. If the message is empty or only spaces, print a warning and ask again
 #      without saving it.
 #   4. Otherwise, append {"role": "user", "content": <cleaned message>}

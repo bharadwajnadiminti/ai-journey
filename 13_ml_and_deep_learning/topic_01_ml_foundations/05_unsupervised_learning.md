@@ -229,14 +229,14 @@ words = np.array(tfidf.get_feature_names_out())
 for g in range(3):
     mean = np.asarray(tfidf.transform([t for t, l in zip(tickets, labels) if l == g]).mean(0)).ravel()
     centre_first = np.argsort(np.linalg.norm(points - points[labels == g].mean(0), axis=1))[:2]
-    print(g, (labels == g).sum(), words[mean.argsort()[::-1][:4]].tolist(), "| e.g.:", tickets[centre_first[0]])
+    print(g, (labels == g).sum(), words[mean.argsort()[::-1][:4]].tolist(), "| example:", tickets[centre_first[0]])
 ```
 
 ```text
 agreement with the real topics: 1.0
-0 80 ['login', 'cannot', 'log', 'in'] | e.g.: account locked after login login code not arriving urgent
-1 80 ['export', 'pdf', 'scheduled', 'too'] | e.g.: export csv empty download report export urgent
-2 80 ['invoice', 'payment', 'failed', 'card'] | e.g.: invoice amount wrong charged twice urgent
+0 80 ['login', 'cannot', 'log', 'in'] | example: account locked after login login code not arriving urgent
+1 80 ['export', 'pdf', 'scheduled', 'too'] | example: export csv empty download report export urgent
+2 80 ['invoice', 'payment', 'failed', 'card'] | example: invoice amount wrong charged twice urgent
 ```
 
 In reality, you give an LLM ten typical examples per group (those near the centre, plus a few from the edge) and ask for a name and a description of one sentence:

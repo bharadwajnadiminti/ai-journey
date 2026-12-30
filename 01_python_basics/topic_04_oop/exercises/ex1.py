@@ -12,7 +12,7 @@
 #         - otherwise add tokens to used
 #     remaining(self)      -> tokens left
 #     percent_used(self)   -> used / limit as a float between 0 and 1
-#     __str__(self)        -> e.g.  "asha: 400/1000 tokens used (40.0%)"
+#     __str__(self)        -> for example "asha: 400/1000 tokens used (40.0%)"
 #
 # Then:
 #   1. Create budgets for two users with limits 1000 and 500.
