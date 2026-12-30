@@ -572,25 +572,31 @@ You can offer the search to other teams as a LangChain **retriever** that calls 
 
 ### Step 1: The document list
 
-```bash
-aws dynamodb create-table \
-  --table-name knowledge-documents \
-  --attribute-definitions AttributeName=source,AttributeType=S AttributeName=doc_id,AttributeType=S \
-  --key-schema AttributeName=source,KeyType=HASH AttributeName=doc_id,KeyType=RANGE \
-  --billing-mode PAY_PER_REQUEST
+```shell
+aws dynamodb create-table --table-name knowledge-documents --attribute-definitions "AttributeName=source,AttributeType=S" "AttributeName=doc_id,AttributeType=S" --key-schema "AttributeName=source,KeyType=HASH" "AttributeName=doc_id,KeyType=RANGE" --billing-mode PAY_PER_REQUEST --profile learn
 ```
 
 For each document, you store: source, ID, fingerprint, groups, status, time of the last processing and, if it failed, the error. This table is your truth about what's in the index. When somebody asks "Why isn't my document found?", you look here first.
 
 ### Step 2: The queue with a second one for problem cases
 
-```bash
-DLQ_URL=$(aws sqs create-queue --queue-name knowledge-ingest-dlq --query QueueUrl --output text)
-DLQ_ARN=$(aws sqs get-queue-attributes --queue-url "$DLQ_URL" \
-  --attribute-names QueueArn --query Attributes.QueueArn --output text)
+First the queue for the problem cases:
 
-aws sqs create-queue --queue-name knowledge-ingest \
-  --attributes "{\"VisibilityTimeout\": \"900\", \"RedrivePolicy\": \"{\\\"deadLetterTargetArn\\\":\\\"$DLQ_ARN\\\",\\\"maxReceiveCount\\\":\\\"3\\\"}\"}"
+```shell
+aws sqs create-queue --queue-name knowledge-ingest-dlq --profile learn
+```
+
+Then the settings of the main queue, in a file called `queue.json`. A message is hidden for 15 minutes while it's being processed, and after three failed attempts, it moves to the other queue:
+
+```json
+{
+  "VisibilityTimeout": "900",
+  "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:ap-south-1:YOUR_ACCOUNT_ID:knowledge-ingest-dlq\",\"maxReceiveCount\":\"3\"}"
+}
+```
+
+```shell
+aws sqs create-queue --queue-name knowledge-ingest --attributes file://queue.json --profile learn
 ```
 
 If a document fails three times, for example because the PDF is damaged, it lands in the second queue. It no longer blocks the others, and you can look at it at your leisure.
@@ -707,11 +713,13 @@ It asks for 50 hits and not for 5. A forbidden document in 12th place is just as
 
 ### Step 9: Cleanup
 
-```bash
-aws sqs delete-queue --queue-url "$DLQ_URL"
-aws sqs delete-queue --queue-url "$(aws sqs get-queue-url --queue-name knowledge-ingest --query QueueUrl --output text)"
-aws dynamodb delete-table --table-name knowledge-documents
+```shell
+aws sqs delete-queue --queue-url $(aws sqs get-queue-url --queue-name knowledge-ingest --query QueueUrl --output text --profile learn) --profile learn
+aws sqs delete-queue --queue-url $(aws sqs get-queue-url --queue-name knowledge-ingest-dlq --query QueueUrl --output text --profile learn) --profile learn
+aws dynamodb delete-table --table-name knowledge-documents --profile learn
 ```
+
+The part in `$( )` runs first. It finds the address of the queue, and the outer command then uses it.
 
 Don't forget the index and, if you've created one, the Knowledge Base. They're the expensive part.
 

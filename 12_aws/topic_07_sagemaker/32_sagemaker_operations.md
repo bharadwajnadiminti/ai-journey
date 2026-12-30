@@ -570,9 +570,8 @@ Removing duplicates happens **before** dividing. If the same text were in the tr
 
 ### Step 2: Create the model group
 
-```powershell
-aws sagemaker create-model-package-group --model-package-group-name ticket-classifier `
-  --model-package-group-description "Assigns customer messages to a department" --profile learn --region ap-south-1
+```shell
+aws sagemaker create-model-package-group --model-package-group-name ticket-classifier --model-package-group-description "Assigns customer messages to a department" --profile learn
 ```
 
 ### Step 3: Create and start the pipeline
@@ -592,9 +591,8 @@ The person or role that starts it needs the rights to create pipelines and `iam:
 
 In Studio, under **Pipelines**, you see the diagram from [Part C](#part-c-visual-learning), and each box changes its colour. From the command line:
 
-```powershell
-aws sagemaker list-pipeline-execution-steps --pipeline-execution-arn <arn> --profile learn --region ap-south-1 `
-  --query "PipelineExecutionSteps[].[StepName,StepStatus,FailureReason]" --output table
+```shell
+aws sagemaker list-pipeline-execution-steps --pipeline-execution-arn YOUR_EXECUTION_ARN --query "PipelineExecutionSteps[].[StepName,StepStatus,FailureReason]" --output table --profile learn
 ```
 
 Now start it a second time with `MinF1` at 0.999. The pipeline must end at "TooWeak". **Always test the case in which a check is supposed to say no.** A check that never says no protects you from nothing.
@@ -637,12 +635,8 @@ The target is a Lambda function. It creates a model from the package (`create_mo
 
 ### Step 7: Set an alarm
 
-```powershell
-aws cloudwatch put-metric-alarm --alarm-name ticket-classifier-unsure `
-  --namespace TicketClassifier --metric-name UnsureShare --dimensions Name=ModelVersion,Value=7 `
-  --statistic Average --period 86400 --evaluation-periods 2 --datapoints-to-alarm 2 `
-  --threshold 0.2 --comparison-operator GreaterThanThreshold --treat-missing-data breaching `
-  --alarm-actions <sns-topic-arn> --profile learn --region ap-south-1
+```shell
+aws cloudwatch put-metric-alarm --alarm-name ticket-classifier-unsure --namespace TicketClassifier --metric-name UnsureShare --dimensions "Name=ModelVersion,Value=7" --statistic Average --period 86400 --evaluation-periods 2 --datapoints-to-alarm 2 --threshold 0.2 --comparison-operator GreaterThanThreshold --treat-missing-data breaching --alarm-actions YOUR_TOPIC_ARN --profile learn
 ```
 
 `evaluation-periods 2` means that two days in a row must be noticeable. One strange day isn't an alarm yet. And `treat-missing-data breaching` is an important detail: if the nightly job fails and **no** values arrive, that's also an alarm. Otherwise, you'd believe that everything was fine, although nobody was looking.
@@ -665,9 +659,9 @@ Pipeline jobs can run in your VPC, like all SageMaker jobs. If they load data fr
 
 ### Step 10: Cleanup
 
-```powershell
-aws sagemaker delete-pipeline --pipeline-name ticket-classifier --client-request-token cleanup-ticket-classifier-pipeline-0001 --profile learn --region ap-south-1
-aws cloudwatch delete-alarms --alarm-names ticket-classifier-unsure --profile learn --region ap-south-1
+```shell
+aws sagemaker delete-pipeline --pipeline-name ticket-classifier --client-request-token cleanup-ticket-classifier-pipeline-0001 --profile learn
+aws cloudwatch delete-alarms --alarm-names ticket-classifier-unsure --profile learn
 ```
 
 First delete all the versions in the model group and then the group itself. Also remove any timetables in EventBridge and endpoints from [31: SageMaker training and inference](31_sagemaker_workloads.md).

@@ -37,7 +37,7 @@ LangChain is a general construction kit for LLM applications, and agents are its
 
 ## 2. With LangChain
 
-```bash
+```shell
 uv add langchain langchain-text-splitters langchain-anthropic langchain-openai
 ```
 

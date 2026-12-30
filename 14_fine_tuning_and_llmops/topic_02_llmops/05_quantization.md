@@ -204,12 +204,12 @@ With many users at the same time, the computing power also plays a role, and the
 
 Reading `Q4_K_M`: 4 bits, method K, medium size. It's the recommended beginning for GGUF. `Q8_0` is practically without loss.
 
-```bash
-# making your own FP8 for vLLM
+```shell
 uv add llmcompressor
-# running a GGUF locally
 ollama run qwen3:8b
 ```
+
+The first line installs the tool with which you make your own FP8 version for vLLM. The second one runs a finished GGUF model on your own computer.
 
 Some models are trained with quantization in mind (**QAT**). At 4 bits, they're clearly better than ones compressed afterwards. Look for "QAT" on the model page.
 

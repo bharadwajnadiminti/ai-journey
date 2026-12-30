@@ -24,7 +24,7 @@ Version in these notes: LangGraph 1.3 (December 2026).
 
 ## 1. The first graph
 
-```bash
+```shell
 uv add langgraph
 ```
 

@@ -63,14 +63,14 @@ There's no direct line from GitHub to your `main`. Everything comes in two steps
 
 If the project already exists on GitHub, download it once:
 
-```bash
+```shell
 git clone https://github.com/user/support-bot.git
 cd support-bot
 ```
 
 If you've started on your computer, create an empty repository on GitHub and connect the two:
 
-```bash
+```shell
 git remote add origin https://github.com/user/support-bot.git
 git push -u origin main
 ```
@@ -89,11 +89,13 @@ When you push for the first time, Git asks for a login. On Windows, a browser wi
 
 `fetch` is always harmless. If you'd like to see what's coming before you take it over, do it in two steps:
 
-```bash
+```shell
 git fetch
-git log --oneline main..origin/main      # commits that GitHub has and you don't
+git log --oneline main..origin/main
 git pull
 ```
+
+The second line shows the commits that GitHub has and you don't.
 
 **The push is rejected.** Sooner or later you'll see this:
 
@@ -158,11 +160,15 @@ Steps 3 and 4 often repeat a few times. That's normal, even among experienced pe
 
 **Step 1: a branch and a commit**
 
-```bash
+```shell
 git switch main
 git pull
 git switch -c fix/unknown-answers
-# change the prompt, run the tests
+```
+
+Now change the prompt and run the tests. Then save it and send it to GitHub:
+
+```shell
 git add prompts/answer.md evals/questions.jsonl
 git commit -m "Admit when the documents don't contain the answer"
 git push -u origin fix/unknown-answers
@@ -202,7 +208,7 @@ A reviewer can decide with this. "Improved the prompt" would force them to find 
 
 **Step 5: clean up.**
 
-```bash
+```shell
 git switch main
 git pull
 git branch -d fix/unknown-answers

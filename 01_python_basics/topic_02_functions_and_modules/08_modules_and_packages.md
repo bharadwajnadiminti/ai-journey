@@ -156,7 +156,7 @@ Two typical problems follow from this order. Your own file `json.py` is found be
 
 For packages, start the program from the folder **above** the package with `-m`:
 
-```powershell
+```shell
 python -m my_app.main
 ```
 

@@ -261,9 +261,22 @@ The difficult part, understanding language, has been done by somebody else with 
 
 In a company, one copies approved models into one's own storage. Then no container depends on the Hub when starting, and nobody can change anything afterwards.
 
+```shell
+hf download Qwen/Qwen3.8-27B --revision COMMIT --local-dir ./models/qwen
+```
+
+Instead of `COMMIT`, write the ID of the version that you've checked. After that, set the environment variable `HF_HUB_OFFLINE` to `1`. From then on, nothing is loaded from the Hub any more:
+
+**Windows (PowerShell):**
+
+```powershell
+$env:HF_HUB_OFFLINE = "1"
+```
+
+**Mac and Linux:**
+
 ```bash
-hf download Qwen/Qwen3.8-27B --revision <commit> --local-dir ./models/qwen
-export HF_HUB_OFFLINE=1            # from now on, nothing is loaded any more
+export HF_HUB_OFFLINE=1
 ```
 
 ## 9. Which way for operation?

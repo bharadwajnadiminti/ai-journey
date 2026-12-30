@@ -527,7 +527,7 @@ spec:
 
 Docker Desktop has Kubernetes built in. Open the settings, go to **Kubernetes** and switch it on. After a few minutes, you have a real little cluster.
 
-```powershell
+```shell
 kubectl config use-context docker-desktop
 kubectl get nodes
 kubectl create namespace ai-dev
@@ -537,15 +537,15 @@ kubectl create namespace ai-dev
 
 Start a simple application:
 
-```powershell
+```shell
 kubectl create deployment web --image=nginx --replicas=2 -n ai-dev
 kubectl get pods -n ai-dev
 ```
 
 You see two pods. Now delete one of them and look again immediately:
 
-```powershell
-kubectl delete pod <name-of-a-pod> -n ai-dev
+```shell
+kubectl delete pod NAME_OF_A_POD -n ai-dev
 kubectl get pods -n ai-dev
 ```
 
@@ -553,7 +553,7 @@ There are two again. The deployment has replaced the missing one. If you underst
 
 Then try your own image from [26: Docker and ECR](26_docker_ecr.md). Replace the image name in the deployment file by `rag-api:dev`, remove the lines `serviceAccountName`, and apply it:
 
-```powershell
+```shell
 kubectl apply -f k8s/ -n ai-dev
 kubectl port-forward service/rag-api 8080:80 -n ai-dev
 ```
@@ -562,21 +562,23 @@ kubectl port-forward service/rag-api 8080:80 -n ai-dev
 
 ### The seven commands you need every day
 
-```powershell
-kubectl get pods -n ai-dev                       # what's running?
-kubectl describe pod <name> -n ai-dev            # details and events, the most important one for errors
-kubectl logs <name> -n ai-dev                    # what did the program print?
-kubectl logs <name> --previous -n ai-dev         # what did it print before the last crash?
-kubectl exec -it <name> -n ai-dev -- sh          # a shell in the container
-kubectl rollout status deployment/rag-api -n ai-dev   # how far is the update?
-kubectl rollout undo deployment/rag-api -n ai-dev     # back to the previous version
-```
+| Command | The question it answers |
+|---|---|
+| `kubectl get pods -n ai-dev` | What's running? |
+| `kubectl describe pod POD -n ai-dev` | What are its details and events? With errors, this is the most important one |
+| `kubectl logs POD -n ai-dev` | What did the program print? |
+| `kubectl logs POD --previous -n ai-dev` | What did it print before the last crash? |
+| `kubectl exec -it POD -n ai-dev -- sh` | How does it look inside? This opens a shell in the container |
+| `kubectl rollout status deployment/rag-api -n ai-dev` | How far is the update? |
+| `kubectl rollout undo deployment/rag-api -n ai-dev` | How do I get back to the previous version? |
+
+Instead of `POD`, write the name that `kubectl get pods` shows you.
 
 ### Way 2: A real EKS cluster for one or two hours
 
 Install `eksctl` and create a cluster with Auto Mode:
 
-```powershell
+```shell
 eksctl create cluster --name ai-learn --enable-auto-mode --region ap-south-1 --profile learn
 aws eks update-kubeconfig --name ai-learn --region ap-south-1 --profile learn
 kubectl get pods -A
@@ -601,12 +603,10 @@ First, create an IAM role `rag-api-pod` with the Bedrock permission from [27: EC
 
 Then link the role to the service account:
 
-```powershell
+```shell
 kubectl create namespace ai-dev
 kubectl create serviceaccount rag-api -n ai-dev
-aws eks create-pod-identity-association --cluster-name ai-learn --namespace ai-dev `
-  --service-account rag-api --role-arn arn:aws:iam::<account-id>:role/rag-api-pod `
-  --region ap-south-1 --profile learn
+aws eks create-pod-identity-association --cluster-name ai-learn --namespace ai-dev --service-account rag-api --role-arn arn:aws:iam::YOUR_ACCOUNT_ID:role/rag-api-pod --profile learn
 ```
 
 With Auto Mode, the necessary agent is already there. In other clusters, you first install the add-on `eks-pod-identity-agent`. If the pod was already running, it has to be restarted.
@@ -644,7 +644,7 @@ Pods get addresses from your VPC. In a busy cluster, this can be several hundred
 
 First delete the applications, so the load balancer disappears, and then the cluster:
 
-```powershell
+```shell
 kubectl delete namespace ai-dev
 eksctl delete cluster --name ai-learn --region ap-south-1 --profile learn
 ```

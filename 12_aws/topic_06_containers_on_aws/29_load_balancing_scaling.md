@@ -525,35 +525,31 @@ Here's something you should notice right away: by default, Express Mode scales b
 
 ### Step 2: Find your target group
 
-```powershell
-aws elbv2 describe-target-groups --profile learn --region ap-south-1 --query "TargetGroups[].[TargetGroupName,TargetGroupArn,HealthCheckPath]" --output table
-aws elbv2 describe-target-health --target-group-arn <arn> --profile learn --region ap-south-1
+```shell
+aws elbv2 describe-target-groups --query "TargetGroups[].[TargetGroupName,TargetGroupArn,HealthCheckPath]" --output table --profile learn
+aws elbv2 describe-target-health --target-group-arn YOUR_TARGET_GROUP_ARN --profile learn
 ```
 
 The second command shows the state of each target and the reason if it isn't healthy. It's the most important command in this topic. Express Mode uses more than one target group for its canary deployments, so don't be surprised if one of them is empty.
 
 ### Step 3: Improve the distribution
 
-```powershell
-aws elbv2 modify-target-group-attributes --target-group-arn <arn> --profile learn --region ap-south-1 `
-  --attributes Key=load_balancing.algorithm.type,Value=least_outstanding_requests Key=deregistration_delay.timeout_seconds,Value=120
+```shell
+aws elbv2 modify-target-group-attributes --target-group-arn YOUR_TARGET_GROUP_ARN --attributes "Key=load_balancing.algorithm.type,Value=least_outstanding_requests" "Key=deregistration_delay.timeout_seconds,Value=120" --profile learn
 ```
 
 ### Step 4: Increase the idle timeout
 
-```powershell
-aws elbv2 modify-load-balancer-attributes --load-balancer-arn <alb-arn> --profile learn --region ap-south-1 `
-  --attributes Key=idle_timeout.timeout_seconds,Value=300
+```shell
+aws elbv2 modify-load-balancer-attributes --load-balancer-arn YOUR_LOAD_BALANCER_ARN --attributes "Key=idle_timeout.timeout_seconds,Value=300" --profile learn
 ```
 
 ### Step 5: Set up scaling for your own service
 
 For a service that you created without Express Mode, first define the limits:
 
-```powershell
-aws application-autoscaling register-scalable-target --service-namespace ecs `
-  --scalable-dimension ecs:service:DesiredCount --resource-id service/ai-dev/chat-api `
-  --min-capacity 2 --max-capacity 6 --profile learn --region ap-south-1
+```shell
+aws application-autoscaling register-scalable-target --service-namespace ecs --scalable-dimension ecs:service:DesiredCount --resource-id service/ai-dev/chat-api --min-capacity 2 --max-capacity 6 --profile learn
 ```
 
 Then save the target value as `scaling.json`:
@@ -572,21 +568,16 @@ Then save the target value as `scaling.json`:
 }
 ```
 
-```powershell
-aws application-autoscaling put-scaling-policy --policy-name open-requests --policy-type TargetTrackingScaling `
-  --service-namespace ecs --scalable-dimension ecs:service:DesiredCount --resource-id service/ai-dev/chat-api `
-  --target-tracking-scaling-policy-configuration file://scaling.json --profile learn --region ap-south-1
+```shell
+aws application-autoscaling put-scaling-policy --policy-name open-requests --policy-type TargetTrackingScaling --service-namespace ecs --scalable-dimension ecs:service:DesiredCount --resource-id service/ai-dev/chat-api --target-tracking-scaling-policy-configuration file://scaling.json --profile learn
 ```
 
 After adding, it waits one minute before adding more. After removing, it waits five. That's the "fast up, slowly down" from [Part B](#part-b-important-concepts-explained-one-at-a-time).
 
 ### Step 6: Add a schedule
 
-```powershell
-aws application-autoscaling put-scheduled-action --service-namespace ecs `
-  --scalable-dimension ecs:service:DesiredCount --resource-id service/ai-dev/chat-api `
-  --scheduled-action-name evening --schedule "cron(45 18 ? * MON-FRI *)" --timezone "Asia/Kolkata" `
-  --scalable-target-action MinCapacity=4,MaxCapacity=6 --profile learn --region ap-south-1
+```shell
+aws application-autoscaling put-scheduled-action --service-namespace ecs --scalable-dimension ecs:service:DesiredCount --resource-id service/ai-dev/chat-api --scheduled-action-name evening --schedule "cron(45 18 ? * MON-FRI *)" --timezone "Asia/Kolkata" --scalable-target-action "MinCapacity=4,MaxCapacity=6" --profile learn
 ```
 
 Always create the second action as well, which lowers the values again. Otherwise, the high minimum stays.
@@ -648,9 +639,8 @@ Install a small tool such as `hey` or `k6`, or write a Python script with `httpx
 
 Delete the service first and then the load balancer and target groups. With Express Mode, the delete command from [27: ECS and Fargate](27_ecs_fargate.md) does this. Also remove the scaling settings of your own services:
 
-```powershell
-aws application-autoscaling deregister-scalable-target --service-namespace ecs `
-  --scalable-dimension ecs:service:DesiredCount --resource-id service/ai-dev/chat-api --profile learn --region ap-south-1
+```shell
+aws application-autoscaling deregister-scalable-target --service-namespace ecs --scalable-dimension ecs:service:DesiredCount --resource-id service/ai-dev/chat-api --profile learn
 ```
 
 ### Development versus production

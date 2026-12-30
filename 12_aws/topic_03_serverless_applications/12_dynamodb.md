@@ -539,14 +539,10 @@ You define only the key attributes. `role`, `text` and all others can be added b
 
 ### Step 2: The same from the command line
 
-```powershell
-aws dynamodb create-table --table-name assistant-lab `
-  --attribute-definitions AttributeName=pk,AttributeType=S AttributeName=sk,AttributeType=S `
-  --key-schema AttributeName=pk,KeyType=HASH AttributeName=sk,KeyType=RANGE `
-  --billing-mode PAY_PER_REQUEST --profile learn --region ap-south-1
+```shell
+aws dynamodb create-table --table-name assistant-lab --attribute-definitions "AttributeName=pk,AttributeType=S" "AttributeName=sk,AttributeType=S" --key-schema "AttributeName=pk,KeyType=HASH" "AttributeName=sk,KeyType=RANGE" --billing-mode PAY_PER_REQUEST --profile learn
 
-aws dynamodb update-time-to-live --table-name assistant-lab `
-  --time-to-live-specification "Enabled=true,AttributeName=expires_at" --profile learn --region ap-south-1
+aws dynamodb update-time-to-live --table-name assistant-lab --time-to-live-specification "Enabled=true,AttributeName=expires_at" --profile learn
 ```
 
 `HASH` is the old name for the partition key and `RANGE` is the old name for the sort key. You'll still see them in the API.
@@ -564,11 +560,20 @@ print(chat("shop-a", SESSION, "My name is Asha and I sell handmade lamps.", dail
 print(chat("shop-a", SESSION, "What do I sell?", daily_limit=20000))
 ```
 
+**Windows (PowerShell):**
+
 ```powershell
 $env:AWS_PROFILE = "learn"
-$env:AWS_REGION = "ap-south-1"
 $env:MODEL_ID = "in.anthropic.claude-haiku-5-5"
 python try_chat.py
+```
+
+**Mac and Linux:**
+
+```bash
+export AWS_PROFILE=learn
+export MODEL_ID=in.anthropic.claude-haiku-5-5
+python3 try_chat.py
 ```
 
 The second answer should mention lamps. Now change `SESSION` to `"lab-2"` and run only the second question. The assistant doesn't know, because that session has no history. You've just seen that the memory is in your table and not in the model.

@@ -257,12 +257,12 @@ except AssistantError as error:
 
 ## 7. Let tools do the boring part
 
-```powershell
-uv run ruff check . --fix     # finds mistakes: unused imports, unknown names
-uv run ruff format .          # formats all files in the same way
-uv run mypy src               # checks the type hints
-uv run pytest -q
-```
+| Command | What it does |
+|---|---|
+| `uv run ruff check . --fix` | Finds mistakes: unused imports, unknown names |
+| `uv run ruff format .` | Formats all files in the same way |
+| `uv run mypy src` | Checks the type hints |
+| `uv run pytest -q` | Runs the tests |
 
 Nobody should have to discuss spaces and line breaks in a review. A tool does that. Set up your editor so that it formats when you save.
 

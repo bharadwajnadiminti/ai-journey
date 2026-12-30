@@ -22,9 +22,13 @@ Your API runs on your laptop. What's missing before other people can rely on it?
 
 ## 1. Starting in production
 
-```bash
+```shell
 uv run fastapi run src/assistant/main.py --workers 2 --port 8000
-# or directly:
+```
+
+Or directly with uvicorn, the program that does the work behind it:
+
+```shell
 uv run uvicorn assistant.main:app --host 0.0.0.0 --port 8000 --workers 2
 ```
 

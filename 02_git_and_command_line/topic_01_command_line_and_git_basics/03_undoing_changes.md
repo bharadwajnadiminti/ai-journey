@@ -52,7 +52,7 @@ The most important line is the one with GitHub. As long as a commit exists only 
 
 **Throw away the changes in a file** and return to the state of the last commit:
 
-```bash
+```shell
 git restore prompts.py
 ```
 
@@ -60,13 +60,13 @@ Careful: Git has never saved these changes, so they can't be brought back. Look 
 
 **Take a file out of the staging area.** The change itself stays in the file:
 
-```bash
+```shell
 git restore --staged prompts.py
 ```
 
 **Get an old version of one file back**, without touching anything else:
 
-```bash
+```shell
 git restore --source=HEAD~3 -- prompts.py
 ```
 
@@ -87,7 +87,7 @@ stash@{0}: WIP on main: ec4f7f1 Merge branch 'german'
 
 You've committed and notice at once that a file is missing or that there's a typing mistake in the message:
 
-```bash
+```shell
 git add evals/questions.jsonl
 git commit --amend -m "Add prompt and its test questions"
 ```
@@ -106,7 +106,7 @@ git commit --amend -m "Add prompt and its test questions"
 
 The soft version is useful when you've made three tiny commits and want to turn them into one good one:
 
-```bash
+```shell
 git reset --soft HEAD~3
 git commit -m "Limit answers to one sentence"
 ```
@@ -157,10 +157,12 @@ The faulty commit is still there. Nothing was deleted, and everybody who already
 
 That's also good for later: in half a year, the history still shows that this was tried, and why it was taken back.
 
-```bash
-git log --oneline                # find the ID of the bad commit
+```shell
+git log --oneline
 git revert 1a29267
 ```
+
+The first line shows you the ID of the bad commit, and the second one takes this commit back.
 
 Notice that the commit doesn't have to be the last one. "Log the tokens" came later and stays. This is the big advantage of small commits: a bad change to a prompt can be taken out on its own. If the same commit had also contained the logging, both would be gone.
 
@@ -180,7 +182,7 @@ ec4f7f1 HEAD@{0}: commit (merge): Merge branch 'german'
 
 Find the line from before the accident and make a branch at that place:
 
-```bash
+```shell
 git branch rescue 1a29267
 ```
 
@@ -197,9 +199,11 @@ This happens to experienced people too. The order of the steps matters:
 
 Deleting the line and making a new commit is **not** enough. The old commit still contains it:
 
-```bash
-git log -S "sk-test" --oneline        # finds every commit in which this text was added or removed
+```shell
+git log -S "sk-test" --oneline
 ```
+
+This finds every commit in which the text was added or removed.
 
 It's better to prevent it. GitHub can refuse a push that contains a known type of key (**push protection**), and tools such as `gitleaks` check every commit on your own computer.
 
@@ -216,7 +220,7 @@ a1 Log the raw answers
 
 The evaluation shows that the result got better with `d4`, but the cost tripled with `c3`, and the quality didn't change. You don't throw away the day. You take back only this one commit:
 
-```bash
+```shell
 git revert c3
 python run_evals.py
 ```

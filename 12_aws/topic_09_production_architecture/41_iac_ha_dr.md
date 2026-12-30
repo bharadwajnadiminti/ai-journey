@@ -609,27 +609,50 @@ Both hold no state of their own if you've followed [38: Scalable LLM apps and ag
 
 The CDK needs Node.js, even if you write Python:
 
-```bash
+```shell
 npm install -g aws-cdk
-python -m venv .venv && source .venv/bin/activate
-pip install aws-cdk-lib constructs pytest
+python -m venv .venv
+```
 
-echo '{"app": "python app.py"}' > cdk.json
+Then activate the environment and tell the CDK which profile it should use. This is one of the few places where the commands differ:
+
+**Windows (PowerShell):**
+
+```powershell
+.venv\Scripts\Activate.ps1
+$env:AWS_PROFILE = "learn"
+$env:AWS_DEFAULT_REGION = "ap-south-1"
+```
+
+**Mac and Linux:**
+
+```bash
+source .venv/bin/activate
+export AWS_PROFILE=learn
+export AWS_DEFAULT_REGION=ap-south-1
+```
+
+```shell
+pip install aws-cdk-lib constructs pytest boto3
+```
+
+Create a file called `cdk.json`. It tells the CDK how to start your program:
+
+```json
+{"app": "python app.py"}
 ```
 
 Then prepare the account once. This creates a bucket and roles that the CDK needs for its work:
 
-```bash
-export AWS_REGION=ap-south-1
-export ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-cdk bootstrap aws://$ACCOUNT_ID/$AWS_REGION
+```shell
+cdk bootstrap aws://YOUR_ACCOUNT_ID/ap-south-1
 ```
 
 Replace the invented account numbers in `app.py` with your own. For learning, you can use the same number for both, or leave out `PROD`.
 
 ### Step 2: Look at it before it gets real
 
-```bash
+```shell
 pytest -q
 cdk synth ask-docs-dev > template.yaml
 cdk diff ask-docs-dev
@@ -643,7 +666,7 @@ At the first run, the CDK asks AWS which zones exist in your region and remember
 
 The image `ask-docs:1.0.0` must already be in ECR ([sub-topic 26](../topic_06_containers_on_aws/26_docker_ecr.md)).
 
-```bash
+```shell
 cdk deploy ask-docs-dev
 ```
 
@@ -655,7 +678,7 @@ For quick attempts during development, CloudFormation has an **express mode** (`
 
 Change something in the console, such as the number of days for the log group. Then:
 
-```bash
+```shell
 cdk drift ask-docs-dev
 ```
 
@@ -665,7 +688,7 @@ You'll see the difference between the code and reality. Then run `cdk deploy` on
 
 Change `name="PK"` to `name="id"` for the table in the code and run only this:
 
-```bash
+```shell
 cdk diff ask-docs-dev
 ```
 
@@ -673,25 +696,38 @@ In the output, you'll find a note that the table would be **replaced**. Now you 
 
 ### Step 6: Let a container die
 
-```bash
-export CLUSTER=$(aws ecs list-clusters --query "clusterArns[?contains(@, 'ask-docs-dev')] | [0]" --output text)
-export TASK=$(aws ecs list-tasks --cluster $CLUSTER --query "taskArns[0]" --output text)
-aws ecs stop-task --cluster $CLUSTER --task $TASK --reason "Exercise"
+```shell
+aws ecs list-clusters --query "clusterArns[?contains(@, 'ask-docs-dev')] | [0]" --output text --profile learn
+aws ecs list-tasks --cluster YOUR_CLUSTER --query "taskArns[0]" --output text --profile learn
+aws ecs stop-task --cluster YOUR_CLUSTER --task YOUR_TASK_ARN --reason "Exercise" --profile learn
 ```
+
+The first command shows your cluster, the second one a running container (AWS calls it a task), and the third one stops it. Copy the answers into the next command each time.
 
 At the same time, let a loop call `/health` once a second. With one container, you'll see a gap of about a minute. With two, you'll see none, or only a single error. This is the difference that high availability makes, and you'll remember it better after seeing it once.
 
 ### Step 7: Restore a table
 
-```bash
-export TABLE=$(aws cloudformation describe-stack-resources --stack-name ask-docs-dev \
-  --query "StackResources[?ResourceType=='AWS::DynamoDB::GlobalTable'].PhysicalResourceId" --output text)
+First find out the name of the table:
 
-aws dynamodb put-item --table-name $TABLE \
-  --item '{"PK": {"S": "restore-check"}, "SK": {"S": "1"}}'
+```shell
+aws cloudformation describe-stack-resources --stack-name ask-docs-dev --query "StackResources[?ResourceType=='AWS::DynamoDB::GlobalTable'].PhysicalResourceId" --output text --profile learn
+```
 
-sleep 360
-python restore_test.py $TABLE
+Create a file called `item.json` with one entry that you want to find again later:
+
+```json
+{"PK": {"S": "restore-check"}, "SK": {"S": "1"}}
+```
+
+```shell
+aws dynamodb put-item --table-name YOUR_TABLE --item file://item.json --profile learn
+```
+
+Now wait 6 minutes, and then start the restore:
+
+```shell
+python restore_test.py YOUR_TABLE
 ```
 
 The latest possible point in time is usually about 5 minutes ago, which is why we wait. Write down the time it takes. Important for the emergency: a restore **always** creates a new table. Your application has to be told the new name, and settings such as TTL, alarms and automatic scaling have to be made again.
@@ -727,7 +763,7 @@ For OpenSearch Serverless, AWS automatically makes hourly snapshots. But these c
 
 ### Step 10: Cleanup
 
-```bash
+```shell
 cdk destroy ask-docs-dev
 ```
 

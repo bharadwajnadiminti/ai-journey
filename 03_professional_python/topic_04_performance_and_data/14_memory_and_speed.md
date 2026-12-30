@@ -266,7 +266,7 @@ With 100,000 documents, that's about 5 billion comparisons against 100,000 look-
 
 People are surprisingly bad at guessing which part of a program is slow. So measure first. For small pieces of code, there's `timeit`:
 
-```powershell
+```shell
 python -m timeit -s "d = list(range(1000))" "999 in d"
 python -m timeit -s "d = set(range(1000))" "999 in d"
 ```

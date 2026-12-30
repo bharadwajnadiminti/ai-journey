@@ -489,19 +489,29 @@ In LangGraph, `rerank` is a normal function that you call in the node for search
 
 ### Step 1: Prerequisites
 
-Docker, the AWS CLI with the profile `learn`, `pip install "sagemaker>=3"`, an S3 bucket and the files from [Part E](#part-e-integration-with-ai-engineering-technologies). In PowerShell:
+Docker, the AWS CLI with the profile `learn`, `pip install "sagemaker>=3"`, an S3 bucket and the files from [Part E](#part-e-integration-with-ai-engineering-technologies). Tell the SDK which profile and which Region it should use:
+
+**Windows (PowerShell):**
 
 ```powershell
-$env:AWS_PROFILE = "learn"; $env:AWS_DEFAULT_REGION = "ap-south-1"
+$env:AWS_PROFILE = "learn"
+$env:AWS_DEFAULT_REGION = "ap-south-1"
+```
+
+**Mac and Linux:**
+
+```bash
+export AWS_PROFILE=learn
+export AWS_DEFAULT_REGION=ap-south-1
 ```
 
 ### Step 2: Create the data
 
 Create `data/train/train.csv` with the columns `text` and `label` and at least 30 lines for three labels. You can have an LLM write examples for you. For a real project, use real data.
 
-```powershell
+```shell
 python src/train.py
-aws s3 cp data/train/ s3://<bucket>/tickets/train/ --recursive
+aws s3 cp data/train/ s3://YOUR_BUCKET/tickets/train/ --recursive --profile learn
 ```
 
 The first command tests the script on your laptop. Continue only when `model/model.joblib` has been created.
@@ -562,10 +572,9 @@ For a real-time endpoint, you replace `ServerlessConfig` by `"InstanceType": "ml
 
 Use the function `classify` from [30: SageMaker AI](30_sagemaker_overview.md). Measure the time of the first and the second request. The difference is the cold start.
 
-```powershell
-aws sagemaker-runtime invoke-endpoint --endpoint-name ticket-classifier --content-type application/json `
-  --cli-binary-format raw-in-base64-out --body file://request.json answer.json
-Get-Content answer.json
+```shell
+aws sagemaker-runtime invoke-endpoint --endpoint-name ticket-classifier --content-type application/json --cli-binary-format raw-in-base64-out --body file://request.json answer.json --profile learn
+cat answer.json
 ```
 
 In `request.json`, there's `{"text": "my parcel is late"}`.
@@ -589,7 +598,7 @@ Jobs and endpoints can run in your VPC. This is necessary if they need to reach 
 
 ### Testing locally before deploying
 
-```powershell
+```shell
 docker run --rm -p 8080:8080 -v "${PWD}/model:/opt/ml/model" ticket-serving:1
 ```
 
@@ -597,10 +606,10 @@ Then open `http://localhost:8080/docs` and try `/invocations`. If it works here,
 
 ### Step 10: Cleanup
 
-```powershell
-aws sagemaker delete-endpoint --endpoint-name ticket-classifier
-aws sagemaker delete-endpoint-config --endpoint-config-name ticket-classifier
-aws sagemaker delete-model --model-name ticket-classifier
+```shell
+aws sagemaker delete-endpoint --endpoint-name ticket-classifier --profile learn
+aws sagemaker delete-endpoint-config --endpoint-config-name ticket-classifier --profile learn
+aws sagemaker delete-model --model-name ticket-classifier --profile learn
 ```
 
 Only the endpoint costs money. But if you delete the other two as well, you keep an overview. Also delete the images and data that you no longer need.

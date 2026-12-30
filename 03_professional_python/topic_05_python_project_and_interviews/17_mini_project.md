@@ -14,7 +14,7 @@ You'll build a tool that asks a model many questions at the same time, checks th
 
 ## What it should do
 
-```powershell
+```shell
 python evaluate.py cases.jsonl --models small large --at-once 5
 ```
 

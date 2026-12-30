@@ -65,7 +65,7 @@ In practice, 90 percent of all servers only offer tools. Not all hosts support t
 
 ## 2. A server in Python
 
-```bash
+```shell
 uv add mcp
 ```
 
@@ -199,10 +199,12 @@ If a tool is never used, check step 3 first. Is it in the list at all? And would
 
 **With a finished application.** In Claude Code, for example:
 
-```bash
-claude mcp add leave -- uv run /path/to/server.py            # local
-claude mcp add --transport http wiki https://wiki.example.com/mcp      # in the network
+```shell
+claude mcp add leave -- uv run /path/to/server.py
+claude mcp add --transport http wiki https://wiki.example.com/mcp
 ```
+
+The first line connects a server that runs on your own computer. The second one connects a server in the network.
 
 Other hosts use a file with the same information: a command and its arguments, or an address.
 

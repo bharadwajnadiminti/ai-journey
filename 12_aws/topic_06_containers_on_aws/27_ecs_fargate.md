@@ -516,10 +516,9 @@ Save this as `ecs-trust.json`. It says that ECS tasks may use the role:
 }
 ```
 
-```powershell
+```shell
 aws iam create-role --role-name rag-api-execution --assume-role-policy-document file://ecs-trust.json --profile learn
-aws iam attach-role-policy --role-name rag-api-execution --profile learn `
-  --policy-arn arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+aws iam attach-role-policy --role-name rag-api-execution --policy-arn arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy --profile learn
 ```
 
 If your task reads secrets, this role additionally needs `secretsmanager:GetSecretValue` for exactly these secrets. The managed policy doesn't include it.
@@ -542,7 +541,7 @@ The same trust document, but different permissions. Save this as `task-permissio
 }
 ```
 
-```powershell
+```shell
 aws iam create-role --role-name rag-api-task --assume-role-policy-document file://ecs-trust.json --profile learn
 aws iam put-role-policy --role-name rag-api-task --policy-name bedrock-access --policy-document file://task-permissions.json --profile learn
 ```
@@ -565,15 +564,11 @@ Save this as `container.json`:
 }
 ```
 
-```powershell
-aws ecs create-express-gateway-service --service-name rag-api `
-  --primary-container file://container.json `
-  --execution-role-arn arn:aws:iam::<account-id>:role/rag-api-execution `
-  --infrastructure-role-arn arn:aws:iam::<account-id>:role/ecsInfrastructureRoleForExpressServices `
-  --task-role-arn arn:aws:iam::<account-id>:role/rag-api-task `
-  --health-check-path /health `
-  --profile learn --region ap-south-1
+```shell
+aws ecs create-express-gateway-service --service-name rag-api --primary-container file://container.json --execution-role-arn arn:aws:iam::YOUR_ACCOUNT_ID:role/rag-api-execution --infrastructure-role-arn arn:aws:iam::YOUR_ACCOUNT_ID:role/ecsInfrastructureRoleForExpressServices --task-role-arn arn:aws:iam::YOUR_ACCOUNT_ID:role/rag-api-task --health-check-path /health --profile learn
 ```
+
+The command is long, but it only repeats what you've just created: the description of the container, the three roles and the path for the health check.
 
 Two values are often forgotten. The default port is 80, but your application listens on 8080. And the health check uses a default path that your application doesn't have, so set it to `/health`. If either is wrong, the service never becomes healthy.
 
@@ -587,9 +582,9 @@ Open the ECS console and look for the cluster `default`, the service, the task d
 
 ### Step 7: Read the logs
 
-```powershell
-aws logs describe-log-groups --log-group-name-prefix /aws/ecs/ --profile learn --region ap-south-1 --query "logGroups[].logGroupName"
-aws logs tail <log-group-name> --follow --profile learn --region ap-south-1
+```shell
+aws logs describe-log-groups --log-group-name-prefix /aws/ecs/ --query "logGroups[].logGroupName" --profile learn
+aws logs tail YOUR_LOG_GROUP --follow --profile learn
 ```
 
 Send a question and watch the lines appear.
@@ -632,9 +627,11 @@ You pay for the vCPU and memory of each task per second, with a minimum of one m
 
 ### Step 12: Cleanup
 
-```powershell
-$arn = aws ecs describe-services --cluster default --services rag-api --profile learn --region ap-south-1 --query "services[0].serviceArn" --output text
-aws ecs delete-express-gateway-service --service-arn $arn --profile learn --region ap-south-1
+The first command shows you the ARN of the service. Copy it into the second one:
+
+```shell
+aws ecs describe-services --cluster default --services rag-api --query "services[0].serviceArn" --output text --profile learn
+aws ecs delete-express-gateway-service --service-arn YOUR_SERVICE_ARN --profile learn
 ```
 
 Then check in the EC2 console that the load balancer is really gone. Delete the log group and the roles if you don't need them any more.
@@ -764,8 +761,8 @@ With ECS Exec, I can open a shell in the running container without SSH or open p
 
 Sometimes, the logs aren't enough. With **ECS Exec**, you open a shell in the running container:
 
-```powershell
-aws ecs execute-command --cluster ai-dev --task <task-id> --container api --interactive --command "/bin/sh" --profile learn --region ap-south-1
+```shell
+aws ecs execute-command --cluster ai-dev --task YOUR_TASK_ID --container api --interactive --command "/bin/sh" --profile learn
 ```
 
 For this, it must be switched on for the service, the task role needs some permissions for Systems Manager, and the Session Manager plugin must be installed on your laptop. Then you can check whether an environment variable is set or whether an address can be reached. Don't repair anything there. The change is gone with the next task. Fix it in the image or in the task definition.

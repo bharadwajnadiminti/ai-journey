@@ -73,27 +73,44 @@ So there are two kinds of errors. A `SyntaxError` comes before the start, and al
 
 Because Python goes from top to bottom, the order matters. You can only use something after it has been created.
 
-## 2. Installing Python on Windows
+## 2. Installing Python
 
-1. Install Python 3.13 from python.org. Tick **"Add python.exe to PATH"** in the first window. PATH is the list of folders in which Windows looks for programs. Without the tick, the terminal answers that it doesn't know `python`.
-2. Check it in PowerShell with `py --version`.
-3. Install VS Code and its **Python** extension by Microsoft.
+You need Python 3.13 or newer. The code in these notes was run with 3.13.
+
+**On Windows:**
+
+1. Download Python from [python.org](https://www.python.org/downloads/windows/) and install it. Tick **"Add python.exe to PATH"** in the first window. PATH is the list of folders in which Windows looks for programs. Without the tick, the terminal answers that it doesn't know `python`.
+2. Open the program **PowerShell** and check it with `py --version`.
+
+**On a Mac:**
+
+1. Download Python from [python.org](https://www.python.org/downloads/macos/) and install it. A Mac may already have a Python of its own, but it's often too old.
+2. Open the program **Terminal** and check it with `python3 --version`.
+
+**On Linux:**
+
+1. Python is usually there already. Check it with `python3 --version`.
+2. On Ubuntu and Debian, the part for virtual environments has to be installed separately, with `sudo apt install python3-venv`.
+
+**On all three:** install [VS Code](https://code.visualstudio.com/) and its **Python** extension by Microsoft. It's the program in which you write your code. It also has a terminal built in, under **Terminal > New Terminal**.
 
 ## 3. The virtual environment
 
 Your first project needs version 1 of a library, your second one needs version 2. If both share one installation, one of them breaks. That's why each project gets its own private folder with its own libraries. This folder is a **virtual environment**, and it's usually called `.venv`.
 
-```powershell
-py -3.13 -m venv .venv              # create it, once per project
-.venv\Scripts\Activate.ps1          # switch it on, in every new terminal
-deactivate                          # switch it off
-```
+You need three commands. Type them in the folder of your project:
 
-When it's on, the line in your terminal starts with `(.venv)`. Always look for this before you install something with `pip`.
+| What you want | Windows (PowerShell) | Mac and Linux |
+|---|---|---|
+| Create it, once for each project | `py -3.13 -m venv .venv` | `python3 -m venv .venv` |
+| Switch it on, in every new terminal | `.venv\Scripts\Activate.ps1` | `source .venv/bin/activate` |
+| Switch it off | `deactivate` | `deactivate` |
+
+When it's on, the line in your terminal starts with `(.venv)`. Always look for this before you install something with `pip`. From then on, the command is simply `python` on every system.
 
 If PowerShell refuses to run the activation script, allow it once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
-VS Code has to know about it as well: press Ctrl+Shift+P, choose "Python: Select Interpreter", and pick the one inside `.venv`. If a library is installed and VS Code still underlines the import, this setting is almost always the reason.
+VS Code has to know about it as well: press Ctrl+Shift+P (Cmd+Shift+P on a Mac), choose "Python: Select Interpreter", and pick the one inside `.venv`. If a library is installed and VS Code still underlines the import, this setting is almost always the reason.
 
 **What it looks like on your disk:** each project has its own libraries, and they never meet.
 

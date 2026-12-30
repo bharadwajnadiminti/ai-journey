@@ -650,34 +650,32 @@ response = bedrock.converse(
 
 ### Step 1: The table
 
-```bash
-export AWS_REGION=ap-south-1
-export ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-
-aws dynamodb create-table --table-name jobs \
-  --attribute-definitions AttributeName=tenant_id,AttributeType=S AttributeName=job_id,AttributeType=S \
-  --key-schema AttributeName=tenant_id,KeyType=HASH AttributeName=job_id,KeyType=RANGE \
-  --billing-mode PAY_PER_REQUEST
-
-aws dynamodb update-time-to-live --table-name jobs \
-  --time-to-live-specification "Enabled=true, AttributeName=expires_at"
+```shell
+aws dynamodb create-table --table-name jobs --attribute-definitions "AttributeName=tenant_id,AttributeType=S" "AttributeName=job_id,AttributeType=S" --key-schema "AttributeName=tenant_id,KeyType=HASH" "AttributeName=job_id,KeyType=RANGE" --billing-mode PAY_PER_REQUEST --profile learn
+aws dynamodb update-time-to-live --table-name jobs --time-to-live-specification "Enabled=true,AttributeName=expires_at" --profile learn
 ```
 
 The partition key is the tenant. This isn't only practical for queries. It's the prerequisite for the condition `LeadingKeys` to work.
 
 ### Step 2: The queues
 
-```bash
-aws sqs create-queue --queue-name reports-failed \
-  --attributes MessageRetentionPeriod=1209600
+First the queue for the failed jobs. It keeps messages for 14 days:
 
-cat > queue.json <<JSON
+```shell
+aws sqs create-queue --queue-name reports-failed --attributes MessageRetentionPeriod=1209600 --profile learn
+```
+
+Then a file called `queue.json` with the settings of the main queue:
+
+```json
 {
   "VisibilityTimeout": "3600",
-  "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:$AWS_REGION:$ACCOUNT_ID:reports-failed\",\"maxReceiveCount\":\"3\"}"
+  "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:ap-south-1:YOUR_ACCOUNT_ID:reports-failed\",\"maxReceiveCount\":\"3\"}"
 }
-JSON
-aws sqs create-queue --queue-name reports --attributes file://queue.json
+```
+
+```shell
+aws sqs create-queue --queue-name reports --attributes file://queue.json --profile learn
 ```
 
 After three failed attempts, a message goes into `reports-failed`, where it remains for 14 days. That's the maximum.
@@ -707,13 +705,8 @@ The trust policy determines who may assume the role, and that a label **has to**
 
 ### Step 4: Connect the worker with the queue
 
-```bash
-aws lambda create-event-source-mapping \
-  --function-name reports-worker \
-  --event-source-arn arn:aws:sqs:$AWS_REGION:$ACCOUNT_ID:reports \
-  --batch-size 1 \
-  --function-response-types ReportBatchItemFailures \
-  --scaling-config MaximumConcurrency=20
+```shell
+aws lambda create-event-source-mapping --function-name reports-worker --event-source-arn arn:aws:sqs:ap-south-1:YOUR_ACCOUNT_ID:reports --batch-size 1 --function-response-types ReportBatchItemFailures --scaling-config MaximumConcurrency=20 --profile learn
 ```
 
 **`batch-size 1`:** With a duration of 40 seconds per job, it makes no sense to process several one after the other.
@@ -751,13 +744,8 @@ In CloudWatch, there are metrics for this, such as `ApproximateNumberOfNoisyGrou
 
 ### Step 7: An alarm for the failed ones
 
-```bash
-aws cloudwatch put-metric-alarm --alarm-name reports-failed \
-  --namespace AWS/SQS --metric-name ApproximateNumberOfMessagesVisible \
-  --dimensions Name=QueueName,Value=reports-failed \
-  --statistic Maximum --period 300 --evaluation-periods 1 \
-  --threshold 0 --comparison-operator GreaterThanThreshold \
-  --alarm-actions arn:aws:sns:$AWS_REGION:$ACCOUNT_ID:team-alarms
+```shell
+aws cloudwatch put-metric-alarm --alarm-name reports-failed --namespace AWS/SQS --metric-name ApproximateNumberOfMessagesVisible --dimensions "Name=QueueName,Value=reports-failed" --statistic Maximum --period 300 --evaluation-periods 1 --threshold 0 --comparison-operator GreaterThanThreshold --alarm-actions arn:aws:sns:ap-south-1:YOUR_ACCOUNT_ID:team-alarms --profile learn
 ```
 
 A dead-letter queue that nobody looks at is a rubbish bin. When the cause has been corrected, you can send the messages back with `aws sqs start-message-move-task`.
@@ -775,14 +763,14 @@ A dead-letter queue that nobody looks at is a rubbish bin. When the cause has be
 
 ### Step 9: Cleanup
 
-```bash
-aws lambda list-event-source-mappings --function-name reports-worker --query "EventSourceMappings[].UUID"
-aws lambda delete-event-source-mapping --uuid MAPPING_ID
-aws lambda delete-function --function-name reports-worker
-aws sqs delete-queue --queue-url $(aws sqs get-queue-url --queue-name reports --query QueueUrl --output text)
-aws sqs delete-queue --queue-url $(aws sqs get-queue-url --queue-name reports-failed --query QueueUrl --output text)
-aws dynamodb delete-table --table-name jobs
-aws cloudwatch delete-alarms --alarm-names reports-failed
+```shell
+aws lambda list-event-source-mappings --function-name reports-worker --query "EventSourceMappings[].UUID" --profile learn
+aws lambda delete-event-source-mapping --uuid YOUR_MAPPING_ID --profile learn
+aws lambda delete-function --function-name reports-worker --profile learn
+aws sqs delete-queue --queue-url $(aws sqs get-queue-url --queue-name reports --query QueueUrl --output text --profile learn) --profile learn
+aws sqs delete-queue --queue-url $(aws sqs get-queue-url --queue-name reports-failed --query QueueUrl --output text --profile learn) --profile learn
+aws dynamodb delete-table --table-name jobs --profile learn
+aws cloudwatch delete-alarms --alarm-names reports-failed --profile learn
 ```
 
 ### Development versus production

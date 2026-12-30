@@ -24,7 +24,7 @@ A **JWT** (JSON Web Token, spoken "jot") is a small signed document: "This is As
 
 Three parts, separated by dots: header, content, signature.
 
-```bash
+```shell
 uv add "pyjwt[crypto]"
 ```
 

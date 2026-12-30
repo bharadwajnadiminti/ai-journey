@@ -168,7 +168,7 @@ Computers use different processor families. Most Windows laptops use **amd64** (
 
 Decide which one your AWS service uses and build for exactly that:
 
-```powershell
+```shell
 docker build --platform linux/arm64 -t rag-api .
 ```
 
@@ -465,7 +465,7 @@ Install the small packages, such as `langchain-core`, `langchain-aws` and `langg
 
 Install Docker Desktop and create the files from [Part E](#part-e-integration-with-ai-engineering-technologies). In `requirements.txt`, put `fastapi`, `uvicorn` and `boto3` with the exact versions that you've tested. `pip freeze` in a clean virtual environment shows you these versions.
 
-```powershell
+```shell
 docker build -t rag-api:dev .
 docker run --rm -p 8080:8080 rag-api:dev
 ```
@@ -478,7 +478,7 @@ Change the text in `/health` and build again. Look at the output: most lines say
 
 Then look at the sizes:
 
-```powershell
+```shell
 docker images rag-api
 docker history rag-api:dev
 ```
@@ -487,37 +487,49 @@ docker history rag-api:dev
 
 ### Step 3: Create the ECR repository
 
-```powershell
-aws ecr create-repository --repository-name rag-api `
-  --image-tag-mutability IMMUTABLE `
-  --image-scanning-configuration scanOnPush=true `
-  --profile learn --region ap-south-1
+```shell
+aws ecr create-repository --repository-name rag-api --image-tag-mutability IMMUTABLE --image-scanning-configuration scanOnPush=true --profile learn
 ```
 
 ### Step 4: Log in, tag and push
 
+You need the address of your registry and a tag several times, so save both in variables. This is the only part that looks different on Windows.
+
+**Windows (PowerShell):**
+
 ```powershell
-$registry = "<account-id>.dkr.ecr.ap-south-1.amazonaws.com"
-$tag = git rev-parse --short HEAD
+$REGISTRY = "YOUR_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com"
+$TAG = git rev-parse --short HEAD
+```
 
-aws ecr get-login-password --profile learn --region ap-south-1 | docker login --username AWS --password-stdin $registry
+**Mac and Linux:**
 
-docker build --platform linux/amd64 --build-arg APP_VERSION=$tag -t "$registry/rag-api:$tag" .
-docker push "$registry/rag-api:$tag"
+```bash
+REGISTRY=YOUR_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com
+TAG=$(git rev-parse --short HEAD)
+```
+
+The commands themselves are the same everywhere:
+
+```shell
+aws ecr get-login-password --profile learn | docker login --username AWS --password-stdin $REGISTRY
+docker build --platform linux/amd64 --build-arg APP_VERSION=$TAG -t "$REGISTRY/rag-api:$TAG" .
+docker push "$REGISTRY/rag-api:$TAG"
 ```
 
 The image name contains the address of the registry. That's how Docker knows where to send it. Push the same tag a second time after changing something: ECR refuses, because the tag is immutable. That's the protection you wanted.
 
 ### Step 5: Look at the scan result
 
-```powershell
-aws ecr describe-image-scan-findings --repository-name rag-api --image-id imageTag=$tag `
-  --profile learn --region ap-south-1 --query "imageScanFindings.findingSeverityCounts"
+```shell
+aws ecr describe-image-scan-findings --repository-name rag-api --image-id imageTag=$TAG --query "imageScanFindings.findingSeverityCounts" --profile learn
 ```
 
 Don't be shocked if there are findings. Most images have some. First ask whether a fix exists, and then whether your application uses that package at all. Often the solution is a newer base image and a new build.
 
 ### Step 6: Add a lifecycle policy
+
+Create a file called `lifecycle.json` with two rules. The first one removes images without a tag after 7 days, and the second one keeps the newest 30 images:
 
 ```json
 {
@@ -538,9 +550,10 @@ Don't be shocked if there are findings. Most images have some. First ask whether
 }
 ```
 
-```powershell
-aws ecr put-lifecycle-policy --repository-name rag-api --lifecycle-policy-text file://lifecycle.json `
-  --profile learn --region ap-south-1
+Then give the rules to the repository:
+
+```shell
+aws ecr put-lifecycle-policy --repository-name rag-api --lifecycle-policy-text file://lifecycle.json --profile learn
 ```
 
 ### Step 7: Permissions
@@ -565,8 +578,8 @@ Containers in private subnets must reach ECR. Without a NAT gateway you need thr
 
 ### Step 10: Cleanup
 
-```powershell
-aws ecr delete-repository --repository-name rag-api --force --profile learn --region ap-south-1
+```shell
+aws ecr delete-repository --repository-name rag-api --force --profile learn
 docker system prune
 ```
 

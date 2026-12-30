@@ -666,40 +666,47 @@ First learn how it works, then add the model.
 
 ### Step 3: The same from the command line
 
-```powershell
-$arn = "arn:aws:states:ap-south-1:<account-id>:stateMachine:claims-lab"
+Create a file called `input.json` with this content: `{"amount": 20000}`. The ARN of your state machine is at the top of its page in the console.
 
-# Save the input in a file to avoid quoting problems in PowerShell
-'{"amount": 20000}' | Set-Content -Encoding ascii input.json
-aws stepfunctions start-execution --state-machine-arn $arn --input file://input.json --profile learn --region ap-south-1
+```shell
+aws stepfunctions start-execution --state-machine-arn YOUR_STATE_MACHINE_ARN --input file://input.json --profile learn
+```
 
-# Which executions failed?
-aws stepfunctions list-executions --state-machine-arn $arn --status-filter FAILED --profile learn --region ap-south-1
+And this shows you which executions failed:
+
+```shell
+aws stepfunctions list-executions --state-machine-arn YOUR_STATE_MACHINE_ARN --status-filter FAILED --profile learn
 ```
 
 If a Standard execution failed because of a bug you've now fixed, you can use **Redrive** in the console. It continues from the failed step and keeps the results of the earlier ones, so you don't pay for them again.
 
 ### Step 4: Put a prompt into AppConfig
 
-```powershell
-# 1. Create the application and the environment. Note the Id in each response.
-aws appconfig create-application --name policy-assistant --profile learn --region ap-south-1
-aws appconfig create-environment --application-id <app-id> --name prod --profile learn --region ap-south-1
+Create a file called `prompt.txt` with this sentence: `You answer HR questions in at most three sentences.`
 
-# 2. Create a profile for the prompt
-aws appconfig create-configuration-profile --application-id <app-id> --name system-prompt `
-  --location-uri hosted --type AWS.AppConfig.AIPrompt --profile learn --region ap-south-1
+First create the application and the environment. Note the `Id` in each response, because the next commands need it:
 
-# 3. Save the first version of the prompt from a file
-"You answer HR questions in at most three sentences." | Set-Content -Encoding ascii prompt.txt
-aws appconfig create-hosted-configuration-version --application-id <app-id> `
-  --configuration-profile-id <profile-id> --content-type "text/plain" --content fileb://prompt.txt `
-  out.json --profile learn --region ap-south-1
+```shell
+aws appconfig create-application --name policy-assistant --profile learn
+aws appconfig create-environment --application-id YOUR_APP_ID --name prod --profile learn
+```
 
-# 4. Deploy it
-aws appconfig start-deployment --application-id <app-id> --environment-id <env-id> `
-  --configuration-profile-id <profile-id> --configuration-version 1 `
-  --deployment-strategy-id AppConfig.AllAtOnce --profile learn --region ap-south-1
+Create a profile for the prompt:
+
+```shell
+aws appconfig create-configuration-profile --application-id YOUR_APP_ID --name system-prompt --location-uri hosted --type AWS.AppConfig.AIPrompt --profile learn
+```
+
+Save the first version of the prompt from the file:
+
+```shell
+aws appconfig create-hosted-configuration-version --application-id YOUR_APP_ID --configuration-profile-id YOUR_PROFILE_ID --content-type "text/plain" --content fileb://prompt.txt out.json --profile learn
+```
+
+Deploy it:
+
+```shell
+aws appconfig start-deployment --application-id YOUR_APP_ID --environment-id YOUR_ENV_ID --configuration-profile-id YOUR_PROFILE_ID --configuration-version 1 --deployment-strategy-id AppConfig.AllAtOnce --profile learn
 ```
 
 If the CLI doesn't know the type `AWS.AppConfig.AIPrompt`, update it, or create the profile in the console.

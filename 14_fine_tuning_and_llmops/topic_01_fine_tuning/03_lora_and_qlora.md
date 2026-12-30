@@ -279,7 +279,7 @@ Two possibilities:
 - **Merge**: `model.merge_and_unload()`, save, and deliver like an ordinary model. With QLoRA, load the base model in 16 bit for this first.
 - **Leave it separate**: a server such as vLLM loads the base model once and several LoRA additions beside it ([6: Serving models with vLLM](../topic_02_llmops/06_serving_with_vllm.md)). Each request chooses its own. 20 customers with 20 adjustments need only one GPU instead of 20.
 
-```bash
+```shell
 vllm serve Qwen/Qwen3-4B --enable-lora --lora-modules tickets=./tickets-lora-v1 legal=./legal-lora-v3
 ```
 

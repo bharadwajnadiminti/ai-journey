@@ -508,36 +508,51 @@ If you have 50,000 documents to classify and the result is needed tomorrow, you 
 
 ### Step 1: Create the queue and its dead-letter queue
 
-```powershell
-aws sqs create-queue --queue-name lab-dlq --profile learn --region ap-south-1
+First create the dead-letter queue:
 
-# Save the main queue's settings in a file. This avoids quoting problems in PowerShell.
-@'
+```shell
+aws sqs create-queue --queue-name lab-dlq --profile learn
+```
+
+The main queue needs a few settings. Create a file called `queue.json` for them. `RedrivePolicy` says where a message goes after three failed attempts. It's text inside JSON, and that's why there's a `\` in front of its quotation marks.
+
+```json
 {
   "VisibilityTimeout": "60",
   "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:ap-south-1:<account-id>:lab-dlq\",\"maxReceiveCount\":\"3\"}"
 }
-'@ | Set-Content -Encoding ascii queue.json
-
-aws sqs create-queue --queue-name lab-queue --attributes file://queue.json --profile learn --region ap-south-1
 ```
+
+```shell
+aws sqs create-queue --queue-name lab-queue --attributes file://queue.json --profile learn
+```
+
+The answer contains the `QueueUrl`. You'll need it in the next step.
 
 ### Step 2: Watch a message disappear and come back
 
 This exercise teaches you more about SQS than any text. Run it slowly.
 
-```powershell
-$q = "https://sqs.ap-south-1.amazonaws.com/<account-id>/lab-queue"
-aws sqs send-message --queue-url $q --message-body "document 4512" --profile learn --region ap-south-1
+```shell
+aws sqs send-message --queue-url YOUR_QUEUE_URL --message-body "document 4512" --profile learn
+```
 
-# Receive it. You get the text and a receipt handle.
-aws sqs receive-message --queue-url $q --profile learn --region ap-south-1
+Receive it. You get the text and a receipt handle:
 
-# Receive again right away: nothing, because it is hidden.
-aws sqs receive-message --queue-url $q --profile learn --region ap-south-1
+```shell
+aws sqs receive-message --queue-url YOUR_QUEUE_URL --profile learn
+```
 
-# Wait a little more than 60 seconds, then receive again: it is back.
-aws sqs receive-message --queue-url $q --profile learn --region ap-south-1
+Receive again right away. You get nothing, because the message is hidden:
+
+```shell
+aws sqs receive-message --queue-url YOUR_QUEUE_URL --profile learn
+```
+
+Wait a little more than 60 seconds, and then receive again. It's back:
+
+```shell
+aws sqs receive-message --queue-url YOUR_QUEUE_URL --profile learn
 ```
 
 You received the message and never deleted it, so SQS assumed that you had crashed. Receive it a third time after another minute, wait again, and try once more. Now it's gone from the main queue. Look in `lab-dlq` and you'll find it there.

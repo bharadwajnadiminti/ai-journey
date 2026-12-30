@@ -22,7 +22,7 @@ Now you connect the database with Python. There are two common ways: write SQL y
 
 ## 1. The first query
 
-```bash
+```shell
 uv add "psycopg[binary,pool]"
 ```
 
@@ -241,7 +241,7 @@ The structure of the database changes with the program. Today you need the colum
 
 A **migration** is a small file that contains one change, and it's in Git. The tool **Alembic** remembers in the database which ones have already been carried out.
 
-```bash
+```shell
 uv add alembic
 uv run alembic init migrations
 uv run alembic revision --autogenerate -m "add prompt version"

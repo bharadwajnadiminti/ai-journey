@@ -135,17 +135,11 @@ It works in the other direction too: if you allow conversations with 32,000 toke
 
 ## 3. Starting it
 
-```bash
-docker run --gpus all -p 8000:8000 -v hf:/root/.cache/huggingface --ipc=host \
-  vllm/vllm-openai:<version> \
-  --model Qwen/Qwen3.8-27B --revision <commit> \
-  --served-model-name chat \
-  --max-model-len 16384 \
-  --gpu-memory-utilization 0.90 \
-  --max-num-seqs 64 \
-  --enable-auto-tool-choice --tool-call-parser <for this model> --reasoning-parser <for this model> \
-  --api-key "$VLLM_API_KEY"
+```shell
+docker run --gpus all -p 8000:8000 -v hf:/root/.cache/huggingface --ipc=host vllm/vllm-openai:VERSION --model Qwen/Qwen3.8-27B --revision COMMIT --served-model-name chat --max-model-len 16384 --gpu-memory-utilization 0.90 --max-num-seqs 64 --enable-auto-tool-choice --tool-call-parser PARSER_FOR_THIS_MODEL --reasoning-parser PARSER_FOR_THIS_MODEL --api-key YOUR_OWN_KEY
 ```
+
+Replace the words in capital letters. The page of the model tells you which parsers fit. Everything after the name of the image belongs to vLLM and not to Docker:
 
 | Setting | What it does |
 |---|---|
@@ -208,9 +202,8 @@ users  tokens/s each  tokens/s all  waiting
 
 **Measure** with the tool that comes with it, with lengths as in your operation:
 
-```bash
-vllm bench serve --model chat --base-url http://localhost:8000 --dataset-name random \
-  --random-input-len 3000 --random-output-len 300 --request-rate 5 --num-prompts 500
+```shell
+vllm bench serve --model chat --base-url http://localhost:8000 --dataset-name random --random-input-len 3000 --random-output-len 300 --request-rate 5 --num-prompts 500
 ```
 
 Raise `request-rate` until the p95 of the TTFT exceeds your limit. That's your capacity.

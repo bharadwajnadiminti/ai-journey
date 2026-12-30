@@ -399,7 +399,7 @@ def process_message(message: dict) -> None:
         for number, chunk in enumerate(chunk_text(text)):
             vector = embed(chunk)
             chunk_id = f"{key}#chunk-{number}"   # same file -> same IDs, so re-running is safe
-            # upsert_into_vector_store(chunk_id, chunk, vector)  # OpenSearch or pgvector (Topics 17-18)
+            # upsert_into_vector_store(chunk_id, chunk, vector)  # OpenSearch or pgvector
             print(json.dumps({"chunk_id": chunk_id, "dims": len(vector)}))
 
 
@@ -522,16 +522,33 @@ You need the SSO profile `learn` from [Topic 1](../README.md#topic-1-foundations
 
 ### Step 4: The same steps from the command line
 
-```powershell
-# List your functions
-aws lambda list-functions --profile learn --region ap-south-1 --query "Functions[].FunctionName"
+List your functions:
 
-# Invoke with a saved test event and read the result
-aws lambda invoke --function-name rag-ingest-lab --payload file://events/sqs_s3.json `
-  --cli-binary-format raw-in-base64-out out.json --profile learn --region ap-south-1
+```shell
+aws lambda list-functions --query "Functions[].FunctionName" --profile learn
+```
 
-# Watch the logs live
-aws logs tail /aws/lambda/rag-ingest-lab --follow --profile learn --region ap-south-1
+Start the function with a saved test event. For this, create a file called `event.json`. It looks like a message from SQS that contains a message from S3. Write the name of your bucket and of a file that you've uploaded:
+
+```json
+{
+  "Records": [{
+    "messageId": "test-1",
+    "body": "{\"Records\": [{\"s3\": {\"bucket\": {\"name\": \"YOUR_BUCKET\"}, \"object\": {\"key\": \"uploads/test.txt\"}}}]}"
+  }]
+}
+```
+
+The answer is written into the file `out.json`. If the list `batchItemFailures` in it is empty, everything worked:
+
+```shell
+aws lambda invoke --function-name rag-ingest-lab --payload file://event.json --cli-binary-format raw-in-base64-out out.json --profile learn
+```
+
+Watch the logs live. `Ctrl + C` stops it:
+
+```shell
+aws logs tail /aws/lambda/rag-ingest-lab --follow --profile learn
 ```
 
 ### Step 5: How a real team structures this (AWS SAM)

@@ -471,10 +471,10 @@ This is a complete classifier in a few lines. `TfidfVectorizer` turns the texts 
 
 ### Step 7: The same view from the command line
 
-```powershell
-aws sagemaker list-domains --profile learn --region ap-south-1
-aws sagemaker list-apps --profile learn --region ap-south-1 --query "Apps[?Status=='InService'].[UserProfileName,SpaceName,AppType,AppName]" --output table
-aws sagemaker list-endpoints --profile learn --region ap-south-1
+```shell
+aws sagemaker list-domains --profile learn
+aws sagemaker list-apps --query "Apps[?Status=='InService'].[UserProfileName,SpaceName,AppType,AppName]" --output table --profile learn
+aws sagemaker list-endpoints --profile learn
 ```
 
 The second command shows everything that's running at the moment and costing money. Remember it, and run it before you finish work.

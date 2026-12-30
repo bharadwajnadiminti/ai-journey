@@ -183,12 +183,14 @@ The last one is a gift to your future self. If a customer writes "I got an error
 
 You can watch every request. In the browser, press `F12` and open the tab **Network**. In the terminal, `curl` shows everything with `-v`:
 
-```bash
+```shell
 curl -v https://httpbin.org/status/429
-curl -X POST https://httpbin.org/post -H "Content-Type: application/json" -d '{"question": "Hi"}'
+curl -X POST https://httpbin.org/post -H "Content-Type: application/json" -d "@question.json"
 ```
 
-In PowerShell, use `curl.exe`, because `curl` is another command there in older versions. And you can try out a service without a network from Python, which is useful for understanding:
+The second line sends the content of a file. For this, create `question.json` with the text `{"question": "Hi"}`. You could also write the JSON directly into the command, but every terminal treats the quotation marks differently. A file works everywhere.
+
+On Windows, write `curl.exe`, because `curl` is another command in older versions of PowerShell. And you can try out a service without a network from Python, which is useful for understanding:
 
 ```python
 import httpx

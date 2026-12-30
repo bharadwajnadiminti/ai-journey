@@ -63,11 +63,13 @@ On Windows and macOS, Docker Desktop starts a small Linux machine in the backgro
 
 ## 2. The first container
 
-```bash
-docker run hello-world                       # downloads the image and runs it
-docker run --rm -it python:3.14-slim python  # an interactive Python 3.14, without installing it
+```shell
+docker run hello-world
+docker run --rm -it python:3.14-slim python
 docker run --rm python:3.14-slim python -c "import sys; print(sys.version)"
 ```
+
+The first line downloads a tiny image and runs it. The second one gives you an interactive Python 3.14, without installing it. The third one runs a single line of Python and is finished.
 
 What do the options mean?
 
@@ -78,15 +80,21 @@ What do the options mean?
 
 A longer-running service in the background:
 
-```bash
+```shell
 docker run -d --name db -p 5432:5432 -e POSTGRES_PASSWORD=dev -v pgdata:/var/lib/postgresql pgvector/pgvector:pg18
-docker ps                          # what's running?
-docker logs -f db                  # follow the output
-docker exec -it db psql -U postgres # run a command in the running container
-docker stop db && docker rm db     # stop and remove
 ```
 
-This single command gives you a PostgreSQL with pgvector ([JSONB and pgvector](../../04_sql_and_data/topic_02_postgres_for_applications/07_jsonb_and_pgvector.md)), without installing anything. (Up to version 17 of the image, the volume belongs to `/var/lib/postgresql/data`.)
+And this is how you work with it:
+
+| Command | What it does |
+|---|---|
+| `docker ps` | Shows what's running |
+| `docker logs -f db` | Follows the output |
+| `docker exec -it db psql -U postgres` | Runs a command in the running container |
+| `docker stop db` | Stops it |
+| `docker rm db` | Removes it |
+
+The `docker run` line gives you a PostgreSQL with pgvector ([JSONB and pgvector](../../04_sql_and_data/topic_02_postgres_for_applications/07_jsonb_and_pgvector.md)), without installing anything. (Up to version 17 of the image, the volume belongs to `/var/lib/postgresql/data`.)
 
 ## 3. Ports: from the outside in
 
@@ -103,7 +111,7 @@ A container has its own network. Without `-p`, nobody gets in from outside.
 
 **The most frequent mistake of beginners:** the program listens on `127.0.0.1`. In the container, that means "only for me in the container", and nothing gets through from outside. It has to listen on `0.0.0.0`:
 
-```bash
+```shell
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
@@ -163,7 +171,7 @@ For your own API, ask it the other way round: does it store anything in its own 
 
 One image for all environments, and the settings come from outside:
 
-```bash
+```shell
 docker run --rm -e LOG_LEVEL=debug --env-file .env -p 8000:8000 chat-api:1.4.0
 ```
 
@@ -173,7 +181,7 @@ So the image that you tested is **exactly the same** one that runs in production
 
 Containers in the same network find each other by name:
 
-```bash
+```shell
 docker network create chat
 docker run -d --name db --network chat -e POSTGRES_PASSWORD=dev pgvector/pgvector:pg18
 docker run --rm --network chat -e DATABASE_URL=postgresql://postgres:dev@db:5432/postgres chat-api:1.4.0
@@ -204,7 +212,7 @@ If you see "connection refused" with `localhost` in the message, this is nearly 
 
 ## 7. Limits for memory and CPU
 
-```bash
+```shell
 docker run --memory 512m --cpus 1 chat-api:1.4.0
 ```
 
@@ -242,14 +250,14 @@ for code in (0, 1, 127, 137, 139, 143):
 
 "The container ends immediately." Go through it in this order:
 
-```bash
-docker ps -a                                 # is it there, with which exit code?
-docker logs chat                             # what did it say last?
-docker inspect chat --format '{{.State.OOMKilled}} {{.State.ExitCode}}'
-docker run --rm -it --entrypoint sh chat-api:1.4.0     # look inside instead of starting it
-docker exec -it chat sh                      # into the running one
-docker stats                                 # memory and CPU live
-```
+| Command | What you find out |
+|---|---|
+| `docker ps -a` | Is it there, and with which exit code? |
+| `docker logs chat` | What did it say last? |
+| `docker inspect chat --format "{{.State.OOMKilled}} {{.State.ExitCode}}"` | Did it run out of memory, and with which exit code did it end? |
+| `docker run --rm -it --entrypoint sh chat-api:1.4.0` | Look inside the image instead of starting the program |
+| `docker exec -it chat sh` | Look inside the container that's running |
+| `docker stats` | Memory and CPU, live |
 
 In the container, you then check: are the files there (`ls -la /app`)? Are the variables set (`env | sort`)? Does the import work (`python -c "import app.main"`)? As which user (`id`)?
 
@@ -257,11 +265,11 @@ In the container, you then check: are the files there (`ls -la /app`)? Are the v
 
 **Cleaning up:** after a few weeks, Docker often takes up 50 GB:
 
-```bash
-docker system df              # what takes up space?
-docker image prune            # images without a name
-docker system prune           # stopped containers, networks, unnamed images, build cache
-```
+| Command | What it does |
+|---|---|
+| `docker system df` | Shows what takes up space |
+| `docker image prune` | Deletes images without a name |
+| `docker system prune` | Deletes stopped containers, networks, unnamed images and the build cache |
 
 `docker system prune --volumes` also deletes unused volumes, so perhaps your database. Look first.
 
@@ -282,7 +290,7 @@ For your own images, use the version or the Git commit: `chat-api:1.4.0`, `chat-
 
 You'd like to compare three vector databases for a project ([Vector databases](../../07_rag/topic_01_retrieval_basics/04_vector_databases.md)). Without Docker, it's a day of installing and a computer full of remnants. With Docker:
 
-```bash
+```shell
 docker run -d --rm --name qdrant  -p 127.0.0.1:6333:6333 qdrant/qdrant
 docker run -d --rm --name pg      -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=dev pgvector/pgvector:pg18
 docker run -d --rm --name search  -p 127.0.0.1:9200:9200 -e discovery.type=single-node -e DISABLE_SECURITY_PLUGIN=true opensearchproject/opensearch:3

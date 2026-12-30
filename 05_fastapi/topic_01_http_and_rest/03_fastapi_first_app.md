@@ -22,7 +22,7 @@
 
 ## 1. The smallest application
 
-```bash
+```shell
 uv init assistant-api
 cd assistant-api
 uv add "fastapi[standard]"
@@ -40,7 +40,7 @@ def health():
 
 Save it as `main.py` and start it:
 
-```bash
+```shell
 uv run fastapi dev main.py
 ```
 

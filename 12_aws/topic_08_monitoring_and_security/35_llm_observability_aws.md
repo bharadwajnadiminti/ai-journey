@@ -635,7 +635,7 @@ Look at the design of the instructions, because the quality of your measurements
 
 For both, there's a library that records every step automatically:
 
-```bash
+```shell
 pip install "aws-opentelemetry-distro" "opentelemetry-instrumentation-langchain>=0.55.0"
 ```
 
@@ -672,31 +672,39 @@ The questions rated as bad in operation become your best test cases. Store them 
 
 ### Step 1: Create a protected place for the texts
 
-```bash
-export AWS_REGION=ap-south-1
-export ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-export LOG_BUCKET=llm-logs-$ACCOUNT_ID
+The name of a bucket must be unique in the whole world. That's why your account number is part of it. You'll see your number with this command:
 
-aws s3api create-bucket --bucket "$LOG_BUCKET" --region "$AWS_REGION" \
-  --create-bucket-configuration LocationConstraint="$AWS_REGION"
+```shell
+aws sts get-caller-identity --query Account --output text --profile learn
+```
 
-aws s3api put-bucket-lifecycle-configuration --bucket "$LOG_BUCKET" \
-  --lifecycle-configuration '{
-    "Rules": [{
-      "ID": "delete-after-30-days",
-      "Status": "Enabled",
-      "Filter": {"Prefix": ""},
-      "Expiration": {"Days": 30}
-    }]
-  }'
+Write it instead of `YOUR_ACCOUNT_ID` in all the following commands and files. First create a file called `lifecycle.json`. It says that everything is deleted after 30 days:
+
+```json
+{
+  "Rules": [{
+    "ID": "delete-after-30-days",
+    "Status": "Enabled",
+    "Filter": {"Prefix": ""},
+    "Expiration": {"Days": 30}
+  }]
+}
+```
+
+Then create the bucket and give it this rule:
+
+```shell
+aws s3 mb s3://llm-logs-YOUR_ACCOUNT_ID --profile learn
+aws s3api put-bucket-lifecycle-configuration --bucket llm-logs-YOUR_ACCOUNT_ID --lifecycle-configuration file://lifecycle.json --profile learn
 ```
 
 New buckets are already blocked for public access. The rule deletes the texts after 30 days on its own.
 
 ### Step 2: Allow Bedrock to write there
 
-```bash
-cat > bucket-policy.json <<EOF
+Create a file called `bucket-policy.json`:
+
+```json
 {
   "Version": "2012-10-17",
   "Statement": [{
@@ -704,29 +712,36 @@ cat > bucket-policy.json <<EOF
     "Effect": "Allow",
     "Principal": {"Service": "bedrock.amazonaws.com"},
     "Action": "s3:PutObject",
-    "Resource": "arn:aws:s3:::$LOG_BUCKET/bedrock/AWSLogs/$ACCOUNT_ID/BedrockModelInvocationLogs/*",
+    "Resource": "arn:aws:s3:::llm-logs-YOUR_ACCOUNT_ID/bedrock/AWSLogs/YOUR_ACCOUNT_ID/BedrockModelInvocationLogs/*",
     "Condition": {
-      "StringEquals": {"aws:SourceAccount": "$ACCOUNT_ID"},
-      "ArnLike": {"aws:SourceArn": "arn:aws:bedrock:$AWS_REGION:$ACCOUNT_ID:*"}
+      "StringEquals": {"aws:SourceAccount": "YOUR_ACCOUNT_ID"},
+      "ArnLike": {"aws:SourceArn": "arn:aws:bedrock:ap-south-1:YOUR_ACCOUNT_ID:*"}
     }
   }]
 }
-EOF
-aws s3api put-bucket-policy --bucket "$LOG_BUCKET" --policy file://bucket-policy.json
+```
+
+```shell
+aws s3api put-bucket-policy --bucket llm-logs-YOUR_ACCOUNT_ID --policy file://bucket-policy.json --profile learn
 ```
 
 The two conditions at the end protect you from the confused deputy that you know from [34: Security hardening and WAF](34_security_hardening.md).
 
 ### Step 3: Switch on model invocation logging
 
-```bash
-aws bedrock put-model-invocation-logging-configuration \
-  --logging-config "{
-    \"s3Config\": {\"bucketName\": \"$LOG_BUCKET\", \"keyPrefix\": \"bedrock\"},
-    \"textDataDeliveryEnabled\": true,
-    \"imageDataDeliveryEnabled\": false,
-    \"embeddingDataDeliveryEnabled\": false
-  }"
+Create a file called `logging.json`. It says where the texts go, and that pictures and vectors aren't stored:
+
+```json
+{
+  "s3Config": {"bucketName": "llm-logs-YOUR_ACCOUNT_ID", "keyPrefix": "bedrock"},
+  "textDataDeliveryEnabled": true,
+  "imageDataDeliveryEnabled": false,
+  "embeddingDataDeliveryEnabled": false
+}
+```
+
+```shell
+aws bedrock put-model-invocation-logging-configuration --logging-config file://logging.json --profile learn
 ```
 
 **Stop for a moment before you run this in a shared account.** The switch applies to all applications in this region. The prompts of other teams are then stored in your bucket. Talk to them first.
@@ -749,27 +764,29 @@ An entry looks like this (shortened):
 
 ### Step 4: Protect texts in CloudWatch
 
-If you store texts in a log group, you can have CloudWatch cover sensitive data automatically:
+If you store texts in a log group, you can have CloudWatch cover sensitive data automatically. Create a file called `data-protection.json`. The first part looks for email addresses, and the second one covers them:
 
-```bash
-aws logs put-data-protection-policy \
-  --log-group-identifier /ecs/handbook-api \
-  --policy-document '{
-    "Name": "hide-personal-data",
-    "Version": "2021-06-01",
-    "Statement": [
-      {
-        "Sid": "audit",
-        "DataIdentifier": ["arn:aws:dataprotection::aws:data-identifier/EmailAddress"],
-        "Operation": {"Audit": {"FindingsDestination": {}}}
-      },
-      {
-        "Sid": "mask",
-        "DataIdentifier": ["arn:aws:dataprotection::aws:data-identifier/EmailAddress"],
-        "Operation": {"Deidentify": {"MaskConfig": {}}}
-      }
-    ]
-  }'
+```json
+{
+  "Name": "hide-personal-data",
+  "Version": "2021-06-01",
+  "Statement": [
+    {
+      "Sid": "audit",
+      "DataIdentifier": ["arn:aws:dataprotection::aws:data-identifier/EmailAddress"],
+      "Operation": {"Audit": {"FindingsDestination": {}}}
+    },
+    {
+      "Sid": "mask",
+      "DataIdentifier": ["arn:aws:dataprotection::aws:data-identifier/EmailAddress"],
+      "Operation": {"Deidentify": {"MaskConfig": {}}}
+    }
+  ]
+}
+```
+
+```shell
+aws logs put-data-protection-policy --log-group-identifier /ecs/handbook-api --policy-document file://data-protection.json --profile learn
 ```
 
 From now on, everyone sees only asterisks instead of email addresses. Only people with the permission `logs:Unmask` can see the original. It only works for new entries, not for those that are already there. So set it up before the first real conversation.
@@ -845,11 +862,12 @@ If you've set up traces as in [33: CloudWatch, CloudTrail and X-Ray](33_observab
 
 ### Step 10: Cleanup
 
-```bash
-aws bedrock delete-model-invocation-logging-configuration
-aws s3 rm "s3://$LOG_BUCKET" --recursive
-aws s3api delete-bucket --bucket "$LOG_BUCKET"
+```shell
+aws bedrock delete-model-invocation-logging-configuration --profile learn
+aws s3 rb s3://llm-logs-YOUR_ACCOUNT_ID --force --profile learn
 ```
+
+`--force` also deletes everything in the bucket.
 
 ### Development versus production
 

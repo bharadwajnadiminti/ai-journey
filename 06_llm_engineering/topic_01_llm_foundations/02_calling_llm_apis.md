@@ -26,11 +26,12 @@ Names of models and prices in these notes are from December 2026. They change qu
 
 You create an API key in the console of the provider. The key is like a credit card: whoever has it spends your money. So:
 
-```bash
-# .env   (and .env is in .gitignore)
+```text
 ANTHROPIC_API_KEY=...
 OPENAI_API_KEY=...
 ```
+
+This is a file called `.env` in the folder of your project. Its name must be in `.gitignore`.
 
 - Never in the code, never in Git, never in the browser or in an app on a phone.
 - Set a monthly spending limit in the console **before** the first call.
@@ -40,7 +41,7 @@ The libraries read these variables by themselves. More about this in [Managing s
 
 ## 2. The first call
 
-```bash
+```shell
 uv add anthropic openai
 ```
 

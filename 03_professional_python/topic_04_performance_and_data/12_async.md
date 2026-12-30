@@ -21,7 +21,7 @@ A program that calls a model spends almost all its time waiting. With **async**,
 
 For the exercises of this topic, install these libraries once (with `.venv` switched on):
 
-```powershell
+```shell
 pip install httpx numpy pandas
 ```
 

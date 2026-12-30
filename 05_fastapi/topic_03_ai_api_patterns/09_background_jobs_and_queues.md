@@ -191,7 +191,7 @@ def index_document(self, document_id: int) -> None:
 index_document.delay(document_id)
 ```
 
-```bash
+```shell
 celery -A assistant.worker worker --concurrency=4
 ```
 

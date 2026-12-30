@@ -637,32 +637,25 @@ Create this as the Lambda function `add-tenant` ([sub-topic 10](../topic_03_serv
 
 ### Step 2: The user pool
 
-```bash
-export AWS_REGION=ap-south-1
-export ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+```shell
+aws cognito-idp create-user-pool --pool-name ask-docs --schema "Name=tenant_id,AttributeDataType=String,Mutable=true" --admin-create-user-config AllowAdminCreateUserOnly=true --lambda-config "PreTokenGenerationConfig={LambdaVersion=V2_0,LambdaArn=arn:aws:lambda:ap-south-1:YOUR_ACCOUNT_ID:function:add-tenant}" --query UserPool.Id --output text --profile learn
+```
 
-export POOL_ID=$(aws cognito-idp create-user-pool --pool-name ask-docs \
-  --schema Name=tenant_id,AttributeDataType=String,Mutable=true \
-  --admin-create-user-config AllowAdminCreateUserOnly=true \
-  --lambda-config "PreTokenGenerationConfig={LambdaVersion=V2_0,LambdaArn=arn:aws:lambda:$AWS_REGION:$ACCOUNT_ID:function:add-tenant}" \
-  --query UserPool.Id --output text)
+The answer is the ID of the pool, such as `ap-south-1_AbCdEfGhI`. Write it instead of `YOUR_POOL_ID` from now on. The next command allows the pool to call the function:
 
-aws lambda add-permission --function-name add-tenant --statement-id cognito \
-  --action lambda:InvokeFunction --principal cognito-idp.amazonaws.com \
-  --source-arn arn:aws:cognito-idp:$AWS_REGION:$ACCOUNT_ID:userpool/$POOL_ID
+```shell
+aws lambda add-permission --function-name add-tenant --statement-id cognito --action lambda:InvokeFunction --principal cognito-idp.amazonaws.com --source-arn arn:aws:cognito-idp:ap-south-1:YOUR_ACCOUNT_ID:userpool/YOUR_POOL_ID --profile learn
 ```
 
 `AllowAdminCreateUserOnly=true` means that nobody can register by themselves. That's right for an internal tool.
 
 ### Step 3: The application, and a dangerous default
 
-```bash
-export CLIENT_ID=$(aws cognito-idp create-user-pool-client \
-  --user-pool-id "$POOL_ID" --client-name web \
-  --explicit-auth-flows ALLOW_USER_PASSWORD_AUTH ALLOW_REFRESH_TOKEN_AUTH \
-  --write-attributes name \
-  --query UserPoolClient.ClientId --output text)
+```shell
+aws cognito-idp create-user-pool-client --user-pool-id YOUR_POOL_ID --client-name web --explicit-auth-flows ALLOW_USER_PASSWORD_AUTH ALLOW_REFRESH_TOKEN_AUTH --write-attributes name --query UserPoolClient.ClientId --output text --profile learn
 ```
+
+The answer is the ID of the application. You need it below as `YOUR_CLIENT_ID`.
 
 `--write-attributes name` looks harmless but is the most important line. It determines what a user may change about **themselves**. If `custom:tenant_id` were writable, a user could enter another company in their own profile and would get a properly signed token for it at the next login. All your checks would then say "All right".
 
@@ -670,26 +663,54 @@ export CLIENT_ID=$(aws cognito-idp create-user-pool-client \
 
 ### Step 4: A test user and a token
 
-```bash
-export TEST_PASSWORD="$(openssl rand -base64 18)Aa1!"
+First let Python make up a long random password for the test user:
 
-aws cognito-idp admin-create-user --user-pool-id "$POOL_ID" --username dana \
-  --user-attributes Name=custom:tenant_id,Value=acme --message-action SUPPRESS
-aws cognito-idp admin-set-user-password --user-pool-id "$POOL_ID" --username dana \
-  --password "$TEST_PASSWORD" --permanent
-
-export TOKEN=$(aws cognito-idp initiate-auth --client-id "$CLIENT_ID" \
-  --auth-flow USER_PASSWORD_AUTH \
-  --auth-parameters "USERNAME=dana,PASSWORD=$TEST_PASSWORD" \
-  --query AuthenticationResult.AccessToken --output text)
+```shell
+python -c "import secrets; print('Aa1-' + secrets.token_urlsafe(18))"
 ```
 
-Now start your API and test it:
+Create the user `dana` with this password. Dana belongs to the company `acme`:
+
+```shell
+aws cognito-idp admin-create-user --user-pool-id YOUR_POOL_ID --username dana --user-attributes "Name=custom:tenant_id,Value=acme" --message-action SUPPRESS --profile learn
+aws cognito-idp admin-set-user-password --user-pool-id YOUR_POOL_ID --username dana --password YOUR_TEST_PASSWORD --permanent --profile learn
+```
+
+Now start your API. It has to know who signs the tokens and for which application they are, so you give it both as environment variables:
+
+**Windows (PowerShell):**
+
+```powershell
+$env:ISSUER = "https://cognito-idp.ap-south-1.amazonaws.com/YOUR_POOL_ID"
+$env:CLIENT_ID = "YOUR_CLIENT_ID"
+uvicorn app:app
+```
+
+**Mac and Linux:**
 
 ```bash
-export ISSUER=https://cognito-idp.$AWS_REGION.amazonaws.com/$POOL_ID
-uvicorn app:app &
+export ISSUER=https://cognito-idp.ap-south-1.amazonaws.com/YOUR_POOL_ID
+export CLIENT_ID=YOUR_CLIENT_ID
+uvicorn app:app
+```
 
+Leave it running and open a second terminal. There, you sign in as Dana and save the token in a variable, because it's very long:
+
+**Windows (PowerShell):**
+
+```powershell
+$TOKEN = aws cognito-idp initiate-auth --client-id YOUR_CLIENT_ID --auth-flow USER_PASSWORD_AUTH --auth-parameters "USERNAME=dana,PASSWORD=YOUR_TEST_PASSWORD" --query AuthenticationResult.AccessToken --output text --profile learn
+```
+
+**Mac and Linux:**
+
+```bash
+TOKEN=$(aws cognito-idp initiate-auth --client-id YOUR_CLIENT_ID --auth-flow USER_PASSWORD_AUTH --auth-parameters "USERNAME=dana,PASSWORD=YOUR_TEST_PASSWORD" --query AuthenticationResult.AccessToken --output text --profile learn)
+```
+
+Now send three requests. On Windows, write `curl.exe` instead of `curl`:
+
+```shell
 curl -X POST localhost:8000/ask
 curl -X POST localhost:8000/ask -H "Authorization: Bearer $TOKEN"
 curl -X DELETE localhost:8000/documents/7 -H "Authorization: Bearer $TOKEN"
@@ -699,10 +720,8 @@ What you should see: first "Please sign in" (401), then `{"tenant":"acme"}`, and
 
 ### Step 5: Introduce GitHub to AWS
 
-```bash
-aws iam create-open-id-connect-provider \
-  --url https://token.actions.githubusercontent.com \
-  --client-id-list sts.amazonaws.com
+```shell
+aws iam create-open-id-connect-provider --url https://token.actions.githubusercontent.com --client-id-list sts.amazonaws.com --profile learn
 ```
 
 You do this once per AWS account. Then the role for deploying gets this trust policy:
@@ -733,8 +752,8 @@ You do this once per AWS account. Then the role for deploying gets this trust po
 
 You can find out the two numbers like this:
 
-```bash
-gh api repos/my-org/ask-docs --jq '{owner: .owner.id, repository: .id}'
+```shell
+gh api repos/my-org/ask-docs --jq "{owner: .owner.id, repository: .id}"
 ```
 
 ### Step 6: The permissions of the two roles
@@ -856,14 +875,19 @@ The numbers after `@` are versions of the building blocks. Look up the current o
 
 ### Step 8: The canary
 
-```bash
-aws ecs update-service --cluster ai --service ask-docs \
-  --deployment-configuration '{
-    "strategy": "CANARY",
-    "canaryConfiguration": {"canaryPercent": 5, "canaryBakeTimeInMinutes": 15},
-    "bakeTimeInMinutes": 15,
-    "alarms": {"alarmNames": ["ask-docs-errors", "ask-docs-bad-answers"], "enable": true, "rollback": true}
-  }'
+Create a file called `canary.json`. 5 percent of the requests go to the new version for 15 minutes, and the two alarms bring back the old version if something is wrong:
+
+```json
+{
+  "strategy": "CANARY",
+  "canaryConfiguration": {"canaryPercent": 5, "canaryBakeTimeInMinutes": 15},
+  "bakeTimeInMinutes": 15,
+  "alarms": {"alarmNames": ["ask-docs-errors", "ask-docs-bad-answers"], "enable": true, "rollback": true}
+}
+```
+
+```shell
+aws ecs update-service --cluster ai --service ask-docs --deployment-configuration file://canary.json --profile learn
 ```
 
 For this strategy, the service needs a load balancer with a second target group and a role that lets ECS move the traffic. The guide linked below describes how to set this up. After the switch, the old version keeps running for another 15 minutes, so that going back takes seconds. During this time, you pay for both.
@@ -884,10 +908,10 @@ With a long canary, `aws ecs wait` gives up after 10 minutes. Then use a loop th
 
 ### Step 10: Cleanup
 
-```bash
-aws cognito-idp delete-user-pool --user-pool-id "$POOL_ID"
-aws lambda delete-function --function-name add-tenant
-aws iam list-open-id-connect-providers
+```shell
+aws cognito-idp delete-user-pool --user-pool-id YOUR_POOL_ID --profile learn
+aws lambda delete-function --function-name add-tenant --profile learn
+aws iam list-open-id-connect-providers --profile learn
 ```
 
 Delete the provider for GitHub only if no other project uses it.

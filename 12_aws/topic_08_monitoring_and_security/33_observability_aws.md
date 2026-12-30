@@ -537,7 +537,7 @@ Three lines, one ID, the complete story.
 
 Install the AWS package for OpenTelemetry:
 
-```bash
+```shell
 pip install aws-opentelemetry-distro
 opentelemetry-bootstrap -a install
 ```
@@ -602,23 +602,17 @@ With Lambda, you have less to set up. Logs arrive automatically. You switch on t
 
 ### Step 1: Create the log group with a retention period
 
-```bash
-export AWS_REGION=ap-south-1
-
-aws logs create-log-group --log-group-name /ecs/handbook-api
-aws logs put-retention-policy \
-  --log-group-name /ecs/handbook-api \
-  --retention-in-days 30
+```shell
+aws logs create-log-group --log-group-name /ecs/handbook-api --profile learn
+aws logs put-retention-policy --log-group-name /ecs/handbook-api --retention-in-days 30 --profile learn
 ```
 
 ### Step 2: Permissions for the application
 
 Your container has two roles, as you know from [27: ECS and Fargate](../topic_06_containers_on_aws/27_ecs_fargate.md). The **execution role** starts the container and writes the logs. The **task role** belongs to your code. For traces, the task role needs one more permission. AWS has a ready-made policy for this:
 
-```bash
-aws iam attach-role-policy \
-  --role-name handbook-api-task-role \
-  --policy-arn arn:aws:iam::aws:policy/AWSXrayWriteOnlyPolicy
+```shell
+aws iam attach-role-policy --role-name handbook-api-task-role --policy-arn arn:aws:iam::aws:policy/AWSXrayWriteOnlyPolicy --profile learn
 ```
 
 It only allows writing traces and not reading them. Your application has no reason to read them.
@@ -629,8 +623,8 @@ This is a setting for the whole account and region. The easiest way is the conso
 
 Afterwards, check with the CLI:
 
-```bash
-aws xray get-trace-segment-destination
+```shell
+aws xray get-trace-segment-destination --profile learn
 ```
 
 The answer should contain `"Destination": "CloudWatchLogs"` and `"Status": "ACTIVE"`. It can take about ten minutes before you see the first spans.
@@ -679,40 +673,25 @@ You read such a query from top to bottom, like a chain. The first line selects, 
 
 First the channel for messages. You have to confirm the subscription by clicking on the link in the email. Otherwise, nothing arrives.
 
-```bash
-TOPIC_ARN=$(aws sns create-topic --name handbook-alerts --query TopicArn --output text)
-aws sns subscribe --topic-arn "$TOPIC_ARN" --protocol email \
-  --notification-endpoint you@example.com
+```shell
+aws sns create-topic --name handbook-alerts --profile learn
+aws sns subscribe --topic-arn YOUR_TOPIC_ARN --protocol email --notification-endpoint you@example.com --profile learn
 ```
+
+The first command answers with the ARN of the topic. Write it instead of `YOUR_TOPIC_ARN`, here and in the next commands.
 
 Then an alarm for slow answers:
 
-```bash
-aws cloudwatch put-metric-alarm \
-  --alarm-name handbook-slow-answers \
-  --alarm-description "p95 above 15 s. Guide: https://wiki.example.com/handbook-slow" \
-  --namespace HandbookApi \
-  --metric-name ModelLatency \
-  --dimensions Name=Service,Value=handbook-api \
-  --extended-statistic p95 \
-  --period 60 \
-  --evaluation-periods 5 \
-  --datapoints-to-alarm 3 \
-  --threshold 15000 \
-  --comparison-operator GreaterThanThreshold \
-  --treat-missing-data notBreaching \
-  --alarm-actions "$TOPIC_ARN"
+```shell
+aws cloudwatch put-metric-alarm --alarm-name handbook-slow-answers --alarm-description "p95 above 15 s. Guide: https://wiki.example.com/handbook-slow" --namespace HandbookApi --metric-name ModelLatency --dimensions "Name=Service,Value=handbook-api" --extended-statistic p95 --period 60 --evaluation-periods 5 --datapoints-to-alarm 3 --threshold 15000 --comparison-operator GreaterThanThreshold --treat-missing-data notBreaching --alarm-actions YOUR_TOPIC_ARN --profile learn
 ```
 
 In words: "Calculate the p95 every minute. If it's above 15,000 milliseconds in 3 of the last 5 minutes, send a message. If nobody asks anything, that's fine."
 
 Test whether the message really arrives:
 
-```bash
-aws cloudwatch set-alarm-state \
-  --alarm-name handbook-slow-answers \
-  --state-value ALARM \
-  --state-reason "Test of the notification"
+```shell
+aws cloudwatch set-alarm-state --alarm-name handbook-slow-answers --state-value ALARM --state-reason "Test of the notification" --profile learn
 ```
 
 CloudWatch corrects the state itself at the next check.
@@ -747,12 +726,8 @@ Other useful metrics are `InvocationLatency`, `TimeToFirstToken` for streaming, 
 
 ### Step 7: Find out who changed something
 
-```bash
-aws cloudtrail lookup-events \
-  --lookup-attributes AttributeKey=EventName,AttributeValue=ModifyDBCluster \
-  --max-results 5 \
-  --query 'Events[].{Time:EventTime,Who:Username,What:EventName}' \
-  --output table
+```shell
+aws cloudtrail lookup-events --lookup-attributes "AttributeKey=EventName,AttributeValue=ModifyDBCluster" --max-results 5 --query "Events[].{Time:EventTime,Who:Username,What:EventName}" --output table --profile learn
 ```
 
 This works in every account without preparation. New events don't appear immediately but usually after some minutes. For production, you should also create a trail that covers all regions and writes into a protected bucket.
@@ -775,10 +750,10 @@ If your containers run in private subnets without internet access, they also nee
 
 ### Step 10: Cleanup
 
-```bash
-aws cloudwatch delete-alarms --alarm-names handbook-slow-answers
-aws sns delete-topic --topic-arn "$TOPIC_ARN"
-aws logs delete-log-group --log-group-name /ecs/handbook-api
+```shell
+aws cloudwatch delete-alarms --alarm-names handbook-slow-answers --profile learn
+aws sns delete-topic --topic-arn YOUR_TOPIC_ARN --profile learn
+aws logs delete-log-group --log-group-name /ecs/handbook-api --profile learn
 ```
 
 You can't delete metrics yourself. They disappear on their own when no new values arrive, and after 15 months at the latest. Custom metrics are only billed for the hours in which you send values.

@@ -251,9 +251,8 @@ Before you connect one:
 6. **Only the tools you need.** Most hosts allow individual ones to be switched off.
 7. **Approval** for everything that writes.
 
-```bash
-docker run -i --rm --network none --read-only --cap-drop ALL \
-  -v "$PWD/docs:/docs:ro" registry.example.com/mcp-docs@sha256:3f1c...
+```shell
+docker run -i --rm --network none --read-only --cap-drop ALL -v "${PWD}/docs:/docs:ro" registry.example.com/mcp-docs@sha256:3f1c...
 ```
 
 This server can only read the folder `docs`, and nothing else: no network, no other files.

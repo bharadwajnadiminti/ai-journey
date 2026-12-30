@@ -138,16 +138,14 @@ For these changes, reading isn't enough. Small differences in the text have effe
 
 On Monday, all 50 test questions about dates were right, and today three are wrong. In between are 60 commits. Instead of looking through them, you let Git divide the range in half:
 
-```bash
-git bisect start
-git bisect bad                  # the current state is bad
-git bisect good v1.4            # this version was still good
-# Git now switches to the commit in the middle
-python run_evals.py --only dates
-git bisect good                 # or: git bisect bad
-# ... Git asks again, about six times
-git bisect reset                # back to the normal state
-```
+| Step | Command | What happens |
+|---|---|---|
+| 1 | `git bisect start` | The search begins |
+| 2 | `git bisect bad` | You say that the current state is bad |
+| 3 | `git bisect good v1.4` | You say that this version was still good. Git switches to the commit in the middle |
+| 4 | `python run_evals.py --only dates` | You test this commit |
+| 5 | `git bisect good` or `git bisect bad` | You tell Git the result. It chooses the next commit and asks again, about six times |
+| 6 | `git bisect reset` | You go back to the normal state |
 
 If there's a program that tests the state by itself, Git does it all alone: `git bisect run python check_dates.py`. Here the exit code decides: 0 means good, anything else means bad ([exit codes](../topic_01_command_line_and_git_basics/01_command_line_basics.md#7-did-it-work-exit-codes)). With LLMs, use a test that gives stable results, for example three runs with the same questions, or this search will send you in the wrong direction.
 

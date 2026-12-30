@@ -214,10 +214,12 @@ cannot connect to postgresql://[removed]@db:5432/bot
 
 Tools such as **gitleaks** and **trufflehog** search files and the whole Git history for known patterns:
 
-```bash
-gitleaks dir .              # the files
-gitleaks git .              # the whole history
+```shell
+gitleaks dir .
+gitleaks git .
 ```
+
+The first line searches the files as they are now, and the second one the whole history.
 
 Three nets, one after the other:
 

@@ -588,30 +588,21 @@ The line `USER app` makes sure that the program doesn't run as administrator. If
 
 Start with a free check. It lists everything that can be reached from outside your account.
 
-```bash
-export AWS_REGION=ap-south-1
-
-ANALYZER_ARN=$(aws accessanalyzer create-analyzer \
-  --analyzer-name external-access \
-  --type ACCOUNT \
-  --query arn --output text)
-
-aws accessanalyzer list-findings-v2 \
-  --analyzer-arn "$ANALYZER_ARN" \
-  --query 'findings[].{Resource:resource,Type:resourceType,Status:status}' \
-  --output table
+```shell
+aws accessanalyzer create-analyzer --analyzer-name external-access --type ACCOUNT --profile learn
+aws accessanalyzer list-findings-v2 --analyzer-arn YOUR_ANALYZER_ARN --query "findings[].{Resource:resource,Type:resourceType,Status:status}" --output table --profile learn
 ```
+
+The first command answers with the ARN of the analyzer. Copy it into the second one.
 
 Go through the list and ask for each entry: "Is this intentional?" A role for GitHub Actions is intentional. A public bucket usually isn't. The analyzer looks at one region, so create it in every region you use.
 
 ### Step 2: Check a policy before you use it
 
-```bash
-aws accessanalyzer validate-policy \
-  --policy-type IDENTITY_POLICY \
-  --policy-document file://chat-api-policy.json \
-  --query 'findings[].{Kind:findingType,What:findingDetails}' \
-  --output table
+Take a policy that you've written yourself, for example the one from [Part E](#part-e-integration-with-ai-engineering-technologies), and save it as `chat-api-policy.json`. Then let AWS check it:
+
+```shell
+aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY --policy-document file://chat-api-policy.json --query "findings[].{Kind:findingType,What:findingDetails}" --output table --profile learn
 ```
 
 This finds spelling mistakes in actions, missing resources and dangerously wide permissions. It's free, so include it in your CI pipeline. If a finding has the type `ERROR` or `SECURITY_WARNING`, the build should fail.
@@ -626,37 +617,41 @@ The result is a **suggestion** and not a finished policy. Things that happen rar
 
 A policy that you haven't tested is a hope. The policy simulator answers without changing anything:
 
-```bash
-aws iam simulate-principal-policy \
-  --policy-source-arn arn:aws:iam::111122223333:role/chat-api \
-  --action-names s3:GetObject s3:DeleteObject \
-  --resource-arns "arn:aws:s3:::company-docs/handbook/rules.pdf" \
-  --query 'EvaluationResults[].{Action:EvalActionName,Result:EvalDecision}' \
-  --output table
+```shell
+aws iam simulate-principal-policy --policy-source-arn arn:aws:iam::111122223333:role/chat-api --action-names s3:GetObject s3:DeleteObject --resource-arns arn:aws:s3:::company-docs/handbook/rules.pdf --query "EvaluationResults[].{Action:EvalActionName,Result:EvalDecision}" --output table --profile learn
 ```
 
 You want to see `allowed` for reading and `implicitDeny` for deleting. Always test what should be **forbidden** too. Almost everybody tests only whether the permitted things work.
 
 ### Step 5: Create a key and use it for the documents
 
-```bash
-KEY_ID=$(aws kms create-key \
-  --description "Documents of the HR assistant" \
-  --query KeyMetadata.KeyId --output text)
+```shell
+aws kms create-key --description "Documents of the HR assistant" --query KeyMetadata.KeyId --output text --profile learn
+```
 
-aws kms create-alias --alias-name alias/hr-documents --target-key-id "$KEY_ID"
-aws kms enable-key-rotation --key-id "$KEY_ID"
+The answer is the ID of the key. Use it for the next two commands. The first gives the key a readable name, and the second renews its content once a year:
 
-aws s3api put-bucket-encryption --bucket company-docs \
-  --server-side-encryption-configuration '{
-    "Rules": [{
-      "ApplyServerSideEncryptionByDefault": {
-        "SSEAlgorithm": "aws:kms",
-        "KMSMasterKeyID": "alias/hr-documents"
-      },
-      "BucketKeyEnabled": true
-    }]
-  }'
+```shell
+aws kms create-alias --alias-name alias/hr-documents --target-key-id YOUR_KEY_ID --profile learn
+aws kms enable-key-rotation --key-id YOUR_KEY_ID --profile learn
+```
+
+Now tell the bucket to use this key. Create a file called `encryption.json`:
+
+```json
+{
+  "Rules": [{
+    "ApplyServerSideEncryptionByDefault": {
+      "SSEAlgorithm": "aws:kms",
+      "KMSMasterKeyID": "alias/hr-documents"
+    },
+    "BucketKeyEnabled": true
+  }]
+}
+```
+
+```shell
+aws s3api put-bucket-encryption --bucket company-docs --server-side-encryption-configuration file://encryption.json --profile learn
 ```
 
 Two notes. `BucketKeyEnabled` reduces the number of calls to KMS and therefore the costs, so always switch it on. And the setting only applies to **new** files. Files that are already there keep their old encryption until you copy them again.
@@ -735,29 +730,28 @@ Save this as `rules.json`. It contains three rules, and they're checked in the o
 
 ### Step 7: Create the web ACL and connect it
 
-```bash
-WAF_ARN=$(aws wafv2 create-web-acl \
-  --name hr-assistant \
-  --scope REGIONAL \
-  --default-action Allow={} \
-  --visibility-config SampledRequestsEnabled=true,CloudWatchMetricsEnabled=true,MetricName=hr-assistant \
-  --rules file://rules.json \
-  --query Summary.ARN --output text)
-
-aws wafv2 associate-web-acl \
-  --web-acl-arn "$WAF_ARN" \
-  --resource-arn "$LOAD_BALANCER_ARN"
+```shell
+aws wafv2 create-web-acl --name hr-assistant --scope REGIONAL --default-action "Allow={}" --visibility-config "SampledRequestsEnabled=true,CloudWatchMetricsEnabled=true,MetricName=hr-assistant" --rules file://rules.json --query Summary.ARN --output text --profile learn
+aws wafv2 associate-web-acl --web-acl-arn YOUR_WEB_ACL_ARN --resource-arn YOUR_LOAD_BALANCER_ARN --profile learn
 ```
+
+The first command prints the ARN of the new web ACL. The second one puts it in front of your load balancer.
 
 `REGIONAL` is right for load balancers and API Gateway. For CloudFront, it's `CLOUDFRONT`, and you have to run the command in the region `us-east-1`.
 
-Test the limit from a test environment that belongs to you:
+Test the limit with a small script. Only do this with a test environment that belongs to you:
 
-```bash
-for i in $(seq 1 130); do
-  curl -s -o /dev/null -w "%{http_code}\n" -X POST https://test.example.com/ask \
-    -H "Content-Type: application/json" -d '{"text": "test"}'
-done | sort | uniq -c
+```python
+# flood.py
+from collections import Counter
+
+import httpx
+
+answers = Counter()
+for _ in range(130):
+    response = httpx.post("https://test.example.com/ask", json={"text": "test"})
+    answers[response.status_code] += 1
+print(answers)
 ```
 
 After a while, `403` should appear. It doesn't happen exactly at the 101st request, because the WAF needs some seconds to count. So this rule isn't a precise counter. It stops floods.
@@ -813,18 +807,22 @@ The best door is the one that isn't there. Check these points:
 
 ### Step 11: Cleanup
 
-```bash
-aws wafv2 disassociate-web-acl --resource-arn "$LOAD_BALANCER_ARN"
+```shell
+aws wafv2 disassociate-web-acl --resource-arn YOUR_LOAD_BALANCER_ARN --profile learn
 ```
 
 After that, delete the web ACL in the console. With the CLI, you'd also need its ID and a `lock token`.
 
 Be careful with keys. Deleting a key makes **all** data encrypted with it unreadable forever. That's why AWS makes you wait at least 7 days. If you're unsure, only switch it off:
 
-```bash
-aws kms disable-key --key-id "$KEY_ID"
-# Only if you're certain that nothing is encrypted with it any more:
-aws kms schedule-key-deletion --key-id "$KEY_ID" --pending-window-in-days 30
+```shell
+aws kms disable-key --key-id YOUR_KEY_ID --profile learn
+```
+
+Only if you're certain that nothing is encrypted with it any more, have it deleted:
+
+```shell
+aws kms schedule-key-deletion --key-id YOUR_KEY_ID --pending-window-in-days 30 --profile learn
 ```
 
 ### Development versus production

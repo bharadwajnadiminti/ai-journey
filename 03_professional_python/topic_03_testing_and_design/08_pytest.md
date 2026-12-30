@@ -82,7 +82,7 @@ def test_chunk_rejects_a_size_of_zero():
 
 Run it:
 
-```powershell
+```shell
 uv run pytest -q
 ```
 ```text

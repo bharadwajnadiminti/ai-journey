@@ -112,7 +112,7 @@ So begin with the longest bar. And look for gaps between the bars. There, your p
 
 **OpenTelemetry** (OTel) is the standard for this, with libraries for all languages. The advantage: you record once, and can send it to nearly every system: Grafana, Datadog, AWS X-Ray, Langfuse.
 
-```bash
+```shell
 uv add opentelemetry-sdk opentelemetry-exporter-otlp-proto-http
 ```
 

@@ -528,10 +528,14 @@ You need the SSO profile `learn`, access to one text model in Bedrock, and the a
 
 ### Step 4: Call it
 
-```powershell
-$url = "https://<api-id>.execute-api.ap-south-1.amazonaws.com/ask"
-$body = @{ question = "Explain RAG in two sentences" } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri $url -ContentType "application/json" -Body $body
+Create a file called `question.json` with your question. Then send it with `curl`. On Windows, write `curl.exe` instead of `curl`.
+
+```json
+{"question": "Explain RAG in two sentences"}
+```
+
+```shell
+curl -X POST https://YOUR_API_ID.execute-api.ap-south-1.amazonaws.com/ask -H "Content-Type: application/json" -d "@question.json"
 ```
 
 Now send an empty question and check that you get `400`. Then send ten requests quickly and look for `429`. Testing the failures matters as much as testing the success, because your users will find them.
@@ -546,14 +550,17 @@ Now send an empty question and check that you get `400`. Then send ten requests 
 
 ### Step 6: The same work from the command line
 
-```powershell
-# List your HTTP APIs, then the routes of one API
-aws apigatewayv2 get-apis --profile learn --region ap-south-1 --query "Items[].{Name:Name,Id:ApiId}"
-aws apigatewayv2 get-routes --api-id <api-id> --profile learn --region ap-south-1
+List your HTTP APIs, then the routes of one API:
 
-# Set throttling on the default stage
-aws apigatewayv2 update-stage --api-id <api-id> --stage-name '$default' `
-  --default-route-settings "ThrottlingRateLimit=2,ThrottlingBurstLimit=5" --profile learn --region ap-south-1
+```shell
+aws apigatewayv2 get-apis --query "Items[].{Name:Name,Id:ApiId}" --profile learn
+aws apigatewayv2 get-routes --api-id YOUR_API_ID --profile learn
+```
+
+This command sets the throttling on the default stage:
+
+```shell
+aws apigatewayv2 update-stage --api-id YOUR_API_ID --stage-name '$default' --default-route-settings "ThrottlingRateLimit=2,ThrottlingBurstLimit=5" --profile learn
 ```
 
 `apigatewayv2` is for HTTP and WebSocket APIs. `apigateway` is for REST APIs. If your API doesn't show up in a list, you're probably using the wrong one. The boto3 clients have the same two names.

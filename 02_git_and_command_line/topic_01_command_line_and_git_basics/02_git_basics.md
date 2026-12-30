@@ -54,7 +54,7 @@ Why the step in the middle? Because you often change several things at once. You
 
 Install Git from [git-scm.com](https://git-scm.com/downloads), open a new terminal, and tell Git who you are. Every commit carries this name and address.
 
-```bash
+```shell
 git config --global user.name "Asha Rao"
 git config --global user.email "asha@example.com"
 git config --global init.defaultBranch main
@@ -66,7 +66,7 @@ If your repository is public, everybody can read the email address in your commi
 
 Say you're starting a small support assistant. The project has one file with a prompt.
 
-```bash
+```shell
 mkdir support-bot
 cd support-bot
 git init
@@ -172,7 +172,7 @@ Git keeps **every** version of every file for ever. A 500 MB model file that you
 
 If a file is already in Git and you add it to `.gitignore` afterwards, nothing happens, because the list applies only to files that Git doesn't know yet. You have to take it out first. The file stays on your disk:
 
-```bash
+```shell
 git rm --cached notes.log
 git commit -m "Stop tracking the log file"
 ```
@@ -226,7 +226,7 @@ support-bot/
 
 On Tuesday, the share of right answers falls from 88 to 79 percent. An engineer asks Git what has changed in the prompts since Monday:
 
-```bash
+```shell
 git log --oneline --since="2 days ago" -- prompts/
 git diff HEAD~2 -- prompts/answer.md
 ```

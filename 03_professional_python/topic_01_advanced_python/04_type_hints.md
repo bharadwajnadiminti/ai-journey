@@ -169,7 +169,7 @@ If you want to share finished code with all the children, take the base class. I
 
 ## 4. Checking with mypy
 
-```powershell
+```shell
 pip install mypy
 mypy my_file.py
 ```

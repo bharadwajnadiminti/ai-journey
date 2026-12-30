@@ -8,7 +8,7 @@
 
 ## Overview
 
-The command line is a window where you type a command and the computer runs it. VS Code has one built in: open it from the menu **Terminal > New Terminal**. On Windows, the program inside it is usually **PowerShell**. On Linux servers, in Docker containers and in AWS CloudShell, it's **Bash**.
+The command line is a window where you type a command and the computer runs it. VS Code has one built in: open it from the menu **Terminal > New Terminal**. On Windows, the program inside it is usually **PowerShell**. On Linux servers, in Docker containers and in AWS CloudShell, it's **Bash**. On a Mac, it's **zsh**, which understands nearly the same commands as Bash.
 
 You've already used it to start programs with `python ex1.py`. In this sub-topic, you'll learn to move around, look at files, set environment variables and connect commands with each other.
 
@@ -19,6 +19,7 @@ You've already used it to start programs with `python ex1.py`. In this sub-topic
 - set an environment variable and read it in Python
 - connect commands and search a log file
 - find out why a command isn't found
+- use the commands in these notes on Windows, Mac and Linux
 
 **Why an AI Engineer needs it:** servers have no desktop. When your RAG service runs on AWS and answers slowly, you connect to it and get a black window with a blinking cursor. Git, Docker, uv, pytest and the AWS tools are all used from here. Coding agents work here too, so you need to understand the commands they suggest before you allow them.
 
@@ -62,7 +63,7 @@ If an argument contains spaces, put it in quotation marks. Without them, `python
 
 The shell is always **in** a folder, the current folder. Every file name you type is searched from there. That's why `python ex1.py` gives "No such file or directory" when you're in the wrong folder, although the file exists.
 
-| What you want | PowerShell | Bash |
+| What you want | PowerShell (Windows) | Bash (Linux, Mac) |
 |---|---|---|
 | Show the current folder | `pwd` | `pwd` |
 | List the files | `ls` | `ls -la` |
@@ -73,12 +74,12 @@ The shell is always **in** a folder, the current folder. Every file name you typ
 
 There are two ways to write a path:
 
-- An **absolute path** starts at the top: `C:\Users\asha\ai-journey` on Windows, or `/home/asha/ai-journey` on Linux. It works from everywhere.
+- An **absolute path** starts at the top: `C:\Users\asha\ai-journey` on Windows, `/Users/asha/ai-journey` on a Mac, or `/home/asha/ai-journey` on Linux. It works from everywhere.
 - A **relative path** starts in the current folder: `exercises\ex1.py`. A single dot means "here", and two dots mean "one folder up".
 
 Two things save a lot of time. Press the **Tab** key after the first letters of a name and the shell completes it, including names with spaces. Press the **arrow up** key to get your earlier commands back.
 
-Windows writes paths with `\` and Linux with `/`. PowerShell accepts both. In Python code, use `pathlib`, which takes care of it ([Files and paths](../../01_python_basics/topic_03_data_and_errors/11_files_and_paths.md)).
+Windows writes paths with `\`, and Mac and Linux with `/`. PowerShell accepts both. In Python code, use `pathlib`, which takes care of it ([Files and paths](../../01_python_basics/topic_03_data_and_errors/11_files_and_paths.md)).
 
 **Paths in a picture.** You're in `ask-docs`:
 
@@ -105,7 +106,7 @@ All of these paths are **relative**. They depend on where you're standing. If yo
 
 ## 3. Files and folders
 
-| What you want | PowerShell | Bash |
+| What you want | PowerShell (Windows) | Bash (Linux, Mac) |
 |---|---|---|
 | Create a folder | `mkdir data` | `mkdir -p data/raw` |
 | Create an empty file | `ni notes.txt` | `touch notes.txt` |
@@ -124,14 +125,16 @@ All of these paths are **relative**. They depend on where you're standing. If yo
 
 An **environment variable** is a name with a value that the shell passes on to every program it starts. This is how a program gets settings that don't belong in the code, above all API keys.
 
+**Windows (PowerShell):**
+
 ```powershell
-# PowerShell, valid until you close this window
 $env:LLM_API_KEY = "test-123"
 python show_key.py
 ```
 
+**Mac and Linux:**
+
 ```bash
-# Bash
 export LLM_API_KEY="test-123"
 python show_key.py
 ```
@@ -155,13 +158,19 @@ The value belongs only to this window and to the programs started from it. If yo
 
 When you type `python`, the shell has to find the program. It looks through a list of folders, from the first to the last. This list is itself an environment variable and is called `PATH`.
 
+With the first line, you see this list, one folder per line. The second line tells you which `python` will be started:
+
+**Windows (PowerShell):**
+
 ```powershell
-$env:PATH -split ";"            # PowerShell: one folder per line
-(Get-Command python).Source     # which python will be started?
+$env:PATH -split ";"
+(Get-Command python).Source
 ```
 
+**Mac and Linux:**
+
 ```bash
-echo "$PATH" | tr ":" "\n"      # Bash
+echo "$PATH" | tr ":" "\n"
 which python
 ```
 
@@ -207,17 +216,19 @@ Every command writes text. You can send this text into a file, or into the next 
 The sign `|` is called a **pipe**. Say your service writes one line per request, and you want to know which errors occur most often. In Bash, you build the answer step by step:
 
 ```bash
-grep "ERROR" app.log                                    # only the lines with ERROR
-grep "ERROR" app.log | wc -l                            # how many are there?
-grep "ERROR" app.log | cut -d' ' -f3 | sort | uniq -c   # how many of each kind?
+grep "ERROR" app.log
+grep "ERROR" app.log | wc -l
+grep "ERROR" app.log | cut -d' ' -f3 | sort | uniq -c
 ```
+
+The first line shows only the lines with ERROR. The second one counts them. The third one counts how many there are of each kind:
 
 ```text
      14 RateLimitError
       3 TimeoutError
 ```
 
-Read the last line from left to right. `grep` keeps the lines with ERROR. `cut` splits each line at the spaces and keeps the third part, the name of the error. `sort` puts the same names next to each other. `uniq -c` counts neighbours that are the same. That's a `GROUP BY` with four small programs.
+Read the last command from left to right. `grep` keeps the lines with ERROR. `cut` splits each line at the spaces and keeps the third part, the name of the error. `sort` puts the same names next to each other. `uniq -c` counts neighbours that are the same. That's a `GROUP BY` with four small programs.
 
 In PowerShell, commands pass on objects instead of text, so the same question looks like this:
 
@@ -231,14 +242,18 @@ Don't learn these lines by heart. Learn the idea that small steps can be connect
 
 Every program ends with a number that you normally don't see, the **exit code**. `0` means "everything went well" and any other number means "something went wrong".
 
+**Windows (PowerShell):**
+
 ```powershell
 python ex1.py
-$LASTEXITCODE          # PowerShell
+$LASTEXITCODE
 ```
+
+**Mac and Linux:**
 
 ```bash
 python ex1.py
-echo $?                # Bash
+echo $?
 ```
 
 This looks like a small detail, but automation is built on it. When GitHub runs your tests after every push, it only looks at the exit code of `pytest`. If it's not 0, the check turns red. In your own scripts, you set it with `sys.exit(1)`:
@@ -259,15 +274,36 @@ print("exit code:", code)                     # exit code: 1
 
 ## 8. Working on another computer
 
-To work on a server, you connect with `ssh`:
+To work on a server, you connect with `ssh`. In front of the `@` is the name of the user, and after it, the address of the server:
 
-```bash
-ssh ubuntu@203.0.113.10          # user@address
+```shell
+ssh ubuntu@203.0.113.10
 ```
 
 After that, every command you type runs on the server until you type `exit`. Look at the beginning of the line (the prompt), which shows the name of the computer, before you delete or restart anything. Many real outages began with a command in the wrong window.
 
 `Ctrl + C` stops the program that's running at the moment, for example a web server you started. It doesn't copy anything here.
+
+## 9. The commands in these notes on Windows, Mac and Linux
+
+Nearly all commands in these notes are the same on all three systems. They're written in one line, even if the line gets long, because every terminal continues a line in a different way. Copy the whole line and paste it.
+
+Where something differs, you'll see two versions, one under **Windows (PowerShell)** and one under **Mac and Linux**. These are the differences that you'll meet again and again:
+
+| What you want | Windows (PowerShell) | Mac and Linux |
+|---|---|---|
+| Set an environment variable, so that programs can read it | `$env:NAME = "value"` | `export NAME="value"` |
+| Save something for yourself in this window | `$NAME = "value"` | `NAME="value"` |
+| Use what you've saved | `$NAME` | `$NAME` |
+| Send a request to an API | `curl.exe` | `curl` |
+| Start Python outside a virtual environment | `py` | `python3` |
+| Switch on a virtual environment | `.venv\Scripts\Activate.ps1` | `source .venv/bin/activate` |
+
+Three more things help you to use the commands without surprises:
+
+- **Words in capital letters such as `YOUR_BUCKET` are placeholders.** Replace them with your own value before you press Enter.
+- **JSON goes into a file.** Every terminal treats quotation marks a little differently, so a long JSON text in a command often breaks. That's why the notes say "create a file called `rule.json`", and the command only gets the name of the file.
+- **Comments on a Mac.** If you copy a line that has a comment after `#`, zsh takes the comment as a part of the command. Type `setopt interactivecomments` once in this window, and it ignores comments as Bash does.
 
 ## How an AI Engineer uses this
 
@@ -275,11 +311,17 @@ A colleague writes: "The assistant has been slow since this morning." You connec
 
 ```bash
 cd /srv/support-bot
-ls -la logs                                  # which log files are there, how big are they?
-tail -n 50 logs/app.log                      # what happened last?
-grep "duration_ms" logs/app.log | wc -l      # how many requests today?
-grep "RateLimitError" logs/app.log | head    # does the provider refuse requests?
+ls -la logs
+tail -n 50 logs/app.log
+grep "duration_ms" logs/app.log | wc -l
+grep "RateLimitError" logs/app.log | head
 ```
+
+1. You go into the folder of the service.
+2. You look which log files there are and how big they are.
+3. You read what happened last.
+4. You count how many requests there were today.
+5. You look whether the provider refuses requests.
 
 After one minute you know that the provider refuses requests because the limit has been reached, and that each refused request is repeated three times. Nobody had to open a tool for it. The steps are always the same: where am I, what's there, what happened last, how often.
 
@@ -288,7 +330,7 @@ After one minute you know that the provider refuses requests because the limit h
 - Being in the wrong folder. If a file "doesn't exist", run `pwd` and `ls` first.
 - Setting an API key with `$env:...` and then starting the program from another window.
 - Writing `>` instead of `>>`. The first one deletes the old content of the file without asking.
-- Copying a Bash command into PowerShell. `export`, `grep` and `\` at the end of a line don't work there. The table in this sub-topic shows the counterparts.
+- Copying a Bash command into PowerShell. `export`, `grep` and `\` at the end of a line don't work there. The tables in this sub-topic show the counterparts.
 - Running a command from the internet, or from a coding agent, without knowing what it does. Read it from left to right first, as in section 6.
 
 ## Interview questions with answers

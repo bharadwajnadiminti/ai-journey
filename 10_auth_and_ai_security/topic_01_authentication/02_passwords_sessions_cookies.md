@@ -38,7 +38,7 @@ SHA-256 is **fast**, and that's exactly the problem. A graphics card tries billi
 
 For passwords, there are functions that are deliberately slow and need a lot of memory. Today's recommendation is **Argon2id**:
 
-```bash
+```shell
 uv add "pwdlib[argon2]"
 ```
 

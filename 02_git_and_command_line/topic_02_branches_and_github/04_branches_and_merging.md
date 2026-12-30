@@ -189,11 +189,11 @@ A good name says what the branch is for: `fix/empty-question`, `feat/upload-pdf`
 
 You wanted to work on a branch, and forgot to switch. The commit is now on `main`, but not pushed yet:
 
-```bash
-git switch -c shorter-prompt     # 1. create a branch here; it includes the commit
-git switch main                  # 2. go back to main
-git reset --hard HEAD~1          # 3. move main back by one commit
-```
+| Step | Command | What it does |
+|---|---|---|
+| 1 | `git switch -c shorter-prompt` | Creates a branch here. It includes the commit |
+| 2 | `git switch main` | Goes back to `main` |
+| 3 | `git reset --hard HEAD~1` | Moves `main` back by one commit |
 
 This works because a branch is only a name. In step 1, a second name is put on the same commit. In step 3, `main` moves back, and the commit stays reachable through the new name. Check with `git status` before step 3 that nothing uncommitted is lying around, because `--hard` would delete it.
 
@@ -223,10 +223,14 @@ You didn't move or copy any commit. Only the names were moved.
 
 You want to know which chunk size gives the best results in a RAG system. You could change the number in the code, run it, write down the result and change it back. After the fifth attempt, nobody knows which state belonged to which number. With branches, every experiment is a state that you can return to:
 
-```bash
+```shell
 git switch main
 git switch -c exp/chunk-400
-# change chunk_size = 400 in settings.toml
+```
+
+Change `chunk_size` to 400 in `settings.toml`. Then run the test and save the result:
+
+```shell
 python run_evals.py > results/chunk-400.txt
 git add settings.toml results/chunk-400.txt
 git commit -m "Try chunk size 400: recall@5 0.86, 1.2 s per question"
@@ -234,7 +238,7 @@ git commit -m "Try chunk size 400: recall@5 0.86, 1.2 s per question"
 
 You do the same with 800. Then you compare:
 
-```bash
+```shell
 git diff exp/chunk-400 exp/chunk-800 -- settings.toml results/
 ```
 

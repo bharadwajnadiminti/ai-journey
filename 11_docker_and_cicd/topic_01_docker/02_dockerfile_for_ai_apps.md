@@ -192,8 +192,8 @@ RUN --mount=type=secret,id=index_token \
     uv sync --locked --no-dev --no-install-project
 ```
 
-```bash
-docker build --secret id=index_token,env=INDEX_TOKEN -t chat-api:1.4.0 .
+```shell
+docker build --secret "id=index_token,env=INDEX_TOKEN" -t chat-api:1.4.0 .
 ```
 
 The secret is only visible during this one step. Secrets for **running** (model key, database) don't belong in the build at all, but come in as variables when starting.
@@ -249,14 +249,14 @@ All in **one** `RUN`. If you delete in a later one, the files are still in the p
 
 ## 8. Checking
 
-```bash
-docker build -t chat-api:dev .
-docker image ls chat-api                 # size
-docker history chat-api:dev              # which layer is how big?
-docker run --rm chat-api:dev id          # uid=10001, not root
-docker run --rm --entrypoint sh chat-api:dev -c "ls -la /app; env"    # is something in it that doesn't belong?
-docker scout cves chat-api:dev           # known holes, or: trivy image chat-api:dev
-```
+| Command | What you check with it |
+|---|---|
+| `docker build -t chat-api:dev .` | Builds the image |
+| `docker image ls chat-api` | How big is it? |
+| `docker history chat-api:dev` | Which layer is how big? |
+| `docker run --rm chat-api:dev id` | Which user is it? The answer should be `uid=10001` and not root |
+| `docker run --rm --entrypoint sh chat-api:dev -c "ls -la /app; env"` | Is there something in it that doesn't belong there? |
+| `docker scout cves chat-api:dev` | Are there known security holes? `trivy image chat-api:dev` does the same |
 
 A small checker for your repositories, which finds the most frequent mistakes:
 

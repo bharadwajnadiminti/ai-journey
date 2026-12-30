@@ -130,7 +130,7 @@ So `main` has something that you don't have, and you have something that `main` 
 
 A **merge** would create a commit with two parents. A **rebase** does something else. It lifts up your commits and puts them on top of the newest state of `main`, as if you'd only started now:
 
-```bash
+```shell
 git switch exp
 git rebase main
 ```
@@ -148,7 +148,7 @@ This leads to the most important rule about rebase: **never rebase commits that 
 
 If your own branch is already on GitHub, the next push is rejected after a rebase, because the history has changed. Then use:
 
-```bash
+```shell
 git push --force-with-lease
 ```
 
@@ -226,7 +226,7 @@ pick   3379f37 Log the scores
 
 Sometimes you need only one commit from another branch, for example a correction that has to go into production today, while the rest of the branch isn't finished:
 
-```bash
+```shell
 git switch main
 git cherry-pick 528873e
 ```

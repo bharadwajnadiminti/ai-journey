@@ -51,7 +51,7 @@ The last station isn't a dependency but a habit: never load something only by it
 
 Install what you need first:
 
-```bash
+```shell
 uv add fastapi sqlalchemy pyjwt "pwdlib[argon2]" "pydantic[email]" httpx2
 ```
 

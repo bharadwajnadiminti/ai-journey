@@ -663,15 +663,11 @@ In LangGraph, you can define a `RetryPolicy` for each node and limit the steps w
 
 ### Step 1: Find out what the money is spent on
 
-```bash
-aws ce get-cost-and-usage \
-  --time-period Start=2026-11-01,End=2026-12-01 \
-  --granularity MONTHLY \
-  --metrics UnblendedCost \
-  --group-by Type=DIMENSION,Key=SERVICE \
-  --query 'ResultsByTime[0].Groups[].[Keys[0],Metrics.UnblendedCost.Amount]' \
-  --output text | sort -t$'\t' -k2 -rn | head -10
+```shell
+aws ce get-cost-and-usage --time-period "Start=2026-11-01,End=2026-12-01" --granularity MONTHLY --metrics UnblendedCost --group-by "Type=DIMENSION,Key=SERVICE" --query "reverse(sort_by(ResultsByTime[0].Groups, &to_number(Metrics.UnblendedCost.Amount)))[:10].[Keys[0],Metrics.UnblendedCost.Amount]" --output table --profile learn
 ```
+
+The text after `--query` looks complicated, but it only says: sort the services by their costs, turn the order around, and show the ten most expensive ones.
 
 Each call of this API costs one cent. In the console, it's free, and for the beginning, it's clearer: **Billing and Cost Management > Cost Explorer**.
 
@@ -681,11 +677,8 @@ Models from other providers on Bedrock may appear as separate entries, because t
 
 An **application inference profile** is a label for a model. You call the profile instead of the model, and the costs are assigned to its tags.
 
-```bash
-aws bedrock create-inference-profile \
-  --inference-profile-name research-chat \
-  --model-source copyFrom=arn:aws:bedrock:ap-south-1:YOUR_ACCOUNT_ID:inference-profile/in.anthropic.claude-haiku-5-5 \
-  --tags key=project,value=research key=feature,value=chat
+```shell
+aws bedrock create-inference-profile --inference-profile-name research-chat --model-source copyFrom=arn:aws:bedrock:ap-south-1:YOUR_ACCOUNT_ID:inference-profile/in.anthropic.claude-haiku-5-5 --tags "key=project,value=research" "key=feature,value=chat" --profile learn
 ```
 
 The answer contains an ARN that you use as `modelId`. Then activate the tags under **Billing > Cost allocation tags**. They appear in Cost Explorer after about a day and only for new costs. So do this at the beginning.
@@ -696,24 +689,33 @@ As a simpler alternative, Bedrock can now assign costs to the **IAM role** that 
 
 A normal budget for the whole account:
 
-```bash
-aws budgets create-budget \
-  --account-id "$ACCOUNT_ID" \
-  --budget '{
-    "BudgetName": "whole-account",
-    "BudgetLimit": {"Amount": "50", "Unit": "USD"},
-    "TimeUnit": "MONTHLY",
-    "BudgetType": "COST"
-  }' \
-  --notifications-with-subscribers '[{
-    "Notification": {
-      "NotificationType": "FORECASTED",
-      "ComparisonOperator": "GREATER_THAN",
-      "Threshold": 80,
-      "ThresholdType": "PERCENTAGE"
-    },
-    "Subscribers": [{"SubscriptionType": "EMAIL", "Address": "you@example.com"}]
-  }]'
+First the limit, in a file called `budget.json`:
+
+```json
+{
+  "BudgetName": "whole-account",
+  "BudgetLimit": {"Amount": "50", "Unit": "USD"},
+  "TimeUnit": "MONTHLY",
+  "BudgetType": "COST"
+}
+```
+
+Then who gets a message and when, in `notifications.json`:
+
+```json
+[{
+  "Notification": {
+    "NotificationType": "FORECASTED",
+    "ComparisonOperator": "GREATER_THAN",
+    "Threshold": 80,
+    "ThresholdType": "PERCENTAGE"
+  },
+  "Subscribers": [{"SubscriptionType": "EMAIL", "Address": "you@example.com"}]
+}]
+```
+
+```shell
+aws budgets create-budget --account-id YOUR_ACCOUNT_ID --budget file://budget.json --notifications-with-subscribers file://notifications.json --profile learn
 ```
 
 `FORECASTED` is the useful part. You get the message when AWS **expects** that you'll exceed 80 percent, and not only when it has happened.
@@ -728,14 +730,8 @@ The input file has one request per line:
 {"recordId": "article-001", "modelInput": {"messages": [{"role": "user", "content": [{"text": "Summarise in three sentences: ..."}]}], "inferenceConfig": {"maxTokens": 200}}}
 ```
 
-```bash
-aws bedrock create-model-invocation-job \
-  --job-name articles-2026-12 \
-  --role-arn "$BATCH_ROLE_ARN" \
-  --model-id global.amazon.nova-2-lite-v1:0 \
-  --model-invocation-type Converse \
-  --input-data-config '{"s3InputDataConfig": {"s3Uri": "s3://YOUR_BUCKET/input/articles.jsonl"}}' \
-  --output-data-config '{"s3OutputDataConfig": {"s3Uri": "s3://YOUR_BUCKET/output/"}}'
+```shell
+aws bedrock create-model-invocation-job --job-name articles-2026-12 --role-arn YOUR_BATCH_ROLE_ARN --model-id global.amazon.nova-2-lite-v1:0 --model-invocation-type Converse --input-data-config "s3InputDataConfig={s3Uri=s3://YOUR_BUCKET/input/articles.jsonl}" --output-data-config "s3OutputDataConfig={s3Uri=s3://YOUR_BUCKET/output/}" --profile learn
 ```
 
 This example uses Amazon Nova 2 Lite, because not every model can work in batches. Claude Haiku 5.5, for example, can't. The page of each model in the Bedrock documentation has a section about this. The prefix `global.` means that the job may be processed in any Region. If that isn't allowed for your data, look for a model that your own Region offers for batches.
@@ -744,10 +740,8 @@ A job needs a minimum number of records, which depends on the model and is liste
 
 ### Step 5: Check your quotas before the launch
 
-```bash
-aws service-quotas list-service-quotas --service-code bedrock \
-  --query "Quotas[?contains(QuotaName, 'tokens per minute')].{Name:QuotaName,Value:Value,Adjustable:Adjustable}" \
-  --output table
+```shell
+aws service-quotas list-service-quotas --service-code bedrock --query "Quotas[?contains(QuotaName, 'tokens per minute')].{Name:QuotaName,Value:Value,Adjustable:Adjustable}" --output table --profile learn
 ```
 
 Now calculate: 200 questions per minute at 7,000 input tokens and 800 `maxTokens` make about 1.6 million tokens per minute. With some models, output tokens count several times. And the reservation is based on `maxTokens`, not on the actual length. So an unnecessarily high `maxTokens` eats up your quota.
@@ -787,25 +781,19 @@ Write such a test for each plan B. It then runs with every change, and nobody ca
 
 ### Step 7: Test the failure on AWS
 
-Start simply, in the test environment. Stop one container and watch what happens:
+Start simply, in the test environment. Stop one container and watch what happens. The first command shows you the ARN of a running task, and the second one stops it:
 
-```bash
-TASK=$(aws ecs list-tasks --cluster test --service-name chat-api --query 'taskArns[0]' --output text)
-aws ecs stop-task --cluster test --task "$TASK" --reason "Resilience test"
+```shell
+aws ecs list-tasks --cluster test --service-name chat-api --query "taskArns[0]" --output text --profile learn
+aws ecs stop-task --cluster test --task YOUR_TASK_ARN --reason "Resilience test" --profile learn
 ```
 
 While it's running, send a request every second and count the errors. With two or more containers and a correct shutdown ([29: Load balancing and scaling](../topic_06_containers_on_aws/29_load_balancing_scaling.md)), the number should be 0. Then try the second thing: remove the permission for the main model from the test role. Does the second model take over? Does an alarm go off?
 
 ### Step 8: Save on test environments
 
-```bash
-aws application-autoscaling put-scheduled-action \
-  --service-namespace ecs \
-  --scalable-dimension ecs:service:DesiredCount \
-  --resource-id service/test/chat-api \
-  --scheduled-action-name evening-off \
-  --schedule "cron(0 20 ? * MON-FRI *)" --timezone "Asia/Kolkata" \
-  --scalable-target-action MinCapacity=0,MaxCapacity=0
+```shell
+aws application-autoscaling put-scheduled-action --service-namespace ecs --scalable-dimension ecs:service:DesiredCount --resource-id service/test/chat-api --scheduled-action-name evening-off --schedule "cron(0 20 ? * MON-FRI *)" --timezone "Asia/Kolkata" --scalable-target-action "MinCapacity=0,MaxCapacity=0" --profile learn
 ```
 
 Create a second rule for the morning. For this, the service must already be registered as a scalable target ([29: Load balancing and scaling](../topic_06_containers_on_aws/29_load_balancing_scaling.md)).
@@ -830,11 +818,9 @@ Create a second rule for the morning. For this, the service must already be regi
 
 ### Step 11: Cleanup
 
-```bash
-aws application-autoscaling delete-scheduled-action \
-  --service-namespace ecs --scalable-dimension ecs:service:DesiredCount \
-  --resource-id service/test/chat-api --scheduled-action-name evening-off
-aws bedrock delete-inference-profile --inference-profile-identifier research-chat
+```shell
+aws application-autoscaling delete-scheduled-action --service-namespace ecs --scalable-dimension ecs:service:DesiredCount --resource-id service/test/chat-api --scheduled-action-name evening-off --profile learn
+aws bedrock delete-inference-profile --inference-profile-identifier research-chat --profile learn
 ```
 
 Leave the budgets in place. They don't cost you anything and protect you.

@@ -557,14 +557,8 @@ CMD ["uvicorn", "--factory", "agent:production_app", "--host", "0.0.0.0", "--por
 
 ### Step 1: The table for checkpoints
 
-```bash
-export AWS_REGION=ap-south-1
-
-aws dynamodb create-table \
-  --table-name agent-checkpoints \
-  --attribute-definitions AttributeName=PK,AttributeType=S AttributeName=SK,AttributeType=S \
-  --key-schema AttributeName=PK,KeyType=HASH AttributeName=SK,KeyType=RANGE \
-  --billing-mode PAY_PER_REQUEST
+```shell
+aws dynamodb create-table --table-name agent-checkpoints --attribute-definitions "AttributeName=PK,AttributeType=S" "AttributeName=SK,AttributeType=S" --key-schema "AttributeName=PK,KeyType=HASH" "AttributeName=SK,KeyType=RANGE" --billing-mode PAY_PER_REQUEST --profile learn
 ```
 
 The checkpointer from the package `langgraph-checkpoint-aws` expects exactly these two field names. With the parameter `ttl_seconds`, you can have old conversations deleted automatically. For this, you also have to switch on TTL for the table for the field the package uses.
@@ -575,34 +569,55 @@ An entry in DynamoDB can have a maximum of 400 KB. Long conversations with large
 
 AgentCore Runtime uses ARM processors by default. So build the image for this:
 
+Save the address of your registry in a variable, because you need it several times:
+
+**Windows (PowerShell):**
+
+```powershell
+$REGISTRY = "YOUR_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com"
+```
+
+**Mac and Linux:**
+
 ```bash
-export ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-export IMAGE=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/support-agent:1.0.0
+REGISTRY=YOUR_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com
+```
 
-aws ecr create-repository --repository-name support-agent
-aws ecr get-login-password | docker login --username AWS --password-stdin \
-  $ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+Then create the repository, log in and build:
 
-docker buildx build --platform linux/arm64 -t "$IMAGE" --push .
+```shell
+aws ecr create-repository --repository-name support-agent --profile learn
+aws ecr get-login-password --profile learn | docker login --username AWS --password-stdin $REGISTRY
+docker buildx build --platform linux/arm64 -t "$REGISTRY/support-agent:1.0.0" --push .
 ```
 
 ### Step 3: Test the contract locally
 
-```bash
-docker run --rm -p 8080:8080 \
-  -e AWS_REGION -e MODEL_ID=in.anthropic.claude-haiku-5-5 -e CHECKPOINT_TABLE=agent-checkpoints \
-  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN \
-  "$IMAGE"
+The container doesn't know your profile `learn`. So first put temporary login data into environment variables. They're only valid for a few hours:
+
+**Windows (PowerShell):**
+
+```powershell
+aws configure export-credentials --profile learn --format powershell | Out-String | Invoke-Expression
 ```
 
-In a second window:
+**Mac and Linux:**
 
 ```bash
+eval "$(aws configure export-credentials --profile learn --format env)"
+```
+
+`docker run -e NAME` without a value takes the value over from your terminal:
+
+```shell
+docker run --rm -p 8080:8080 -e AWS_REGION=ap-south-1 -e MODEL_ID=in.anthropic.claude-haiku-5-5 -e CHECKPOINT_TABLE=agent-checkpoints -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN "$REGISTRY/support-agent:1.0.0"
+```
+
+Create a file called `prompt.json` with this content: `{"prompt": "Where is my order A-1234?"}`. Then open a second terminal. On Windows, write `curl.exe` instead of `curl`:
+
+```shell
 curl localhost:8080/ping
-curl -X POST localhost:8080/invocations \
-  -H "Content-Type: application/json" \
-  -H "X-Amzn-Bedrock-AgentCore-Runtime-Session-Id: local-test-session-0000000000000001" \
-  -d '{"prompt": "Where is my order A-1234?"}'
+curl -X POST localhost:8080/invocations -H "Content-Type: application/json" -H "X-Amzn-Bedrock-AgentCore-Runtime-Session-Id: local-test-session-0000000000000001" -d "@prompt.json"
 ```
 
 If both work, most problems on AWS are already ruled out. On a computer with an Intel or AMD processor, an ARM image runs slowly, but it runs if Docker's emulation is switched on.
@@ -629,7 +644,7 @@ control = boto3.client("bedrock-agentcore-control", region_name="ap-south-1")
 
 runtime = control.create_agent_runtime(
     agentRuntimeName="support_agent",
-    agentRuntimeArtifact={"containerConfiguration": {"containerUri": IMAGE}},
+    agentRuntimeArtifact={"containerConfiguration": {"containerUri": "YOUR_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/support-agent:1.0.0"}},
     roleArn=ROLE_ARN,
     networkConfiguration={"networkMode": "PUBLIC"},
     environmentVariables={
@@ -744,10 +759,10 @@ Begin with 10 users, then 50, then 100. Write down at which point the times get 
 
 ### Step 11: Cleanup
 
-```bash
-aws bedrock-agentcore-control delete-agent-runtime --agent-runtime-id "$RUNTIME_ID"
-aws dynamodb delete-table --table-name agent-checkpoints
-aws ecr delete-repository --repository-name support-agent --force
+```shell
+aws bedrock-agentcore-control delete-agent-runtime --agent-runtime-id YOUR_RUNTIME_ID --profile learn
+aws dynamodb delete-table --table-name agent-checkpoints --profile learn
+aws ecr delete-repository --repository-name support-agent --force --profile learn
 ```
 
 Your own endpoints, such as `prod`, have to be deleted first, using `delete-agent-runtime-endpoint`.

@@ -182,17 +182,17 @@ In the Compose file, this is `condition: service_healthy`.
 
 ## 4. The commands for every day
 
-```bash
-docker compose up -d                 # start everything in the background
-docker compose up --watch            # with live updates
-docker compose ps                    # status, including healthy
-docker compose logs -f api worker    # follow the logs of two services
-docker compose exec db psql -U bot   # into the database
-docker compose run --rm api pytest   # a one-off command in a new container
-docker compose up -d --build api     # rebuild only the API
-docker compose down                  # remove everything, the data remain
-docker compose down -v               # including the data
-```
+| Command | What it does |
+|---|---|
+| `docker compose up -d` | Starts everything in the background |
+| `docker compose up --watch` | Starts everything with live updates |
+| `docker compose ps` | Shows the status, including `healthy` |
+| `docker compose logs -f api worker` | Follows the logs of two services |
+| `docker compose exec db psql -U bot` | Opens the database |
+| `docker compose run --rm api pytest` | Runs a single command in a new container |
+| `docker compose up -d --build api` | Rebuilds only the API |
+| `docker compose down` | Removes everything, but the data remain |
+| `docker compose down -v` | Removes everything, including the data |
 
 `down -v` deletes the volumes. For a fresh start, that's exactly right. On a server with real data, it's a disaster.
 
@@ -223,10 +223,12 @@ services:
       ANTHROPIC_BASE_URL: http://fake-llm:8080
 ```
 
-```bash
+```shell
 docker compose -f compose.yaml -f compose.test.yaml up -d --wait
-docker compose config          # shows the finished, merged file. The first thing with every puzzle
+docker compose config
 ```
+
+The second line shows the finished, merged file. It's the first thing to look at with every puzzle.
 
 **Profiles** for services that you don't always need:
 
@@ -238,7 +240,7 @@ services:
     ports: ["127.0.0.1:16686:16686"]
 ```
 
-```bash
+```shell
 docker compose --profile observe up -d
 ```
 

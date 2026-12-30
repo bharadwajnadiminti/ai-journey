@@ -75,11 +75,13 @@ What fits where:
 
 The simplest way is **Ollama**. After the installation:
 
-```bash
-ollama pull gemma4:12b          # download, about 8 GB; choose a smaller one with little memory
+```shell
+ollama pull gemma4:12b
 ollama run gemma4:12b "Explain notice periods in one sentence."
-ollama list                     # what's there
+ollama list
 ```
+
+The first line downloads the model, which is about 8 GB. Choose a smaller one if your computer has little memory. The second line asks it a question, and the third one shows which models you already have.
 
 Look in the library on the website for the current names and sizes.
 

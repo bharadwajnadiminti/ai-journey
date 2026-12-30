@@ -248,15 +248,15 @@ Below that, there's the scaling of the machines: if there's no room for pods, th
 
 ## 7. Finding a mistake
 
-```bash
-kubectl get pods                              # status
-kubectl describe pod chat-api-7d9f-x2k4       # events at the end: usually the answer is here
-kubectl logs chat-api-7d9f-x2k4 --previous    # log of the crashed predecessor
-kubectl get events --sort-by=.lastTimestamp
-kubectl exec -it chat-api-7d9f-x2k4 -- sh
-kubectl port-forward svc/chat-api 8080:80     # test directly, without the way in
-kubectl rollout undo deployment/chat-api      # back to the previous version
-```
+| Command | What it does |
+|---|---|
+| `kubectl get pods` | Shows the status of all pods |
+| `kubectl describe pod chat-api-7d9f-x2k4` | Shows the events at the end. The answer is usually here |
+| `kubectl logs chat-api-7d9f-x2k4 --previous` | Shows the log of the predecessor that crashed |
+| `kubectl get events --sort-by=.lastTimestamp` | Shows what happened last in the whole namespace |
+| `kubectl exec -it chat-api-7d9f-x2k4 -- sh` | Opens a terminal in the running container |
+| `kubectl port-forward svc/chat-api 8080:80` | Lets you test the service directly, without the way in |
+| `kubectl rollout undo deployment/chat-api` | Goes back to the previous version |
 
 | Status | Meaning | Where to look |
 |---|---|---|

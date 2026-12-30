@@ -21,7 +21,7 @@ This sub-topic is about the first two questions that every team asks about your 
 
 For the exercises of this topic, install the libraries once into the environment of this repo (with `.venv` switched on):
 
-```powershell
+```shell
 pip install pytest httpx pydantic pydantic-settings
 ```
 
@@ -76,9 +76,19 @@ The solution is a **virtual environment**: every project gets its own folder wit
 
 You've already used the built-in way of doing this:
 
+**Windows (PowerShell):**
+
 ```powershell
 py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1
+pip install httpx
+```
+
+**Mac and Linux:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install httpx
 ```
 
@@ -92,7 +102,7 @@ The folder `.venv` never goes into Git. It's large, and it can be created again 
 
 A colleague wants to run your project. They need the same libraries in the same versions. The classic solution is a list:
 
-```powershell
+```shell
 pip freeze > requirements.txt
 pip install -r requirements.txt
 ```
@@ -103,18 +113,24 @@ This works, but it has a weakness. `pip freeze` writes down everything, includin
 
 **uv** is a newer tool that takes over all these jobs: installing Python, creating environments, installing libraries and writing down the exact versions. It's very fast, and many teams have switched to it.
 
-Install it on Windows with one of these:
+Install it once. On Windows, one of these two lines is enough:
 
 ```powershell
 winget install --id=astral-sh.uv -e
-```
-```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
+On Mac and Linux:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Then close the terminal and open a new one, so that it finds the new program. From here on, all commands are the same on every system.
+
 Then start a project:
 
-```powershell
+```shell
 uv init ask-docs
 cd ask-docs
 uv add httpx pydantic
@@ -157,7 +173,7 @@ Only your own libraries are listed there, not the ones they bring along. It's sh
 
 Both files go into Git. A colleague then only needs one command:
 
-```powershell
+```shell
 uv sync
 ```
 
