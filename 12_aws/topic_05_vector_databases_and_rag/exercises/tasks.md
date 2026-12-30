@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | The right index | [22](../22_opensearch_vector_engine.md), [23](../23_aurora_pgvector.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Hybrid search on OpenSearch | [22](../22_opensearch_vector_engine.md), [24](../24_retrieval_techniques.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Vectors beside business data | [23](../23_aurora_pgvector.md), [24](../24_retrieval_techniques.md) | [`schema.sql`](schema.sql), [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | Keeping the index fresh | [25](../25_production_rag_aws.md) | [`pipeline.py`](pipeline.py), [`test_pipeline.py`](test_pipeline.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | A design with a budget | [25](../25_production_rag_aws.md), [22](../22_opensearch_vector_engine.md), [23](../23_aurora_pgvector.md) | [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | The right index | [22](../22_opensearch_vector_engine.md), [23](../23_aurora_pgvector.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | Hybrid search on OpenSearch | [22](../22_opensearch_vector_engine.md), [24](../24_retrieval_techniques.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | Vectors beside business data | [23](../23_aurora_pgvector.md), [24](../24_retrieval_techniques.md) | [`schema.sql`](schema.sql), [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | Keeping the index fresh | [25](../25_production_rag_aws.md) | [`pipeline.py`](pipeline.py), [`test_pipeline.py`](test_pipeline.py), [`ex4.md`](ex4.md) |
+| Bonus | A design with a budget | [25](../25_production_rag_aws.md), [22](../22_opensearch_vector_engine.md), [23](../23_aurora_pgvector.md) | [`bonus.md`](bonus.md) |
 
 ---
 

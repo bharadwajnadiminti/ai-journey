@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Images in ECR | [26](../26_docker_ecr.md) | [`Dockerfile`](Dockerfile), [`push.sh`](push.sh), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | A service on Fargate | [27](../27_ecs_fargate.md), [29](../29_load_balancing_scaling.md) | [`stack.py`](stack.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | The right scaling | [29](../29_load_balancing_scaling.md), [27](../27_ecs_fargate.md) | [`loadtest.py`](loadtest.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | ECS or EKS? | [28](../28_eks.md), [27](../27_ecs_fargate.md) | [`ex4.md`](ex4.md) | to do |
-| Bonus | Failure on purpose | [27](../27_ecs_fargate.md), [29](../29_load_balancing_scaling.md) | [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Images in ECR | [26](../26_docker_ecr.md) | [`Dockerfile`](Dockerfile), [`push.sh`](push.sh), [`ex1.md`](ex1.md) |
+| Exercise 2 | A service on Fargate | [27](../27_ecs_fargate.md), [29](../29_load_balancing_scaling.md) | [`stack.py`](stack.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | The right scaling | [29](../29_load_balancing_scaling.md), [27](../27_ecs_fargate.md) | [`loadtest.py`](loadtest.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | ECS or EKS? | [28](../28_eks.md), [27](../27_ecs_fargate.md) | [`ex4.md`](ex4.md) |
+| Bonus | Failure on purpose | [27](../27_ecs_fargate.md), [29](../29_load_balancing_scaling.md) | [`bonus.md`](bonus.md) |
 
 ---
 

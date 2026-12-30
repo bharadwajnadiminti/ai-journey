@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Estimating without a calculator | [1](../01_design_method.md), [3](../03_databases_at_scale.md) | [`ex1.md`](ex1.md), [`check_estimates.py`](check_estimates.py) | to do |
-| Exercise 2 | A load balancer in Python | [2](../02_scaling_and_load_balancing.md) | [`balancer.py`](balancer.py), [`backend.py`](backend.py), [`load_test.py`](load_test.py), [`test_ex2.py`](test_ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | A cache that doesn't lie | [4](../04_caching_strategies.md) | [`cache.py`](cache.py), [`test_ex3.py`](test_ex3.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | Survive the outage | [6](../06_reliability.md), [5](../05_queues_and_events.md) | [`service.py`](service.py), [`chaos.py`](chaos.py), [`test_ex4.py`](test_ex4.py), [`runbook.md`](runbook.md) | to do |
-| Bonus | A small distributed queue | [5](../05_queues_and_events.md), [3](../03_databases_at_scale.md) | [`queue.py`](queue.py), [`worker.py`](worker.py), [`test_bonus.py`](test_bonus.py), [`report.md`](report.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Estimating without a calculator | [1](../01_design_method.md), [3](../03_databases_at_scale.md) | [`ex1.md`](ex1.md), [`check_estimates.py`](check_estimates.py) |
+| Exercise 2 | A load balancer in Python | [2](../02_scaling_and_load_balancing.md) | [`balancer.py`](balancer.py), [`backend.py`](backend.py), [`load_test.py`](load_test.py), [`test_ex2.py`](test_ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | A cache that doesn't lie | [4](../04_caching_strategies.md) | [`cache.py`](cache.py), [`test_ex3.py`](test_ex3.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | Survive the outage | [6](../06_reliability.md), [5](../05_queues_and_events.md) | [`service.py`](service.py), [`chaos.py`](chaos.py), [`test_ex4.py`](test_ex4.py), [`runbook.md`](runbook.md) |
+| Bonus | A small distributed queue | [5](../05_queues_and_events.md), [3](../03_databases_at_scale.md) | [`queue.py`](queue.py), [`worker.py`](worker.py), [`test_bonus.py`](test_bonus.py), [`report.md`](report.md) |
 
 ---
 

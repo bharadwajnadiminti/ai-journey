@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | A dashboard that answers questions | [33](../33_observability_aws.md) | [`metrics.py`](metrics.py), [`dashboard.json`](dashboard.json), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | An audit of your own account | [34](../34_security_hardening.md) | [`audit.py`](audit.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | What did the assistant do last night? | [35](../35_llm_observability_aws.md) | [`tracing.py`](tracing.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | Halving the bill | [36](../36_cost_resilience.md) | [`costs.py`](costs.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | When the model is gone | [36](../36_cost_resilience.md), [33](../33_observability_aws.md) | [`resilient.py`](resilient.py), [`test_resilient.py`](test_resilient.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | A dashboard that answers questions | [33](../33_observability_aws.md) | [`metrics.py`](metrics.py), [`dashboard.json`](dashboard.json), [`ex1.md`](ex1.md) |
+| Exercise 2 | An audit of your own account | [34](../34_security_hardening.md) | [`audit.py`](audit.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | What did the assistant do last night? | [35](../35_llm_observability_aws.md) | [`tracing.py`](tracing.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | Halving the bill | [36](../36_cost_resilience.md) | [`costs.py`](costs.py), [`ex4.md`](ex4.md) |
+| Bonus | When the model is gone | [36](../36_cost_resilience.md), [33](../33_observability_aws.md) | [`resilient.py`](resilient.py), [`test_resilient.py`](test_resilient.py), [`bonus.md`](bonus.md) |
 
 ---
 

@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Quantization, measured | [5](../05_quantization.md) | [`quant.py`](quant.py), [`test_ex1.py`](test_ex1.py), [`measure.py`](measure.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | A server under load | [6](../06_serving_with_vllm.md) | [`simulate.py`](simulate.py), [`load_test.py`](load_test.py), [`test_ex2.py`](test_ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | A prompt register | [7](../07_llmops_lifecycle.md) | [`registry.py`](registry.py), [`app.py`](app.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | The model is being switched off | [7](../07_llmops_lifecycle.md), [1](../../../08_evals_and_observability/topic_01_measuring_quality/01_why_evals.md) | [`migrate.py`](migrate.py), [`report.md`](report.md) | to do |
-| Bonus | Find the drift | [7](../07_llmops_lifecycle.md), [8](../../../08_evals_and_observability/topic_03_evals_in_production/08_tracing_and_monitoring.md) | [`generate.py`](generate.py), [`monitor.py`](monitor.py), [`test_bonus.py`](test_bonus.py), [`report.md`](report.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Quantization, measured | [5](../05_quantization.md) | [`quant.py`](quant.py), [`test_ex1.py`](test_ex1.py), [`measure.py`](measure.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | A server under load | [6](../06_serving_with_vllm.md) | [`simulate.py`](simulate.py), [`load_test.py`](load_test.py), [`test_ex2.py`](test_ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | A prompt register | [7](../07_llmops_lifecycle.md) | [`registry.py`](registry.py), [`app.py`](app.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | The model is being switched off | [7](../07_llmops_lifecycle.md), [1](../../../08_evals_and_observability/topic_01_measuring_quality/01_why_evals.md) | [`migrate.py`](migrate.py), [`report.md`](report.md) |
+| Bonus | Find the drift | [7](../07_llmops_lifecycle.md), [8](../../../08_evals_and_observability/topic_03_evals_in_production/08_tracing_and_monitoring.md) | [`generate.py`](generate.py), [`monitor.py`](monitor.py), [`test_bonus.py`](test_bonus.py), [`report.md`](report.md) |
 
 ---
 

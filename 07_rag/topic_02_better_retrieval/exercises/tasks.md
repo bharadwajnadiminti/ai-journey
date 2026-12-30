@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | BM25 and hybrid search | [5](../05_hybrid_search_reranking.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py) | to do |
-| Exercise 2 | What does the reranker bring? | [5](../05_hybrid_search_reranking.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Understanding follow-up questions | [6](../06_query_transformation.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | Answers you can check | [7](../07_rag_answers.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | Find the cause automatically | [5](../05_hybrid_search_reranking.md), [6](../06_query_transformation.md), [7](../07_rag_answers.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | BM25 and hybrid search | [5](../05_hybrid_search_reranking.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py) |
+| Exercise 2 | What does the reranker bring? | [5](../05_hybrid_search_reranking.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | Understanding follow-up questions | [6](../06_query_transformation.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | Answers you can check | [7](../07_rag_answers.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py), [`ex4.md`](ex4.md) |
+| Bonus | Find the cause automatically | [5](../05_hybrid_search_reranking.md), [6](../06_query_transformation.md), [7](../07_rag_answers.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

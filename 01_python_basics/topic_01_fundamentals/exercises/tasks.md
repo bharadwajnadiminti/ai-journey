@@ -6,18 +6,20 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Model config card | [1](../01_setup_and_variables.md) | [`ex1.py`](ex1.py) | solved and reviewed |
-| Exercise 2 | Token cost calculator | [2](../02_numbers_and_strings.md) | [`ex2.py`](ex2.py) | solved and reviewed |
-| Exercise 3 | Prompt builder | [2](../02_numbers_and_strings.md) | [`ex3.py`](ex3.py) | solved and reviewed |
-| Exercise 4 | Eval scores | [3](../03_lists_and_copies.md) | [`ex4.py`](ex4.py) | solved and reviewed |
-| Exercise 5 | Model router | [4](../04_conditions_and_loops.md) | [`ex5.py`](ex5.py) | solved and reviewed |
-| Exercise 6 | Batch token report | [4](../04_conditions_and_loops.md) | [`ex6.py`](ex6.py) | solved and reviewed |
-| Exercise 7 | Word counter | [5](../05_dicts_tuples_sets.md) | [`ex7.py`](ex7.py) | solved and reviewed |
-| Exercise 8 | Mini eval harness | [5](../05_dicts_tuples_sets.md) | [`ex8.py`](ex8.py) | solved and reviewed |
-| Bonus 1 | Rough token estimator | [2](../02_numbers_and_strings.md) | [`bonus1.py`](bonus1.py) | solved and reviewed |
-| Bonus 2 | Chat history loop | [4](../04_conditions_and_loops.md) | [`bonus2.py`](bonus2.py) | solved and reviewed |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Model config card | [1](../01_setup_and_variables.md) | [`ex1.py`](ex1.py) |
+| Exercise 2 | Token cost calculator | [2](../02_numbers_and_strings.md) | [`ex2.py`](ex2.py) |
+| Exercise 3 | Prompt builder | [2](../02_numbers_and_strings.md) | [`ex3.py`](ex3.py) |
+| Exercise 4 | Eval scores | [3](../03_lists_and_copies.md) | [`ex4.py`](ex4.py) |
+| Exercise 5 | Model router | [4](../04_conditions_and_loops.md) | [`ex5.py`](ex5.py) |
+| Exercise 6 | Batch token report | [4](../04_conditions_and_loops.md) | [`ex6.py`](ex6.py) |
+| Exercise 7 | Word counter | [5](../05_dicts_tuples_sets.md) | [`ex7.py`](ex7.py) |
+| Exercise 8 | Mini eval harness | [5](../05_dicts_tuples_sets.md) | [`ex8.py`](ex8.py) |
+| Bonus 1 | Rough token estimator | [2](../02_numbers_and_strings.md) | [`bonus1.py`](bonus1.py) |
+| Bonus 2 | Chat history loop | [4](../04_conditions_and_loops.md) | [`bonus2.py`](bonus2.py) |
 
 ---
 
@@ -50,7 +52,7 @@ True <class 'bool'>
 Model gpt-4o-mini | 500 tokens | temp 0.70 | streaming: True
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex1.py`](../solutions/ex1.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -89,7 +91,7 @@ Daily cost       : $20.10
 Monthly cost     : Rs 51,255.00
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex2.py`](../solutions/ex2.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -131,7 +133,7 @@ Question: What is a window function?
 Character count: 94
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex3.py`](../solutions/ex3.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -174,7 +176,7 @@ Above 0.75: 3
 Original : [0.72, 0.88, 0.65, 0.91, 0.79]
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex4.py`](../solutions/ex4.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -222,7 +224,7 @@ Case 2: 1200 tokens, urgent=True, tier=premium -> fast-model
 Case 3: 300 tokens, urgent=False, tier=premium -> best-model
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex5.py`](../solutions/ex5.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -259,7 +261,7 @@ Heavy requests             : 2
 Average tokens per request : 2564.3
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex6.py`](../solutions/ex6.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -306,7 +308,7 @@ fine-tuning: 1
 Most frequent word: 'the' (3 times)
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex7.py`](../solutions/ex7.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -343,7 +345,7 @@ FAIL: Opposite of hot? | expected: cold | got: warm
 Accuracy: 60.00% (3/5)
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex8.py`](../solutions/ex8.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -379,7 +381,7 @@ Context limit    : 50
 Fits in limit?   : True
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`bonus1.py`](../solutions/bonus1.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -419,4 +421,4 @@ Message #2: Thanks
 Total characters: 18
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`bonus2.py`](../solutions/bonus2.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.

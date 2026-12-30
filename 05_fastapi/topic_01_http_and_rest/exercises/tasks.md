@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Explore with curl | [1](../01_http_methods_and_status_codes.md) | [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Design an API on paper | [2](../02_rest_design.md), [1](../01_http_methods_and_status_codes.md) | [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | The first version | [3](../03_fastapi_first_app.md), [4](../04_request_and_response_models.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | One format for all errors | [2](../02_rest_design.md), [4](../04_request_and_response_models.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) | to do |
-| Bonus | A client for your API | [1](../01_http_methods_and_status_codes.md), [2](../02_rest_design.md) | [`bonus.py`](bonus.py), [`test_bonus.py`](test_bonus.py) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Explore with curl | [1](../01_http_methods_and_status_codes.md) | [`ex1.md`](ex1.md) |
+| Exercise 2 | Design an API on paper | [2](../02_rest_design.md), [1](../01_http_methods_and_status_codes.md) | [`ex2.md`](ex2.md) |
+| Exercise 3 | The first version | [3](../03_fastapi_first_app.md), [4](../04_request_and_response_models.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | One format for all errors | [2](../02_rest_design.md), [4](../04_request_and_response_models.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) |
+| Bonus | A client for your API | [1](../01_http_methods_and_status_codes.md), [2](../02_rest_design.md) | [`bonus.py`](bonus.py), [`test_bonus.py`](test_bonus.py) |
 
 ---
 

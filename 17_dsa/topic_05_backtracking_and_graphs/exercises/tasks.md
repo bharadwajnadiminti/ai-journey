@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Backtracking with a counter | [12](../12_backtracking.md) | [`subsets.py`](subsets.py), [`permutations.py`](permutations.py), [`combination_sum.py`](combination_sum.py), [`palindrome_partitioning.py`](palindrome_partitioning.py), [`counts.md`](counts.md) | to do |
-| Exercise 2 | Islands and other grids | [13](../13_graphs.md) | [`number_of_islands.py`](number_of_islands.py), [`rotting_oranges.py`](rotting_oranges.py), [`pacific_atlantic.py`](pacific_atlantic.py), [`surrounded_regions.py`](surrounded_regions.py), [`grid.py`](grid.py), [`test_ex2.py`](test_ex2.py) | to do |
-| Exercise 3 | A pipeline that knows its order | [13](../13_graphs.md) | [`pipeline.py`](pipeline.py), [`test_ex3.py`](test_ex3.py), [`course_schedule.py`](course_schedule.py) | to do |
-| Exercise 4 | Cheapest route through data centres | [13](../13_graphs.md) | [`dijkstra.py`](dijkstra.py), [`routes.py`](routes.py), [`flights.py`](flights.py), [`test_ex4.py`](test_ex4.py) | to do |
-| Bonus | Queens, words and an unknown alphabet | [12](../12_backtracking.md), [13](../13_graphs.md) | [`n_queens.py`](n_queens.py), [`word_search.py`](word_search.py), [`word_ladder.py`](word_ladder.py), [`alien_dictionary.py`](alien_dictionary.py), [`hnsw_mini.py`](hnsw_mini.py) | to do |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Backtracking with a counter | [12](../12_backtracking.md) | [`subsets.py`](subsets.py), [`permutations.py`](permutations.py), [`combination_sum.py`](combination_sum.py), [`palindrome_partitioning.py`](palindrome_partitioning.py), [`counts.md`](counts.md) |
+| Exercise 2 | Islands and other grids | [13](../13_graphs.md) | [`number_of_islands.py`](number_of_islands.py), [`rotting_oranges.py`](rotting_oranges.py), [`pacific_atlantic.py`](pacific_atlantic.py), [`surrounded_regions.py`](surrounded_regions.py), [`grid.py`](grid.py), [`test_ex2.py`](test_ex2.py) |
+| Exercise 3 | A pipeline that knows its order | [13](../13_graphs.md) | [`pipeline.py`](pipeline.py), [`test_ex3.py`](test_ex3.py), [`course_schedule.py`](course_schedule.py) |
+| Exercise 4 | Cheapest route through data centres | [13](../13_graphs.md) | [`dijkstra.py`](dijkstra.py), [`routes.py`](routes.py), [`flights.py`](flights.py), [`test_ex4.py`](test_ex4.py) |
+| Bonus | Queens, words and an unknown alphabet | [12](../12_backtracking.md), [13](../13_graphs.md) | [`n_queens.py`](n_queens.py), [`word_search.py`](word_search.py), [`word_ladder.py`](word_ladder.py), [`alien_dictionary.py`](alien_dictionary.py), [`hnsw_mini.py`](hnsw_mini.py) |
 
 ---
 
@@ -79,9 +81,9 @@ Topological sorting as you'd need it for an evaluation or an indexing run.
 
 ```text
 1. Solve Course Schedule and Course Schedule II.
-2. class Pipeline: step(name, needs, seconds). Errors: unknown name, cycle. With a cycle, name the steps involved in order.
+2. class Pipeline: step(name, needs, seconds, work). Errors: unknown name, cycle. With a cycle, name the steps involved in order.
 3. plan(): the steps in groups that may run at the same time.
-4. run(): really runs with asyncio (sleep as a stand-in), each step starts as soon as its last prerequisite is finished, at most 3 at the same time.
+4. run(): really runs with asyncio (without work, sleep is the stand-in), each step starts as soon as its last prerequisite is finished, at most 3 at the same time.
 5. If a step fails, the ones that depend on it are skipped, the others continue. At the end, a report.
 6. critical_path(): the longest chain of durations. With an unlimited number of workers, it can't get faster than that.
 7. Example with 14 steps. Compare: one after the other, 3 at the same time, critical path.
@@ -108,8 +110,8 @@ Weighted graphs: latency, price, reliability.
 
 ```text
 1. Solve Network Delay Time and Cheapest Flights Within K Stops.
-2. routes.py: 12 data centres with latencies between them. route(start, goal) returns the time AND the way.
-3. avoid(nodes): the same if some data centres have failed.
+2. routes.py: LINKS with 12 data centres and the latencies between them. route(links, start, goal) returns the time AND the way.
+3. route(..., avoid={...}): the same if some data centres have failed.
 4. Most reliable way: each connection has a probability of working. The largest product instead of the smallest sum.
 5. Cheapest network that connects all 12: Kruskal with your own union-find.
 6. Test Dijkstra against Bellman-Ford on 300 random graphs.

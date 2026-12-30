@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | A network without a library | [6](../06_neural_networks.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py) | to do |
-| Exercise 2 | Your own training loop | [7](../07_pytorch_training_loop.md) | [`train.py`](train.py), [`model.py`](model.py), [`test_ex2.py`](test_ex2.py) | to do |
-| Exercise 3 | Find the mistakes | [7](../07_pytorch_training_loop.md), [8](../08_training_well.md) | [`broken.py`](broken.py), [`fixed.py`](fixed.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | Tuning with a budget | [8](../08_training_well.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | Out of memory | [8](../08_training_well.md), [7](../07_pytorch_training_loop.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | A network without a library | [6](../06_neural_networks.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py) |
+| Exercise 2 | Your own training loop | [7](../07_pytorch_training_loop.md) | [`train.py`](train.py), [`model.py`](model.py), [`test_ex2.py`](test_ex2.py) |
+| Exercise 3 | Find the mistakes | [7](../07_pytorch_training_loop.md), [8](../08_training_well.md) | [`broken.py`](broken.py), [`fixed.py`](fixed.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | Tuning with a budget | [8](../08_training_well.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) |
+| Bonus | Out of memory | [8](../08_training_well.md), [7](../07_pytorch_training_loop.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

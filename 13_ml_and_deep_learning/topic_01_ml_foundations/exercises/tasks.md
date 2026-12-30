@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | The complete way | [1](../01_ml_workflow.md), [2](../02_linear_models.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Trees against lines | [3](../03_trees_and_boosting.md), [4](../04_ml_metrics.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | The guardrail that blocks too much | [4](../04_ml_metrics.md) | [`ex3.py`](ex3.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | What are people asking? | [5](../05_unsupervised_learning.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | The model that got worse overnight | [1](../01_ml_workflow.md), [4](../04_ml_metrics.md), [3](../03_trees_and_boosting.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | The complete way | [1](../01_ml_workflow.md), [2](../02_linear_models.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | Trees against lines | [3](../03_trees_and_boosting.md), [4](../04_ml_metrics.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | The guardrail that blocks too much | [4](../04_ml_metrics.md) | [`ex3.py`](ex3.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | What are people asking? | [5](../05_unsupervised_learning.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) |
+| Bonus | The model that got worse overnight | [1](../01_ml_workflow.md), [4](../04_ml_metrics.md), [3](../03_trees_and_boosting.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

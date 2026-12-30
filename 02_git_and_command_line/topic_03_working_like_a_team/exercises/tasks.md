@@ -6,13 +6,13 @@
 
 Write your answers directly in the files. Read the hints only after you've tried for ten minutes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Better commit messages | [7](../07_commits_and_code_review.md) | [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Review a change | [7](../07_commits_and_code_review.md) | [`ex2.md`](ex2.md), [`change.diff`](change.diff) | to do |
-| Exercise 3 | Write a task for a coding agent | [8](../08_coding_agents.md) | [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | Rules for a project | [8](../08_coding_agents.md) | [`ex4.md`](ex4.md) | to do |
-| Bonus | An agent under observation | [8](../08_coding_agents.md), [7](../07_commits_and_code_review.md) | [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Better commit messages | [7](../07_commits_and_code_review.md) | [`ex1.md`](ex1.md) |
+| Exercise 2 | Review a change | [7](../07_commits_and_code_review.md) | [`ex2.md`](ex2.md), [`change.diff`](change.diff) |
+| Exercise 3 | Write a task for a coding agent | [8](../08_coding_agents.md) | [`ex3.md`](ex3.md) |
+| Exercise 4 | Rules for a project | [8](../08_coding_agents.md) | [`ex4.md`](ex4.md) |
+| Bonus | An agent under observation | [8](../08_coding_agents.md), [7](../07_commits_and_code_review.md) | [`bonus.md`](bonus.md) |
 
 ---
 

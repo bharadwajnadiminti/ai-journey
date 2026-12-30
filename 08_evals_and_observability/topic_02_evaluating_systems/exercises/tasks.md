@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Where does the RAG system fail? | [5](../05_rag_evaluation.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Finding invented statements | [5](../05_rag_evaluation.md), [4](../../topic_01_measuring_quality/04_llm_as_judge.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | A test environment for an agent | [6](../06_agent_evaluation.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | How reliable, and at what price? | [6](../06_agent_evaluation.md), [3](../../topic_01_measuring_quality/03_metrics_and_statistics.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | The played user | [6](../06_agent_evaluation.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Where does the RAG system fail? | [5](../05_rag_evaluation.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | Finding invented statements | [5](../05_rag_evaluation.md), [4](../../topic_01_measuring_quality/04_llm_as_judge.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | A test environment for an agent | [6](../06_agent_evaluation.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | How reliable, and at what price? | [6](../06_agent_evaluation.md), [3](../../topic_01_measuring_quality/03_metrics_and_statistics.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) |
+| Bonus | The played user | [6](../06_agent_evaluation.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

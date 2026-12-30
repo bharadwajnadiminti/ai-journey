@@ -23,26 +23,4 @@ results = [
     {"question": "Largest planet?", "expected": "Jupiter", "predicted": "Jupiter"},
 ]
 
-# ---- Solution ----
-
-# Step 1: start counting correct answers from zero.
-correct = 0
-
-# Step 2: check each item. Clean both sides the same way (strip spaces,
-# lower-case) so "  paris " matches "Paris".
-for item in results:
-    expected = item["expected"].strip().lower()
-    predicted = item["predicted"].strip().lower()
-
-    if predicted == expected:
-        correct += 1
-    else:
-        print(f"FAIL: {item['question']} | expected: {item['expected']} | got: {item['predicted']}")
-
-# Step 3: accuracy = correct / total. Guard against an empty list so we never
-# divide by zero.
-total = len(results)
-accuracy = correct / total if total > 0 else 0.0
-
-# Step 4: :.2% turns 0.6 into 60.00%.
-print(f"Accuracy: {accuracy:.2%} ({correct}/{total})")
+# Write your code below

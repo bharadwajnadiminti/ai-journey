@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | A graph with a memory | [5](../05_langgraph_basics.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py) | to do |
-| Exercise 2 | Approval across two days | [6](../06_human_in_the_loop.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py) | to do |
-| Exercise 3 | Guardrails, measured | [6](../06_human_in_the_loop.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | One against several | [7](../07_multi_agent.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | Support with handover | [5](../05_langgraph_basics.md), [6](../06_human_in_the_loop.md), [7](../07_multi_agent.md) | [`bonus.py`](bonus.py), [`test_bonus.py`](test_bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | A graph with a memory | [5](../05_langgraph_basics.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py) |
+| Exercise 2 | Approval across two days | [6](../06_human_in_the_loop.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py) |
+| Exercise 3 | Guardrails, measured | [6](../06_human_in_the_loop.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | One against several | [7](../07_multi_agent.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) |
+| Bonus | Support with handover | [5](../05_langgraph_basics.md), [6](../06_human_in_the_loop.md), [7](../07_multi_agent.md) | [`bonus.py`](bonus.py), [`test_bonus.py`](test_bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

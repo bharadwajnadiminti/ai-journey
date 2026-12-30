@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Break the small system | [8](../08_rag_from_scratch.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | The same with a framework | [9](../09_rag_frameworks.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Nobody sees too much | [10](../10_permission_aware_rag.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | Questions about numbers | [11](../11_advanced_rag.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) | to do |
-| Bonus | Project 1, a document assistant | [8](../08_rag_from_scratch.md), [10](../10_permission_aware_rag.md), [7](../../topic_02_better_retrieval/07_rag_answers.md) | [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Break the small system | [8](../08_rag_from_scratch.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | The same with a framework | [9](../09_rag_frameworks.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | Nobody sees too much | [10](../10_permission_aware_rag.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | Questions about numbers | [11](../11_advanced_rag.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) |
+| Bonus | Project 1, a document assistant | [8](../08_rag_from_scratch.md), [10](../10_permission_aware_rag.md), [7](../../topic_02_better_retrieval/07_rag_answers.md) | [`bonus.md`](bonus.md) |
 
 ---
 

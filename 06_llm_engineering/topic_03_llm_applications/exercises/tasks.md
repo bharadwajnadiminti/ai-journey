@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | The robust client | [8](../08_reliability_and_errors.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py) | to do |
-| Exercise 2 | Save money without losing quality | [9](../09_caching_and_model_routing.md), [3](../../topic_01_llm_foundations/03_tokens_cost_latency.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Documents of all kinds | [10](../10_multimodal_input.md), [6](../../topic_02_prompts_and_context/06_structured_output.md) | [`ex3.py`](ex3.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | Your own model at home | [11](../11_open_models.md), [12](../12_first_llm_app_and_evals.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | A support assistant, complete | [12](../12_first_llm_app_and_evals.md), [8](../08_reliability_and_errors.md), [7](../../topic_02_prompts_and_context/07_tool_calling.md) | [`bonus.py`](bonus.py), [`test_bonus.py`](test_bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | The robust client | [8](../08_reliability_and_errors.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py) |
+| Exercise 2 | Save money without losing quality | [9](../09_caching_and_model_routing.md), [3](../../topic_01_llm_foundations/03_tokens_cost_latency.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | Documents of all kinds | [10](../10_multimodal_input.md), [6](../../topic_02_prompts_and_context/06_structured_output.md) | [`ex3.py`](ex3.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | Your own model at home | [11](../11_open_models.md), [12](../12_first_llm_app_and_evals.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) |
+| Bonus | A support assistant, complete | [12](../12_first_llm_app_and_evals.md), [8](../08_reliability_and_errors.md), [7](../../topic_02_prompts_and_context/07_tool_calling.md) | [`bonus.py`](bonus.py), [`test_bonus.py`](test_bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

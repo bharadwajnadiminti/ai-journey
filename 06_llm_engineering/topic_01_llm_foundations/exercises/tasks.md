@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | A tiny language model | [1](../01_how_llms_work.md) | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | One interface, three models | [2](../02_calling_llm_apis.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py) | to do |
-| Exercise 3 | What will it cost? | [3](../03_tokens_cost_latency.md) | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | Measure two models | [3](../03_tokens_cost_latency.md), [2](../02_calling_llm_apis.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | Tokens under the microscope | [1](../01_how_llms_work.md), [3](../03_tokens_cost_latency.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | A tiny language model | [1](../01_how_llms_work.md) | [`ex1.py`](ex1.py) |
+| Exercise 2 | One interface, three models | [2](../02_calling_llm_apis.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py) |
+| Exercise 3 | What will it cost? | [3](../03_tokens_cost_latency.md) | [`ex3.py`](ex3.py) |
+| Exercise 4 | Measure two models | [3](../03_tokens_cost_latency.md), [2](../02_calling_llm_apis.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) |
+| Bonus | Tokens under the microscope | [1](../01_how_llms_work.md), [3](../03_tokens_cost_latency.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

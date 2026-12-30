@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Token helpers | [6](../06_functions_and_arguments.md) | [`ex1.py`](ex1.py) | solved and reviewed |
-| Exercise 2 | Model router as a function | [6](../06_functions_and_arguments.md) | [`ex2.py`](ex2.py) | solved and reviewed |
-| Exercise 3 | Prompt builder function | [6](../06_functions_and_arguments.md) | [`ex3.py`](ex3.py) | solved and reviewed |
-| Exercise 4 | Your own module | [8](../08_modules_and_packages.md) | [`llm_utils.py`](llm_utils.py), [`ex4_main.py`](ex4_main.py) | solved and reviewed |
-| Bonus | Eval harness as functions | [6](../06_functions_and_arguments.md), [7](../07_scope_and_lambda.md) | [`bonus.py`](bonus.py) | solved and reviewed |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Token helpers | [6](../06_functions_and_arguments.md) | [`ex1.py`](ex1.py) |
+| Exercise 2 | Model router as a function | [6](../06_functions_and_arguments.md) | [`ex2.py`](ex2.py) |
+| Exercise 3 | Prompt builder function | [6](../06_functions_and_arguments.md) | [`ex3.py`](ex3.py) |
+| Exercise 4 | Your own module | [8](../08_modules_and_packages.md) | [`llm_utils.py`](llm_utils.py), [`ex4_main.py`](ex4_main.py) |
+| Bonus | Eval harness as functions | [6](../06_functions_and_arguments.md), [7](../07_scope_and_lambda.md) | [`bonus.py`](bonus.py) |
 
 ---
 
@@ -58,7 +60,7 @@ fits_in_context('a' * 200, 50)              -> True
 fits_in_context('a' * 201, 50)              -> False
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex1.py`](../solutions/ex1.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -93,7 +95,7 @@ Then run it on all these cases with ONE for loop (no copy-pasting!):
 Keyword call -> best-model
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex2.py`](../solutions/ex2.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -149,7 +151,7 @@ Question: How do joins work?
 Error: question must not be empty
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex3.py`](../solutions/ex3.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -206,7 +208,7 @@ Cost per request         : $0.000187
 Cost for 10,000 requests : $1.87
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`llm_utils.py`](../solutions/llm_utils.py), [`ex4_main.py`](../solutions/ex4_main.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -249,4 +251,4 @@ Failures:
 Empty input: {'correct': 0, 'total': 0, 'accuracy': 0.0, 'failures': []}
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`bonus.py`](../solutions/bonus.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.

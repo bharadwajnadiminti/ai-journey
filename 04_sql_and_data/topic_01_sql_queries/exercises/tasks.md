@@ -6,13 +6,13 @@
 
 Write your answers directly in the files. Read the hints only after you've tried for ten minutes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | What does the assistant cost? | [1](../01_joins_and_grouping.md) | [`ex1.sql`](ex1.sql), [`setup.sql`](setup.sql) | to do |
-| Exercise 2 | Find the wrong number | [1](../01_joins_and_grouping.md) | [`ex2.sql`](ex2.sql) | to do |
-| Exercise 3 | The last calls of every conversation | [2](../02_ctes_and_window_functions.md) | [`ex3.sql`](ex3.sql) | to do |
-| Exercise 4 | Cost per day | [2](../02_ctes_and_window_functions.md) | [`ex4.sql`](ex4.sql) | to do |
-| Bonus | Sessions | [2](../02_ctes_and_window_functions.md) | [`bonus.sql`](bonus.sql) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | What does the assistant cost? | [1](../01_joins_and_grouping.md) | [`ex1.sql`](ex1.sql), [`setup.sql`](setup.sql) |
+| Exercise 2 | Find the wrong number | [1](../01_joins_and_grouping.md) | [`ex2.sql`](ex2.sql) |
+| Exercise 3 | The last calls of every conversation | [2](../02_ctes_and_window_functions.md) | [`ex3.sql`](ex3.sql) |
+| Exercise 4 | Cost per day | [2](../02_ctes_and_window_functions.md) | [`ex4.sql`](ex4.sql) |
+| Bonus | Sessions | [2](../02_ctes_and_window_functions.md) | [`bonus.sql`](bonus.sql) |
 
 ---
 

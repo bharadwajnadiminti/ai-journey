@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | One template, seven tasks | [9](../09_trees.md) | [`tree.py`](tree.py), [`depth_tasks.py`](depth_tasks.py), [`test_ex1.py`](test_ex1.py) | to do |
-| Exercise 2 | Levels and search trees | [9](../09_trees.md) | [`level_order.py`](level_order.py), [`right_side_view.py`](right_side_view.py), [`validate_bst.py`](validate_bst.py), [`kth_smallest.py`](kth_smallest.py), [`lowest_common_ancestor.py`](lowest_common_ancestor.py), [`bst_report.md`](bst_report.md) | to do |
-| Exercise 3 | Autocomplete for a chat | [10](../10_tries.md), [11](../11_heaps.md) | [`trie.py`](trie.py), [`suggest.py`](suggest.py), [`tokenizer.py`](tokenizer.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | A queue for LLM jobs | [11](../11_heaps.md) | [`job_queue.py`](job_queue.py), [`simulate.py`](simulate.py), [`median.py`](median.py), [`test_ex4.py`](test_ex4.py) | to do |
-| Bonus | Hard trees | [9](../09_trees.md), [10](../10_tries.md), [11](../11_heaps.md) | [`max_path_sum.py`](max_path_sum.py), [`serialize.py`](serialize.py), [`build_tree.py`](build_tree.py), [`word_search_ii.py`](word_search_ii.py), [`design_twitter.py`](design_twitter.py) | to do |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | One template, seven tasks | [9](../09_trees.md) | [`tree.py`](tree.py), [`depth_tasks.py`](depth_tasks.py), [`test_ex1.py`](test_ex1.py) |
+| Exercise 2 | Levels and search trees | [9](../09_trees.md) | [`level_order.py`](level_order.py), [`right_side_view.py`](right_side_view.py), [`validate_bst.py`](validate_bst.py), [`kth_smallest.py`](kth_smallest.py), [`lowest_common_ancestor.py`](lowest_common_ancestor.py), [`bst_report.md`](bst_report.md) |
+| Exercise 3 | Autocomplete for a chat | [10](../10_tries.md), [11](../11_heaps.md) | [`trie.py`](trie.py), [`suggest.py`](suggest.py), [`tokenizer.py`](tokenizer.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | A queue for LLM jobs | [11](../11_heaps.md) | [`job_queue.py`](job_queue.py), [`simulate.py`](simulate.py), [`median.py`](median.py), [`heap_tasks.py`](heap_tasks.py), [`test_ex4.py`](test_ex4.py) |
+| Bonus | Hard trees | [9](../09_trees.md), [10](../10_tries.md), [11](../11_heaps.md) | [`max_path_sum.py`](max_path_sum.py), [`serialize.py`](serialize.py), [`build_tree.py`](build_tree.py), [`word_search_ii.py`](word_search_ii.py), [`design_twitter.py`](design_twitter.py) |
 
 ---
 
@@ -76,7 +78,7 @@ While somebody is typing, the five most frequent earlier questions appear.
 **The full task**
 
 ```text
-1. trie.py: insert, search, starts_with, delete (remove nodes that nobody needs any more).
+1. trie.py: insert, search, starts_with, delete (remove nodes that nobody needs any more), and len(trie) for the number of nodes.
 2. suggest(prefix, k=5): the most frequent questions with this beginning. Test data: 50,000 questions with frequencies, made with a program.
 3. Two versions: search below the prefix each time and take the top k with a heap; or remember the top 5 in each node. Measure time and memory (tracemalloc).
 4. When a question is asked again, the frequency rises. Which version makes this easier? Answer as a comment.
@@ -96,14 +98,14 @@ While somebody is typing, the five most frequent earlier questions appear.
 
 ## Exercise 4: A queue for LLM jobs
 
-**File:** [`job_queue.py`](job_queue.py), [`simulate.py`](simulate.py), [`median.py`](median.py), [`test_ex4.py`](test_ex4.py) · **Sub-topics:** [11](../11_heaps.md)
+**File:** [`job_queue.py`](job_queue.py), [`simulate.py`](simulate.py), [`median.py`](median.py), [`heap_tasks.py`](heap_tasks.py), [`test_ex4.py`](test_ex4.py) · **Sub-topics:** [11](../11_heaps.md)
 
 Task Scheduler as a real component: important jobs first, but none waits forever.
 
 **The full task**
 
 ```text
-1. Solve Kth Largest Element, Last Stone Weight, Find Median from Data Stream.
+1. Solve Kth Largest Element and Last Stone Weight in heap_tasks.py, and Find Median from Data Stream in median.py.
 2. class JobQueue: add(job, priority, now), next(now), cancel(job). Equal priority: in the order of arrival.
 3. Ageing: every 60 seconds of waiting improves the priority by one level.
 4. simulate.py: 5,000 jobs with random arrivals and durations, 4 workers. Print the median, p95 and maximum of the waiting time per priority, with and without ageing.

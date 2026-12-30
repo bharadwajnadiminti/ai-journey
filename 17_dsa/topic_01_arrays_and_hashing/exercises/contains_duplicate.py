@@ -7,5 +7,9 @@
 # 3. At least four asserts: a normal case, an empty or minimal one, duplicates, a special one.
 # 4. A clock with 25 minutes. After 20 without an idea, read the hint in the note, not the solution.
 # In log.md, one line per task: date, time needed, pattern, what I didn't see, repeat on (in 3 days and in 2 weeks).
+#
+# Write your code in place of the three dots, and keep the names.
 
-# Write your code below
+def contains_duplicate(numbers: list[int]) -> bool:
+    """True if at least one number appears more than once. [1, 2, 3, 1] gives True."""
+    ...

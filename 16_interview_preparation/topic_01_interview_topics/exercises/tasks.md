@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | The question that you're afraid of | [2](../02_ai_question_bank.md), [3](../03_backend_question_bank.md) | [`answers.md`](answers.md), [`cards.py`](cards.py), [`test_ex1.py`](test_ex1.py) | to do |
-| Exercise 2 | Your stories | [4](../04_project_and_behavioural.md) | [`stories.md`](stories.md), [`readme_check.md`](readme_check.md) | to do |
-| Exercise 3 | A complete mock interview | [1](../01_ai_engineer_interviews.md) | [`mock_1.md`](mock_1.md), [`mock_2.md`](mock_2.md), [`mock_3.md`](mock_3.md) | to do |
-| Exercise 4 | From a wish to a specification | [5](../05_product_thinking.md) | [`spec.md`](spec.md), [`calculate.py`](calculate.py), [`no.md`](no.md) | to do |
-| Bonus | Interview yourself out of your own repository | [2](../02_ai_question_bank.md), [1](../01_ai_engineer_interviews.md) | [`interviewer.py`](interviewer.py), [`evaluate.py`](evaluate.py), [`report.md`](report.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | The question that you're afraid of | [2](../02_ai_question_bank.md), [3](../03_backend_question_bank.md) | [`answers.md`](answers.md), [`cards.py`](cards.py), [`test_ex1.py`](test_ex1.py) |
+| Exercise 2 | Your stories | [4](../04_project_and_behavioural.md) | [`stories.md`](stories.md), [`readme_check.md`](readme_check.md) |
+| Exercise 3 | A complete mock interview | [1](../01_ai_engineer_interviews.md) | [`mock_1.md`](mock_1.md), [`mock_2.md`](mock_2.md), [`mock_3.md`](mock_3.md) |
+| Exercise 4 | From a wish to a specification | [5](../05_product_thinking.md) | [`spec.md`](spec.md), [`calculate.py`](calculate.py), [`no.md`](no.md) |
+| Bonus | Interview yourself out of your own repository | [2](../02_ai_question_bank.md), [1](../01_ai_engineer_interviews.md) | [`interviewer.py`](interviewer.py), [`evaluate.py`](evaluate.py), [`report.md`](report.md) |
 
 ---
 

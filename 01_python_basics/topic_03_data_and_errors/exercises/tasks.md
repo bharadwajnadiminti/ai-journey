@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Cleaning retrieved chunks | [9](../09_comprehensions.md) | [`ex1.py`](ex1.py) | solved and reviewed |
-| Exercise 2 | Surviving bad data | [10](../10_exceptions.md) | [`ex2.py`](ex2.py) | solved and reviewed |
-| Exercise 3 | Prompt library on disk | [11](../11_files_and_paths.md) | [`ex3.py`](ex3.py) | solved and reviewed |
-| Exercise 4 | Parsing LLM JSON replies | [10](../10_exceptions.md), [12](../12_json_and_jsonl.md) | [`ex4.py`](ex4.py) | solved and reviewed |
-| Bonus | Eval pipeline with JSONL | [9](../09_comprehensions.md), [10](../10_exceptions.md), [11](../11_files_and_paths.md), [12](../12_json_and_jsonl.md) | [`bonus.py`](bonus.py) | solved and reviewed |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Cleaning retrieved chunks | [9](../09_comprehensions.md) | [`ex1.py`](ex1.py) |
+| Exercise 2 | Surviving bad data | [10](../10_exceptions.md) | [`ex2.py`](ex2.py) |
+| Exercise 3 | Prompt library on disk | [11](../11_files_and_paths.md) | [`ex3.py`](ex3.py) |
+| Exercise 4 | Parsing LLM JSON replies | [10](../10_exceptions.md), [12](../12_json_and_jsonl.md) | [`ex4.py`](ex4.py) |
+| Bonus | Eval pipeline with JSONL | [9](../09_comprehensions.md), [10](../10_exceptions.md), [11](../11_files_and_paths.md), [12](../12_json_and_jsonl.md) | [`bonus.py`](bonus.py) |
 
 ---
 
@@ -60,7 +62,7 @@ total_chars : 107
 
 The order inside `sources` can differ, because a set has no fixed order.
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex1.py`](../solutions/ex1.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -115,7 +117,7 @@ check_tokens(-3)  -> error: tokens must be positive
 all checks passed
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex2.py`](../solutions/ex2.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -160,7 +162,7 @@ missing.txt not found, returning an empty list
 Missing file   : []
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex3.py`](../solutions/ex3.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -205,7 +207,7 @@ Average confidence: 0.88
 Valid replies read back from file: 3
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`ex4.py`](../solutions/ex4.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.
 
 ---
 
@@ -262,4 +264,4 @@ Hints:
 }
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
+**Solution:** [`bonus.py`](../solutions/bonus.py) with comments. Open it only when your own version works, or when you've been stuck for a long time.

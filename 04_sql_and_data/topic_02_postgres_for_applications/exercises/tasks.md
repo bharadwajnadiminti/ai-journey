@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Tables for a document assistant | [3](../03_tables_keys_constraints.md) | [`ex1.sql`](ex1.sql) | to do |
-| Exercise 2 | Make a slow query fast | [4](../04_indexes_and_query_plans.md) | [`ex2.sql`](ex2.sql) | to do |
-| Exercise 3 | A budget that holds | [5](../05_transactions_and_locks.md), [6](../06_postgres_from_python.md) | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | Search with permissions | [7](../07_jsonb_and_pgvector.md), [6](../06_postgres_from_python.md) | [`ex4.py`](ex4.py) | to do |
-| Bonus | Text to SQL, but safe | [6](../06_postgres_from_python.md), [5](../05_transactions_and_locks.md) | [`bonus.py`](bonus.py) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Tables for a document assistant | [3](../03_tables_keys_constraints.md) | [`ex1.sql`](ex1.sql) |
+| Exercise 2 | Make a slow query fast | [4](../04_indexes_and_query_plans.md) | [`ex2.sql`](ex2.sql) |
+| Exercise 3 | A budget that holds | [5](../05_transactions_and_locks.md), [6](../06_postgres_from_python.md) | [`ex3.py`](ex3.py) |
+| Exercise 4 | Search with permissions | [7](../07_jsonb_and_pgvector.md), [6](../06_postgres_from_python.md) | [`ex4.py`](ex4.py) |
+| Bonus | Text to SQL, but safe | [6](../06_postgres_from_python.md), [5](../05_transactions_and_locks.md) | [`bonus.py`](bonus.py) |
 
 ---
 

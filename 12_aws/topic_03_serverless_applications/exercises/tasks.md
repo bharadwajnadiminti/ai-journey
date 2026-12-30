@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | A function that summarises documents | [10](../10_lambda.md), [4](../../topic_02_storage_compute_network/04_amazon_s3.md) | [`lambda_function.py`](lambda_function.py), [`test_lambda.py`](test_lambda.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | A chat API with streaming | [11](../11_api_gateway.md), [10](../10_lambda.md), [12](../12_dynamodb.md) | [`template.yaml`](template.yaml), [`app.py`](app.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | A queue that forgives mistakes | [13](../13_messaging_events.md), [10](../10_lambda.md) | [`producer.py`](producer.py), [`worker.py`](worker.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | A workflow with approval | [14](../14_step_functions_appconfig.md) | [`workflow.asl.json`](workflow.asl.json), [`ex4.md`](ex4.md) | to do |
-| Bonus | Everything local, everything tested | [10](../10_lambda.md), [12](../12_dynamodb.md), [13](../13_messaging_events.md) | [`bonus.py`](bonus.py), [`test_bonus.py`](test_bonus.py) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | A function that summarises documents | [10](../10_lambda.md), [4](../../topic_02_storage_compute_network/04_amazon_s3.md) | [`lambda_function.py`](lambda_function.py), [`test_lambda.py`](test_lambda.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | A chat API with streaming | [11](../11_api_gateway.md), [10](../10_lambda.md), [12](../12_dynamodb.md) | [`template.yaml`](template.yaml), [`app.py`](app.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | A queue that forgives mistakes | [13](../13_messaging_events.md), [10](../10_lambda.md) | [`producer.py`](producer.py), [`worker.py`](worker.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | A workflow with approval | [14](../14_step_functions_appconfig.md) | [`workflow.asl.json`](workflow.asl.json), [`ex4.md`](ex4.md) |
+| Bonus | Everything local, everything tested | [10](../10_lambda.md), [12](../12_dynamodb.md), [13](../13_messaging_events.md) | [`bonus.py`](bonus.py), [`test_bonus.py`](test_bonus.py) |
 
 ---
 

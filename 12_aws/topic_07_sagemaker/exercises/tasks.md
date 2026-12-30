@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | From the notebook to the job | [30](../30_sagemaker_overview.md), [31](../31_sagemaker_workloads.md) | [`train.py`](train.py), [`launch.py`](launch.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Four kinds of endpoints | [31](../31_sagemaker_workloads.md) | [`serve.py`](serve.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Noticing drift | [32](../32_sagemaker_operations.md) | [`drift.py`](drift.py), [`test_drift.py`](test_drift.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | A pipeline with an approval | [32](../32_sagemaker_operations.md), [30](../30_sagemaker_overview.md) | [`pipeline.py`](pipeline.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | SageMaker or not? | [30](../30_sagemaker_overview.md), [31](../31_sagemaker_workloads.md) | [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | From the notebook to the job | [30](../30_sagemaker_overview.md), [31](../31_sagemaker_workloads.md) | [`train.py`](train.py), [`launch.py`](launch.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | Four kinds of endpoints | [31](../31_sagemaker_workloads.md) | [`serve.py`](serve.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | Noticing drift | [32](../32_sagemaker_operations.md) | [`drift.py`](drift.py), [`test_drift.py`](test_drift.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | A pipeline with an approval | [32](../32_sagemaker_operations.md), [30](../30_sagemaker_overview.md) | [`pipeline.py`](pipeline.py), [`ex4.md`](ex4.md) |
+| Bonus | SageMaker or not? | [30](../30_sagemaker_overview.md), [31](../31_sagemaker_workloads.md) | [`bonus.md`](bonus.md) |
 
 ---
 

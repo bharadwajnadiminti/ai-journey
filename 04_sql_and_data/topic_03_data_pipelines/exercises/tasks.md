@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Clean and reject | [8](../08_etl_pipelines.md) | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | Load it, twice | [8](../08_etl_pipelines.md), [6](../../topic_02_postgres_for_applications/06_postgres_from_python.md) | [`ex2.py`](ex2.py) | to do |
-| Exercise 3 | Survive a crash | [8](../08_etl_pipelines.md), [5](../../topic_02_postgres_for_applications/05_transactions_and_locks.md) | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | Is the data still good? | [8](../08_etl_pipelines.md) | [`ex4.py`](ex4.py) | to do |
-| Bonus | Choose the tools | [9](../09_spark_kafka_nosql.md) | [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Clean and reject | [8](../08_etl_pipelines.md) | [`ex1.py`](ex1.py) |
+| Exercise 2 | Load it, twice | [8](../08_etl_pipelines.md), [6](../../topic_02_postgres_for_applications/06_postgres_from_python.md) | [`ex2.py`](ex2.py) |
+| Exercise 3 | Survive a crash | [8](../08_etl_pipelines.md), [5](../../topic_02_postgres_for_applications/05_transactions_and_locks.md) | [`ex3.py`](ex3.py) |
+| Exercise 4 | Is the data still good? | [8](../08_etl_pipelines.md) | [`ex4.py`](ex4.py) |
+| Bonus | Choose the tools | [9](../09_spark_kafka_nosql.md) | [`bonus.md`](bonus.md) |
 
 ---
 

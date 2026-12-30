@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | From one file to a project | [5](../05_dependencies_and_structure.md) | [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | With a database | [6](../06_database_and_pagination.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py) | to do |
-| Exercise 3 | Pages that don't jump | [6](../06_database_and_pagination.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | Tests with a fake model | [7](../07_testing_apis.md), [5](../05_dependencies_and_structure.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) | to do |
-| Bonus | Find the gaps | [6](../06_database_and_pagination.md), [7](../07_testing_apis.md) | [`bonus.py`](bonus.py) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | From one file to a project | [5](../05_dependencies_and_structure.md) | [`ex1.md`](ex1.md) |
+| Exercise 2 | With a database | [6](../06_database_and_pagination.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py) |
+| Exercise 3 | Pages that don't jump | [6](../06_database_and_pagination.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | Tests with a fake model | [7](../07_testing_apis.md), [5](../05_dependencies_and_structure.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) |
+| Bonus | Find the gaps | [6](../06_database_and_pagination.md), [7](../07_testing_apis.md) | [`bonus.py`](bonus.py) |
 
 ---
 

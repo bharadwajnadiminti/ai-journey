@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Read 50 outputs | [1](../01_why_evals.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Your first dataset | [2](../02_eval_datasets.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py), [`cases.jsonl`](cases.jsonl) | to do |
-| Exercise 3 | What the numbers really say | [3](../03_metrics_and_statistics.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | Build a judge, and judge it | [4](../04_llm_as_judge.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | A small eval framework | [1](../01_why_evals.md), [2](../02_eval_datasets.md), [3](../03_metrics_and_statistics.md), [4](../04_llm_as_judge.md) | [`bonus.py`](bonus.py), [`test_bonus.py`](test_bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Read 50 outputs | [1](../01_why_evals.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | Your first dataset | [2](../02_eval_datasets.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py), [`cases.jsonl`](cases.jsonl) |
+| Exercise 3 | What the numbers really say | [3](../03_metrics_and_statistics.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | Build a judge, and judge it | [4](../04_llm_as_judge.md) | [`ex4.py`](ex4.py), [`ex4.md`](ex4.md) |
+| Bonus | A small eval framework | [1](../01_why_evals.md), [2](../02_eval_datasets.md), [3](../03_metrics_and_statistics.md), [4](../04_llm_as_judge.md) | [`bonus.py`](bonus.py), [`test_bonus.py`](test_bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

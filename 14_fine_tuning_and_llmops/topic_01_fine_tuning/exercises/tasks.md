@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | A training dataset | [2](../02_training_data.md), [1](../01_when_to_fine_tune.md) | [`build.py`](build.py), [`check.py`](check.py), [`test_ex1.py`](test_ex1.py), [`dataset_card.md`](dataset_card.md) | to do |
-| Exercise 2 | LoRA, by hand and with a library | [3](../03_lora_and_qlora.md) | [`lora.py`](lora.py), [`train.py`](train.py), [`compare.py`](compare.py), [`test_ex2.py`](test_ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Preferences | [4](../04_alignment_and_distillation.md) | [`pairs.py`](pairs.py), [`dpo.py`](dpo.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | A reward that can't be cheated | [4](../04_alignment_and_distillation.md) | [`reward.py`](reward.py), [`test_ex4.py`](test_ex4.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | Distil a function of your own | [4](../04_alignment_and_distillation.md), [5](../../topic_02_llmops/05_quantization.md) | [`collect.py`](collect.py), [`filter.py`](filter.py), [`train.py`](train.py), [`report.md`](report.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | A training dataset | [2](../02_training_data.md), [1](../01_when_to_fine_tune.md) | [`build.py`](build.py), [`check.py`](check.py), [`test_ex1.py`](test_ex1.py), [`dataset_card.md`](dataset_card.md) |
+| Exercise 2 | LoRA, by hand and with a library | [3](../03_lora_and_qlora.md) | [`lora.py`](lora.py), [`train.py`](train.py), [`compare.py`](compare.py), [`test_ex2.py`](test_ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | Preferences | [4](../04_alignment_and_distillation.md) | [`pairs.py`](pairs.py), [`dpo.py`](dpo.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | A reward that can't be cheated | [4](../04_alignment_and_distillation.md) | [`reward.py`](reward.py), [`test_ex4.py`](test_ex4.py), [`ex4.md`](ex4.md) |
+| Bonus | Distil a function of your own | [4](../04_alignment_and_distillation.md), [5](../../topic_02_llmops/05_quantization.md) | [`collect.py`](collect.py), [`filter.py`](filter.py), [`train.py`](train.py), [`report.md`](report.md) |
 
 ---
 

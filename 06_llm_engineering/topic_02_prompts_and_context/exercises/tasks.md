@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Improve a prompt with numbers | [4](../04_prompting.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | The context manager | [5](../05_context_engineering.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py) | to do |
-| Exercise 3 | Data from emails | [6](../06_structured_output.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | The tool loop, by hand | [7](../07_tool_calling.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) | to do |
-| Bonus | The same with a strict judge | [4](../04_prompting.md), [7](../07_tool_calling.md), [6](../06_structured_output.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Improve a prompt with numbers | [4](../04_prompting.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | The context manager | [5](../05_context_engineering.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py) |
+| Exercise 3 | Data from emails | [6](../06_structured_output.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | The tool loop, by hand | [7](../07_tool_calling.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) |
+| Bonus | The same with a strict judge | [4](../04_prompting.md), [7](../07_tool_calling.md), [6](../06_structured_output.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Three designs against the clock | [1](../../topic_01_building_blocks/01_design_method.md), [7](../07_design_chatbot.md) | [`design_1.md`](design_1.md), [`design_2.md`](design_2.md), [`design_3.md`](design_3.md), [`review.md`](review.md) | to do |
-| Exercise 2 | Enterprise search in miniature | [8](../08_design_enterprise_search.md) | [`connectors.py`](connectors.py), [`index.py`](index.py), [`search.py`](search.py), [`test_ex2.py`](test_ex2.py), [`design.md`](design.md) | to do |
-| Exercise 3 | Invoices with a check and a person | [9](../09_design_document_pipeline.md) | [`pipeline.py`](pipeline.py), [`rules.py`](rules.py), [`review.py`](review.py), [`evaluate.py`](evaluate.py), [`test_ex3.py`](test_ex3.py), [`report.md`](report.md) | to do |
-| Exercise 4 | A gateway for several teams | [10](../10_design_llm_inference.md), [11](../11_design_multi_tenant_ai_saas.md) | [`gateway.py`](gateway.py), [`limits.py`](limits.py), [`usage.py`](usage.py), [`test_ex4.py`](test_ex4.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | Turn a design into a decision | [1](../../topic_01_building_blocks/01_design_method.md), [11](../11_design_multi_tenant_ai_saas.md) | [`design_doc.md`](design_doc.md), [`prototype.py`](prototype.py), [`load_test.py`](load_test.py), [`decision.md`](decision.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Three designs against the clock | [1](../../topic_01_building_blocks/01_design_method.md), [7](../07_design_chatbot.md) | [`design_1.md`](design_1.md), [`design_2.md`](design_2.md), [`design_3.md`](design_3.md), [`review.md`](review.md) |
+| Exercise 2 | Enterprise search in miniature | [8](../08_design_enterprise_search.md) | [`connectors.py`](connectors.py), [`index.py`](index.py), [`search.py`](search.py), [`test_ex2.py`](test_ex2.py), [`design.md`](design.md) |
+| Exercise 3 | Invoices with a check and a person | [9](../09_design_document_pipeline.md) | [`pipeline.py`](pipeline.py), [`rules.py`](rules.py), [`review.py`](review.py), [`evaluate.py`](evaluate.py), [`test_ex3.py`](test_ex3.py), [`report.md`](report.md) |
+| Exercise 4 | A gateway for several teams | [10](../10_design_llm_inference.md), [11](../11_design_multi_tenant_ai_saas.md) | [`gateway.py`](gateway.py), [`limits.py`](limits.py), [`usage.py`](usage.py), [`test_ex4.py`](test_ex4.py), [`ex4.md`](ex4.md) |
+| Bonus | Turn a design into a decision | [1](../../topic_01_building_blocks/01_design_method.md), [11](../11_design_multi_tenant_ai_saas.md) | [`design_doc.md`](design_doc.md), [`prototype.py`](prototype.py), [`load_test.py`](load_test.py), [`decision.md`](decision.md) |
 
 ---
 

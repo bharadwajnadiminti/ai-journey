@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | A document pipeline with generators | [1](../01_iterators_and_generators.md) | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | Three decorators | [2](../02_decorators.md) | [`ex2.py`](ex2.py) | to do |
-| Exercise 3 | Steps, temporary files and a usage meter | [3](../03_context_managers.md) | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | Type hints and a tool registry | [4](../04_type_hints.md) | [`ex4.py`](ex4.py) | to do |
-| Bonus | A caching, rate-limited, streaming model | [1](../01_iterators_and_generators.md), [2](../02_decorators.md), [3](../03_context_managers.md) | [`bonus.py`](bonus.py) | to do |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | A document pipeline with generators | [1](../01_iterators_and_generators.md) | [`ex1.py`](ex1.py) |
+| Exercise 2 | Three decorators | [2](../02_decorators.md) | [`ex2.py`](ex2.py) |
+| Exercise 3 | Steps, temporary files and a usage meter | [3](../03_context_managers.md) | [`ex3.py`](ex3.py) |
+| Exercise 4 | Type hints and a tool registry | [4](../04_type_hints.md) | [`ex4.py`](ex4.py) |
+| Bonus | A caching, rate-limited, streaming model | [1](../01_iterators_and_generators.md), [2](../02_decorators.md), [3](../03_context_managers.md) | [`bonus.py`](bonus.py) |
 
 ---
 

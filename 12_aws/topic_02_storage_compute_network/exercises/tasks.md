@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | A document store | [4](../04_amazon_s3.md), [9](../09_aws_kms.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py) | to do |
-| Exercise 2 | A private network | [6](../06_amazon_vpc.md), [7](../07_security_groups.md) | [`network.yaml`](network.yaml), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | A server for two hours | [5](../05_amazon_ec2.md), [7](../07_security_groups.md) | [`userdata.sh`](userdata.sh), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | Secrets with rotation | [8](../08_secrets_manager.md), [9](../09_aws_kms.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) | to do |
-| Bonus | Finding a connection problem | [6](../06_amazon_vpc.md), [7](../07_security_groups.md) | [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | A document store | [4](../04_amazon_s3.md), [9](../09_aws_kms.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py) |
+| Exercise 2 | A private network | [6](../06_amazon_vpc.md), [7](../07_security_groups.md) | [`network.yaml`](network.yaml), [`ex2.md`](ex2.md) |
+| Exercise 3 | A server for two hours | [5](../05_amazon_ec2.md), [7](../07_security_groups.md) | [`userdata.sh`](userdata.sh), [`ex3.md`](ex3.md) |
+| Exercise 4 | Secrets with rotation | [8](../08_secrets_manager.md), [9](../09_aws_kms.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) |
+| Bonus | Finding a connection problem | [6](../06_amazon_vpc.md), [7](../07_security_groups.md) | [`bonus.md`](bonus.md) |
 
 ---
 

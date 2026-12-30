@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | The first pipeline | [4](../04_github_actions.md) | [`.github/workflows/ci.yaml`](.github/workflows/ci.yaml), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | From the merge to the server | [4](../04_github_actions.md), [5](../05_deployment_strategies.md) | [`.github/workflows/deploy.yaml`](.github/workflows/deploy.yaml), [`scripts/smoke_test.sh`](scripts/smoke_test.sh), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Rolling out a prompt | [5](../05_deployment_strategies.md) | [`rollout.py`](rollout.py), [`test_rollout.py`](test_rollout.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | Kubernetes on your computer | [6](../06_kubernetes_concepts.md) | [`k8s/deployment.yaml`](k8s/deployment.yaml), [`k8s/service.yaml`](k8s/service.yaml), [`ex4.md`](ex4.md) | to do |
-| Bonus | GitOps in miniature | [6](../06_kubernetes_concepts.md), [4](../04_github_actions.md) | [`reconcile.py`](reconcile.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | The first pipeline | [4](../04_github_actions.md) | [`.github/workflows/ci.yaml`](.github/workflows/ci.yaml), [`ex1.md`](ex1.md) |
+| Exercise 2 | From the merge to the server | [4](../04_github_actions.md), [5](../05_deployment_strategies.md) | [`.github/workflows/deploy.yaml`](.github/workflows/deploy.yaml), [`scripts/smoke_test.sh`](scripts/smoke_test.sh), [`ex2.md`](ex2.md) |
+| Exercise 3 | Rolling out a prompt | [5](../05_deployment_strategies.md) | [`rollout.py`](rollout.py), [`test_rollout.py`](test_rollout.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | Kubernetes on your computer | [6](../06_kubernetes_concepts.md) | [`k8s/deployment.yaml`](k8s/deployment.yaml), [`k8s/service.yaml`](k8s/service.yaml), [`ex4.md`](ex4.md) |
+| Bonus | GitOps in miniature | [6](../06_kubernetes_concepts.md), [4](../04_github_actions.md) | [`reconcile.py`](reconcile.py), [`bonus.md`](bonus.md) |
 
 ---
 

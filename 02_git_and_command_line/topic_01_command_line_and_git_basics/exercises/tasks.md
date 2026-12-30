@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Investigate a log file | [1](../01_command_line_basics.md) | [`ex1.md`](ex1.md), [`make_log.py`](make_log.py) | to do |
-| Exercise 2 | Your first repository | [2](../02_git_basics.md) | [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Break it and repair it | [3](../03_undoing_changes.md) | [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | A key in the history | [3](../03_undoing_changes.md), [1](../01_command_line_basics.md) | [`ex4.py`](ex4.py) | to do |
-| Bonus | A check before every commit | [2](../02_git_basics.md), [3](../03_undoing_changes.md), [1](../01_command_line_basics.md) | [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Investigate a log file | [1](../01_command_line_basics.md) | [`ex1.md`](ex1.md), [`make_log.py`](make_log.py) |
+| Exercise 2 | Your first repository | [2](../02_git_basics.md) | [`ex2.md`](ex2.md) |
+| Exercise 3 | Break it and repair it | [3](../03_undoing_changes.md) | [`ex3.md`](ex3.md) |
+| Exercise 4 | A key in the history | [3](../03_undoing_changes.md), [1](../01_command_line_basics.md) | [`ex4.py`](ex4.py) |
+| Bonus | A check before every commit | [2](../02_git_basics.md), [3](../03_undoing_changes.md), [1](../01_command_line_basics.md) | [`bonus.md`](bonus.md) |
 
 ---
 

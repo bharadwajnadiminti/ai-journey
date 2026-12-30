@@ -24,45 +24,4 @@ results = [
     {"question": "Largest planet?", "expected": "Jupiter", "predicted": "Jupiter"},
 ]
 
-# ---- Solution ----
-
-# Step 1: a tiny helper so "  Paris " and "paris" compare as equal.
-def normalize(text: str) -> str:
-    """Lower-case the text and strip surrounding spaces."""
-    return text.strip().lower()
-
-
-# Step 2: score everything and return the results as a dict,
-# so the caller decides how to display them.
-def score_predictions(results: list[dict]) -> dict:
-    """Score predictions against expected answers."""
-    correct = 0
-    failures = []
-
-    for item in results:
-        if normalize(item["predicted"]) == normalize(item["expected"]):
-            correct += 1
-        else:
-            failures.append(item)
-
-    total = len(results)
-    accuracy = correct / total if total > 0 else 0.0   # no ZeroDivisionError on []
-
-    return {"correct": correct, "total": total, "accuracy": accuracy, "failures": failures}
-
-
-# Step 3: use the returned dict to print a report.
-report = score_predictions(results)
-
-print("===== Evaluation report =====")
-print(f"Accuracy: {report['accuracy']:.2%} ({report['correct']}/{report['total']})")
-
-print("\nFailures:")
-if report["failures"]:
-    for item in report["failures"]:
-        print(f"- {item['question']} | expected: {item['expected']} | got: {item['predicted']}")
-else:
-    print("None")
-
-# Step 4: the edge case. An empty list returns zeros instead of crashing.
-print(f"\nEmpty input: {score_predictions([])}")
+# Write your code below

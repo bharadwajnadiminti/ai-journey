@@ -41,7 +41,9 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
     02_numbers_and_strings.md          interview questions with answers, quick revision
     exercises/                         the exercises for the whole topic
       tasks.md                         task, hints and expected result
-      ex1.py ... ex4.py, bonus.py
+      ex1.py ... ex4.py, bonus.py      you write your answers here
+      check.py                         tests them, for the Python and DSA topics
+    solutions/                         worked solutions with comments, for the first topics
 ```
 
 1. Read the sub-topics of a topic in order, and type the examples yourself.

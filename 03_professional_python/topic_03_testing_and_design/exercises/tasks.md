@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Find three bugs with tests | [8](../08_pytest.md), [19](../../../01_python_basics/topic_05_environments_and_debugging/19_debugging.md) | [`ex1_cleaner.py`](ex1_cleaner.py), [`test_ex1.py`](test_ex1.py) | to do |
-| Exercise 2 | Checking invoices from a model | [9](../09_pydantic.md) | [`ex2.py`](ex2.py) | to do |
-| Exercise 3 | A robust search client | [10](../10_http_with_httpx.md) | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | Clean up a grown function | [11](../11_clean_code_and_design_patterns.md) | [`ex4.py`](ex4.py) | to do |
-| Bonus | A real project with uv | [8](../08_pytest.md), [9](../09_pydantic.md), [10](../10_http_with_httpx.md), [11](../11_clean_code_and_design_patterns.md) | [`bonus.py`](bonus.py) | to do |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Find three bugs with tests | [8](../08_pytest.md), [19](../../../01_python_basics/topic_05_environments_and_debugging/19_debugging.md) | [`ex1_cleaner.py`](ex1_cleaner.py), [`test_ex1.py`](test_ex1.py) |
+| Exercise 2 | Checking invoices from a model | [9](../09_pydantic.md) | [`ex2.py`](ex2.py) |
+| Exercise 3 | A robust search client | [10](../10_http_with_httpx.md) | [`ex3.py`](ex3.py) |
+| Exercise 4 | Clean up a grown function | [11](../11_clean_code_and_design_patterns.md) | [`ex4.py`](ex4.py) |
+| Bonus | A real project with uv | [8](../08_pytest.md), [9](../09_pydantic.md), [10](../10_http_with_httpx.md), [11](../11_clean_code_and_design_patterns.md) | [`bonus.py`](bonus.py) |
 
 ---
 

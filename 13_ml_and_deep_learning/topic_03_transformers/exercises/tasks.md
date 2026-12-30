@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Attention by hand | [9](../09_attention_and_transformers.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Your own small GPT | [9](../09_attention_and_transformers.md), [10](../10_tokenizers_and_generation.md) | [`gpt.py`](gpt.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | What does a language cost? | [10](../10_tokenizers_and_generation.md) | [`ex3.py`](ex3.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | From the Hub into a product | [11](../11_hugging_face_basics.md) | [`ex4.py`](ex4.py), [`serve.py`](serve.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | Looking inside a model | [9](../09_attention_and_transformers.md), [11](../11_hugging_face_basics.md), [10](../10_tokenizers_and_generation.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Attention by hand | [9](../09_attention_and_transformers.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | Your own small GPT | [9](../09_attention_and_transformers.md), [10](../10_tokenizers_and_generation.md) | [`gpt.py`](gpt.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | What does a language cost? | [10](../10_tokenizers_and_generation.md) | [`ex3.py`](ex3.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | From the Hub into a product | [11](../11_hugging_face_basics.md) | [`ex4.py`](ex4.py), [`serve.py`](serve.py), [`ex4.md`](ex4.md) |
+| Bonus | Looking inside a model | [9](../09_attention_and_transformers.md), [11](../11_hugging_face_basics.md), [10](../10_tokenizers_and_generation.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

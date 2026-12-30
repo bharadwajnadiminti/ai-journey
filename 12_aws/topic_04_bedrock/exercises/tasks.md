@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | One client for several models | [15](../15_bedrock_architecture.md), [16](../16_bedrock_apis.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Embeddings compared | [17](../17_bedrock_embeddings.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Knowledge Base against your own RAG | [18](../18_bedrock_knowledge_bases.md), [20](../20_bedrock_guardrails.md) | [`ex3.py`](ex3.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | An agent on AWS | [19](../19_bedrock_agents.md), [16](../16_bedrock_apis.md) | [`agent.py`](agent.py), [`tools.py`](tools.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | Customising a model, or not | [21](../21_model_evaluation_finetuning.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | One client for several models | [15](../15_bedrock_architecture.md), [16](../16_bedrock_apis.md) | [`ex1.py`](ex1.py), [`test_ex1.py`](test_ex1.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | Embeddings compared | [17](../17_bedrock_embeddings.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | Knowledge Base against your own RAG | [18](../18_bedrock_knowledge_bases.md), [20](../20_bedrock_guardrails.md) | [`ex3.py`](ex3.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | An agent on AWS | [19](../19_bedrock_agents.md), [16](../16_bedrock_apis.md) | [`agent.py`](agent.py), [`tools.py`](tools.py), [`ex4.md`](ex4.md) |
+| Bonus | Customising a model, or not | [21](../21_model_evaluation_finetuning.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

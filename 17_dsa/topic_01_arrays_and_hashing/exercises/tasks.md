@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Read off the cost, then measure it | [1](../01_problem_solving_and_big_o.md) | [`ex1.py`](ex1.py), [`timing.md`](timing.md) | to do |
-| Exercise 2 | The first nine with a method | [1](../01_problem_solving_and_big_o.md), [2](../02_arrays_and_hashing.md) | [`contains_duplicate.py`](contains_duplicate.py), [`valid_anagram.py`](valid_anagram.py), [`two_sum.py`](two_sum.py), [`group_anagrams.py`](group_anagrams.py), [`top_k_frequent.py`](top_k_frequent.py), [`log.md`](log.md) | to do |
-| Exercise 3 | Prefix sums for a cost report | [2](../02_arrays_and_hashing.md) | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | Find duplicates in a document collection | [2](../02_arrays_and_hashing.md) | [`ex4.py`](ex4.py), [`report.md`](report.md) | to do |
-| Bonus | Finish the group | [2](../02_arrays_and_hashing.md) | [`product_except_self.py`](product_except_self.py), [`valid_sudoku.py`](valid_sudoku.py), [`encode_decode_strings.py`](encode_decode_strings.py), [`longest_consecutive.py`](longest_consecutive.py), [`hash_map.py`](hash_map.py) | to do |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Read off the cost, then measure it | [1](../01_problem_solving_and_big_o.md) | [`ex1.py`](ex1.py), [`timing.md`](timing.md) |
+| Exercise 2 | The first nine with a method | [1](../01_problem_solving_and_big_o.md), [2](../02_arrays_and_hashing.md) | [`contains_duplicate.py`](contains_duplicate.py), [`valid_anagram.py`](valid_anagram.py), [`two_sum.py`](two_sum.py), [`group_anagrams.py`](group_anagrams.py), [`top_k_frequent.py`](top_k_frequent.py), [`log.md`](log.md) |
+| Exercise 3 | Prefix sums for a cost report | [2](../02_arrays_and_hashing.md) | [`ex3.py`](ex3.py) |
+| Exercise 4 | Find duplicates in a document collection | [2](../02_arrays_and_hashing.md) | [`ex4.py`](ex4.py), [`report.md`](report.md) |
+| Bonus | Finish the group | [2](../02_arrays_and_hashing.md) | [`product_except_self.py`](product_except_self.py), [`valid_sudoku.py`](valid_sudoku.py), [`encode_decode_strings.py`](encode_decode_strings.py), [`longest_consecutive.py`](longest_consecutive.py), [`hash_map.py`](hash_map.py) |
 
 ---
 

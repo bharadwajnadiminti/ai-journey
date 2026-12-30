@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Many calls, but in a controlled way | [12](../12_async.md) | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | Prime numbers with processes | [13](../13_threads_processes_gil.md) | [`ex2.py`](ex2.py) | to do |
-| Exercise 3 | Find the slow part | [14](../14_memory_and_speed.md) | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | A small vector search | [15](../15_numpy.md) | [`ex4.py`](ex4.py) | to do |
-| Bonus | Which model is worth it? | [16](../16_pandas.md) | [`bonus.py`](bonus.py) | to do |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Many calls, but in a controlled way | [12](../12_async.md) | [`ex1.py`](ex1.py) |
+| Exercise 2 | Prime numbers with processes | [13](../13_threads_processes_gil.md) | [`ex2.py`](ex2.py) |
+| Exercise 3 | Find the slow part | [14](../14_memory_and_speed.md) | [`ex3.py`](ex3.py) |
+| Exercise 4 | A small vector search | [15](../15_numpy.md) | [`ex4.py`](ex4.py) |
+| Bonus | Which model is worth it? | [16](../16_pandas.md) | [`bonus.py`](bonus.py) |
 
 ---
 

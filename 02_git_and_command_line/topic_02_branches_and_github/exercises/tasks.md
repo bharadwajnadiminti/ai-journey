@@ -6,13 +6,13 @@
 
 Write your answers directly in the files. Read the hints only after you've tried for ten minutes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | One branch per experiment | [4](../04_branches_and_merging.md) | [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Solve a conflict | [6](../06_conflicts_and_rebase.md) | [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | A pull request from start to finish | [5](../05_remotes_and_pull_requests.md) | [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | The rejected push | [5](../05_remotes_and_pull_requests.md), [6](../06_conflicts_and_rebase.md) | [`ex4.md`](ex4.md) | to do |
-| Bonus | Contribute to somebody else's project | [5](../05_remotes_and_pull_requests.md), [4](../04_branches_and_merging.md) | [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | One branch per experiment | [4](../04_branches_and_merging.md) | [`ex1.md`](ex1.md) |
+| Exercise 2 | Solve a conflict | [6](../06_conflicts_and_rebase.md) | [`ex2.md`](ex2.md) |
+| Exercise 3 | A pull request from start to finish | [5](../05_remotes_and_pull_requests.md) | [`ex3.md`](ex3.md) |
+| Exercise 4 | The rejected push | [5](../05_remotes_and_pull_requests.md), [6](../06_conflicts_and_rebase.md) | [`ex4.md`](ex4.md) |
+| Bonus | Contribute to somebody else's project | [5](../05_remotes_and_pull_requests.md), [4](../04_branches_and_merging.md) | [`bonus.md`](bonus.md) |
 
 ---
 

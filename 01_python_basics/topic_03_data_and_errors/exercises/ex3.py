@@ -24,45 +24,4 @@ prompts = [
     "Why do we chunk documents before embedding them?",
 ]
 
-# ---- Solution ----
-
-from pathlib import Path
-
-# Build paths next to this script, so it works no matter which folder you run it from.
-HERE = Path(__file__).parent
-PROMPTS_FILE = HERE / "prompts.txt"
-
-
-def load_prompts(path: Path) -> list[str]:
-    """Return the non-empty, stripped lines of a file, or [] if it doesn't exist."""
-    try:
-        with open(path, encoding="utf-8") as f:
-            return [line.strip() for line in f if line.strip()]
-    except FileNotFoundError:
-        print(f"{path.name} not found, returning an empty list")
-        return []
-
-
-# Step 1: write every prompt on its own line. "w" wipes the file first.
-with open(PROMPTS_FILE, "w", encoding="utf-8") as f:
-    for prompt in prompts:
-        f.write(prompt + "\n")     # write() never adds the newline for you
-
-# Step 2: "a" adds to the end instead of wiping. Still needs the "\n".
-with open(PROMPTS_FILE, "a", encoding="utf-8") as f:
-    f.write("What is an AI agent?\n")
-
-# Step 3: read it back. From here on, use what's IN THE FILE,
-# not the original `prompts` list (which has a blank and lacks the appended line).
-saved_prompts = load_prompts(PROMPTS_FILE)
-print(f"Prompts in file: {len(saved_prompts)}")
-for number, prompt in enumerate(saved_prompts, start=1):
-    print(f"{number}. {prompt}")
-
-# Step 4: longest prompt and its WORD count (split on spaces, then count).
-longest = max(saved_prompts, key=len)
-print(f"Longest prompt : {longest}")
-print(f"Word count     : {len(longest.split())}")
-
-# Step 5: a missing file returns [] instead of crashing.
-print(f"Missing file   : {load_prompts(HERE / 'missing.txt')}")
+# Write your code below

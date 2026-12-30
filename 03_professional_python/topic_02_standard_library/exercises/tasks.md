@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | The last messages of every chat | [5](../05_collections_itertools_functools.md) | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | A plan for experiments | [5](../05_collections_itertools_functools.md) | [`ex2.py`](ex2.py) | to do |
-| Exercise 3 | Extend the redaction | [6](../06_regular_expressions.md) | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | Working hours | [7](../07_dates_and_time_zones.md) | [`ex4.py`](ex4.py) | to do |
-| Bonus | From the raw log to a report per hour | [5](../05_collections_itertools_functools.md), [6](../06_regular_expressions.md), [7](../07_dates_and_time_zones.md) | [`bonus.py`](bonus.py) | to do |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | The last messages of every chat | [5](../05_collections_itertools_functools.md) | [`ex1.py`](ex1.py) |
+| Exercise 2 | A plan for experiments | [5](../05_collections_itertools_functools.md) | [`ex2.py`](ex2.py) |
+| Exercise 3 | Extend the redaction | [6](../06_regular_expressions.md) | [`ex3.py`](ex3.py) |
+| Exercise 4 | Working hours | [7](../07_dates_and_time_zones.md) | [`ex4.py`](ex4.py) |
+| Bonus | From the raw log to a report per hour | [5](../05_collections_itertools_functools.md), [6](../06_regular_expressions.md), [7](../07_dates_and_time_zones.md) | [`bonus.py`](bonus.py) |
 
 ---
 

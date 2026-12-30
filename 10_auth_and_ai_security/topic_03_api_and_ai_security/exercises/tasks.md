@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Attack your own API | [9](../09_api_security.md) | [`checklist.py`](checklist.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | No secrets anywhere | [10](../10_secrets_management.md) | [`settings.py`](settings.py), [`scrub.py`](scrub.py), [`test_ex2.py`](test_ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Prompt injection | [11](../11_prompt_injection.md) | [`ex3.py`](ex3.py), [`attacks.jsonl`](attacks.jsonl), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | Data protection with a command | [12](../12_privacy_and_audit.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | A security review | [9](../09_api_security.md), [10](../10_secrets_management.md), [11](../11_prompt_injection.md), [12](../12_privacy_and_audit.md) | [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Attack your own API | [9](../09_api_security.md) | [`checklist.py`](checklist.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | No secrets anywhere | [10](../10_secrets_management.md) | [`settings.py`](settings.py), [`scrub.py`](scrub.py), [`test_ex2.py`](test_ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | Prompt injection | [11](../11_prompt_injection.md) | [`ex3.py`](ex3.py), [`attacks.jsonl`](attacks.jsonl), [`ex3.md`](ex3.md) |
+| Exercise 4 | Data protection with a command | [12](../12_privacy_and_audit.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py), [`ex4.md`](ex4.md) |
+| Bonus | A security review | [9](../09_api_security.md), [10](../10_secrets_management.md), [11](../11_prompt_injection.md), [12](../12_privacy_and_audit.md) | [`bonus.md`](bonus.md) |
 
 ---
 

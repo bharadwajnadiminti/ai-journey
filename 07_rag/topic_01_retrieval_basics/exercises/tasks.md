@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | The first version, on your own documents | [1](../01_rag_overview.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Get to know embeddings | [2](../02_embeddings.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Dividing, compared | [3](../03_chunking.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | Search with a real database | [4](../04_vector_databases.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) | to do |
-| Bonus | HNSW, one level higher | [4](../04_vector_databases.md), [2](../02_embeddings.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | The first version, on your own documents | [1](../01_rag_overview.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | Get to know embeddings | [2](../02_embeddings.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | Dividing, compared | [3](../03_chunking.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | Search with a real database | [4](../04_vector_databases.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) |
+| Bonus | HNSW, one level higher | [4](../04_vector_databases.md), [2](../02_embeddings.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

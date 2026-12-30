@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Draw pointers, then write | [7](../07_linked_lists.md) | [`nodes.py`](nodes.py), [`reverse_list.py`](reverse_list.py), [`merge_lists.py`](merge_lists.py), [`reorder_list.py`](reorder_list.py), [`remove_nth.py`](remove_nth.py), [`test_ex1.py`](test_ex1.py) | to do |
-| Exercise 2 | A cache with a limit and an expiry time | [7](../07_linked_lists.md) | [`lru_cache.py`](lru_cache.py), [`ttl_cache.py`](ttl_cache.py), [`test_ex2.py`](test_ex2.py) | to do |
-| Exercise 3 | Recursion over nested data | [8](../08_recursion.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | Make recursion quick | [8](../08_recursion.md) | [`ex4.py`](ex4.py), [`notes.md`](notes.md) | to do |
-| Bonus | The remaining lists | [7](../07_linked_lists.md) | [`linked_list_cycle.py`](linked_list_cycle.py), [`copy_random.py`](copy_random.py), [`add_two_numbers.py`](add_two_numbers.py), [`find_duplicate.py`](find_duplicate.py), [`merge_k.py`](merge_k.py), [`reverse_k_group.py`](reverse_k_group.py) | to do |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Draw pointers, then write | [7](../07_linked_lists.md) | [`nodes.py`](nodes.py), [`reverse_list.py`](reverse_list.py), [`merge_lists.py`](merge_lists.py), [`reorder_list.py`](reorder_list.py), [`remove_nth.py`](remove_nth.py), [`test_ex1.py`](test_ex1.py) |
+| Exercise 2 | A cache with a limit and an expiry time | [7](../07_linked_lists.md) | [`lru_cache.py`](lru_cache.py), [`ttl_cache.py`](ttl_cache.py), [`test_ex2.py`](test_ex2.py) |
+| Exercise 3 | Recursion over nested data | [8](../08_recursion.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | Make recursion quick | [8](../08_recursion.md) | [`ex4.py`](ex4.py), [`notes.md`](notes.md) |
+| Bonus | The remaining lists | [7](../07_linked_lists.md) | [`linked_list_cycle.py`](linked_list_cycle.py), [`copy_random.py`](copy_random.py), [`add_two_numbers.py`](add_two_numbers.py), [`find_duplicate.py`](find_duplicate.py), [`merge_k.py`](merge_k.py), [`reverse_k_group.py`](reverse_k_group.py) |
 
 ---
 

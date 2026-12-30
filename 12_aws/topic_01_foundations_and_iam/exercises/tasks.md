@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | A safe account | [0](../00_set_up_aws.md), [2](../02_iam_fundamentals.md) | [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Choosing a Region with numbers | [1](../01_global_infrastructure.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | A role with the smallest rights | [2](../02_iam_fundamentals.md), [3](../03_iam_policy_types.md) | [`policy.json`](policy.json), [`trust.json`](trust.json), [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | Decide like IAM | [3](../03_iam_policy_types.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) | to do |
-| Bonus | Access between two accounts | [3](../03_iam_policy_types.md), [2](../02_iam_fundamentals.md) | [`bonus.md`](bonus.md), [`trust.json`](trust.json) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | A safe account | [0](../00_set_up_aws.md), [2](../02_iam_fundamentals.md) | [`ex1.md`](ex1.md) |
+| Exercise 2 | Choosing a Region with numbers | [1](../01_global_infrastructure.md) | [`ex2.py`](ex2.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | A role with the smallest rights | [2](../02_iam_fundamentals.md), [3](../03_iam_policy_types.md) | [`policy.json`](policy.json), [`trust.json`](trust.json), [`ex3.py`](ex3.py) |
+| Exercise 4 | Decide like IAM | [3](../03_iam_policy_types.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) |
+| Bonus | Access between two accounts | [3](../03_iam_policy_types.md), [2](../02_iam_fundamentals.md) | [`bonus.md`](bonus.md), [`trust.json`](trust.json) |
 
 ---
 

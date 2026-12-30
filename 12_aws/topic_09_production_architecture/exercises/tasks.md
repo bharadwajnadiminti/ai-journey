@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | One platform for many teams | [37](../37_enterprise_rag_architecture.md) | [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Agents that work for hours | [38](../38_scalable_llm_agents.md), [39](../39_multitenancy_async.md) | [`orchestrator.py`](orchestrator.py), [`test_orchestrator.py`](test_orchestrator.py), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | From commit to customer | [40](../40_auth_cicd_aws.md) | [`pipeline.yaml`](pipeline.yaml), [`trust.json`](trust.json), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | A Region fails | [41](../41_iac_ha_dr.md) | [`infra/app.py`](infra/app.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | The capstone | [42](../42_enterprise_ai_capstone.md) | [`capstone.md`](capstone.md), [`presentation.md`](presentation.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | One platform for many teams | [37](../37_enterprise_rag_architecture.md) | [`ex1.md`](ex1.md) |
+| Exercise 2 | Agents that work for hours | [38](../38_scalable_llm_agents.md), [39](../39_multitenancy_async.md) | [`orchestrator.py`](orchestrator.py), [`test_orchestrator.py`](test_orchestrator.py), [`ex2.md`](ex2.md) |
+| Exercise 3 | From commit to customer | [40](../40_auth_cicd_aws.md) | [`pipeline.yaml`](pipeline.yaml), [`trust.json`](trust.json), [`ex3.md`](ex3.md) |
+| Exercise 4 | A Region fails | [41](../41_iac_ha_dr.md) | [`infra/app.py`](infra/app.py), [`ex4.md`](ex4.md) |
+| Bonus | The capstone | [42](../42_enterprise_ai_capstone.md) | [`capstone.md`](capstone.md), [`presentation.md`](presentation.md) |
 
 ---
 

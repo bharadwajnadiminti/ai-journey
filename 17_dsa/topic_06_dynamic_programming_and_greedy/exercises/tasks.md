@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | From the sentence to the table | [14](../14_dynamic_programming.md) | [`climbing.py`](climbing.py), [`house_robber.py`](house_robber.py), [`coin_change.py`](coin_change.py), [`word_break.py`](word_break.py), [`lis.py`](lis.py), [`sentences.md`](sentences.md) | to do |
-| Exercise 2 | Edit distance for speech recognition | [14](../14_dynamic_programming.md) | [`edit_distance.py`](edit_distance.py), [`wer.py`](wer.py), [`spelling.py`](spelling.py), [`test_ex2.py`](test_ex2.py) | to do |
-| Exercise 3 | Intervals for an appointment agent | [15](../15_greedy_and_intervals.md) | [`intervals.py`](intervals.py), [`calendar_tools.py`](calendar_tools.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | The most useful context for a budget | [14](../14_dynamic_programming.md), [15](../15_greedy_and_intervals.md), [12](../../topic_05_backtracking_and_graphs/12_backtracking.md) | [`pack.py`](pack.py), [`compare.py`](compare.py), [`report.md`](report.md) | to do |
-| Bonus | Bits, and the last tasks | [16](../16_math_and_bits.md), [14](../14_dynamic_programming.md) | [`single_number.py`](single_number.py), [`counting_bits.py`](counting_bits.py), [`sum_of_two_integers.py`](sum_of_two_integers.py), [`rotate_image.py`](rotate_image.py), [`hamming_search.py`](hamming_search.py), [`burst_balloons.py`](burst_balloons.py), [`progress.md`](progress.md) | to do |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | From the sentence to the table | [14](../14_dynamic_programming.md) | [`climbing.py`](climbing.py), [`house_robber.py`](house_robber.py), [`coin_change.py`](coin_change.py), [`word_break.py`](word_break.py), [`lis.py`](lis.py), [`sentences.md`](sentences.md) |
+| Exercise 2 | Edit distance for speech recognition | [14](../14_dynamic_programming.md) | [`edit_distance.py`](edit_distance.py), [`wer.py`](wer.py), [`spelling.py`](spelling.py), [`test_ex2.py`](test_ex2.py) |
+| Exercise 3 | Intervals for an appointment agent | [15](../15_greedy_and_intervals.md) | [`intervals.py`](intervals.py), [`calendar_tools.py`](calendar_tools.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | The most useful context for a budget | [14](../14_dynamic_programming.md), [15](../15_greedy_and_intervals.md), [12](../../topic_05_backtracking_and_graphs/12_backtracking.md) | [`pack.py`](pack.py), [`compare.py`](compare.py), [`report.md`](report.md) |
+| Bonus | Bits, and the last tasks | [16](../16_math_and_bits.md), [14](../14_dynamic_programming.md) | [`single_number.py`](single_number.py), [`counting_bits.py`](counting_bits.py), [`sum_of_two_integers.py`](sum_of_two_integers.py), [`rotate_image.py`](rotate_image.py), [`hamming_search.py`](hamming_search.py), [`burst_balloons.py`](burst_balloons.py), [`progress.md`](progress.md) |
 
 ---
 
@@ -91,6 +93,7 @@ The model decides what's wanted. Your code calculates with times.
 **Hints**
 
 - Free gaps: merge all the busy times, then take the spaces in between. Working hours and breaks can be entered as busy times too.
+- If `ZoneInfo` doesn't know the time zones on Windows: `pip install tzdata`.
 
 **Expected result**
 

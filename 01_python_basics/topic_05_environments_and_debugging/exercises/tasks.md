@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Settings and logging | [18](../18_environments_uv_logging.md) | [`ex1.py`](ex1.py) | to do |
-| Exercise 2 | Your first uv project | [18](../18_environments_uv_logging.md) | [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Reading tracebacks | [19](../19_debugging.md) | [`ex3.py`](ex3.py) | to do |
-| Exercise 4 | Logs that a program can read | [18](../18_environments_uv_logging.md), [19](../19_debugging.md) | [`ex4.py`](ex4.py) | to do |
-| Bonus | A bug that doesn't crash | [19](../19_debugging.md) | [`bonus.py`](bonus.py) | to do |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Settings and logging | [18](../18_environments_uv_logging.md) | [`ex1.py`](ex1.py) |
+| Exercise 2 | Your first uv project | [18](../18_environments_uv_logging.md) | [`ex2.md`](ex2.md) |
+| Exercise 3 | Reading tracebacks | [19](../19_debugging.md) | [`ex3.py`](ex3.py) |
+| Exercise 4 | Logs that a program can read | [18](../18_environments_uv_logging.md), [19](../19_debugging.md) | [`ex4.py`](ex4.py) |
+| Bonus | A bug that doesn't crash | [19](../19_debugging.md) | [`bonus.py`](bonus.py) |
 
 ---
 

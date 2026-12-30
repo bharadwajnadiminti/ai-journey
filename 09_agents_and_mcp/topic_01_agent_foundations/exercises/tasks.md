@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Workflow against agent | [1](../01_what_agents_are.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) | to do |
-| Exercise 2 | Your own agent | [2](../02_agent_from_scratch.md) | [`agent.py`](agent.py), [`tools.py`](tools.py), [`test_agent.py`](test_agent.py) | to do |
-| Exercise 3 | Better tools instead of a better model | [3](../03_tools_design.md) | [`tools_before.py`](tools_before.py), [`tools_after.py`](tools_after.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | Memory that can also forget | [4](../04_memory_and_planning.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) | to do |
-| Bonus | A research agent | [2](../02_agent_from_scratch.md), [3](../03_tools_design.md), [4](../04_memory_and_planning.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Workflow against agent | [1](../01_what_agents_are.md) | [`ex1.py`](ex1.py), [`ex1.md`](ex1.md) |
+| Exercise 2 | Your own agent | [2](../02_agent_from_scratch.md) | [`agent.py`](agent.py), [`tools.py`](tools.py), [`test_agent.py`](test_agent.py) |
+| Exercise 3 | Better tools instead of a better model | [3](../03_tools_design.md) | [`tools_before.py`](tools_before.py), [`tools_after.py`](tools_after.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | Memory that can also forget | [4](../04_memory_and_planning.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py) |
+| Bonus | A research agent | [2](../02_agent_from_scratch.md), [3](../03_tools_design.md), [4](../04_memory_and_planning.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

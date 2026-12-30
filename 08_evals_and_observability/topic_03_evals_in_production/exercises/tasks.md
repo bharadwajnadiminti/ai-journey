@@ -6,13 +6,13 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Evals in a pull request | [7](../07_evals_in_ci.md) | [`ex1.md`](ex1.md), [`evals.yml`](evals.yml), [`gate.py`](gate.py), [`test_gate.py`](test_gate.py) | to do |
-| Exercise 2 | See inside | [8](../08_tracing_and_monitoring.md) | [`ex2.py`](ex2.py), [`docker-compose.yml`](docker-compose.yml), [`ex2.md`](ex2.md) | to do |
-| Exercise 3 | Numbers and alarms | [8](../08_tracing_and_monitoring.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py), [`ex3.md`](ex3.md) | to do |
-| Exercise 4 | Plan and evaluate an A/B test | [9](../09_ab_tests_and_feedback.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py), [`ex4.md`](ex4.md) | to do |
-| Bonus | From feedback to a repair | [8](../08_tracing_and_monitoring.md), [9](../09_ab_tests_and_feedback.md), [2](../../topic_01_measuring_quality/02_eval_datasets.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) | to do |
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Evals in a pull request | [7](../07_evals_in_ci.md) | [`ex1.md`](ex1.md), [`evals.yml`](evals.yml), [`gate.py`](gate.py), [`test_gate.py`](test_gate.py) |
+| Exercise 2 | See inside | [8](../08_tracing_and_monitoring.md) | [`ex2.py`](ex2.py), [`docker-compose.yml`](docker-compose.yml), [`ex2.md`](ex2.md) |
+| Exercise 3 | Numbers and alarms | [8](../08_tracing_and_monitoring.md) | [`ex3.py`](ex3.py), [`test_ex3.py`](test_ex3.py), [`ex3.md`](ex3.md) |
+| Exercise 4 | Plan and evaluate an A/B test | [9](../09_ab_tests_and_feedback.md) | [`ex4.py`](ex4.py), [`test_ex4.py`](test_ex4.py), [`ex4.md`](ex4.md) |
+| Bonus | From feedback to a repair | [8](../08_tracing_and_monitoring.md), [9](../09_ab_tests_and_feedback.md), [2](../../topic_01_measuring_quality/02_eval_datasets.md) | [`bonus.py`](bonus.py), [`bonus.md`](bonus.md) |
 
 ---
 

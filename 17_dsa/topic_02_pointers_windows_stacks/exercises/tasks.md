@@ -6,13 +6,15 @@
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
-| Exercise | Title | Sub-topics | File | Status |
-|---|---|---|---|---|
-| Exercise 1 | Pointers, with a proof | [3](../03_two_pointers.md) | [`valid_palindrome.py`](valid_palindrome.py), [`two_sum_ii.py`](two_sum_ii.py), [`three_sum.py`](three_sum.py), [`container_with_most_water.py`](container_with_most_water.py), [`why.md`](why.md) | to do |
-| Exercise 2 | A rate limiter and other windows | [4](../04_sliding_window.md) | [`longest_substring.py`](longest_substring.py), [`longest_repeating.py`](longest_repeating.py), [`rate_limiter.py`](rate_limiter.py), [`test_ex2.py`](test_ex2.py) | to do |
-| Exercise 3 | Stacks, up to repairing JSON | [5](../05_stacks.md) | [`valid_parentheses.py`](valid_parentheses.py), [`daily_temperatures.py`](daily_temperatures.py), [`repair_json.py`](repair_json.py), [`test_ex3.py`](test_ex3.py) | to do |
-| Exercise 4 | Binary search over the answer | [6](../06_binary_search.md) | [`binary_search.py`](binary_search.py), [`koko.py`](koko.py), [`batch_size.py`](batch_size.py), [`first_bad.py`](first_bad.py) | to do |
-| Bonus | The hard ones | [3](../03_two_pointers.md), [4](../04_sliding_window.md), [5](../05_stacks.md), [6](../06_binary_search.md) | [`trapping_rain_water.py`](trapping_rain_water.py), [`minimum_window.py`](minimum_window.py), [`largest_rectangle.py`](largest_rectangle.py), [`median_two_arrays.py`](median_two_arrays.py) | to do |
+**Check yourself:** `python check.py 1` tests exercise 1 and tells you what's right and what isn't yet, without showing you the solution. `python check.py` tests everything that you've started. It finds your code by the names of the files and functions, so keep those.
+
+| Exercise | Title | Sub-topics | File |
+|---|---|---|---|
+| Exercise 1 | Pointers, with a proof | [3](../03_two_pointers.md) | [`valid_palindrome.py`](valid_palindrome.py), [`two_sum_ii.py`](two_sum_ii.py), [`three_sum.py`](three_sum.py), [`container_with_most_water.py`](container_with_most_water.py), [`why.md`](why.md) |
+| Exercise 2 | A rate limiter and other windows | [4](../04_sliding_window.md) | [`longest_substring.py`](longest_substring.py), [`longest_repeating.py`](longest_repeating.py), [`rate_limiter.py`](rate_limiter.py), [`test_ex2.py`](test_ex2.py) |
+| Exercise 3 | Stacks, up to repairing JSON | [5](../05_stacks.md) | [`valid_parentheses.py`](valid_parentheses.py), [`daily_temperatures.py`](daily_temperatures.py), [`repair_json.py`](repair_json.py), [`test_ex3.py`](test_ex3.py) |
+| Exercise 4 | Binary search over the answer | [6](../06_binary_search.md) | [`binary_search.py`](binary_search.py), [`koko.py`](koko.py), [`batch_size.py`](batch_size.py), [`first_bad.py`](first_bad.py) |
+| Bonus | The hard ones | [3](../03_two_pointers.md), [4](../04_sliding_window.md), [5](../05_stacks.md), [6](../06_binary_search.md) | [`trapping_rain_water.py`](trapping_rain_water.py), [`minimum_window.py`](minimum_window.py), [`largest_rectangle.py`](largest_rectangle.py), [`median_two_arrays.py`](median_two_arrays.py) |
 
 ---
 
@@ -62,7 +64,7 @@ First two interview tasks, and then the same pattern as a component of a real AI
 **Hints**
 
 - A deque per user with (time, tokens), plus a running total.
-- A single request that's larger than the token limit can never pass. retry_after needs a clear answer for it.
+- A single request that's larger than the token limit can never pass. `retry_after` returns `None` for it, so that nobody waits for nothing.
 
 **Expected result**
 
