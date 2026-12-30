@@ -251,8 +251,25 @@ ORDER BY called_at, id;
 A **moving average** smooths out fluctuations. For this, you say how far the window reaches:
 
 ```sql
-avg(cost) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)   -- the last 7 rows
+WITH per_day AS (
+    SELECT called_at::date AS day, sum(cost_usd) AS cost
+    FROM llm_calls
+    GROUP BY called_at::date
+)
+SELECT day, cost,
+       round(avg(cost) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 5) AS moving_average
+FROM per_day
+ORDER BY day;
 ```
+
+```text
+    day     |  cost   | moving_average
+------------+---------+----------------
+ 2026-05-04 | 0.04030 |        0.04030
+ 2026-05-05 | 0.00070 |        0.02050
+```
+
+`6 PRECEDING AND CURRENT ROW` means the six rows before and the current one, so seven in total. There are only two days in our data, so the second value is the average of these two.
 
 This takes seven rows, not seven days. If a day without use is missing in the table, the window reaches too far back. So create the days first, as in the next section.
 
@@ -300,7 +317,14 @@ Read `p95` as: 95 percent of the calls were at most this slow.
 
 ## 8. Recursive queries: trees
 
-Documents are often in folders, and folders in folders. How deep it goes isn't known in advance. A recursive CTE follows such a chain, step by step:
+Documents are often in folders, and folders in folders. In a table, this looks like this: each folder has the number of the folder above it in the column `parent_id`, and the topmost one has nothing there.
+
+```sql
+CREATE TABLE folders (id int PRIMARY KEY, parent_id int, name text);
+INSERT INTO folders VALUES (1, NULL, 'company'), (2, 1, 'hr'), (3, 2, 'policies'), (4, 1, 'it');
+```
+
+How deep it goes isn't known in advance. A recursive CTE follows such a chain, step by step:
 
 ```sql
 WITH RECURSIVE tree AS (
@@ -330,7 +354,19 @@ The first part delivers the starting rows. The second part runs again and again,
 
 ## How an AI Engineer uses this
 
-A chat application has to send the conversation so far to the model, but only as much as fits into the budget of 3,000 tokens. The newest messages are the most important ones:
+A chat application has to send the conversation so far to the model, but only as much as fits into the budget of 3,000 tokens. The newest messages are the most important ones. Here's a small conversation to try it with. The numbers of tokens are made up, so that a few messages are enough:
+
+```sql
+CREATE TABLE messages (id int PRIMARY KEY, conversation_id int, role text, content text, tokens int);
+INSERT INTO messages VALUES
+    (1, 42, 'user',      'How many days of leave do I get?',  900),
+    (2, 42, 'assistant', 'You get 24 days.',                 1100),
+    (3, 42, 'user',      'Can I carry some over?',           1200),
+    (4, 42, 'assistant', 'Yes, up to five.',                  800),
+    (5, 42, 'user',      'Until when?',                       700);
+```
+
+And this is the query:
 
 ```sql
 WITH newest_first AS (
@@ -343,6 +379,14 @@ SELECT role, content
 FROM newest_first
 WHERE tokens_so_far <= 3000
 ORDER BY id;
+```
+
+```text
+   role    |        content
+-----------+------------------------
+ user      | Can I carry some over?
+ assistant | Yes, up to five.
+ user      | Until when?
 ```
 
 The running total goes backwards, from the newest message to the oldest. As soon as it's over 3,000, the remaining ones are left out. At the end, `ORDER BY id` puts them back into the right order for the prompt. In Python, you'd have to load the whole conversation to do this. In the database, only the rows that are needed travel over the network.

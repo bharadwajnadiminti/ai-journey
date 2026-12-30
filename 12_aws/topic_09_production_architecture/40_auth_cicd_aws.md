@@ -529,6 +529,8 @@ control.create_agent_runtime(
 )
 ```
 
+`control` is the client `bedrock-agentcore-control` from [38: Scalable LLM apps and agents](38_scalable_llm_agents.md). The names in capital letters stand for your own values: the image in ECR, the role of the agent, the address of your login service and the ID of the application there.
+
 You can also require specific claims there, for example only certain departments. For access to other systems, AgentCore Identity fetches the matching token in one of the three ways from [Part B](#part-b-important-concepts-explained-one-at-a-time).
 
 ### LangGraph: stop before the dangerous step

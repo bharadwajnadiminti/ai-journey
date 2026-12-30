@@ -60,8 +60,6 @@ The circles are nodes, and the lines are edges. There are no arrows, so you can 
 
 This little graph contains the two traps you have to think of in every graph task. Because of the circle, you need a set `seen`. Otherwise, your program runs round and round for ever. And because of the second part, it isn't enough to begin at `a`. If you have to visit everything, you have to begin at each node that hasn't been seen yet.
 
-`e` and `f` can't be reached from `a`: the graph has two connected parts.
-
 ## 2. DFS and BFS
 
 ```mermaid

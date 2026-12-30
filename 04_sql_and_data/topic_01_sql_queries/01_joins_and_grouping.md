@@ -22,7 +22,7 @@ In a real application, the data is spread over several tables: the users in one,
 
 ## 1. The example
 
-We use three tables of a support assistant throughout this subject. Create them in your own database and run every query yourself:
+We use three tables of a support assistant throughout this subject. Create them in your practice database `bot` and run every query yourself:
 
 ```sql
 CREATE TABLE users (id int PRIMARY KEY, name text, department text);

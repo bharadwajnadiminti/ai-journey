@@ -538,6 +538,8 @@ print("read from cache:", usage.get("cacheReadInputTokens", 0))
 print("written to cache:", usage.get("cacheWriteInputTokens", 0))
 ```
 
+`LONG_FIXED_INSTRUCTIONS` is your system prompt, the text that's the same in every request. `today`, `passages` and `question` are the values that change each time.
+
 Everything before the `cachePoint` is remembered. The date is now at the bottom, where it does no harm. Run this twice in a row. The first time, "written" should be above 0, and the second time, "read". If both remain 0, the text is too short, or the model doesn't support caching.
 
 ### Cheaper for background work
@@ -617,6 +619,8 @@ except Exception:
 correct(user_id, day, estimated_input + 800, used)
 ```
 
+`estimated_input` is a rough estimate of the tokens in your prompt. The number of characters divided by four is good enough for English. The 800 is the `maxTokens` of the answer. `call_model` stands for your own model call, which returns the answer and the number of tokens that were really used.
+
 ### FastAPI: health check and plan B
 
 ```python
@@ -639,6 +643,8 @@ def ask_question(question: Question):
         }
 ```
 
+The function `ask` and the error `AllModelsFailed` come from the file `resilient.py` further above. `search` and `build_messages` are your own functions for finding the passages and for building the message. `MAIN` and `SECOND` are the IDs of the two models.
+
 The health check deliberately says nothing about Bedrock. And in an emergency, the user still gets the most valuable part: the right documents.
 
 ### LangChain and LangGraph
@@ -652,6 +658,8 @@ main = ChatBedrockConverse(model=MAIN, max_tokens=800, config=boto_config)
 second = ChatBedrockConverse(model=SECOND, max_tokens=800, config=boto_config)
 llm = main.with_fallbacks([second])
 ```
+
+`boto_config` is the same `Config` object with the timeouts and the limited number of attempts that you saw above.
 
 In LangGraph, you can define a `RetryPolicy` for each node and limit the steps with `recursion_limit`. With a **checkpointer**, such as one that uses DynamoDB, the graph remembers its state after each step. If the container crashes in step 6 of 8, it continues from there. This saves time and also money, because the first five steps aren't paid for twice.
 

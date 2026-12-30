@@ -510,6 +510,8 @@ def search(request: SearchRequest, user: User = Depends(current_user)):
     ]}
 ```
 
+`User`, `build_query` and `double_check` come from the file `secure_search.py` further above. `opensearch` is the client for your search index, `embed` turns the question into a vector, and `rerank` calls your reranking model ([24: Hybrid search and reranking](../topic_05_vector_databases_and_rag/24_retrieval_techniques.md)).
+
 `current_user` checks the token and creates the `User`. How this works is the subject of [40: Login, permissions and CI/CD](40_auth_cicd_aws.md). Notice the `/v1/` in the path. As soon as other teams depend on your interface, you can't simply change it any more. With a version in the path, you can offer `/v2/` in parallel.
 
 ### LangGraph: short way and long way
@@ -557,6 +559,8 @@ builder.add_edge("search", "write")
 builder.add_edge("write", END)
 graph = builder.compile()
 ```
+
+Four functions are missing here on purpose, because they're ordinary functions of your application. `is_complicated` decides whether a question has several parts. In the beginning, a simple rule or one short call to a small model is enough for this. `split_question` asks the model to divide the question, `search_passages` calls the search from the section above, and `write_answer` has the model write the answer.
 
 Simple questions go directly to the search. Complicated ones are first divided into at most four parts. The limit `[:4]` prevents a strange question from triggering 30 searches. If nothing is found, the model isn't even asked. This way, it can't invent anything.
 
@@ -698,7 +702,9 @@ def test_nobody_sees_too_much(name, question, forbidden):
     assert not found & forbidden
 ```
 
-It asks for 50 hits and not for 5. A forbidden document in 12th place is just as much a mistake. It simply hasn't been noticed yet.
+`load_test_user` and `search_as` are two small helper functions that you write for your own tests. The first one creates a `User` with fixed groups, and the second one runs the search in the name of this user.
+
+The test asks for 50 hits and not for 5. A forbidden document in 12th place is just as much a mistake. It simply hasn't been noticed yet.
 
 ### Step 8: Errors you will see and what they mean
 

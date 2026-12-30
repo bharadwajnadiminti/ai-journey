@@ -559,6 +559,8 @@ def feedback(item: Feedback):
     return {"status": "thank you"}
 ```
 
+`search` and `build_prompt` are the two functions of your own application that aren't shown here. The first one finds the matching passages, and the second one puts the passages and the question together into one text for the model.
+
 The browser receives the request ID in the header and sends it back with the thumbs up or down. So each rating belongs to one specific answer. A rating without a connection to the answer is almost worthless.
 
 For simplicity, the record is printed here. If it contains texts, it's better to send it to a protected destination, such as an SQS queue or Amazon Data Firehose, which then stores it in an encrypted bucket.

@@ -101,7 +101,11 @@ And the missing value leads to an **error** and not to "all data".
 The rule "always add `WHERE tenant_id = ...`" depends on nobody ever forgetting it. PostgreSQL can enforce it itself. With **row-level security** (RLS), you attach a rule to the table that applies to every query:
 
 ```sql
-CREATE TABLE documents (id serial PRIMARY KEY, tenant_id text NOT NULL, title text NOT NULL);
+CREATE TABLE documents (
+    id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    tenant_id text NOT NULL,
+    title     text NOT NULL
+);
 ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE documents FORCE ROW LEVEL SECURITY;                  -- also for the owner of the table
 
@@ -113,25 +117,24 @@ CREATE ROLE app_user LOGIN PASSWORD '...' NOBYPASSRLS;           -- the applicat
 GRANT SELECT, INSERT, UPDATE, DELETE ON documents TO app_user;
 ```
 
-Now in Python, with a real PostgreSQL:
+Now in Python, with a real PostgreSQL. You need the database `bot` from [installing PostgreSQL](../../04_sql_and_data/topic_01_sql_queries/00_sql_from_zero.md#2-installing-postgresql), and your password in the variable `PGPASSWORD` ([how that works](../../04_sql_and_data/topic_02_postgres_for_applications/06_postgres_from_python.md#1-the-first-query)):
 
 ```python
 import os
 import psycopg
 from contextlib import contextmanager
 
-URL = os.environ.get("DATABASE_URL", "postgresql:///bot?host=/tmp&port=5433")
+URL = os.environ.get("DATABASE_URL", "postgresql://postgres@localhost:5432/bot")
 admin = psycopg.connect(URL, autocommit=True)
 admin.execute("DROP TABLE IF EXISTS rls_documents")
 admin.execute("DO $$ BEGIN CREATE ROLE rls_app NOLOGIN NOBYPASSRLS; EXCEPTION WHEN duplicate_object THEN NULL; END $$")
 admin.execute("""
-CREATE TABLE rls_documents (id serial PRIMARY KEY, tenant_id text NOT NULL, title text NOT NULL);
+CREATE TABLE rls_documents (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, tenant_id text NOT NULL, title text NOT NULL);
 ALTER TABLE rls_documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE rls_documents FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_only ON rls_documents USING (tenant_id = current_setting('app.tenant', true))
                                            WITH CHECK (tenant_id = current_setting('app.tenant', true));
-GRANT SELECT, INSERT, UPDATE, DELETE ON rls_documents TO rls_app;
-GRANT USAGE ON SEQUENCE rls_documents_id_seq TO rls_app;""")
+GRANT SELECT, INSERT, UPDATE, DELETE ON rls_documents TO rls_app;""")
 
 @contextmanager
 def tenant_connection(tenant_id: str | None):

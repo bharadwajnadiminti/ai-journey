@@ -33,7 +33,7 @@ python -m pip install streamlit anthropic
 
 Write this into a file `hello.py`:
 
-```python file=hello.py
+```python
 import streamlit as st
 
 st.title("How long is this text?")
@@ -107,7 +107,7 @@ The variable never gets beyond 1, because it's set to 0 again before each click 
 
 We divide the work into two files. The first one is the assistant. It knows nothing about a page:
 
-```python file=assistant.py
+```python
 """assistant.py: answers questions about leave. It knows nothing about the page."""
 import anthropic
 
@@ -135,7 +135,7 @@ def stream_answer(messages: list[dict]):
 
 The second file is the page:
 
-```python file=chat.py
+```python
 import streamlit as st
 
 from assistant import stream_answer
@@ -188,7 +188,7 @@ The model gets the complete list `messages` each time. That's why it understands
 
 A page for testers has one purpose: you want to learn something. "It's quite good" doesn't help you. You need the question, the answer, and what was wrong with it. So this is the page for the test, with two thumbs, a reason and an error message that people understand:
 
-```python file=app.py
+```python
 import json
 from datetime import UTC, datetime
 
@@ -306,7 +306,7 @@ Ben sees Asha's tickets. The cache only knows the function and its arguments. It
 
 `AppTest` runs a page like a visitor would: type, click, look. Together with a stand-in for the model, you get tests that take a second and cost nothing:
 
-```python file=test_app.py
+```python
 import json
 from pathlib import Path
 
@@ -370,7 +370,7 @@ This is only so simple because the assistant is in a file of its own. If the cal
 
 **Login.** Streamlit can send visitors to your company's login (`python -m pip install "streamlit[auth]"`). Put these lines at the beginning of the page:
 
-```python skip-run
+```python
 if not st.user.is_logged_in:
     st.button("Log in", on_click=st.login)
     st.stop()

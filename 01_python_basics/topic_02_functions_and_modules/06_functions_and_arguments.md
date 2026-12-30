@@ -276,8 +276,6 @@ You'd expect a new empty list with each call. But the default value belongs to t
 
 The solution is always the same: `None` as the default, and create a new list inside.
 
-The solution is always the same: `None` as the default, and create a new list inside.
-
 ```python
 def add_message(text, history=None):
     if history is None:

@@ -33,7 +33,7 @@ That's all you need to use an LLM. You installed no driver and started no machin
 
 The model in this example is Claude Haiku 5.5, a small and cheap model from Anthropic. The `in.` at the beginning means that the request is processed in India. If you work with another Region, for example in the USA or Europe, you write `us.` or `eu.` instead (more about this in [section 4](#4-where-your-request-is-processed)). The loop at the end is there because the answer consists of several parts. Many newer models think before they answer, and then the first part contains the thinking and not the text.
 
-Models that can do many different things, such as answering, summarising, translating and writing code, are called **foundation models**. In Bedrock, you find models from many companies: from Amazon itself (Nova and Titan), Anthropic (Claude), Meta (Llama), Mistral, Cohere, DeepSeek, Qwen and others. You call them all in the same way.
+Models that can do many different things, such as answering, summarising, translating and writing code, are called **foundation models**. In Bedrock, you find models from many companies: from Amazon itself (Nova and Titan), Anthropic (Claude), OpenAI (GPT, since June 2026), Meta (Llama), Mistral, Cohere, DeepSeek, Qwen and others. You call them all in the same way.
 
 ### Why not simply use the provider's own API?
 
@@ -89,6 +89,8 @@ And now look at where the money goes. About three quarters are for the **input**
 You tell Bedrock which model you want with a **model ID**, such as `amazon.titan-embed-text-v2:0` or `anthropic.claude-haiku-5-5`. It contains the provider, the name and the version.
 
 For the examples in these notes, we take two models: Claude Haiku 5.5 for texts and Titan Text Embeddings V2 for vectors. Both are cheap, and both can be called from Mumbai. By the time you read this, there may be a newer one. Then look in the **model catalog** of the Bedrock console. The page of each model shows its exact ID and the Regions in which it's available.
+
+If your team prefers the models of OpenAI, two of them can be processed within India as well: GPT-5.6 Terra and the smaller GPT-5.6 Luna, with the IDs `in.openai.gpt-5.6-terra` and `in.openai.gpt-5.6-luna` ([announcement from August 2026](https://aws.amazon.com/about-aws/whats-new/2026/08/amazon-bedrock-openai-india-v1/)). They work with the same `converse` call, so you'd only change the ID.
 
 Don't write this ID in 20 places in your code. Models are replaced often: a better one appears, and an old one is switched off after a notice period. If the ID is in the configuration ([14: Step Functions and AppConfig](../topic_03_serverless_applications/14_step_functions_appconfig.md)), changing it takes a minute.
 

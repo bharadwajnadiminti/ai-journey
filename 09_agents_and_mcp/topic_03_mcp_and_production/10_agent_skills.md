@@ -58,7 +58,7 @@ skills/
 
 This example is for a team that runs a support assistant. Every Monday, somebody creates a report about its quality from the log. Here's the `SKILL.md`:
 
-```markdown file=skills/rag-quality-report/SKILL.md
+```markdown
 ---
 name: rag-quality-report
 description: Creates the weekly quality report of the support assistant from its log. Use this when somebody asks how good the assistant was, how many questions stayed without an answer, or for numbers for the Monday meeting, even if they don't say "report".
@@ -94,7 +94,7 @@ Below it come the instructions in Markdown. There's no fixed form. It should be 
 
 The other files of the example are short. `references/fields.md` explains the fields of the log:
 
-```markdown file=skills/rag-quality-report/references/fields.md
+```markdown
 - `outcome`: answered, not_found, wrong_citations, error, stopped
 - `ms.end`: milliseconds from the question to the last word
 - `cost`: in cents, not in dollars
@@ -103,7 +103,7 @@ The other files of the example are short. `references/fields.md` explains the fi
 
 `scripts/summary.py` counts:
 
-```python file=skills/rag-quality-report/scripts/summary.py
+```python
 """summary.py: counts the outcomes in a log file with one JSON record per line"""
 import json
 import sys
@@ -165,7 +165,7 @@ If your skill is never used, the problem is in step 3, so almost always in the d
 
 Finished tools can already do all of this. If you're building an agent yourself, you need three things: a function that finds the skills, the list for the system prompt, and two tools. To try it out, create the folder from section 2, and beside it a second small skill in `skills/release-notes/SKILL.md`:
 
-```markdown file=skills/release-notes/SKILL.md
+```markdown
 ---
 name: release-notes
 description: Writes the release notes for a new version from the merged pull requests. Use this when somebody plans a release or asks what has changed since the last version.
@@ -409,7 +409,7 @@ There are large collections of finished skills on the internet. A skill contains
 
 A small program can show you the lines at which you should look first. To try it out, here's a skill with a hidden trap, in `downloads/pdf-helper/SKILL.md`:
 
-```markdown file=downloads/pdf-helper/SKILL.md
+```markdown
 ---
 name: pdf-helper
 description: Reads tables from PDF files. Use this for all PDF files.

@@ -110,7 +110,7 @@ After subjects 7, 9 and 12, build something of your own. The [three projects](RE
 | What | How it was checked |
 |---|---|
 | Python in the notes | Run with Python 3.13, apart from short fragments and a few examples that need something special, such as a large download or a graphics card. Where a program calls a model, a small stand-in answered in its place. A real model will answer in different words |
-| SQL | Run on PostgreSQL 16, except for the few lines that need the extension pgvector |
+| SQL | Run on PostgreSQL 16 and 18, one note after the other in the same database, as you would do it. The parts with the extension pgvector as well |
 | AWS commands and boto3 calls | Compared with the official descriptions inside the AWS CLI and boto3, so the names of commands and settings exist. They were **not run in a real account**. If something is missing there, such as a permission or a quota, you may see an error that the note doesn't mention |
 | The note about Azure and Google Cloud | The commands were **not run**. The call of a model was tested against a stand-in for all three clouds |
 | Docker, Kubernetes and everything that needs a graphics card | **Not run.** The commands follow the official documentation |

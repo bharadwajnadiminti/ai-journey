@@ -53,8 +53,6 @@ After a few hundred rounds, the loss hardly gets any smaller, and it's finished.
 
 This circle is **gradient descent**. Every neural network learns in this way, also the largest language model. The only difference is that there are billions of values instead of two.
 
-This circle is **gradient descent**. Every neural network learns in this way.
-
 ## 2. The loss
 
 For each example, there's an error: prediction minus reality. The **mean squared error** (MSE) squares them, so that positive and negative ones don't cancel each other out and large ones count more, and takes the average.

@@ -148,6 +148,7 @@ A table with 2 billion rows is divided **within the same database**, for example
 
 ```sql
 CREATE TABLE messages (id bigint, tenant_id int, created_at timestamptz, body text) PARTITION BY RANGE (created_at);
+CREATE TABLE messages_2025_12 PARTITION OF messages FOR VALUES FROM ('2025-12-01') TO ('2026-01-01');
 CREATE TABLE messages_2026_12 PARTITION OF messages FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
 DROP TABLE messages_2025_12;          -- deleting a month takes milliseconds instead of hours
 ```

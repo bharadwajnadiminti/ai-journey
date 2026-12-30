@@ -22,6 +22,22 @@ A transaction turns several steps into one: either all of them happen, or none o
 
 ## 1. All or nothing
 
+If you want to try the examples of this sub-topic, create these small tables in your database `bot` first:
+
+```sql
+CREATE TABLE orders  (id int PRIMARY KEY, open_amount numeric(10,2) CHECK (open_amount >= 0));
+CREATE TABLE refunds (order_id int REFERENCES orders (id), amount numeric(10,2));
+CREATE TABLE budgets (user_id int PRIMARY KEY, used int, token_limit int, CHECK (used <= token_limit));
+CREATE TABLE prompts (id int PRIMARY KEY, content text, version int);
+CREATE TABLE jobs    (id int PRIMARY KEY, document_id int, status text,
+                      created_at timestamptz DEFAULT now(), started_at timestamptz);
+
+INSERT INTO orders  VALUES (4711, 100);
+INSERT INTO budgets VALUES (1, 900, 1000);
+INSERT INTO prompts VALUES (3, 'Answer politely.', 7);
+INSERT INTO jobs (id, document_id, status) VALUES (1, 10, 'waiting'), (2, 11, 'waiting');
+```
+
 An agent gives a customer a refund. Two things have to happen: the refund is entered, and the open amount becomes smaller. If the program crashes in between, the books are wrong.
 
 ```sql

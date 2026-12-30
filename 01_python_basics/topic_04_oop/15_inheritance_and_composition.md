@@ -185,7 +185,7 @@ Broken()   # TypeError: Can't instantiate abstract class Broken without an imple
 
 ## 6. Composition: "has-a" is often better than "is-a"
 
-Not everything should inherit. If A **has** a B, store B as an attribute instead:
+Not everything should inherit. If A **has** a B, store B as an attribute instead. This example uses `EchoClient` from above and the class `Conversation` from [13: Classes and objects](13_classes_and_objects.md):
 
 ```python
 class Chatbot:

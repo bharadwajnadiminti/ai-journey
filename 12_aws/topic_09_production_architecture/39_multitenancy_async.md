@@ -627,6 +627,8 @@ config = {"configurable": {"thread_id": f"{tenant.tenant_id}:{tenant.user_id}:{c
 result = graph.invoke({"messages": [("user", question)]}, config=config)
 ```
 
+`graph` is your LangGraph application with a checkpointer, and `tenant` is the checked tenant from above. `question` and `conversation_id` come from the browser.
+
 The tenant and the user are part of the key, and both come from the token. Even if somebody guesses the `conversation_id` of another person, they end up in a new, empty conversation.
 
 ### Recording costs per customer

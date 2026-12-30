@@ -163,7 +163,7 @@ A **hook** is a small program of yours. The coding agent starts it at a fixed po
 
 Here's a rule that every AI project needs. When an agent is told "Increase the result of the evaluation", there are two ways: improve the search, or change the test questions. The second one is easier. So the questions are protected, together with the migrations and the keys:
 
-```python file=guard.py
+```python
 """guard.py: runs before each step of the agent. Exit code 2 forbids the step, and the message goes to the agent."""
 import json
 import re
@@ -339,7 +339,7 @@ There's a new model, a colleague praises another tool, and somebody wants to ext
 
 This program lets an agent solve such tasks. The tests are only copied into the folder afterwards. So the agent can neither read them nor adapt them:
 
-```python file=bench.py
+```python
 """bench.py: an agent solves your own tasks in a copy, and tests that it never sees check the result"""
 import json
 import shutil
@@ -402,7 +402,7 @@ Both times, the agent says "Done, everything works." Only one task is solved. Th
 
 For the real agent, you only exchange the function. If Windows doesn't find the program, write `shutil.which("claude")` instead of `"claude"`:
 
-```python skip-run
+```python
 def claude(text: str) -> list[str]:
     return ["claude", "-p", text, "--output-format", "json", "--permission-mode", "acceptEdits", "--max-turns", "30"]
 ```

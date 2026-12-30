@@ -37,8 +37,6 @@ On the left are two files with functions, and on the right are the three program
 
 One function, three users. If you improve the prompt, you change one file, and all three get the new version. If you had copied the function into each of the three programs, you'd have to remember all three places. After a few weeks, one of them would be forgotten, and the nightly job would work with an old prompt.
 
-One function, three users. If you improve the prompt, you change one file, and all three get the new version.
-
 ## 1. A module is a file
 
 Every `.py` file is a module that others can import. Create this file:

@@ -544,6 +544,8 @@ graph.invoke(
 )
 ```
 
+Two names in this code come from your own application. `load_balance` is your function that asks the HR system, and `graph` is your finished LangGraph application. `token_claims` is the content of the token after you've checked it ([40: Login, permissions and CI/CD](../topic_09_production_architecture/40_auth_cicd_aws.md)).
+
 LangChain recognises the parameter `config` and doesn't show it to the model. For confirmations, LangGraph has the function `interrupt`, which pauses the process until a person answers.
 
 ### Checks in FastAPI

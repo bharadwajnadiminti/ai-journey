@@ -52,9 +52,12 @@ The table in the middle is the most valuable one for you. With it, you can answe
 
 ## 2. Primary keys
 
-Every table needs a column that identifies a row without doubt. There are two usual ways:
+Every table needs a column that identifies a row without doubt. There are two usual ways. If you want to type along, begin with a new, empty database, because some of these names already exist in `bot`:
 
 ```sql
+CREATE DATABASE design;
+\c design
+
 CREATE TABLE documents (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     title text NOT NULL
@@ -152,6 +155,7 @@ CREATE TABLE feedback (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 
+DROP TABLE documents;                  -- the simple one from section 2
 CREATE TABLE documents (
     id       bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     source   text NOT NULL,
@@ -218,7 +222,11 @@ A contradiction isn't possible any more, because the fact is only stored in one 
 
 ## 7. The tables for a chat application
 
+Here's everything together. The first line deletes the small tables from the sections above:
+
 ```sql
+DROP TABLE IF EXISTS feedback, messages, conversations;
+
 CREATE TABLE users (
     id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email      text NOT NULL UNIQUE,

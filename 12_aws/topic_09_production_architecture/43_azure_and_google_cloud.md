@@ -174,7 +174,7 @@ For a long time, a rule of thumb was: GPT is on Azure, Gemini is at Google, and 
 
 This program asks the same model in the cloud in which it's running (`python -m pip install "anthropic[bedrock,vertex]" azure-identity`):
 
-```python skip-run
+```python
 """models.py: the only file that knows in which cloud the program runs"""
 import os
 
@@ -206,7 +206,7 @@ Look at what's different, and at what isn't:
 
 For the models of the house itself, there are own libraries. In Microsoft Foundry, you get an ordinary OpenAI client from your project:
 
-```python skip-run
+```python
 import os
 
 from azure.ai.projects import AIProjectClient
@@ -219,7 +219,7 @@ print(openai.responses.create(model="YOUR_DEPLOYMENT", input="What is a vector i
 
 And this is Gemini in Google Cloud. In older examples, you'll find `vertexai=True` instead of `enterprise=True`:
 
-```python skip-run
+```python
 import os
 
 from google import genai

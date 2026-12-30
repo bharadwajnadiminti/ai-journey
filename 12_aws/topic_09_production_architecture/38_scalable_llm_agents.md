@@ -419,6 +419,8 @@ async def ask(question: Question, user_id: str):
     return {"answer": answer}
 ```
 
+`Question` is a Pydantic model with the field `text`. `load_profile`, `search` and `recent_orders` stand for three queries of your own, for example to DynamoDB, to the vector database and to the order system. They're written with `async def`. `call_model` is a normal function that calls Bedrock with `boto3`.
+
 There are three things in here from [Part B](#part-b-important-concepts-explained-one-at-a-time):
 
 **`asyncio.gather`** starts the three queries at the same time. You only wait for the slowest.
@@ -656,6 +658,8 @@ runtime = control.create_agent_runtime(
 )
 print(runtime["agentRuntimeId"], runtime["agentRuntimeVersion"])
 ```
+
+`ROLE_ARN` is the ARN of the role from step 4. The two values that are printed at the end are the ID and the version of your runtime. You need the ID in the next step as `RUNTIME_ID`. The answer also contains the ARN, `runtime["agentRuntimeArn"]`, which you need in step 7 as `RUNTIME_ARN`.
 
 `PUBLIC` means that the agent can reach the internet. It doesn't mean that everybody can call it. Calls always need a permission. If your tools are in a private network, you use `VPC` with subnets and security groups.
 

@@ -210,7 +210,21 @@ The check stays necessary, even if the model usually answers correctly. With 10,
 
 ## 7. Settings from environment variables
 
-For configuration, there's an additional package, `pydantic-settings` (`uv add pydantic-settings`):
+For configuration, there's an additional package, `pydantic-settings` (`uv add pydantic-settings`). It reads its values from environment variables. So that the example finds a key, set one in your terminal first. It doesn't have to be a real one.
+
+**Windows (PowerShell):**
+
+```powershell
+$env:LLM_API_KEY = "test-key"
+```
+
+**Mac and Linux:**
+
+```bash
+export LLM_API_KEY="test-key"
+```
+
+And this is the program:
 
 ```python
 from pydantic import SecretStr

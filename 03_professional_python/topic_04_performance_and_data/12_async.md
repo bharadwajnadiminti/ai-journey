@@ -66,8 +66,6 @@ All three lead to the same goal at the bottom: an evaluation of 1,000 questions 
 
 In the mini project at the end, all three work together.
 
-In the mini project at the end, all three work together.
-
 ## 1. The problem: waiting costs time
 
 You want to send 10 questions to a model. Each answer takes 1 second. The way you know:
@@ -131,7 +129,6 @@ question 1    |#########|
 question 2              |#########|
 question 3                        |#########|
 question 4                                  |#########|
-
 
 async: 1 second
 

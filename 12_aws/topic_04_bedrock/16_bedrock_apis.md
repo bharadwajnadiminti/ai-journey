@@ -34,6 +34,8 @@ def ask(model_id: str, question: str) -> str:
     return "".join(block["text"] for block in blocks if "text" in block)
 ```
 
+`bedrock` is the client for the models. You create it once at the start of your program with `boto3.client("bedrock-runtime")`.
+
 This function works with all chat models in Bedrock. For an AI Engineer who's supposed to compare models regularly, this is a big advantage.
 
 InvokeModel is still needed, because not every model has a conversation. An **embedding model** gets a text and returns numbers. An **image model** returns a picture. There are no messages, so Converse doesn't fit.

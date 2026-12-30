@@ -584,6 +584,8 @@ def answer(question: str) -> str:
     return result.text
 ```
 
+`search` and `call_model` stand for your own two functions. The first one finds the passages, and the second one asks the model. The only new thing here is the `with` line around each of them.
+
 An **attribute** is a label on a span. Later, you can search for "all requests in which `passages.count` was 0". In contrast to metrics, many different values are no problem here.
 
 ### LangChain and LangGraph

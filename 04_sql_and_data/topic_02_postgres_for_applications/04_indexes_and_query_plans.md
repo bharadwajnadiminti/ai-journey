@@ -24,7 +24,37 @@ An index lets the database find rows without reading the whole table. With the r
 
 Imagine a table with a million messages. You need the 20 newest of user 4711. Without an index, the database has to look at every single row. This is called a **sequential scan**.
 
-`EXPLAIN ANALYZE` runs the query and shows what happened:
+So that you can try everything in this sub-topic yourself, create such a table in a new, empty database:
+
+```sql
+CREATE DATABASE speed;
+\c speed
+
+CREATE TABLE messages (
+    id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    conversation_id uuid NOT NULL,
+    user_id         int NOT NULL,
+    role            text NOT NULL,
+    content         text NOT NULL,
+    status          text NOT NULL,
+    created_at      timestamptz NOT NULL
+);
+
+INSERT INTO messages (conversation_id, user_id, role, content, status, created_at)
+SELECT gen_random_uuid(),
+       1 + floor(random() * 30000),
+       CASE WHEN n % 2 = 0 THEN 'assistant' ELSE 'user' END,
+       'message number ' || n,
+       CASE WHEN random() < 0.01 THEN 'failed' ELSE 'ok' END,
+       '2026-01-01'::timestamptz + random() * interval '180 days'
+FROM generate_series(1, 1000000) AS n;
+
+VACUUM ANALYZE messages;
+```
+
+`generate_series` produces the numbers from 1 to a million, and for each number, the `SELECT` makes up a row with random values: one of 30,000 users, and a point in time in the first half of the year. One message in a hundred has failed. `VACUUM ANALYZE` tidies up the table and counts what's in it, so that the database can plan well. Because of the random values, your numbers will be a little different from the ones here.
+
+`EXPLAIN ANALYZE` runs a query and shows what happened:
 
 ```sql
 EXPLAIN ANALYZE
@@ -135,9 +165,11 @@ This is what an index on two columns looks like. It's sorted by `user_id`, and o
 
 ## 4. Why an index isn't used
 
-**A calculation on the column.** The index contains `created_at` and not `created_at::date`:
+**A calculation on the column.** Create an index on the time. It contains `created_at` and not `created_at::date`:
 
 ```sql
+CREATE INDEX messages_time ON messages (created_at);
+
 SELECT count(*) FROM messages WHERE created_at::date = '2026-04-26';        -- Seq Scan
 
 SELECT count(*) FROM messages
