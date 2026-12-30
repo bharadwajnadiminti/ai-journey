@@ -69,7 +69,7 @@ docker run --rm -it python:3.14-slim python
 docker run --rm python:3.14-slim python -c "import sys; print(sys.version)"
 ```
 
-The first line downloads a tiny image and runs it. The second one gives you an interactive Python 3.14, without installing it. The third one runs a single line of Python and is finished.
+The first line downloads a tiny image and runs it. The second one gives you an interactive Python 3.14, although you have another version on your computer. The third one runs a single line of Python and is finished.
 
 What do the options mean?
 
@@ -278,7 +278,7 @@ In the container, you then check: are the files there (`ls -la /app`)? Are the v
 `python:3.14-slim` is a **tag**, so a name that can point to something new tomorrow. The **digest** is a fingerprint of the contents and never changes:
 
 ```text
-python:latest              today 3.14, someday 3.15: never in production
+python:latest              today 3.15, next year 3.16: never in production
 python:3.14-slim           gets security updates, small differences possible
 python:3.14.2-slim-trixie  more precise
 python@sha256:9f8e...      exactly this image, always

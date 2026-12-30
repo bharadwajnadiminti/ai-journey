@@ -78,8 +78,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.0.1
         with: {enable-cache: true}
       - run: uv sync --locked
       - run: uv run ruff format --check .
@@ -99,8 +99,8 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:test@localhost:5432/postgres
     steps:
-      - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.0.1
         with: {enable-cache: true}
       - run: uv sync --locked
       - run: uv run pytest -q --cov=src --cov-fail-under=80
@@ -114,7 +114,7 @@ What's worth knowing about it:
 - **`services`** starts a real PostgreSQL beside it. Here, the address is `localhost`, because the job itself doesn't run in a container.
 - **Two jobs** run in parallel. The quick one says after 40 seconds that the format is wrong.
 
-**No real model calls in ordinary tests.** They'd be slow, expensive and uncertain. Use a stand-in ([Testing APIs](../../05_fastapi/topic_02_structure_and_data/07_testing_apis.md)). The version numbers of the actions change: look at the page of the action to see which is current.
+**No real model calls in ordinary tests.** They'd be slow, expensive and uncertain. Use a stand-in ([Testing APIs](../../05_fastapi/topic_02_structure_and_data/07_testing_apis.md)). The version numbers of the actions change: look at the page of the action to see which is current. For most of them, a short name such as `v7` is enough, and it always points to the newest version 7. `setup-uv` needs the complete number, because [since version 8](https://github.com/astral-sh/setup-uv/releases), its team doesn't publish short names any more.
 
 In the settings of the repository, you make these jobs a **condition** for merging (rulesets), or somebody will merge despite the red.
 
@@ -154,7 +154,7 @@ jobs:
     outputs:
       image: ${{ steps.name.outputs.repository }}@${{ steps.push.outputs.digest }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::111122223333:role/github-build
@@ -177,7 +177,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: staging
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: ./scripts/deploy.sh staging "$IMAGE"
         env: {IMAGE: "${{ needs.build.outputs.image }}"}
       - run: ./scripts/smoke_test.sh https://staging.example.com
@@ -187,7 +187,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production            # waits for the approval of a person
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: ./scripts/deploy.sh production "$IMAGE"
         env: {IMAGE: "${{ needs.build.outputs.image }}"}
 ```

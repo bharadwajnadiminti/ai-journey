@@ -226,8 +226,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-      - uses: actions/cache@v5
+      - uses: astral-sh/setup-uv@v10.0.1
+      - uses: actions/cache@v6
         with:
           path: .eval_cache
           key: evals-${{ github.sha }}
@@ -243,7 +243,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
 ```
 
-Look up the current version numbers of the actions when you set this up; they change about once a year. What's important here:
+Look up the current version numbers of the actions when you set this up. Some of them change several times a year. What's important here:
 
 - `paths`: evals only run when something relevant has changed.
 - An **API key of its own** for evals, with its own spending limit. A mistake in a loop then costs 20 dollars, and not 2,000.

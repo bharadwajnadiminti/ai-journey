@@ -23,7 +23,7 @@ A Dockerfile is the recipe for your image. A first version is ten lines long and
 ## 1. The first version, and what's wrong with it
 
 ```dockerfile
-FROM python:3.14
+FROM python:3.13
 COPY . /app
 WORKDIR /app
 RUN pip install -r requirements.txt
@@ -33,7 +33,7 @@ CMD uvicorn app.main:app --host 0.0.0.0
 
 Seven problems in six lines. Try to find them before you read on:
 
-1. `python:3.14` brings compilers and tools along: about 1 GB. `slim` is enough: about 120 MB.
+1. `python:3.13` brings compilers and tools along: about 1 GB. `slim` is enough: about 120 MB.
 2. `COPY . /app` before installing: with **each** change of the code, all packages are installed again.
 3. `COPY .` also takes along `.env`, `.git` and test data.
 4. pip without a lock file: tomorrow, there may be other versions in it.
@@ -96,7 +96,7 @@ Twenty builds a day: half an hour of waiting, or 20 seconds.
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM python:3.14-slim AS builder
+FROM python:3.13-slim AS builder
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=0
 WORKDIR /app
@@ -112,7 +112,7 @@ COPY README.md ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-editable
 
-FROM python:3.14-slim
+FROM python:3.13-slim
 RUN useradd --create-home --uid 10001 app
 COPY --from=builder --chown=app:app /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
@@ -126,6 +126,7 @@ CMD ["uvicorn", "chat_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 The points in detail:
 
+- **`python:3.13-slim`** is the same Python version with which you develop. If the two are different, a program can run on your computer and fail in the container.
 - **Two stages.** In the `builder`, everything is that's needed for building. Only the finished `.venv` is taken over. uv, caches and source files stay behind.
 - **`--locked`** installs exactly what's in `uv.lock`, and fails if it doesn't match `pyproject.toml` ([Environments, uv and logging](../../01_python_basics/topic_05_environments_and_debugging/18_environments_uv_logging.md)).
 - **`--no-install-project`** in the first step: only the foreign packages. So a change in the code doesn't touch this layer.
@@ -233,9 +234,9 @@ Rule of thumb: up to around 500 MB in the image, in a layer of its own **before*
 
 | Image | Size, about | For |
 |---|---|---|
-| `python:3.14` | 1 GB | Building, if compilers are necessary |
-| `python:3.14-slim` | 120 MB | The normal case |
-| `python:3.14-alpine` | 50 MB | Better not: it uses another C library (musl), for which many AI packages have no finished files |
+| `python:3.13` | 1 GB | Building, if compilers are necessary |
+| `python:3.13-slim` | 120 MB | The normal case |
+| `python:3.13-alpine` | 50 MB | Better not: it uses another C library (musl), for which many AI packages have no finished files |
 | Distroless, Chainguard and similar | 50 to 80 MB | High security, without a shell. Harder to examine |
 
 If a package needs a system library:
@@ -275,7 +276,7 @@ def lint(dockerfile: str) -> list[str]:
     if copy_all is not None and install is not None and copy_all < install: found.append("code copied before the packages")
     return found
 
-first = """FROM python:3.14
+first = """FROM python:3.13
 COPY . /app
 WORKDIR /app
 RUN pip install -r requirements.txt
