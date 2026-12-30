@@ -1,6 +1,6 @@
 # 9: Background jobs and queues
 
-**[Topic 3: Patterns for AI APIs](../README.md#topic-3-patterns-for-ai-apis)** · **Sub-topic 9 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Patterns for AI APIs](../README.md#topic-3-patterns-for-ai-apis)** · **Sub-topic 9 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [8: async endpoints and streaming](08_async_and_streaming.md) · **Next:** [10: Caching with Redis](10_redis_caching.md)
 
@@ -337,3 +337,5 @@ If the documents don't have to be ready today, you use the batch service of the 
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Patterns for AI APIs.
 
 **Previous:** [8: async endpoints and streaming](08_async_and_streaming.md) · **Next:** [10: Caching with Redis](10_redis_caching.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2005_fastapi/topic_03_ai_api_patterns/09_background_jobs_and_queues.md)*

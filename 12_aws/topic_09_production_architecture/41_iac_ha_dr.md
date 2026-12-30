@@ -1,6 +1,6 @@
 # 41: Infrastructure as Code, High Availability and Disaster Recovery
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 41 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 41 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [40: Authentication, Authorisation and CI/CD for AI Applications](40_auth_cicd_aws.md) · **Next:** [42: Enterprise AI System Design Capstone](42_enterprise_ai_capstone.md)
 
@@ -944,3 +944,5 @@ The principle remains the same. For EKS, you describe the cluster with the CDK o
 **Practise:** [the exercises for Topic 9](exercises/tasks.md) cover all the sub-topics of Production AI architecture.
 
 **Previous:** [40: Authentication, Authorisation and CI/CD for AI Applications](40_auth_cicd_aws.md) · **Next:** [42: Enterprise AI System Design Capstone](42_enterprise_ai_capstone.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_09_production_architecture/41_iac_ha_dr.md)*

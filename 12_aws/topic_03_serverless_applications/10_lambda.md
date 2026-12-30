@@ -1,6 +1,6 @@
 # 10: AWS Lambda
 
-**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 10 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 10 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [9: AWS KMS](../topic_02_storage_compute_network/09_aws_kms.md) · **Next:** [11: Amazon API Gateway](11_api_gateway.md)
 
@@ -793,3 +793,5 @@ Lambda runs across multiple Availability Zones automatically. Your job is to han
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Serverless applications.
 
 **Previous:** [9: AWS KMS](../topic_02_storage_compute_network/09_aws_kms.md) · **Next:** [11: Amazon API Gateway](11_api_gateway.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_03_serverless_applications/10_lambda.md)*

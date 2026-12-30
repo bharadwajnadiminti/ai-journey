@@ -1,6 +1,6 @@
 # 13: Classes and objects
 
-**[Topic 4: Object-oriented programming](../README.md#topic-4-object-oriented-programming)** · **Sub-topic 13 of 19** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Object-oriented programming](../README.md#topic-4-object-oriented-programming)** · **Sub-topic 13 of 19** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [12: JSON and JSONL](../topic_03_data_and_errors/12_json_and_jsonl.md) · **Next:** [14: Dataclasses](14_dataclasses.md)
 
@@ -614,3 +614,5 @@ If you can explain each of these five boxes in your own words, you've understood
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Object-oriented programming.
 
 **Previous:** [12: JSON and JSONL](../topic_03_data_and_errors/12_json_and_jsonl.md) · **Next:** [14: Dataclasses](14_dataclasses.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_04_oop/13_classes_and_objects.md)*

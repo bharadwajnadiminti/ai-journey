@@ -1,6 +1,6 @@
 # 9: RAG with LangChain and LlamaIndex
 
-**[Topic 3: RAG in production](../README.md#topic-3-rag-in-production)** · **Sub-topic 9 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: RAG in production](../README.md#topic-3-rag-in-production)** · **Sub-topic 9 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [8: RAG built without a framework](08_rag_from_scratch.md) · **Next:** [10: Permissions, updates and deletion](10_permission_aware_rag.md)
 
@@ -352,3 +352,5 @@ The next update of the framework now concerns two files instead of the whole pro
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of RAG in production.
 
 **Previous:** [8: RAG built without a framework](08_rag_from_scratch.md) · **Next:** [10: Permissions, updates and deletion](10_permission_aware_rag.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2007_rag/topic_03_production_rag/09_rag_frameworks.md)*

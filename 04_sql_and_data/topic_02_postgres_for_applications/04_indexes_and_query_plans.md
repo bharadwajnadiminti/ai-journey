@@ -1,6 +1,6 @@
 # 4: Indexes and query plans
 
-**[Topic 2: PostgreSQL for applications](../README.md#topic-2-postgresql-for-applications)** · **Sub-topic 4 of 9** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: PostgreSQL for applications](../README.md#topic-2-postgresql-for-applications)** · **Sub-topic 4 of 9** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Tables, keys and constraints](03_tables_keys_constraints.md) · **Next:** [5: Transactions and locks](05_transactions_and_locks.md)
 
@@ -94,7 +94,7 @@ You're looking for all messages of user 4711. At the top is the start of the ind
 
 At every level, most of the data is ruled out without looking at it. With a million rows, three or four steps are enough, because every node has hundreds of branches in reality.
 
-At every level, the database decides which branch to take. With a million rows, three or four steps are enough, because every node has hundreds of branches. That's binary search with many more than two directions ([Binary search](../../17_dsa/topic_02_pointers_windows_stacks/06_binary_search.md)).
+That's binary search with many more than two directions ([Binary search](../../17_dsa/topic_02_pointers_windows_stacks/06_binary_search.md)).
 
 ## 3. The order of the columns
 
@@ -197,7 +197,7 @@ ROLLBACK;
 
 ## 7. Finding the slow queries
 
-Don't guess. The extension `pg_stat_statements` counts for every query how often it runs and how long it takes:
+Don't guess. The extension `pg_stat_statements` counts for every query how often it runs and how long it takes. At many cloud providers, it's already switched on. On your own computer, you switch it on once: run `ALTER SYSTEM SET shared_preload_libraries = 'pg_stat_statements';`, restart PostgreSQL, and then run `CREATE EXTENSION pg_stat_statements;`. After that, you can ask it:
 
 ```sql
 SELECT calls,
@@ -310,3 +310,5 @@ After that, it takes 0.1 milliseconds. Nobody had to touch the model, the prompt
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of PostgreSQL for applications.
 
 **Previous:** [3: Tables, keys and constraints](03_tables_keys_constraints.md) · **Next:** [5: Transactions and locks](05_transactions_and_locks.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2004_sql_and_data/topic_02_postgres_for_applications/04_indexes_and_query_plans.md)*

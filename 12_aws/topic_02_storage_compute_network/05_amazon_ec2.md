@@ -1,6 +1,6 @@
 # 5: Amazon EC2
 
-**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 5 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 5 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: Amazon S3](04_amazon_s3.md) · **Next:** [6: Amazon VPC](06_amazon_vpc.md)
 
@@ -712,3 +712,5 @@ Measure before you choose a larger machine. If the GPU is hardly busy, look for 
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Storage, compute and network.
 
 **Previous:** [4: Amazon S3](04_amazon_s3.md) · **Next:** [6: Amazon VPC](06_amazon_vpc.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_02_storage_compute_network/05_amazon_ec2.md)*

@@ -1,6 +1,6 @@
 # 1: Authentication and authorisation basics
 
-**[Topic 1: Authentication: who are you?](../README.md#topic-1-authentication-who-are-you)** · **Sub-topic 1 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Authentication: who are you?](../README.md#topic-1-authentication-who-are-you)** · **Sub-topic 1 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [Agents in production (Agents and MCP)](../../09_agents_and_mcp/topic_03_mcp_and_production/10_agents_in_production.md) · **Next:** [2: Passwords, sessions and cookies](02_passwords_sessions_cookies.md)
 
@@ -287,3 +287,5 @@ Next time, you'll do the first three before the first link is sent.
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Authentication: who are you?.
 
 **Previous:** [Agents in production (Agents and MCP)](../../09_agents_and_mcp/topic_03_mcp_and_production/10_agents_in_production.md) · **Next:** [2: Passwords, sessions and cookies](02_passwords_sessions_cookies.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2010_auth_and_ai_security/topic_01_authentication/01_auth_basics.md)*

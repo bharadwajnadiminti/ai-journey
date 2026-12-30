@@ -1,6 +1,6 @@
 # 7: Linked lists
 
-**[Topic 3: Linked lists and recursion](../README.md#topic-3-linked-lists-and-recursion)** · **Sub-topic 7 of 16** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Linked lists and recursion](../README.md#topic-3-linked-lists-and-recursion)** · **Sub-topic 7 of 16** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Binary search](../topic_02_pointers_windows_stacks/06_binary_search.md) · **Next:** [8: Recursion](08_recursion.md)
 
@@ -411,3 +411,5 @@ Because you've built the LRU by hand once, you know why `move_to_end` is necessa
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Linked lists and recursion.
 
 **Previous:** [6: Binary search](../topic_02_pointers_windows_stacks/06_binary_search.md) · **Next:** [8: Recursion](08_recursion.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2017_dsa/topic_03_linked_lists_and_recursion/07_linked_lists.md)*

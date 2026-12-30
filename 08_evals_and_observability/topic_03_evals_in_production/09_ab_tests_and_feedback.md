@@ -1,6 +1,6 @@
 # 9: A/B tests and user feedback
 
-**[Topic 3: Evals in production](../README.md#topic-3-evals-in-production)** · **Sub-topic 9 of 9** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Evals in production](../README.md#topic-3-evals-in-production)** · **Sub-topic 9 of 9** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [8: Tracing and monitoring](08_tracing_and_monitoring.md) · **Next:** [Agents and workflows (Agents and MCP)](../../09_agents_and_mcp/topic_01_agent_foundations/01_what_agents_are.md)
 
@@ -8,7 +8,7 @@
 
 ## Overview
 
-Evals say whether a version is better on your cases. Whether it helps real people is only shown in use. For this, there are two sources: **feedback** (what people say and do) and **A/B tests** (half of the users get version B, and you compare). As a data analyst, you know the principle. Here you learn what's different with AI features.
+Evals say whether a version is better on your cases. Whether it helps real people is only shown in use. For this, there are two sources: **feedback** (what people say and do) and **A/B tests** (half of the users get version B, and you compare). A/B tests are older than AI, and many websites use them for buttons and prices. Here you learn what's different with AI features.
 
 **After this sub-topic you can**
 
@@ -314,3 +314,5 @@ After two weeks: 71.2 against 73.6 percent, interval from 1.3 to 3.5 points. The
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Evals in production.
 
 **Previous:** [8: Tracing and monitoring](08_tracing_and_monitoring.md) · **Next:** [Agents and workflows (Agents and MCP)](../../09_agents_and_mcp/topic_01_agent_foundations/01_what_agents_are.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2008_evals_and_observability/topic_03_evals_in_production/09_ab_tests_and_feedback.md)*

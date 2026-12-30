@@ -1,6 +1,6 @@
 # 5: OAuth 2.0, OpenID Connect and SSO
 
-**[Topic 1: Authentication: who are you?](../README.md#topic-1-authentication-who-are-you)** · **Sub-topic 5 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Authentication: who are you?](../README.md#topic-1-authentication-who-are-you)** · **Sub-topic 5 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: JWT access and refresh tokens](04_jwt.md) · **Next:** [6: Roles, attributes and scopes](../topic_02_authorization/06_rbac_abac_scopes.md)
 
@@ -362,3 +362,5 @@ It takes three days, two of which are spent on emails about the right redirect a
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Authentication: who are you?.
 
 **Previous:** [4: JWT access and refresh tokens](04_jwt.md) · **Next:** [6: Roles, attributes and scopes](../topic_02_authorization/06_rbac_abac_scopes.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2010_auth_and_ai_security/topic_01_authentication/05_oauth_and_oidc.md)*

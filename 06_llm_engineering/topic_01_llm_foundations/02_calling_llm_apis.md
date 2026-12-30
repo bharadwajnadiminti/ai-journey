@@ -1,6 +1,6 @@
 # 2: Calling LLM APIs
 
-**[Topic 1: How LLMs work and first calls](../README.md#topic-1-how-llms-work-and-first-calls)** · **Sub-topic 2 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: How LLMs work and first calls](../README.md#topic-1-how-llms-work-and-first-calls)** · **Sub-topic 2 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: How LLMs work](01_how_llms_work.md) · **Next:** [3: Tokens, cost and latency](03_tokens_cost_latency.md)
 
@@ -448,3 +448,5 @@ usage       input_tokens, output_tokens -> cost
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of How LLMs work and first calls.
 
 **Previous:** [1: How LLMs work](01_how_llms_work.md) · **Next:** [3: Tokens, cost and latency](03_tokens_cost_latency.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2006_llm_engineering/topic_01_llm_foundations/02_calling_llm_apis.md)*

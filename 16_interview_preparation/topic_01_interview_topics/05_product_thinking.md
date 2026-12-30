@@ -1,6 +1,6 @@
 # 5: Product thinking for AI Engineers
 
-**[Topic 1: Preparing for interviews](../README.md#topic-1-preparing-for-interviews)** · **Sub-topic 5 of 5** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Preparing for interviews](../README.md#topic-1-preparing-for-interviews)** · **Sub-topic 5 of 5** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: Talking about projects and behaviour](04_project_and_behavioural.md)
 
@@ -260,3 +260,5 @@ You present both. Some months later, you're asked **before** something has been 
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Preparing for interviews.
 
 **Previous:** [4: Talking about projects and behaviour](04_project_and_behavioural.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2016_interview_preparation/topic_01_interview_topics/05_product_thinking.md)*

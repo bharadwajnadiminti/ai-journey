@@ -1,6 +1,6 @@
 # 10: HTTP with httpx
 
-**[Topic 3: Testing, validation and design](../README.md#topic-3-testing-validation-and-design)** · **Sub-topic 10 of 18** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Testing, validation and design](../README.md#topic-3-testing-validation-and-design)** · **Sub-topic 10 of 18** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [9: Pydantic](09_pydantic.md) · **Next:** [11: Clean code and design patterns](11_clean_code_and_design_patterns.md)
 
@@ -496,3 +496,5 @@ With streaming, `read` is the time between two pieces and not for the whole answ
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Testing, validation and design.
 
 **Previous:** [9: Pydantic](09_pydantic.md) · **Next:** [11: Clean code and design patterns](11_clean_code_and_design_patterns.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2003_professional_python/topic_03_testing_and_design/10_http_with_httpx.md)*

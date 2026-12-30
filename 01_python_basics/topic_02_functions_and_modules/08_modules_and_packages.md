@@ -1,6 +1,6 @@
 # 8: Modules and packages
 
-**[Topic 2: Functions and modules](../README.md#topic-2-functions-and-modules)** · **Sub-topic 8 of 19** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Functions and modules](../README.md#topic-2-functions-and-modules)** · **Sub-topic 8 of 19** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [7: Scope, lambda and functions as values](07_scope_and_lambda.md) · **Next:** [9: Comprehensions](../topic_03_data_and_errors/09_comprehensions.md)
 
@@ -362,3 +362,5 @@ It also makes testing possible. A test imports `build_prompt` and checks the tex
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Functions and modules.
 
 **Previous:** [7: Scope, lambda and functions as values](07_scope_and_lambda.md) · **Next:** [9: Comprehensions](../topic_03_data_and_errors/09_comprehensions.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_02_functions_and_modules/08_modules_and_packages.md)*

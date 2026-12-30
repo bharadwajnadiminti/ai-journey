@@ -1,6 +1,6 @@
 # 12: Amazon DynamoDB
 
-**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 12 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 12 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [11: Amazon API Gateway](11_api_gateway.md) · **Next:** [13: Amazon SQS, SNS and EventBridge](13_messaging_events.md)
 
@@ -764,3 +764,5 @@ Data is copied across three Availability Zones automatically. If your applicatio
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Serverless applications.
 
 **Previous:** [11: Amazon API Gateway](11_api_gateway.md) · **Next:** [13: Amazon SQS, SNS and EventBridge](13_messaging_events.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_03_serverless_applications/12_dynamodb.md)*

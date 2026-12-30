@@ -1,6 +1,6 @@
 # 2: Question bank: LLMs, RAG, agents and evals
 
-**[Topic 1: Preparing for interviews](../README.md#topic-1-preparing-for-interviews)** · **Sub-topic 2 of 5** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Preparing for interviews](../README.md#topic-1-preparing-for-interviews)** · **Sub-topic 2 of 5** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: How AI Engineer interviews work](01_ai_engineer_interviews.md) · **Next:** [3: Question bank: backend, data and cloud](03_backend_question_bank.md)
 
@@ -315,3 +315,5 @@ What makes the difference is the examples. "Recall@5 rose from 71 to 89%, becaus
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Preparing for interviews.
 
 **Previous:** [1: How AI Engineer interviews work](01_ai_engineer_interviews.md) · **Next:** [3: Question bank: backend, data and cloud](03_backend_question_bank.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2016_interview_preparation/topic_01_interview_topics/02_ai_question_bank.md)*

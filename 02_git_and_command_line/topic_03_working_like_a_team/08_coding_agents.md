@@ -1,6 +1,6 @@
 # 8: Working with coding agents
 
-**[Topic 3: Working like a team](../README.md#topic-3-working-like-a-team)** · **Sub-topic 8 of 8** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Working like a team](../README.md#topic-3-working-like-a-team)** · **Sub-topic 8 of 8** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [7: Good commits and code review](07_commits_and_code_review.md) · **Next:** [Iterators and generators (Professional Python)](../../03_professional_python/topic_01_advanced_python/01_iterators_and_generators.md)
 
@@ -274,3 +274,5 @@ The agent typed for perhaps twenty minutes. The value came from steps 1, 3 and 5
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Working like a team.
 
 **Previous:** [7: Good commits and code review](07_commits_and_code_review.md) · **Next:** [Iterators and generators (Professional Python)](../../03_professional_python/topic_01_advanced_python/01_iterators_and_generators.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2002_git_and_command_line/topic_03_working_like_a_team/08_coding_agents.md)*

@@ -1,6 +1,6 @@
 # 6: Evaluating agents
 
-**[Topic 2: Evaluating RAG and agents](../README.md#topic-2-evaluating-rag-and-agents)** · **Sub-topic 6 of 9** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Evaluating RAG and agents](../README.md#topic-2-evaluating-rag-and-agents)** · **Sub-topic 6 of 9** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: Evaluating RAG](05_rag_evaluation.md) · **Next:** [7: Evals in CI](../topic_03_evals_in_production/07_evals_in_ci.md)
 
@@ -359,3 +359,5 @@ After that: 94 percent, all five in 86, no wrong refunds. The remaining mistakes
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Evaluating RAG and agents.
 
 **Previous:** [5: Evaluating RAG](05_rag_evaluation.md) · **Next:** [7: Evals in CI](../topic_03_evals_in_production/07_evals_in_ci.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2008_evals_and_observability/topic_02_evaluating_systems/06_agent_evaluation.md)*

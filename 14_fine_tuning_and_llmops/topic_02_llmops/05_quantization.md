@@ -1,6 +1,6 @@
 # 5: Quantization
 
-**[Topic 2: LLMOps](../README.md#topic-2-llmops)** · **Sub-topic 5 of 7** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: LLMOps](../README.md#topic-2-llmops)** · **Sub-topic 5 of 7** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: Preference tuning and distillation](../topic_01_fine_tuning/04_alignment_and_distillation.md) · **Next:** [6: Serving models with vLLM](06_serving_with_vllm.md)
 
@@ -340,3 +340,5 @@ GB = billions x bits / 8        + KV cache + overhead
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of LLMOps.
 
 **Previous:** [4: Preference tuning and distillation](../topic_01_fine_tuning/04_alignment_and_distillation.md) · **Next:** [6: Serving models with vLLM](06_serving_with_vllm.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2014_fine_tuning_and_llmops/topic_02_llmops/05_quantization.md)*

@@ -1,6 +1,6 @@
 # 9: API security and OWASP
 
-**[Topic 3: API and AI security](../README.md#topic-3-api-and-ai-security)** · **Sub-topic 9 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: API and AI security](../README.md#topic-3-api-and-ai-security)** · **Sub-topic 9 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [8: Login and roles in FastAPI](../topic_02_authorization/08_fastapi_auth_project.md) · **Next:** [10: Managing secrets](10_secrets_management.md)
 
@@ -411,3 +411,5 @@ What you do:
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of API and AI security.
 
 **Previous:** [8: Login and roles in FastAPI](../topic_02_authorization/08_fastapi_auth_project.md) · **Next:** [10: Managing secrets](10_secrets_management.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2010_auth_and_ai_security/topic_03_api_and_ai_security/09_api_security.md)*

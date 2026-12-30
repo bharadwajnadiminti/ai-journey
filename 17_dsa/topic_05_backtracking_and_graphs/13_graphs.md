@@ -1,6 +1,6 @@
 # 13: Graphs
 
-**[Topic 5: Backtracking and graphs](../README.md#topic-5-backtracking-and-graphs)** · **Sub-topic 13 of 16** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
+**[Topic 5: Backtracking and graphs](../README.md#topic-5-backtracking-and-graphs)** · **Sub-topic 13 of 16** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [12: Backtracking](12_backtracking.md) · **Next:** [14: Dynamic programming](../topic_06_dynamic_programming_and_greedy/14_dynamic_programming.md)
 
@@ -563,3 +563,5 @@ recall@5 100%, looked at 513 of 3,000 vectors on average
 **Practise:** [the exercises for Topic 5](exercises/tasks.md) cover all the sub-topics of Backtracking and graphs.
 
 **Previous:** [12: Backtracking](12_backtracking.md) · **Next:** [14: Dynamic programming](../topic_06_dynamic_programming_and_greedy/14_dynamic_programming.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2017_dsa/topic_05_backtracking_and_graphs/13_graphs.md)*

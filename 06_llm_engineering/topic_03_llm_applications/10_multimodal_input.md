@@ -1,6 +1,6 @@
 # 10: Images, PDFs and audio
 
-**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 10 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 10 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [9: Caching and model routing](09_caching_and_model_routing.md) · **Next:** [11: Open models](11_open_models.md)
 
@@ -320,3 +320,5 @@ And for the test set, you take the real distribution, including crumpled and cro
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Building LLM applications.
 
 **Previous:** [9: Caching and model routing](09_caching_and_model_routing.md) · **Next:** [11: Open models](11_open_models.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2006_llm_engineering/topic_03_llm_applications/10_multimodal_input.md)*

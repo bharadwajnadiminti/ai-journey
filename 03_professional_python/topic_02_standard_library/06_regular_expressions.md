@@ -1,6 +1,6 @@
 # 6: Regular expressions
 
-**[Topic 2: Standard library](../README.md#topic-2-standard-library)** · **Sub-topic 6 of 18** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Standard library](../README.md#topic-2-standard-library)** · **Sub-topic 6 of 18** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: collections, itertools and functools](05_collections_itertools_functools.md) · **Next:** [7: Dates and time zones](07_dates_and_time_zones.md)
 
@@ -396,3 +396,5 @@ Always write patterns as `r"..."`. Check input with `fullmatch`.
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Standard library.
 
 **Previous:** [5: collections, itertools and functools](05_collections_itertools_functools.md) · **Next:** [7: Dates and time zones](07_dates_and_time_zones.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2003_professional_python/topic_02_standard_library/06_regular_expressions.md)*

@@ -1,6 +1,6 @@
 # 6: Functions and arguments
 
-**[Topic 2: Functions and modules](../README.md#topic-2-functions-and-modules)** · **Sub-topic 6 of 19** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Functions and modules](../README.md#topic-2-functions-and-modules)** · **Sub-topic 6 of 19** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: Dicts, tuples and sets](../topic_01_fundamentals/05_dicts_tuples_sets.md) · **Next:** [7: Scope, lambda and functions as values](07_scope_and_lambda.md)
 
@@ -495,3 +495,5 @@ print(data)              # [1]
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Functions and modules.
 
 **Previous:** [5: Dicts, tuples and sets](../topic_01_fundamentals/05_dicts_tuples_sets.md) · **Next:** [7: Scope, lambda and functions as values](07_scope_and_lambda.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_02_functions_and_modules/06_functions_and_arguments.md)*

@@ -1,6 +1,6 @@
 # 1: Setup and variables
 
-**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 1 of 19** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 1 of 19** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Next:** [2: Numbers and strings](02_numbers_and_strings.md)
 
@@ -147,7 +147,7 @@ You'll see all three in a normal working day, and each has its purpose.
 | The interactive shell | `python`, then type line by line, `exit()` to leave | Trying out one line quickly: "what does this method return?" |
 | A notebook | An `.ipynb` file in VS Code, cell by cell | Exploring data and trying out prompts, when you want to see results in between |
 
-You know notebooks from data analysis. They're fine for exploring, but the code of an application goes into `.py` files. The reason is that notebook cells can be run in any order. A notebook may work only because you ran a cell an hour ago that you've since deleted. A file always runs from top to bottom, so it works the same on a server as on your computer.
+Notebooks are common in data analysis and in tutorials. They're fine for exploring, but the code of an application goes into `.py` files. The reason is that notebook cells can be run in any order. A notebook may work only because you ran a cell an hour ago that you've since deleted. A file always runs from top to bottom, so it works the same on a server as on your computer.
 
 One difference surprises beginners. The shell shows the value of a line by itself, but a file doesn't. In a file, you need `print()` to see anything.
 
@@ -336,11 +336,8 @@ Types matter here as well. Settings that come from a file or from the environmen
 - Expecting a `.py` file to show a value without `print()`. Only the interactive shell does that.
 - Converting settings with `bool(text)`. Every text that isn't empty counts as `True`, even `"False"`.
 - Forgetting that `input()` always gives you text, even if the person types a number.
-
-## Mistakes I made (from code review)
-
-- Wrote `temperature = 0.70` expecting it to print `0.70`. Formatting happens when printing: `f"{temperature:.2f}"`.
-- Printed bare numbers without labels. Every output gets a label.
+- Writing `temperature = 0.70` and expecting `0.70` in the output. A number doesn't remember how you wrote it. Formatting happens when printing: `f"{temperature:.2f}"`.
+- Printing bare numbers without a label. A week later, nobody knows what `51255.0` was.
 
 ## Interview questions with answers
 
@@ -417,3 +414,5 @@ Types matter here as well. Settings that come from a file or from the environmen
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Fundamentals.
 
 **Next:** [2: Numbers and strings](02_numbers_and_strings.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_01_fundamentals/01_setup_and_variables.md)*

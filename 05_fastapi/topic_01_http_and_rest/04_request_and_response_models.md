@@ -1,6 +1,6 @@
 # 4: Request and response models
 
-**[Topic 1: HTTP and FastAPI basics](../README.md#topic-1-http-and-fastapi-basics)** · **Sub-topic 4 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: HTTP and FastAPI basics](../README.md#topic-1-http-and-fastapi-basics)** · **Sub-topic 4 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: First FastAPI application](03_fastapi_first_app.md) · **Next:** [5: Dependencies and project structure](../topic_02_structure_and_data/05_dependencies_and_structure.md)
 
@@ -377,3 +377,5 @@ The model claims to have used passage 8, which doesn't exist. The conversion fil
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of HTTP and FastAPI basics.
 
 **Previous:** [3: First FastAPI application](03_fastapi_first_app.md) · **Next:** [5: Dependencies and project structure](../topic_02_structure_and_data/05_dependencies_and_structure.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2005_fastapi/topic_01_http_and_rest/04_request_and_response_models.md)*

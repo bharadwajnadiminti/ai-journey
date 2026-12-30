@@ -1,6 +1,6 @@
 # 12: A first LLM application with simple evals
 
-**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 12 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 12 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [11: Open models](11_open_models.md) · **Next:** [What RAG is and when to use it (Retrieval-augmented generation)](../../07_rag/topic_01_retrieval_basics/01_rag_overview.md)
 
@@ -381,3 +381,5 @@ test set -> measure -> read the mistakes -> change one thing -> measure
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Building LLM applications.
 
 **Previous:** [11: Open models](11_open_models.md) · **Next:** [What RAG is and when to use it (Retrieval-augmented generation)](../../07_rag/topic_01_retrieval_basics/01_rag_overview.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2006_llm_engineering/topic_03_llm_applications/12_first_llm_app_and_evals.md)*

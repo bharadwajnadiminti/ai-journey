@@ -1,6 +1,6 @@
 # 9: Attention and transformers
 
-**[Topic 3: Transformers](../README.md#topic-3-transformers)** · **Sub-topic 9 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Transformers](../README.md#topic-3-transformers)** · **Sub-topic 9 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [8: Training well](../topic_02_deep_learning/08_training_well.md) · **Next:** [10: Tokenizers and generation](10_tokenizers_and_generation.md)
 
@@ -419,3 +419,5 @@ block: x + attention(norm(x)), then x + mlp(norm(x))
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Transformers.
 
 **Previous:** [8: Training well](../topic_02_deep_learning/08_training_well.md) · **Next:** [10: Tokenizers and generation](10_tokenizers_and_generation.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2013_ml_and_deep_learning/topic_03_transformers/09_attention_and_transformers.md)*

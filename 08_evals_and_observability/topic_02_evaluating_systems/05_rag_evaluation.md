@@ -1,6 +1,6 @@
 # 5: Evaluating RAG
 
-**[Topic 2: Evaluating RAG and agents](../README.md#topic-2-evaluating-rag-and-agents)** · **Sub-topic 5 of 9** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Evaluating RAG and agents](../README.md#topic-2-evaluating-rag-and-agents)** · **Sub-topic 5 of 9** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: LLM as a judge](../topic_01_measuring_quality/04_llm_as_judge.md) · **Next:** [6: Evaluating agents](06_agent_evaluation.md)
 
@@ -359,3 +359,5 @@ The solution is a list with 60 pairs of words that's used when searching. Recall
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Evaluating RAG and agents.
 
 **Previous:** [4: LLM as a judge](../topic_01_measuring_quality/04_llm_as_judge.md) · **Next:** [6: Evaluating agents](06_agent_evaluation.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2008_evals_and_observability/topic_02_evaluating_systems/05_rag_evaluation.md)*

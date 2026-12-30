@@ -1,6 +1,6 @@
 # 10: Agents in production
 
-**[Topic 3: MCP and production](../README.md#topic-3-mcp-and-production)** · **Sub-topic 10 of 10** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: MCP and production](../README.md#topic-3-mcp-and-production)** · **Sub-topic 10 of 10** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [9: MCP servers with login and safety](09_mcp_security.md) · **Next:** [Authentication and authorisation basics (Authentication, authorisation and AI security)](../../10_auth_and_ai_security/topic_01_authentication/01_auth_basics.md)
 
@@ -360,3 +360,5 @@ The pilot had been going well for eight weeks, and none of these points had been
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of MCP and production.
 
 **Previous:** [9: MCP servers with login and safety](09_mcp_security.md) · **Next:** [Authentication and authorisation basics (Authentication, authorisation and AI security)](../../10_auth_and_ai_security/topic_01_authentication/01_auth_basics.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2009_agents_and_mcp/topic_03_mcp_and_production/10_agents_in_production.md)*

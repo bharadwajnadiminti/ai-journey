@@ -1,6 +1,6 @@
 # 2: Embeddings
 
-**[Topic 1: Search with meaning](../README.md#topic-1-search-with-meaning)** · **Sub-topic 2 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Search with meaning](../README.md#topic-1-search-with-meaning)** · **Sub-topic 2 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: What RAG is and when to use it](01_rag_overview.md) · **Next:** [3: Loading and chunking documents](03_chunking.md)
 
@@ -358,3 +358,5 @@ The average of the first would have been 0.48, but the real insight is in the co
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Search with meaning.
 
 **Previous:** [1: What RAG is and when to use it](01_rag_overview.md) · **Next:** [3: Loading and chunking documents](03_chunking.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2007_rag/topic_01_retrieval_basics/02_embeddings.md)*

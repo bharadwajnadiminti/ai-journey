@@ -1,6 +1,6 @@
 # 13: Threads, processes and the GIL
 
-**[Topic 4: Performance and data](../README.md#topic-4-performance-and-data)** · **Sub-topic 13 of 18** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Performance and data](../README.md#topic-4-performance-and-data)** · **Sub-topic 13 of 18** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [12: async and await](12_async.md) · **Next:** [14: Memory and speed](14_memory_and_speed.md)
 
@@ -493,3 +493,5 @@ The GIL: only one thread at a time runs Python code. While waiting, and in NumPy
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Performance and data.
 
 **Previous:** [12: async and await](12_async.md) · **Next:** [14: Memory and speed](14_memory_and_speed.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2003_professional_python/topic_04_performance_and_data/13_threads_processes_gil.md)*

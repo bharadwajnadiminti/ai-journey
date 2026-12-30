@@ -1,6 +1,6 @@
 # 11: Heaps
 
-**[Topic 4: Trees, tries and heaps](../README.md#topic-4-trees-tries-and-heaps)** · **Sub-topic 11 of 16** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Trees, tries and heaps](../README.md#topic-4-trees-tries-and-heaps)** · **Sub-topic 11 of 16** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [10: Tries](10_tries.md) · **Next:** [12: Backtracking](../topic_05_backtracking_and_graphs/12_backtracking.md)
 
@@ -376,3 +376,5 @@ Greedy takes "the" (0.6) and ends at 0.24. With width 2, "a cat" survives and wi
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Trees, tries and heaps.
 
 **Previous:** [10: Tries](10_tries.md) · **Next:** [12: Backtracking](../topic_05_backtracking_and_graphs/12_backtracking.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2017_dsa/topic_04_trees_and_heaps/11_heaps.md)*

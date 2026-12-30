@@ -1,6 +1,6 @@
 # 18: Bedrock Knowledge Bases
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 18 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 18 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [17: Amazon Titan Embeddings](17_bedrock_embeddings.md) · **Next:** [19: Bedrock Agents](19_bedrock_agents.md)
 
@@ -701,3 +701,5 @@ This simple distinction saves an enormous amount of time. It's also an excellent
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Amazon Bedrock.
 
 **Previous:** [17: Amazon Titan Embeddings](17_bedrock_embeddings.md) · **Next:** [19: Bedrock Agents](19_bedrock_agents.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_04_bedrock/18_bedrock_knowledge_bases.md)*

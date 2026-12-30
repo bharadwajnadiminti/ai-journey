@@ -1,6 +1,6 @@
 # 5: collections, itertools and functools
 
-**[Topic 2: Standard library](../README.md#topic-2-standard-library)** · **Sub-topic 5 of 18** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Standard library](../README.md#topic-2-standard-library)** · **Sub-topic 5 of 18** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: Type hints](../topic_01_advanced_python/04_type_hints.md) · **Next:** [6: Regular expressions](06_regular_expressions.md)
 
@@ -441,3 +441,5 @@ The key of the `defaultdict` is a tuple of model and topic. This way, you group 
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Standard library.
 
 **Previous:** [4: Type hints](../topic_01_advanced_python/04_type_hints.md) · **Next:** [6: Regular expressions](06_regular_expressions.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2003_professional_python/topic_02_standard_library/05_collections_itertools_functools.md)*

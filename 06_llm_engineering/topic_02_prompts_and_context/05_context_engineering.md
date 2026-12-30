@@ -1,6 +1,6 @@
 # 5: Context engineering
 
-**[Topic 2: Prompts, context and output](../README.md#topic-2-prompts-context-and-output)** · **Sub-topic 5 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Prompts, context and output](../README.md#topic-2-prompts-context-and-output)** · **Sub-topic 5 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: Prompting](04_prompting.md) · **Next:** [6: Structured output](06_structured_output.md)
 
@@ -353,3 +353,5 @@ The answers get better, the costs fall by 60 percent, and the model stayed the s
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Prompts, context and output.
 
 **Previous:** [4: Prompting](04_prompting.md) · **Next:** [6: Structured output](06_structured_output.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2006_llm_engineering/topic_02_prompts_and_context/05_context_engineering.md)*

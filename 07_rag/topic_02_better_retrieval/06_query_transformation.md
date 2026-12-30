@@ -1,6 +1,6 @@
 # 6: Query rewriting
 
-**[Topic 2: Better retrieval](../README.md#topic-2-better-retrieval)** · **Sub-topic 6 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Better retrieval](../README.md#topic-2-better-retrieval)** · **Sub-topic 6 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: Hybrid search and reranking](05_hybrid_search_reranking.md) · **Next:** [7: Prompts, sources and refusals](07_rag_answers.md)
 
@@ -389,3 +389,5 @@ The lesson: every test set for a chat needs conversations, and not only question
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Better retrieval.
 
 **Previous:** [5: Hybrid search and reranking](05_hybrid_search_reranking.md) · **Next:** [7: Prompts, sources and refusals](07_rag_answers.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2007_rag/topic_02_better_retrieval/06_query_transformation.md)*

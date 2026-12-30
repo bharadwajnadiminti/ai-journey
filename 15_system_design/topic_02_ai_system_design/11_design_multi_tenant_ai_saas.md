@@ -1,6 +1,6 @@
 # 11: Design: a multi-tenant AI product
 
-**[Topic 2: AI system design](../README.md#topic-2-ai-system-design)** · **Sub-topic 11 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: AI system design](../README.md#topic-2-ai-system-design)** · **Sub-topic 11 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [10: Design: an LLM inference platform](10_design_llm_inference.md) · **Next:** [How AI Engineer interviews work (Interview preparation)](../../16_interview_preparation/topic_01_interview_topics/01_ai_engineer_interviews.md)
 
@@ -366,3 +366,5 @@ The first evaluation of usage surprises everyone: the smallest customer costs 21
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of AI system design.
 
 **Previous:** [10: Design: an LLM inference platform](10_design_llm_inference.md) · **Next:** [How AI Engineer interviews work (Interview preparation)](../../16_interview_preparation/topic_01_interview_topics/01_ai_engineer_interviews.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2015_system_design/topic_02_ai_system_design/11_design_multi_tenant_ai_saas.md)*

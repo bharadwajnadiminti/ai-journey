@@ -1,6 +1,6 @@
 # 6: Merge conflicts and rebase
 
-**[Topic 2: Branches and GitHub](../README.md#topic-2-branches-and-github)** · **Sub-topic 6 of 8** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Branches and GitHub](../README.md#topic-2-branches-and-github)** · **Sub-topic 6 of 8** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: Remotes and pull requests](05_remotes_and_pull_requests.md) · **Next:** [7: Good commits and code review](../topic_03_working_like_a_team/07_commits_and_code_review.md)
 
@@ -340,3 +340,5 @@ The team draws two conclusions. They split the big prompt into several small fil
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Branches and GitHub.
 
 **Previous:** [5: Remotes and pull requests](05_remotes_and_pull_requests.md) · **Next:** [7: Good commits and code review](../topic_03_working_like_a_team/07_commits_and_code_review.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2002_git_and_command_line/topic_02_branches_and_github/06_conflicts_and_rebase.md)*

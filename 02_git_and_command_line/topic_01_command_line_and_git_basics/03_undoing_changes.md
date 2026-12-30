@@ -1,6 +1,6 @@
 # 3: Undoing changes safely
 
-**[Topic 1: Command line and Git basics](../README.md#topic-1-command-line-and-git-basics)** · **Sub-topic 3 of 8** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Command line and Git basics](../README.md#topic-1-command-line-and-git-basics)** · **Sub-topic 3 of 8** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: Git basics](02_git_basics.md) · **Next:** [4: Branches and merging](../topic_02_branches_and_github/04_branches_and_merging.md)
 
@@ -325,3 +325,5 @@ The last point is the comforting one: what was committed once can nearly always 
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Command line and Git basics.
 
 **Previous:** [2: Git basics](02_git_basics.md) · **Next:** [4: Branches and merging](../topic_02_branches_and_github/04_branches_and_merging.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2002_git_and_command_line/topic_01_command_line_and_git_basics/03_undoing_changes.md)*

@@ -1,6 +1,6 @@
 # 3: Docker Compose
 
-**[Topic 1: Docker](../README.md#topic-1-docker)** · **Sub-topic 3 of 6** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Docker](../README.md#topic-1-docker)** · **Sub-topic 3 of 6** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: A good Dockerfile for an AI application](02_dockerfile_for_ai_apps.md) · **Next:** [4: CI with GitHub Actions](../topic_02_cicd_and_kubernetes/04_github_actions.md)
 
@@ -362,3 +362,5 @@ up -d, ps, logs -f, exec, run --rm, down, config
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Docker.
 
 **Previous:** [2: A good Dockerfile for an AI application](02_dockerfile_for_ai_apps.md) · **Next:** [4: CI with GitHub Actions](../topic_02_cicd_and_kubernetes/04_github_actions.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2011_docker_and_cicd/topic_01_docker/03_docker_compose.md)*

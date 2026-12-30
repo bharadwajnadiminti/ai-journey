@@ -1,6 +1,6 @@
 # 4: Conditions and loops
 
-**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 4 of 19** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 4 of 19** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Lists and copies](03_lists_and_copies.md) · **Next:** [5: Dicts, tuples and sets](05_dicts_tuples_sets.md)
 
@@ -455,14 +455,10 @@ Look at `MAX_STEPS`. Without it, a confused model could ask for the same tool fo
 - `if not score:` although 0 is a valid score.
 - A `while` loop that never ends.
 - Changing a list while going through it.
-
-## Mistakes I made (from code review)
-
-- Calculated totals but never printed them. Re-read the task against the output before saying done.
-- Wrote `elif is_urgent is True:`. Just `elif is_urgent:`.
-- Forgot the "why" comment that the exercise asked for.
-- Checked `.lower() == "exit"` without `.strip()`, so `" exit "` didn't stop the loop. Saved the raw input instead of the cleaned one.
-- Small style things: `counter , value` (space before the comma), `if x > 3000 :` (space before the colon), numbers in the code instead of named constants.
+- Calculating a total and never printing it. Read the task again before you say that you're done.
+- Writing `elif is_urgent is True:`. `elif is_urgent:` is enough.
+- Checking `text.lower() == "exit"` without `strip()`. Then `" exit "` doesn't stop the loop. And after cleaning the input, going on with the uncleaned one.
+- Numbers in the middle of the code, such as `if length > 3000:`. Give them a name: `MAX_LENGTH = 3000`.
 
 ## Interview questions with answers
 
@@ -550,3 +546,5 @@ Look at `MAX_STEPS`. Without it, a confused model could ask for the same tool fo
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Fundamentals.
 
 **Previous:** [3: Lists and copies](03_lists_and_copies.md) · **Next:** [5: Dicts, tuples and sets](05_dicts_tuples_sets.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_01_fundamentals/04_conditions_and_loops.md)*

@@ -1,6 +1,6 @@
 # 6: Binary search
 
-**[Topic 2: Pointers, windows, stacks and search](../README.md#topic-2-pointers-windows-stacks-and-search)** · **Sub-topic 6 of 16** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Pointers, windows, stacks and search](../README.md#topic-2-pointers-windows-stacks-and-search)** · **Sub-topic 6 of 16** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: Stacks](05_stacks.md) · **Next:** [7: Linked lists](../topic_03_linked_lists_and_recursion/07_linked_lists.md)
 
@@ -368,3 +368,5 @@ while low < high:
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Pointers, windows, stacks and search.
 
 **Previous:** [5: Stacks](05_stacks.md) · **Next:** [7: Linked lists](../topic_03_linked_lists_and_recursion/07_linked_lists.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2017_dsa/topic_02_pointers_windows_stacks/06_binary_search.md)*

@@ -1,6 +1,6 @@
 # 2: CTEs and window functions
 
-**[Topic 1: SQL for analysis](../README.md#topic-1-sql-for-analysis)** · **Sub-topic 2 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: SQL for analysis](../README.md#topic-1-sql-for-analysis)** · **Sub-topic 2 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: Joins, grouping and subqueries](01_joins_and_grouping.md) · **Next:** [3: Tables, keys and constraints](../topic_02_postgres_for_applications/03_tables_keys_constraints.md)
 
@@ -424,3 +424,5 @@ The running total goes backwards, from the newest message to the oldest. As soon
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of SQL for analysis.
 
 **Previous:** [1: Joins, grouping and subqueries](01_joins_and_grouping.md) · **Next:** [3: Tables, keys and constraints](../topic_02_postgres_for_applications/03_tables_keys_constraints.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2004_sql_and_data/topic_01_sql_queries/02_ctes_and_window_functions.md)*

@@ -1,6 +1,6 @@
 # 15: Greedy and intervals
 
-**[Topic 6: Dynamic programming and greedy](../README.md#topic-6-dynamic-programming-and-greedy)** · **Sub-topic 15 of 16** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
+**[Topic 6: Dynamic programming and greedy](../README.md#topic-6-dynamic-programming-and-greedy)** · **Sub-topic 15 of 16** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [14: Dynamic programming](14_dynamic_programming.md) · **Next:** [16: Math and bit manipulation](16_math_and_bits.md)
 
@@ -465,3 +465,5 @@ The difference between the maximum and the 99% value is the money for hardware t
 **Practise:** [the exercises for Topic 6](exercises/tasks.md) cover all the sub-topics of Dynamic programming and greedy.
 
 **Previous:** [14: Dynamic programming](14_dynamic_programming.md) · **Next:** [16: Math and bit manipulation](16_math_and_bits.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2017_dsa/topic_06_dynamic_programming_and_greedy/15_greedy_and_intervals.md)*

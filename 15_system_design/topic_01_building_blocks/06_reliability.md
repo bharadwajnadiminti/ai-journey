@@ -1,6 +1,6 @@
 # 6: Reliability
 
-**[Topic 1: Building blocks](../README.md#topic-1-building-blocks)** · **Sub-topic 6 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Building blocks](../README.md#topic-1-building-blocks)** · **Sub-topic 6 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: Queues and events](05_queues_and_events.md) · **Next:** [7: Design: a support chatbot](../topic_02_ai_system_design/07_design_chatbot.md)
 
@@ -351,3 +351,5 @@ Nobody had to be a hero. That's the sign of a good system.
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Building blocks.
 
 **Previous:** [5: Queues and events](05_queues_and_events.md) · **Next:** [7: Design: a support chatbot](../topic_02_ai_system_design/07_design_chatbot.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2015_system_design/topic_01_building_blocks/06_reliability.md)*

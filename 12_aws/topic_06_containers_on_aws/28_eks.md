@@ -1,6 +1,6 @@
 # 28: Amazon EKS
 
-**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 28 of 42** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
+**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 28 of 42** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [27: Amazon ECS and AWS Fargate](27_ecs_fargate.md) · **Next:** [29: Application Load Balancer and Auto Scaling](29_load_balancing_scaling.md)
 
@@ -826,3 +826,5 @@ If your AI application runs code that a **model** has written, for example for d
 **Practise:** [the exercises for Topic 6](exercises/tasks.md) cover all the sub-topics of Containers on AWS.
 
 **Previous:** [27: Amazon ECS and AWS Fargate](27_ecs_fargate.md) · **Next:** [29: Application Load Balancer and Auto Scaling](29_load_balancing_scaling.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_06_containers_on_aws/28_eks.md)*

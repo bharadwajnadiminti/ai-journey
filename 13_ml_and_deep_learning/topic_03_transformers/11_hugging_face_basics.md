@@ -1,6 +1,6 @@
 # 11: Hugging Face basics
 
-**[Topic 3: Transformers](../README.md#topic-3-transformers)** · **Sub-topic 11 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Transformers](../README.md#topic-3-transformers)** · **Sub-topic 11 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [10: Tokenizers and generation](10_tokenizers_and_generation.md) · **Next:** [Fine-tuning, RAG or a better prompt (Fine-tuning and LLMOps)](../../14_fine_tuning_and_llmops/topic_01_fine_tuning/01_when_to_fine_tune.md)
 
@@ -374,3 +374,5 @@ You copy the files into your own bucket, note the commit, licence and result in 
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Transformers.
 
 **Previous:** [10: Tokenizers and generation](10_tokenizers_and_generation.md) · **Next:** [Fine-tuning, RAG or a better prompt (Fine-tuning and LLMOps)](../../14_fine_tuning_and_llmops/topic_01_fine_tuning/01_when_to_fine_tune.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2013_ml_and_deep_learning/topic_03_transformers/11_hugging_face_basics.md)*

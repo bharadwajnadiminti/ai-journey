@@ -1,6 +1,6 @@
 # 7: Scope, lambda and functions as values
 
-**[Topic 2: Functions and modules](../README.md#topic-2-functions-and-modules)** · **Sub-topic 7 of 19** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Functions and modules](../README.md#topic-2-functions-and-modules)** · **Sub-topic 7 of 19** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Functions and arguments](06_functions_and_arguments.md) · **Next:** [8: Modules and packages](08_modules_and_packages.md)
 
@@ -402,3 +402,5 @@ The error is returned as text instead of stopping the program. The text goes bac
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Functions and modules.
 
 **Previous:** [6: Functions and arguments](06_functions_and_arguments.md) · **Next:** [8: Modules and packages](08_modules_and_packages.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_02_functions_and_modules/07_scope_and_lambda.md)*

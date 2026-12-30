@@ -1,6 +1,6 @@
 # 14: Dynamic programming
 
-**[Topic 6: Dynamic programming and greedy](../README.md#topic-6-dynamic-programming-and-greedy)** · **Sub-topic 14 of 16** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
+**[Topic 6: Dynamic programming and greedy](../README.md#topic-6-dynamic-programming-and-greedy)** · **Sub-topic 14 of 16** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [13: Graphs](../topic_05_backtracking_and_graphs/13_graphs.md) · **Next:** [15: Greedy and intervals](15_greedy_and_intervals.md)
 
@@ -514,3 +514,5 @@ sentence -> last decision -> beginning -> recursion + @cache -> table -> less me
 **Practise:** [the exercises for Topic 6](exercises/tasks.md) cover all the sub-topics of Dynamic programming and greedy.
 
 **Previous:** [13: Graphs](../topic_05_backtracking_and_graphs/13_graphs.md) · **Next:** [15: Greedy and intervals](15_greedy_and_intervals.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2017_dsa/topic_06_dynamic_programming_and_greedy/14_dynamic_programming.md)*

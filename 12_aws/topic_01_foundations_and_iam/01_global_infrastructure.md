@@ -1,6 +1,6 @@
 # 1: AWS Global Infrastructure: Regions, Availability Zones and Edge Locations
 
-**[Topic 1: Foundations and access](../README.md#topic-1-foundations-and-access)** · **Sub-topic 1 of 42** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Foundations and access](../README.md#topic-1-foundations-and-access)** · **Sub-topic 1 of 42** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [0: Set up your AWS account](00_set_up_aws.md) · **Next:** [2: IAM: Users, Roles, Policies and Permissions](02_iam_fundamentals.md)
 
@@ -386,242 +386,316 @@ Because then up to 24 hours of new documents would be missing in the search, and
 
 ## PART E: Integration with AI Engineering Technologies
 
-### Python/boto3: always set the Region explicitly
+### Python and boto3: always say which Region you mean
+
+boto3 sends every request to exactly one Region. A client for Mumbai never looks into Hyderabad. So if your system uses two Regions, you create two clients:
 
 ```python
 import boto3
 
 session = boto3.Session(profile_name="learn", region_name="ap-south-1")
-bedrock = session.client("bedrock-runtime")          # Mumbai endpoint
-bedrock_dr = session.client("bedrock-runtime", region_name="ap-south-2")  # Hyderabad endpoint
+bedrock = session.client("bedrock-runtime")                                # Mumbai
+bedrock_dr = session.client("bedrock-runtime", region_name="ap-south-2")   # Hyderabad
 ```
 
-A client is bound to one Region. Creating a Bedrock client with the wrong Region is the classic cause of "model not found".
+The first client says nothing about the Region, so it takes the one from the session. The second one names its own Region, and this wins over the session. (`dr` stands for disaster recovery.)
 
-### Listing where a service is offered
+What happens if you don't name a Region at all? Then boto3 takes it from your profile or from an environment variable. On your laptop, that may be Mumbai, and on a server, it may be something else. The code is the same in both places, but on the server, the model suddenly can't be found. A Bedrock client with the wrong Region is the most common cause of the error "model not found".
+
+### Finding out where a service is offered
+
+boto3 has a list of the Regions for each service. It's a quick first look:
 
 ```python
 regions = boto3.Session().get_available_regions("bedrock-runtime")
-print(sorted(regions))     # from the SDK's bundled data: good hint, not a guarantee for every model
+print(sorted(regions))
 ```
 
-For models, query Bedrock itself in each Region (`bedrock.list_foundation_models()`), [sub-topic 15](../topic_04_bedrock/15_bedrock_architecture.md).
+This list comes from a file inside boto3 and not from AWS itself. So it can be a little old, and it only tells you something about the **service**. It says nothing about the single models. For these, you ask Bedrock directly, once in each Region:
 
-### FastAPI
+```python
+for region in ["ap-south-1", "ap-south-2"]:
+    bedrock_info = session.client("bedrock", region_name=region)
+    models = bedrock_info.list_foundation_models(byProvider="anthropic")["modelSummaries"]
+    print(region, [model["modelId"] for model in models])
+```
 
-Read the Region from configuration (an environment variable such as `AWS_REGION`, which Lambda and ECS set for you) so the same container image runs in Mumbai and Hyderabad.
+Look at the name of the client: here it's `bedrock` and not `bedrock-runtime`. The first one gives you information about models, and the second one lets them work. [Sub-topic 15](../topic_04_bedrock/15_bedrock_architecture.md) explains the difference. For a system in two Regions, run this before you decide on a model. If your model is missing in the second Region, it's better to know it on the first day.
 
-### LangChain / LangGraph
+### FastAPI: the Region comes from outside
 
-`ChatBedrockConverse(model=..., region_name="ap-south-1")` and `BedrockEmbeddings(region_name=...)`. In DR, the same graph runs with a different Region setting. Make sure **embeddings use the same model in both Regions**, or the vectors won't be comparable.
+Imagine that `ap-south-1` is written in your code in many places. Then Mumbai fails, and the same application should run in Hyderabad. You'd have to change the code, build a new image and test it, in the middle of an emergency. So the code asks its surroundings for the Region:
 
-### Docker
+```python
+import os
 
-ECR repositories are regional. Replicate images to the DR Region with **ECR replication** so the DR stack can pull without reaching Mumbai.
+import boto3
 
-### Vector databases
+REGION = os.environ.get("AWS_REGION", "ap-south-1")
+bedrock = boto3.client("bedrock-runtime", region_name=REGION)
+```
 
-Indexes don't replicate automatically across Regions. Options: run ingestion in both Regions from replicated S3 data, snapshot and restore, or use a vector store with built-in cross-Region features.
+`AWS_REGION` is an environment variable. Lambda and ECS set it by themselves to the Region in which your code is running. On your laptop, it's usually missing, and then the second value is used. This way, exactly the same container image runs in Mumbai and in Hyderabad, and each copy talks to the Bedrock next to it.
+
+### LangChain and LangGraph
+
+The classes for Bedrock have the same setting. With `REGION` from the last example, it looks like this:
+
+```python
+from langchain_aws import BedrockEmbeddings, ChatBedrockConverse
+
+chat = ChatBedrockConverse(model="in.anthropic.claude-haiku-5-5", region_name=REGION)
+embeddings = BedrockEmbeddings(model_id="amazon.titan-embed-text-v2:0", region_name=REGION)
+```
+
+If the second Region has to take over, the same graph runs there, only with another value for the Region. For the chat model, you could even use a different model in an emergency. For the embeddings, you can't: **both Regions must use the same embedding model.** Two different models turn the same sentence into different numbers, and these can't be compared. The search in the second Region would return nonsense, without an error message.
+
+### Docker: the images must be in the second Region too
+
+You store your container images in Amazon ECR ([26: Docker and Amazon ECR](../topic_06_containers_on_aws/26_docker_ecr.md)). An ECR repository belongs to one Region. If your images are only in Mumbai and Mumbai isn't reachable, Hyderabad has nothing that it could start.
+
+The solution is called **ECR replication**. You switch it on once in the settings and name the target Region. From then on, ECR copies every new image there by itself. So the containers in Hyderabad can start without asking Mumbai.
+
+### Vector databases: nobody copies the index for you
+
+A search index with your vectors lives in one Region, and it isn't copied automatically. There are three ways to have it in the second Region as well:
+
+1. **Create it twice.** S3 copies the documents to the second Region. There, the same process as in the first one splits them, creates the embeddings and fills an index of its own. You pay for the embeddings twice, but both indexes are always up to date, and neither one depends on the other.
+2. **Save and restore.** You regularly save a snapshot of the index and copy it to the second Region. In an emergency, you build a new index from it. This is cheap, but it takes time, and the newest documents are missing. Your RTO and RPO tell you whether that's all right.
+3. **Take a vector store that can do it itself.** Some have a function for copying between Regions. Then you have less work, but you're tied to this product.
 
 ---
 
 ## PART F: Practical Implementation
 
-> **Cost:** everything here is free (read-only API calls and console browsing).
+> **Cost:** this lab is free. You only look at things and create nothing.
 
-### 1. Prerequisites
+### Step 1: What you need
 
-AWS account secured as in [2: IAM](02_iam_fundamentals.md) (root MFA, Identity Center admin), AWS CLI v2 with SSO profile `learn`, Python with boto3.
+You need your AWS account and the profile `learn` from [0: Set up your AWS account](00_set_up_aws.md), and Python with boto3. Log in before you begin, if your last login was yesterday:
 
-### 2. Console steps
-
-1. Sign in through your access portal. Open **EC2**.
-2. Region selector (top right) > **Asia Pacific (Mumbai)**; note `ap-south-1`.
-3. EC2 dashboard > **Service health** panel. Note the names and IDs of the zones.
-4. Switch to **Singapore** and see that the console context changes; nothing moves.
-5. Open **IAM**: the selector says **Global**.
-6. Account menu > **Account** > **AWS Regions**: see Hyderabad listed as disabled by default (opt-in). Don't enable unless needed.
-
-### 3. CLI commands
-
-```powershell
-aws sso login --profile learn
-
-aws ec2 describe-regions --all-regions --profile learn `
-    --query "Regions[*].[RegionName,OptInStatus]" --output table
-
-aws ec2 describe-availability-zones --region ap-south-1 --profile learn `
-    --query "AvailabilityZones[*].[ZoneName,ZoneId,State]" --output table
-
-aws ec2 describe-availability-zones --region ap-south-1 --all-availability-zones --profile learn `
-    --query "AvailabilityZones[*].[ZoneName,ZoneType,OptInStatus]" --output table
-
-aws account list-regions --profile learn --query "Regions[*].[RegionName,RegionOptStatus]" --output table
+```shell
+aws login --profile learn
 ```
 
-| Command | What it does |
-|---|---|
-| `describe-regions --all-regions` | All Regions, including ones not enabled |
-| `describe-availability-zones` | AZs in the Region (names, IDs, state) |
-| `--all-availability-zones` | Also lists Local Zones and Wavelength Zones with their opt-in status |
-| `account list-regions` | Region opt-in status from the Account Management API |
+### Step 2: Look around in the console
 
-### 4. Python/boto3
+1. Sign in to the console with your daily user, and open **EC2**. You find it with the search field at the top.
+2. Look at the top right corner. That's the Region selector. Choose **Asia Pacific (Mumbai)**, and note the code `ap-south-1` next to the name.
+3. On the EC2 dashboard, look for the panel **Service health**. It lists the Availability Zones with their names and their IDs. Write down which ID belongs to `ap-south-1a` in your account.
+4. Now choose **Singapore** in the Region selector. The page looks the same, but the zones are different, and everything you may have created in Mumbai has disappeared from the lists. Nothing was moved or deleted. You're only looking at another Region.
+5. Open **IAM**. The Region selector now says **Global**, because users and roles exist only once for the whole account.
+6. Click on the name of your account at the top right, choose **Account**, and scroll down to **AWS Regions**. Hyderabad is listed there as disabled, because it's one of the Regions that you have to switch on. Leave it off as long as you don't need it.
+
+### Step 3: The same from the command line
+
+**All Regions, and whether you can use them:**
+
+```shell
+aws ec2 describe-regions --all-regions --query "Regions[*].[RegionName,OptInStatus]" --output table --profile learn
+```
+
+Without `--all-regions`, you'd only see the ones that are switched on. The part after `--query` picks two columns from the long answer, and `--output table` draws a table around them. In the second column, `opt-in-not-required` means "always available", and `not-opted-in` means "switched off in your account".
+
+**The Availability Zones of your Region:**
+
+```shell
+aws ec2 describe-availability-zones --query "AvailabilityZones[*].[ZoneName,ZoneId,State]" --output table --profile learn
+```
+
+You see the name, the ID and the state of each zone. Compare the IDs with what you wrote down in Step 2. For another Region, you add its code to the same command:
+
+```shell
+aws ec2 describe-availability-zones --region ap-southeast-1 --query "AvailabilityZones[*].[ZoneName,ZoneId,State]" --output table --profile learn
+```
+
+**Local Zones and Wavelength Zones too:**
+
+```shell
+aws ec2 describe-availability-zones --all-availability-zones --query "AvailabilityZones[*].[ZoneName,ZoneType,OptInStatus]" --output table --profile learn
+```
+
+With `--all-availability-zones`, the list also contains the special locations in cities and in mobile phone networks. The column with the type shows which is which, and the last column shows whether you've switched them on.
+
+**The settings of your account:**
+
+```shell
+aws account list-regions --query "Regions[*].[RegionName,RegionOptStatus]" --output table --profile learn
+```
+
+This asks a different service, the one that manages your account. It's the list that you saw in the console under **AWS Regions**. With `aws account enable-region`, you could also switch a Region on, but you don't need that now.
+
+### Step 4: The same with Python
+
+Save this program as `infra_explorer.py`:
 
 ```python
-"""infra_explorer.py - print Regions and Mumbai's AZs."""
+"""infra_explorer.py: shows the Regions, and the zones of one of them."""
 import boto3
-from botocore.exceptions import ClientError, NoCredentialsError
+from botocore.exceptions import BotoCoreError, ClientError
+
 
 def main() -> None:
     session = boto3.Session(profile_name="learn", region_name="ap-south-1")
     ec2 = session.client("ec2")
-    try:
-        regions = ec2.describe_regions(AllRegions=True)["Regions"]
-        enabled = [r["RegionName"] for r in regions if r["OptInStatus"] != "not-opted-in"]
-        print(f"Total Regions: {len(regions)}, enabled for me: {len(enabled)}")
 
-        for az in ec2.describe_availability_zones()["AvailabilityZones"]:
-            print(f'{az["ZoneName"]:15} {az["ZoneId"]:10} {az["State"]}')
-    except NoCredentialsError:
-        print("No credentials. Run: aws sso login --profile learn")
-    except ClientError as e:
-        print("AWS error:", e.response["Error"]["Code"])
+    regions = ec2.describe_regions(AllRegions=True)["Regions"]
+    enabled = [r["RegionName"] for r in regions if r["OptInStatus"] != "not-opted-in"]
+    print(f"Total Regions: {len(regions)}, enabled for me: {len(enabled)}")
+
+    for zone in ec2.describe_availability_zones()["AvailabilityZones"]:
+        print(f'{zone["ZoneName"]:15} {zone["ZoneId"]:10} {zone["State"]}')
+
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ClientError as error:       # AWS has answered, and the answer is no
+        print("AWS says:", error.response["Error"]["Code"])
+    except BotoCoreError as error:     # the request didn't even get there
+        print("Problem before the request:", error)
+        print("Try this first: aws login --profile learn")
 ```
 
-### 5. Project structure
+The program asks for all Regions, counts how many of them you can use, and prints the zones of Mumbai. At the end, it distinguishes two kinds of errors, and this is useful in every program with boto3:
 
-```
+- **`ClientError`** means that AWS has received the request and refused it, for example because a permission is missing. The code of the error says why.
+- **`BotoCoreError`** means that the problem is on your side: no login, an expired login, a profile that doesn't exist, or no internet connection.
+
+The folder for this lab contains only two files:
+
+```text
 infra-lab/
 ├── infra_explorer.py
-└── requirements.txt     # boto3
+└── requirements.txt     contains one line: boto3[crt]
 ```
 
-### 6. IAM permissions
+### Step 5: Which permissions does the program need?
 
-`ec2:DescribeRegions`, `ec2:DescribeAvailabilityZones`, `account:ListRegions` (read-only).
+Your daily user may do everything, so you don't notice this question. But a program in a company gets only what it needs, and here that's very little: `ec2:DescribeRegions` and `ec2:DescribeAvailabilityZones` for the two calls to EC2, and `account:ListRegions` for the last command of Step 3. All three only read. Nothing can be broken with them.
 
-### 7. Network setup
+You don't need any network settings, because the program only talks to the public addresses of AWS.
 
-None.
+### Step 6: What to do about security
 
-### 8. Security best practices
+- **Allow only the Regions that you use.** In a company, a rule for the whole organisation (an SCP, [3: IAM policy types](03_iam_policy_types.md)) can forbid all others. Then nobody can create something in the wrong country by mistake.
+- **Leave Regions switched off if you don't need them.** An attacker who gets into your account likes to start servers where nobody looks.
+- **Protect every Region in the same way.** Some security services work for one Region only. AWS CloudTrail records who did what in your account, and you can set it up as one trail for all Regions. Amazon GuardDuty looks for suspicious behaviour, and you have to switch it on in each Region separately.
 
-- Restrict Regions with SCPs in organisations.
-- Don't enable opt-in Regions you don't use.
-- Keep identical security controls in every Region you use (CloudTrail multi-Region trail, GuardDuty per Region).
+### Step 7: Errors you'll see and what they mean
 
-### 9. Common errors
-
-| Error | Cause | Fix |
+| Error message | What it means | What to do |
 |---|---|---|
-| `Could not connect to the endpoint URL` | Region typo (`ap-south1`) | Use exact code |
-| `OptInRequired` / `AuthFailure` in a Region | Region not enabled | Enable it if needed |
-| Resource "missing" in console | Wrong Region selected | Switch Region |
-| Bedrock `ValidationException`/model not found | Model not offered in that Region, or wrong model/profile ID | Check model availability per Region |
-| EBS volume can't attach | Volume and instance in different AZs | Take a snapshot and create a new volume from it in the correct AZ |
+| `Could not connect to the endpoint URL` | The code of the Region has a typing error, for example `ap-south1` instead of `ap-south-1`. boto3 builds an address from it that doesn't exist | Write the code exactly as in the list from Step 3 |
+| `OptInRequired` or `AuthFailure`, but only in one Region | This Region isn't switched on in your account | Switch it on if you really need it |
+| Something that you created isn't in the console | You're looking at another Region | Choose the right Region at the top right |
+| Bedrock says `ValidationException`, or that the model can't be found | The model isn't offered in this Region, or the model ID is wrong | Look up which models this Region has, and copy the ID from there |
+| A disk (an EBS volume) can't be connected to a server | The disk and the server are in different Availability Zones | Make a snapshot of the disk, and create a new disk from it in the zone of the server |
 
-### 10. Debugging techniques
+### Step 8: How to find the cause
 
-- Print `client.meta.region_name` to confirm the Region a client uses.
-- CLI `--debug` shows the endpoint being called.
-- CloudTrail is per Region (a multi-Region trail collects all).
+**Ask the client which Region it uses.** `print(client.meta.region_name)` shows it. This takes ten seconds and solves many of these cases, because the Region often comes from a place that you didn't think of.
 
-### 11. Cost considerations
+**Look at the address.** If you add `--debug` to a command of the AWS CLI, it prints everything that it does. Among many lines, you find the complete address to which it sends the request, and the Region is part of it.
 
-Free here. In real systems watch cross-AZ and cross-Region transfer, duplicate DR stacks, and replication charges.
+**Look at the right CloudTrail.** CloudTrail keeps its list of events for each Region separately. If you look for an action in Mumbai that happened in Singapore, you won't find it. A trail for all Regions collects everything in one place.
 
-### 12. Cleanup
+### Step 9: What costs money in a real system
 
-Nothing to clean up.
+This lab costs nothing. In a real system with several zones or Regions, three things appear on the bill that beginners don't expect:
 
-### Development vs production
+- **Data that crosses a border.** Traffic between two zones costs a little, and traffic between two Regions costs more. If a server in zone a reads from a database in zone b all day, it adds up.
+- **The second system.** A copy in another Region costs money every hour, even if it never has to help.
+- **The copying itself.** You pay for the transfer of each replicated file, and for storing it a second time.
 
-| Development | Production |
+### Step 10: Clean-up
+
+There's nothing to delete, because you didn't create anything.
+
+### Development versus production
+
+| While you're learning or developing | In production |
 |---|---|
-| Single Region, single AZ is fine | Multi-AZ always; multi-Region if RTO/RPO require it |
-| Use whichever Region has the newest models | Region chosen by compliance, availability, latency, cost |
+| One Region and one zone are enough. If it fails, you wait | At least two zones, always. A second Region only if RTO and RPO demand it |
+| Take the Region that has the newest models first, so that you can try them | The law and the customer decide first, then the availability of services and models, then speed and price |
 
 ---
 
 ## PART G: Interview Preparation
 
-**Question 1: Explain Region vs Availability Zone vs data centre vs edge location.**
+**Question 1: Explain the difference between a Region, an Availability Zone, a data centre and an edge location.**
 
 **Answer:**
-A Region is an isolated geographic area, like Mumbai `ap-south-1`, containing multiple Availability Zones. An AZ is one or more data centres with independent power, cooling and networking, physically separated from the other AZs but connected with low-latency private links, so you can replicate synchronously and spread an app across them for high availability. A data centre is the physical building; customers never choose one. Edge locations are a separate global network of sites used by CloudFront, Route 53 and similar services to cache content and terminate connections close to users. They don't host your compute or databases.
+A Region is a separate geographic area, for example Mumbai with the code `ap-south-1`. It contains several Availability Zones, usually three or more. An Availability Zone consists of one or more data centres with their own power supply, cooling and network. The zones of a Region are far enough apart that a fire or a power failure in one doesn't reach the others. But they're also connected by fast private cables, so a database can write every entry in two zones at the same time, and an application can run in all of them. A data centre is the actual building. As a customer, I never choose one. Edge locations are something different: a worldwide network of small sites that services like CloudFront and Route 53 use, to keep copies of files and to accept connections close to the user. My servers and databases don't run there.
 
 **Why:**
-This is the foundation for every availability and latency discussion.
+Every discussion about reliability and speed is built on these four words. If you mix them up here, the rest of the answer can't be right either.
 
 **Real-world example:**
-A RAG API in Mumbai across three AZs, with its React frontend served from CloudFront edge locations nationwide.
+A RAG application runs in Mumbai, with containers in three Availability Zones. Its web page is delivered by CloudFront from edge locations in many Indian cities, so it appears quickly everywhere.
 
 **Possible follow-up question:**
-Does deploying in three AZs protect against a Region outage?
+You've deployed your application in three Availability Zones. Are you protected if the whole Region fails?
 
 **Follow-up answer:**
-No. AZs are inside one Region. A Region-wide problem (or a regional control-plane issue) needs a multi-Region DR strategy based on RTO and RPO.
+No. All three zones are in the same Region. If something affects the Region as a whole, for example a problem in the services that control it, all three are affected. Against this, only a second Region with a plan for the move helps, and how expensive this plan has to be follows from RTO and RPO.
 
 ---
 
-**Question 2: How would you choose a Region for a production GenAI application in India?**
+**Question 2: How would you choose the Region for a GenAI application in India?**
 
 **Answer:**
-I'd start with the hard constraints: data residency and compliance, because regulated customers may require data to be stored and processed in India. Next, availability: every service I need, and the specific Bedrock model, must be available in that Region, either in-Region or through an inference profile whose routing stays within approved geographies. Then latency to users, cost, quotas such as model throughput and GPU capacity, and finally whether there's a suitable DR partner Region. For an Indian bank I'd evaluate Mumbai as primary with Hyderabad for DR, verify the model is served in-Region in both, and enforce the choice with an SCP on `aws:RequestedRegion`.
+I begin with the conditions that can't be negotiated, because they can exclude Regions completely. The first is the law and the contract with the customer: a regulated customer may demand that data is stored and also processed in India. Then I check whether all the services in my design exist in the Region, and above all, whether the exact model does. For the model, I also look at how it's offered: directly in the Region, or through an inference profile that may send my request to other Regions. Every place on that list must be permitted. Only after that do I compare the distance to the users, the price, and the limits, such as tokens per minute and the number of available graphics cards. And at the end, I ask whether there's a second Region that fits as a reserve. For an Indian bank, I'd look at Mumbai as the main Region and Hyderabad as the reserve. I'd check that the model is processed inside India for both, and I'd forbid all other Regions with a rule on `aws:RequestedRegion`, so that nobody can leave this decision by accident.
 
 **Why:**
-It shows Region choice as a structured system design decision, not habit.
+The interviewer wants to see that you choose a Region with reasons and in a sensible order, and not because you've always used it.
 
 **Real-world example:**
-A team found its preferred model was only available via a global cross-Region profile; for the bank they chose a model served in-Region instead.
+A team found out that its preferred model was only offered through a global profile, which may process requests on any continent. For the bank, this wasn't allowed. The team took a model that's processed inside the permitted area, and it passed the quality tests too.
 
 **Possible follow-up question:**
-What if the required model isn't in your primary Region at all?
+What do you do if the model you need doesn't exist in your Region at all?
 
 **Follow-up answer:**
-Options: choose an equivalent model that is available; use a geographic cross-Region inference profile if the compliance team approves the routing; or, if residency allows, call a model in another Region while keeping data stores local and sending only the minimum context. Each option is a compliance decision, so I'd document it and get approval rather than decide alone.
+I see three possibilities. I can test whether another model that exists there is good enough, which is often the case. I can use a profile that spreads the requests over a larger area, if the people responsible for data protection agree with the list of Regions. Or, if the rules permit it, I call the model in another Region, keep all stored data at home, and send only the few passages that the question needs. All three are also decisions about data protection. So I write down the options with their consequences and get an approval, instead of deciding it alone.
 
 ---
 
-**Question 3: What's the difference between high availability and disaster recovery? Explain RTO and RPO.**
+**Question 3: What's the difference between high availability and disaster recovery? What do RTO and RPO mean?**
 
 **Answer:**
-High availability minimises downtime from common failures through redundancy and automatic failover, typically across AZs within a Region. Disaster recovery restores service after a major event like losing a Region, using a second Region and replicated data. RTO is the maximum acceptable time to restore service; RPO is the maximum acceptable data loss measured in time. Together they decide the DR strategy: backup and restore (hours), pilot light, warm standby (minutes), or multi-site active/active (near zero, most expensive).
+High availability is about ordinary failures, such as a broken server or a zone without power. I run several copies in several Availability Zones, and when one fails, the others take over automatically. Users notice little or nothing. Disaster recovery is about rare, large events, such as the loss of a whole Region or a deleted database. For this, I need copies of the data in a second Region and a practised plan. Two numbers say how good the plan has to be. RTO is the longest time that the system may be unavailable. RPO is the largest amount of data that may be lost, measured in time. If both are a day, a nightly backup is enough. If it's minutes, I need a small copy of the system that's always running, which is called warm standby. Between them is pilot light, where only the data is kept ready. And if there may be almost no interruption, both Regions have to serve users all the time, which is the most expensive way.
 
 **Why:**
-It shows you can map business requirements to architecture and cost.
+It shows whether you can turn a wish of the business side ("it must always work") into a design with a price.
 
 **Real-world example:**
-A claims chatbot has an RTO of 1 hour and an RPO of 15 minutes. That leads to a warm standby in Hyderabad with S3 replication and DynamoDB global tables.
+A chatbot for insurance claims has an RTO of one hour and an RPO of 15 minutes. That leads to a warm standby in Hyderabad, with replication in S3 for the documents and global tables in DynamoDB for the chat history.
 
 **Possible follow-up question:**
-Pilot light vs warm standby?
+What's the difference between pilot light and warm standby?
 
 **Follow-up answer:**
-Pilot light keeps data replicated and core infrastructure defined but not serving; you must start and scale resources before taking traffic. Warm standby runs a smaller fully functional copy that can serve traffic immediately and just needs scaling, so its RTO is lower and its cost higher.
+With pilot light, the data is copied all the time, but the application isn't running in the second Region. Before the first user can be served, I have to start the servers and wait until they're ready. With warm standby, a small, complete copy is already running. It could answer a request right now, and it only has to grow. So warm standby is back faster, and it costs more, because this small copy is on the bill every month.
 
 ---
 
-**Question 4: Users in Europe complain the Mumbai-hosted chatbot is slow. What do you do?**
+**Question 4: Users in Europe say that your chatbot in Mumbai is slow. What do you do?**
 
 **Answer:**
-Measure first: break latency into frontend asset loading, network round trip to the API, retrieval time, and model time (time to first token, generation time). If static assets are slow, serve them via CloudFront. If round trips dominate, consider CloudFront in front of the API (persistent connections to origin) or Global Accelerator, and only then a European deployment with latency-based routing, which also raises data residency questions for EU users. For model latency, streaming responses improve perceived speed, and a smaller model or shorter prompts reduce generation time. I wouldn't jump to multi-Region without evidence, because it doubles cost and operational effort.
+First, I measure where the time goes, because "slow" can have four different causes: loading the web page, the journey of the request to Mumbai and back, the search in the documents, and the model. For the model, I look at two numbers, the time until the first word and the time until the last one. After that, I know what to do. If the page loads slowly, I deliver its files with CloudFront from a place near the users. If the journey takes most of the time, CloudFront or AWS Global Accelerator can also help in front of the API, because the request then travels over AWS's own network for most of the way. If the model takes most of the time, distance isn't the problem at all. Then streaming helps, because the user sees the first words immediately, and so do a smaller model or a shorter prompt. A second system in Europe is the last step. It doubles the costs and the work, and I'd also have to clarify where the data of European users may be processed.
 
 **Why:**
-Shows measurement-driven optimisation and awareness that edge caching doesn't speed up LLM inference.
+The question tests whether you measure before you build. It also shows whether you know that an edge location doesn't make a language model think faster.
 
 **Real-world example:**
-A team found 70% of latency was generation time; enabling streaming and trimming retrieved context helped more than moving Regions.
+A team measured that 70 percent of the waiting time was spent on generating the answer. They switched on streaming and sent fewer passages to the model. This helped more than a second Region would have done.
 
 **Possible follow-up question:**
-Can CloudFront cache LLM responses?
+Can CloudFront keep the answers of the model, so that the next user gets them faster?
 
 **Follow-up answer:**
-Generally not usefully: responses are personalised and requests are POSTs. Semantic caching of answers for repeated questions belongs in the application layer (for example a cache keyed on embeddings), not at the CDN.
+In general, that doesn't help. The answers are different for each user, and questions are sent as POST requests, which CloudFront doesn't cache. If many people ask the same things, the right place for it is the application itself. It can store finished answers and look for an earlier question with a similar meaning, by comparing the embeddings. This is called a semantic cache. It has to respect the permissions, so that nobody gets an answer from documents that they're not allowed to see.
 
 ---
 
@@ -690,3 +764,5 @@ Generally not usefully: responses are personalised and requests are POSTs. Seman
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Foundations and access.
 
 **Previous:** [0: Set up your AWS account](00_set_up_aws.md) · **Next:** [2: IAM: Users, Roles, Policies and Permissions](02_iam_fundamentals.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_01_foundations_and_iam/01_global_infrastructure.md)*

@@ -1,6 +1,6 @@
 # 2: Numbers and strings
 
-**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 2 of 19** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 2 of 19** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: Setup and variables](01_setup_and_variables.md) · **Next:** [3: Lists and copies](03_lists_and_copies.md)
 
@@ -422,13 +422,10 @@ The estimate "4 characters are one token" is only a rule of thumb for English te
 - Comparing floats with `==`.
 - Using the result of `find()` without checking for `-1`.
 - Rounding too early. Round only when you print, and calculate with the full number.
-
-## Mistakes I made (from code review)
-
-- Left a trailing space inside an f-string. It's invisible, but it breaks exact comparisons later.
-- **Monthly cost bug:** multiplied the cost of ONE request by days and rate, and forgot the requests per day. It printed ₹2.56 instead of ₹51,255. Always ask "does this number make sense?"
-- `.2f` on a tiny value printed `0.00` and hid it. Use more decimals (`.6f`) for small amounts.
-- Stripped the question but not the role.
+- Leaving a space at the end of an f-string. It's invisible, but it breaks exact comparisons later.
+- Leaving out one factor in a cost calculation, such as the requests per day. The result then looks like ₹2.56 instead of ₹51,255. Always ask: "Does this number make sense?"
+- Printing a tiny amount with `.2f`. It shows `0.00` and hides the cost. Use more decimals for small amounts, such as `.6f`.
+- Cleaning one of the inputs with `strip()` and forgetting the other one.
 
 ## Interview questions with answers
 
@@ -515,3 +512,5 @@ The estimate "4 characters are one token" is only a rule of thumb for English te
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Fundamentals.
 
 **Previous:** [1: Setup and variables](01_setup_and_variables.md) · **Next:** [3: Lists and copies](03_lists_and_copies.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_01_fundamentals/02_numbers_and_strings.md)*

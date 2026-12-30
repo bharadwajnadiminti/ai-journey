@@ -1,6 +1,6 @@
 # 15: Amazon Bedrock Architecture and Foundation Models
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 15 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 15 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [14: AWS Step Functions and AWS AppConfig](../topic_03_serverless_applications/14_step_functions_appconfig.md) · **Next:** [16: Bedrock Model Access and APIs: Converse API and InvokeModel API](16_bedrock_apis.md)
 
@@ -738,3 +738,5 @@ In this order: a smaller model for simple tasks, fewer and better text passages,
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Amazon Bedrock.
 
 **Previous:** [14: AWS Step Functions and AWS AppConfig](../topic_03_serverless_applications/14_step_functions_appconfig.md) · **Next:** [16: Bedrock Model Access and APIs: Converse API and InvokeModel API](16_bedrock_apis.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_04_bedrock/15_bedrock_architecture.md)*

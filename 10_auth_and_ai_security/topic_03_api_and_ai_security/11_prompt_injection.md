@@ -1,6 +1,6 @@
 # 11: Prompt injection and AI risks
 
-**[Topic 3: API and AI security](../README.md#topic-3-api-and-ai-security)** · **Sub-topic 11 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: API and AI security](../README.md#topic-3-api-and-ai-security)** · **Sub-topic 11 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [10: Managing secrets](10_secrets_management.md) · **Next:** [12: Personal data, budgets and audit logs](12_privacy_and_audit.md)
 
@@ -451,3 +451,5 @@ In the test, a colleague writes 60 attack emails. In four, the model really did 
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of API and AI security.
 
 **Previous:** [10: Managing secrets](10_secrets_management.md) · **Next:** [12: Personal data, budgets and audit logs](12_privacy_and_audit.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2010_auth_and_ai_security/topic_03_api_and_ai_security/11_prompt_injection.md)*

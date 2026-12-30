@@ -1,6 +1,6 @@
 # 12: Backtracking
 
-**[Topic 5: Backtracking and graphs](../README.md#topic-5-backtracking-and-graphs)** · **Sub-topic 12 of 16** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
+**[Topic 5: Backtracking and graphs](../README.md#topic-5-backtracking-and-graphs)** · **Sub-topic 12 of 16** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [11: Heaps](../topic_04_trees_and_heaps/11_heaps.md) · **Next:** [13: Graphs](13_graphs.md)
 
@@ -418,3 +418,5 @@ finished? copy. for each choice: permitted? choose, go on, take back.
 **Practise:** [the exercises for Topic 5](exercises/tasks.md) cover all the sub-topics of Backtracking and graphs.
 
 **Previous:** [11: Heaps](../topic_04_trees_and_heaps/11_heaps.md) · **Next:** [13: Graphs](13_graphs.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2017_dsa/topic_05_backtracking_and_graphs/12_backtracking.md)*

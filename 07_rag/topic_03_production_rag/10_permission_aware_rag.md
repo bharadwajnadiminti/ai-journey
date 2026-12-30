@@ -1,6 +1,6 @@
 # 10: Permissions, updates and deletion
 
-**[Topic 3: RAG in production](../README.md#topic-3-rag-in-production)** · **Sub-topic 10 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: RAG in production](../README.md#topic-3-rag-in-production)** · **Sub-topic 10 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [9: RAG with LangChain and LlamaIndex](09_rag_frameworks.md) · **Next:** [11: Advanced RAG](11_advanced_rag.md)
 
@@ -338,3 +338,5 @@ The assistant goes live four weeks later than hoped. It's still running a year l
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of RAG in production.
 
 **Previous:** [9: RAG with LangChain and LlamaIndex](09_rag_frameworks.md) · **Next:** [11: Advanced RAG](11_advanced_rag.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2007_rag/topic_03_production_rag/10_permission_aware_rag.md)*

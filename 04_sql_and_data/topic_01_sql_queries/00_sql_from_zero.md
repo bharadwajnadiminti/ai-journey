@@ -1,6 +1,6 @@
 # 0: SQL from zero
 
-**[Topic 1: SQL for analysis](../README.md#topic-1-sql-for-analysis)** · **Before you start** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: SQL for analysis](../README.md#topic-1-sql-for-analysis)** · **Before you start** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [Python interview preparation (Professional Python)](../../03_professional_python/topic_05_python_project_and_interviews/18_interview_prep.md) · **Next:** [1: Joins, grouping and subqueries](01_joins_and_grouping.md)
 
@@ -558,3 +558,5 @@ It took two queries and three minutes. Without the table, you'd have changed the
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of SQL for analysis.
 
 **Previous:** [Python interview preparation (Professional Python)](../../03_professional_python/topic_05_python_project_and_interviews/18_interview_prep.md) · **Next:** [1: Joins, grouping and subqueries](01_joins_and_grouping.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2004_sql_and_data/topic_01_sql_queries/00_sql_from_zero.md)*

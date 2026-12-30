@@ -1,6 +1,6 @@
 # 20: Bedrock Guardrails
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 20 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 20 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [19: Bedrock Agents](19_bedrock_agents.md) · **Next:** [21: Model Evaluation and Fine-tuning](21_model_evaluation_finetuning.md)
 
@@ -680,3 +680,5 @@ If the answer to "What happens if the guardrail fails?" is "everything", your de
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Amazon Bedrock.
 
 **Previous:** [19: Bedrock Agents](19_bedrock_agents.md) · **Next:** [21: Model Evaluation and Fine-tuning](21_model_evaluation_finetuning.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_04_bedrock/20_bedrock_guardrails.md)*

@@ -1,6 +1,6 @@
 # 8: Reliability and errors
 
-**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 8 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 8 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [7: Tool calling](../topic_02_prompts_and_context/07_tool_calling.md) · **Next:** [9: Caching and model routing](09_caching_and_model_routing.md)
 
@@ -384,3 +384,5 @@ If you're only able to build one thing today, take the first one. Without a time
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Building LLM applications.
 
 **Previous:** [7: Tool calling](../topic_02_prompts_and_context/07_tool_calling.md) · **Next:** [9: Caching and model routing](09_caching_and_model_routing.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2006_llm_engineering/topic_03_llm_applications/08_reliability_and_errors.md)*

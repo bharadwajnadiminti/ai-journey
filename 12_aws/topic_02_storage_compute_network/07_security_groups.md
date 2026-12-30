@@ -1,6 +1,6 @@
 # 7: AWS Security Groups
 
-**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 7 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 7 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Amazon VPC](06_amazon_vpc.md) · **Next:** [8: AWS Secrets Manager](08_secrets_manager.md)
 
@@ -627,3 +627,5 @@ Another typical case: the load balancer reports your containers as "unhealthy", 
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Storage, compute and network.
 
 **Previous:** [6: Amazon VPC](06_amazon_vpc.md) · **Next:** [8: AWS Secrets Manager](08_secrets_manager.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_02_storage_compute_network/07_security_groups.md)*

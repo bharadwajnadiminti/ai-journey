@@ -1,6 +1,6 @@
 # 1: Fine-tuning, RAG or a better prompt
 
-**[Topic 1: Fine-tuning](../README.md#topic-1-fine-tuning)** · **Sub-topic 1 of 7** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fine-tuning](../README.md#topic-1-fine-tuning)** · **Sub-topic 1 of 7** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [Hugging Face basics (Machine learning and deep learning)](../../13_ml_and_deep_learning/topic_03_transformers/11_hugging_face_basics.md) · **Next:** [2: Preparing training data](02_training_data.md)
 
@@ -274,3 +274,5 @@ Two wishes with the same words, two different solutions. The question "knowledge
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Fine-tuning.
 
 **Previous:** [Hugging Face basics (Machine learning and deep learning)](../../13_ml_and_deep_learning/topic_03_transformers/11_hugging_face_basics.md) · **Next:** [2: Preparing training data](02_training_data.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2014_fine_tuning_and_llmops/topic_01_fine_tuning/01_when_to_fine_tune.md)*

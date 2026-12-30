@@ -1,6 +1,6 @@
 # 7: Prompts, sources and refusals
 
-**[Topic 2: Better retrieval](../README.md#topic-2-better-retrieval)** · **Sub-topic 7 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Better retrieval](../README.md#topic-2-better-retrieval)** · **Sub-topic 7 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Query rewriting](06_query_transformation.md) · **Next:** [8: RAG built without a framework](../topic_03_production_rag/08_rag_from_scratch.md)
 
@@ -310,3 +310,5 @@ The works council agrees. Not because everything was right, but because you coul
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Better retrieval.
 
 **Previous:** [6: Query rewriting](06_query_transformation.md) · **Next:** [8: RAG built without a framework](../topic_03_production_rag/08_rag_from_scratch.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2007_rag/topic_02_better_retrieval/07_rag_answers.md)*

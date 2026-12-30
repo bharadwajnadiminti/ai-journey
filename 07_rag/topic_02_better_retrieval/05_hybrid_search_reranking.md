@@ -1,6 +1,6 @@
 # 5: Hybrid search and reranking
 
-**[Topic 2: Better retrieval](../README.md#topic-2-better-retrieval)** · **Sub-topic 5 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Better retrieval](../README.md#topic-2-better-retrieval)** · **Sub-topic 5 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: Vector databases](../topic_01_retrieval_basics/04_vector_databases.md) · **Next:** [6: Query rewriting](06_query_transformation.md)
 
@@ -359,3 +359,5 @@ vectors top 50 + BM25 top 50 -> RRF -> reranker -> limit -> top 5
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Better retrieval.
 
 **Previous:** [4: Vector databases](../topic_01_retrieval_basics/04_vector_databases.md) · **Next:** [6: Query rewriting](06_query_transformation.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2007_rag/topic_02_better_retrieval/05_hybrid_search_reranking.md)*

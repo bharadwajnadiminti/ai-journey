@@ -1,6 +1,6 @@
 # 3: First FastAPI application
 
-**[Topic 1: HTTP and FastAPI basics](../README.md#topic-1-http-and-fastapi-basics)** · **Sub-topic 3 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: HTTP and FastAPI basics](../README.md#topic-1-http-and-fastapi-basics)** · **Sub-topic 3 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: REST design](02_rest_design.md) · **Next:** [4: Request and response models](04_request_and_response_models.md)
 
@@ -359,3 +359,5 @@ Whether "nothing found" should be a 404 is debatable. Many prefer a 200 with `"a
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of HTTP and FastAPI basics.
 
 **Previous:** [2: REST design](02_rest_design.md) · **Next:** [4: Request and response models](04_request_and_response_models.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2005_fastapi/topic_01_http_and_rest/03_fastapi_first_app.md)*

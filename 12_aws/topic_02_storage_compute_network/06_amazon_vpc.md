@@ -1,6 +1,6 @@
 # 6: Amazon VPC
 
-**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 6 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 6 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: Amazon EC2](05_amazon_ec2.md) · **Next:** [7: AWS Security Groups](07_security_groups.md)
 
@@ -710,3 +710,5 @@ Also remember the difference between errors. A **timeout** almost always means a
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Storage, compute and network.
 
 **Previous:** [5: Amazon EC2](05_amazon_ec2.md) · **Next:** [7: AWS Security Groups](07_security_groups.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_02_storage_compute_network/06_amazon_vpc.md)*

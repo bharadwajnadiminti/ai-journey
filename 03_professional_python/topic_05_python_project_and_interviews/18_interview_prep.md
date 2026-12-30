@@ -1,6 +1,6 @@
 # 18: Python interview preparation
 
-**[Topic 5: Project and interviews](../README.md#topic-5-project-and-interviews)** · **Sub-topic 18 of 18** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
+**[Topic 5: Project and interviews](../README.md#topic-5-project-and-interviews)** · **Sub-topic 18 of 18** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [17: Mini project: an evaluation tool](17_mini_project.md) · **Next:** [SQL from zero (SQL and databases)](../../04_sql_and_data/topic_01_sql_queries/00_sql_from_zero.md)
 
@@ -551,3 +551,5 @@ Admitting that you don't know something is fine. Guessing with great confidence 
 **Practise:** [the exercises for Topic 5](exercises/tasks.md) cover all the sub-topics of Project and interviews.
 
 **Previous:** [17: Mini project: an evaluation tool](17_mini_project.md) · **Next:** [SQL from zero (SQL and databases)](../../04_sql_and_data/topic_01_sql_queries/00_sql_from_zero.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2003_professional_python/topic_05_python_project_and_interviews/18_interview_prep.md)*

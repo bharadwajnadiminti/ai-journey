@@ -1,6 +1,6 @@
 # 11: Files and paths
 
-**[Topic 3: Data and errors](../README.md#topic-3-data-and-errors)** · **Sub-topic 11 of 19** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Data and errors](../README.md#topic-3-data-and-errors)** · **Sub-topic 11 of 19** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [10: Exceptions](10_exceptions.md) · **Next:** [12: JSON and JSONL](12_json_and_jsonl.md)
 
@@ -393,3 +393,5 @@ The version is part of the file name. In the log, you then note `answer_v1` for 
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Data and errors.
 
 **Previous:** [10: Exceptions](10_exceptions.md) · **Next:** [12: JSON and JSONL](12_json_and_jsonl.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_03_data_and_errors/11_files_and_paths.md)*

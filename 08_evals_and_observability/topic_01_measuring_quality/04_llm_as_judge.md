@@ -1,6 +1,6 @@
 # 4: LLM as a judge
 
-**[Topic 1: Measuring quality](../README.md#topic-1-measuring-quality)** · **Sub-topic 4 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Measuring quality](../README.md#topic-1-measuring-quality)** · **Sub-topic 4 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Metrics and the statistics you need](03_metrics_and_statistics.md) · **Next:** [5: Evaluating RAG](../topic_02_evaluating_systems/05_rag_evaluation.md)
 
@@ -352,3 +352,5 @@ From then on, 200 summaries are checked every night. When number 3 rises from 2 
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Measuring quality.
 
 **Previous:** [3: Metrics and the statistics you need](03_metrics_and_statistics.md) · **Next:** [5: Evaluating RAG](../topic_02_evaluating_systems/05_rag_evaluation.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2008_evals_and_observability/topic_01_measuring_quality/04_llm_as_judge.md)*

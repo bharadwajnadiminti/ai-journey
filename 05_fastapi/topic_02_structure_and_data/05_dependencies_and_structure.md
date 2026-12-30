@@ -1,6 +1,6 @@
 # 5: Dependencies and project structure
 
-**[Topic 2: Structure, data and tests](../README.md#topic-2-structure-data-and-tests)** · **Sub-topic 5 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Structure, data and tests](../README.md#topic-2-structure-data-and-tests)** · **Sub-topic 5 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: Request and response models](../topic_01_http_and_rest/04_request_and_response_models.md) · **Next:** [6: Database and pagination](06_database_and_pagination.md)
 
@@ -464,3 +464,5 @@ The same place helps with tests, with a cheaper model for the test system, and w
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Structure, data and tests.
 
 **Previous:** [4: Request and response models](../topic_01_http_and_rest/04_request_and_response_models.md) · **Next:** [6: Database and pagination](06_database_and_pagination.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2005_fastapi/topic_02_structure_and_data/05_dependencies_and_structure.md)*

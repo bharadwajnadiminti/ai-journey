@@ -1,6 +1,6 @@
 # 5: Deployment and releases
 
-**[Topic 2: CI/CD and Kubernetes](../README.md#topic-2-cicd-and-kubernetes)** · **Sub-topic 5 of 6** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: CI/CD and Kubernetes](../README.md#topic-2-cicd-and-kubernetes)** · **Sub-topic 5 of 6** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: CI with GitHub Actions](04_github_actions.md) · **Next:** [6: Kubernetes concepts](06_kubernetes_concepts.md)
 
@@ -383,3 +383,5 @@ It took five days. With the Friday plan, a few hundred users would have received
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of CI/CD and Kubernetes.
 
 **Previous:** [4: CI with GitHub Actions](04_github_actions.md) · **Next:** [6: Kubernetes concepts](06_kubernetes_concepts.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2011_docker_and_cicd/topic_02_cicd_and_kubernetes/05_deployment_strategies.md)*

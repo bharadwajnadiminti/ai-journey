@@ -1,6 +1,6 @@
 # 23: Aurora PostgreSQL and pgvector
 
-**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 23 of 42** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
+**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 23 of 42** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [22: Amazon OpenSearch and Vector Engine](22_opensearch_vector_engine.md) · **Next:** [24: Embeddings, Semantic Search, Hybrid Search and Reranking](24_retrieval_techniques.md)
 
@@ -10,7 +10,7 @@
 
 ### What this is about
 
-You know SQL. You've written `SELECT`, `JOIN` and `WHERE` many times. Here's the good news: you can use exactly this knowledge to build a RAG system.
+This sub-topic uses SQL: `SELECT`, `JOIN` and `WHERE`. If these words are new to you, read [SQL from zero](../../04_sql_and_data/topic_01_sql_queries/00_sql_from_zero.md) first. Here's the good news: you can use exactly this knowledge to build a RAG system.
 
 **PostgreSQL** is one of the most widely used databases in the world. Many companies store their customers, orders and products in it. **pgvector** is an extension for it, a kind of add-on. After installing it, PostgreSQL has a new column type: `vector`. And you can sort by similarity:
 
@@ -740,3 +740,5 @@ Cosine distances and `ts_rank` values are on different, query-dependent scales; 
 **Practise:** [the exercises for Topic 5](exercises/tasks.md) cover all the sub-topics of Vector databases and RAG on AWS.
 
 **Previous:** [22: Amazon OpenSearch and Vector Engine](22_opensearch_vector_engine.md) · **Next:** [24: Embeddings, Semantic Search, Hybrid Search and Reranking](24_retrieval_techniques.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_05_vector_databases_and_rag/23_aurora_pgvector.md)*

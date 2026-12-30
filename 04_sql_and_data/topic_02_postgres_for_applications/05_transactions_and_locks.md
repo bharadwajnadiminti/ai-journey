@@ -1,6 +1,6 @@
 # 5: Transactions and locks
 
-**[Topic 2: PostgreSQL for applications](../README.md#topic-2-postgresql-for-applications)** · **Sub-topic 5 of 9** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: PostgreSQL for applications](../README.md#topic-2-postgresql-for-applications)** · **Sub-topic 5 of 9** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: Indexes and query plans](04_indexes_and_query_plans.md) · **Next:** [6: PostgreSQL from Python](06_postgres_from_python.md)
 
@@ -371,3 +371,5 @@ If the call fails, the whole reservation is given back. If the program crashes i
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of PostgreSQL for applications.
 
 **Previous:** [4: Indexes and query plans](04_indexes_and_query_plans.md) · **Next:** [6: PostgreSQL from Python](06_postgres_from_python.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2004_sql_and_data/topic_02_postgres_for_applications/05_transactions_and_locks.md)*

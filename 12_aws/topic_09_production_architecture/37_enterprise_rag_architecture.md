@@ -1,6 +1,6 @@
 # 37: Enterprise RAG Architecture
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 37 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 37 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [36: Cost Optimisation, Fault Tolerance and Resilience](../topic_08_monitoring_and_security/36_cost_resilience.md) · **Next:** [38: Scalable LLM Applications and AI Agent Deployment](38_scalable_llm_agents.md)
 
@@ -895,3 +895,5 @@ The 100 questions come first, before any code. Without them, you don't know whet
 **Practise:** [the exercises for Topic 9](exercises/tasks.md) cover all the sub-topics of Production AI architecture.
 
 **Previous:** [36: Cost Optimisation, Fault Tolerance and Resilience](../topic_08_monitoring_and_security/36_cost_resilience.md) · **Next:** [38: Scalable LLM Applications and AI Agent Deployment](38_scalable_llm_agents.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_09_production_architecture/37_enterprise_rag_architecture.md)*

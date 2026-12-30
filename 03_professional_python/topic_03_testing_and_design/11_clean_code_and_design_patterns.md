@@ -1,6 +1,6 @@
 # 11: Clean code and design patterns
 
-**[Topic 3: Testing, validation and design](../README.md#topic-3-testing-validation-and-design)** · **Sub-topic 11 of 18** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Testing, validation and design](../README.md#topic-3-testing-validation-and-design)** · **Sub-topic 11 of 18** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [10: HTTP with httpx](10_http_with_httpx.md) · **Next:** [12: async and await](../topic_04_performance_and_data/12_async.md)
 
@@ -661,3 +661,5 @@ The last question is as important as the others. A pattern that solves a problem
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Testing, validation and design.
 
 **Previous:** [10: HTTP with httpx](10_http_with_httpx.md) · **Next:** [12: async and await](../topic_04_performance_and_data/12_async.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2003_professional_python/topic_03_testing_and_design/11_clean_code_and_design_patterns.md)*

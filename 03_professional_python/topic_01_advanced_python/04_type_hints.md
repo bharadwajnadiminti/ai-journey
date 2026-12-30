@@ -1,6 +1,6 @@
 # 4: Type hints
 
-**[Topic 1: Advanced Python](../README.md#topic-1-advanced-python)** · **Sub-topic 4 of 18** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Advanced Python](../README.md#topic-1-advanced-python)** · **Sub-topic 4 of 18** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Context managers](03_context_managers.md) · **Next:** [5: collections, itertools and functools](../topic_02_standard_library/05_collections_itertools_functools.md)
 
@@ -423,3 +423,5 @@ Now you see why the hints must be right. If you'd written `limit: str`, the mode
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Advanced Python.
 
 **Previous:** [3: Context managers](03_context_managers.md) · **Next:** [5: collections, itertools and functools](../topic_02_standard_library/05_collections_itertools_functools.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2003_professional_python/topic_01_advanced_python/04_type_hints.md)*

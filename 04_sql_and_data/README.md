@@ -20,31 +20,31 @@ Topic 1 is about questions to the data. Topic 2 is about something else: how an 
 
 ## Topic 1: SQL for analysis
 
-| Sub-topic | What's inside |
-|---|---|
-| [0. SQL from zero](topic_01_sql_queries/00_sql_from_zero.md) | What a table is, installing PostgreSQL, and the first queries: SELECT, WHERE, ORDER BY, counting, INSERT and UPDATE |
-| [1. Joins, grouping and subqueries](topic_01_sql_queries/01_joins_and_grouping.md) | Join types, duplicated rows, HAVING, NULL, EXISTS |
-| [2. CTEs and window functions](topic_01_sql_queries/02_ctes_and_window_functions.md) | Queries in steps, ranking, running totals, latest row per group, recursion |
+| Sub-topic | What's inside | First round |
+|---|---|---|
+| [0. SQL from zero](topic_01_sql_queries/00_sql_from_zero.md) | What a table is, installing PostgreSQL, and the first queries: SELECT, WHERE, ORDER BY, counting, INSERT and UPDATE | core |
+| [1. Joins, grouping and subqueries](topic_01_sql_queries/01_joins_and_grouping.md) | Join types, duplicated rows, HAVING, NULL, EXISTS | core |
+| [2. CTEs and window functions](topic_01_sql_queries/02_ctes_and_window_functions.md) | Queries in steps, ranking, running totals, latest row per group, recursion | later |
 
 **Exercises:** [tasks for SQL for analysis](topic_01_sql_queries/exercises/tasks.md)
 
 ## Topic 2: PostgreSQL for applications
 
-| Sub-topic | What's inside |
-|---|---|
-| [3. Tables, keys and constraints](topic_02_postgres_for_applications/03_tables_keys_constraints.md) | Data types, primary and foreign keys, normal forms, a schema for a chat application |
-| [4. Indexes and query plans](topic_02_postgres_for_applications/04_indexes_and_query_plans.md) | B-tree, multi-column indexes, EXPLAIN ANALYZE, finding slow queries |
-| [5. Transactions and locks](topic_02_postgres_for_applications/05_transactions_and_locks.md) | ACID, isolation levels, race conditions, locks, idempotent writes |
-| [6. PostgreSQL from Python](topic_02_postgres_for_applications/06_postgres_from_python.md) | psycopg, parameters and SQL injection, connection pools, SQLAlchemy, migrations |
-| [7. JSONB and pgvector](topic_02_postgres_for_applications/07_jsonb_and_pgvector.md) | Flexible fields, vector columns, similarity search with filters |
+| Sub-topic | What's inside | First round |
+|---|---|---|
+| [3. Tables, keys and constraints](topic_02_postgres_for_applications/03_tables_keys_constraints.md) | Data types, primary and foreign keys, normal forms, a schema for a chat application | core |
+| [4. Indexes and query plans](topic_02_postgres_for_applications/04_indexes_and_query_plans.md) | B-tree, multi-column indexes, EXPLAIN ANALYZE, finding slow queries | later |
+| [5. Transactions and locks](topic_02_postgres_for_applications/05_transactions_and_locks.md) | ACID, isolation levels, race conditions, locks, idempotent writes | later |
+| [6. PostgreSQL from Python](topic_02_postgres_for_applications/06_postgres_from_python.md) | psycopg, parameters and SQL injection, connection pools, SQLAlchemy, migrations | core |
+| [7. JSONB and pgvector](topic_02_postgres_for_applications/07_jsonb_and_pgvector.md) | Flexible fields, vector columns, similarity search with filters | core |
 
 **Exercises:** [tasks for PostgreSQL for applications](topic_02_postgres_for_applications/exercises/tasks.md)
 
 ## Topic 3: Data pipelines
 
-| Sub-topic | What's inside |
-|---|---|
-| [8. ETL pipelines](topic_03_data_pipelines/08_etl_pipelines.md) | Extract, clean, load, incremental runs, upserts, data quality checks |
-| [9. Spark, Kafka and NoSQL](topic_03_data_pipelines/09_spark_kafka_nosql.md) | What they are for, when PostgreSQL is enough, how to explain them |
+| Sub-topic | What's inside | First round |
+|---|---|---|
+| [8. ETL pipelines](topic_03_data_pipelines/08_etl_pipelines.md) | Extract, clean, load, incremental runs, upserts, data quality checks | later |
+| [9. Spark, Kafka and NoSQL](topic_03_data_pipelines/09_spark_kafka_nosql.md) | What they are for, when PostgreSQL is enough, how to explain them | later |
 
 **Exercises:** [tasks for Data pipelines](topic_03_data_pipelines/exercises/tasks.md)

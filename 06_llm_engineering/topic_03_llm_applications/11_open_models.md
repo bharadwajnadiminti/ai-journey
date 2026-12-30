@@ -1,6 +1,6 @@
 # 11: Open models
 
-**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 11 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 11 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [10: Images, PDFs and audio](10_multimodal_input.md) · **Next:** [12: A first LLM application with simple evals](12_first_llm_app_and_evals.md)
 
@@ -271,3 +271,5 @@ memory (GB) = billions of parameters * bits / 8 * 1.2
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Building LLM applications.
 
 **Previous:** [10: Images, PDFs and audio](10_multimodal_input.md) · **Next:** [12: A first LLM application with simple evals](12_first_llm_app_and_evals.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2006_llm_engineering/topic_03_llm_applications/11_open_models.md)*

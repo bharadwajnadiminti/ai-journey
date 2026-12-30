@@ -1,6 +1,6 @@
 # 16: Pandas
 
-**[Topic 4: Performance and data](../README.md#topic-4-performance-and-data)** · **Sub-topic 16 of 18** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Performance and data](../README.md#topic-4-performance-and-data)** · **Sub-topic 16 of 18** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [15: NumPy](15_numpy.md) · **Next:** [17: Mini project: an evaluation tool](../topic_05_python_project_and_interviews/17_mini_project.md)
 
@@ -657,3 +657,5 @@ After that, read twenty wrong answers yourself. The table says **where** it's ba
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Performance and data.
 
 **Previous:** [15: NumPy](15_numpy.md) · **Next:** [17: Mini project: an evaluation tool](../topic_05_python_project_and_interviews/17_mini_project.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2003_professional_python/topic_04_performance_and_data/16_pandas.md)*

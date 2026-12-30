@@ -1,6 +1,6 @@
 # 7: Testing APIs
 
-**[Topic 2: Structure, data and tests](../README.md#topic-2-structure-data-and-tests)** · **Sub-topic 7 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Structure, data and tests](../README.md#topic-2-structure-data-and-tests)** · **Sub-topic 7 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Database and pagination](06_database_and_pagination.md) · **Next:** [8: async endpoints and streaming](../topic_03_ai_api_patterns/08_async_and_streaming.md)
 
@@ -333,3 +333,5 @@ So there are three levels, and each answers its own question:
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Structure, data and tests.
 
 **Previous:** [6: Database and pagination](06_database_and_pagination.md) · **Next:** [8: async endpoints and streaming](../topic_03_ai_api_patterns/08_async_and_streaming.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2005_fastapi/topic_02_structure_and_data/07_testing_apis.md)*

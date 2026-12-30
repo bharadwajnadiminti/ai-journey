@@ -1,6 +1,6 @@
 # 1: Command line basics
 
-**[Topic 1: Command line and Git basics](../README.md#topic-1-command-line-and-git-basics)** · **Sub-topic 1 of 8** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Command line and Git basics](../README.md#topic-1-command-line-and-git-basics)** · **Sub-topic 1 of 8** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [Debugging (Python basics)](../../01_python_basics/topic_05_environments_and_debugging/19_debugging.md) · **Next:** [2: Git basics](02_git_basics.md)
 
@@ -403,3 +403,5 @@ After one minute you know that the provider refuses requests because the limit h
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Command line and Git basics.
 
 **Previous:** [Debugging (Python basics)](../../01_python_basics/topic_05_environments_and_debugging/19_debugging.md) · **Next:** [2: Git basics](02_git_basics.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2002_git_and_command_line/topic_01_command_line_and_git_basics/01_command_line_basics.md)*

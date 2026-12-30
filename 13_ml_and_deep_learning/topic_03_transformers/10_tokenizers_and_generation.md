@@ -1,6 +1,6 @@
 # 10: Tokenizers and generation
 
-**[Topic 3: Transformers](../README.md#topic-3-transformers)** · **Sub-topic 10 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Transformers](../README.md#topic-3-transformers)** · **Sub-topic 10 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [9: Attention and transformers](09_attention_and_transformers.md) · **Next:** [11: Hugging Face basics](11_hugging_face_basics.md)
 
@@ -372,3 +372,5 @@ All three problems looked like "the model is bad". None of them was.
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Transformers.
 
 **Previous:** [9: Attention and transformers](09_attention_and_transformers.md) · **Next:** [11: Hugging Face basics](11_hugging_face_basics.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2013_ml_and_deep_learning/topic_03_transformers/10_tokenizers_and_generation.md)*

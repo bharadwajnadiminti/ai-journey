@@ -1,6 +1,6 @@
 # 3: API keys
 
-**[Topic 1: Authentication: who are you?](../README.md#topic-1-authentication-who-are-you)** · **Sub-topic 3 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Authentication: who are you?](../README.md#topic-1-authentication-who-are-you)** · **Sub-topic 3 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: Passwords, sessions and cookies](02_passwords_sessions_cookies.md) · **Next:** [4: JWT access and refresh tokens](04_jwt.md)
 
@@ -340,3 +340,5 @@ prefix_environment_id_secret+checksum -> show once -> SHA-256 in the table
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Authentication: who are you?.
 
 **Previous:** [2: Passwords, sessions and cookies](02_passwords_sessions_cookies.md) · **Next:** [4: JWT access and refresh tokens](04_jwt.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2010_auth_and_ai_security/topic_01_authentication/03_api_keys.md)*

@@ -1,6 +1,6 @@
 # 6: Database and pagination
 
-**[Topic 2: Structure, data and tests](../README.md#topic-2-structure-data-and-tests)** · **Sub-topic 6 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Structure, data and tests](../README.md#topic-2-structure-data-and-tests)** · **Sub-topic 6 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: Dependencies and project structure](05_dependencies_and_structure.md) · **Next:** [7: Testing APIs](07_testing_apis.md)
 
@@ -390,3 +390,5 @@ These are two endpoints or two functions, and not one with ten parameters. If th
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Structure, data and tests.
 
 **Previous:** [5: Dependencies and project structure](05_dependencies_and_structure.md) · **Next:** [7: Testing APIs](07_testing_apis.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2005_fastapi/topic_02_structure_and_data/06_database_and_pagination.md)*

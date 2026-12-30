@@ -1,6 +1,6 @@
 # 8: Recursion
 
-**[Topic 3: Linked lists and recursion](../README.md#topic-3-linked-lists-and-recursion)** · **Sub-topic 8 of 16** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Linked lists and recursion](../README.md#topic-3-linked-lists-and-recursion)** · **Sub-topic 8 of 16** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [7: Linked lists](07_linked_lists.md) · **Next:** [9: Trees, BFS and DFS](../topic_04_trees_and_heaps/09_trees.md)
 
@@ -393,3 +393,5 @@ The first section fits, the second is divided at the sentences, and the third fi
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Linked lists and recursion.
 
 **Previous:** [7: Linked lists](07_linked_lists.md) · **Next:** [9: Trees, BFS and DFS](../topic_04_trees_and_heaps/09_trees.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2017_dsa/topic_03_linked_lists_and_recursion/08_recursion.md)*

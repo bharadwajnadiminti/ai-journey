@@ -1,6 +1,6 @@
 # 7: Tool calling
 
-**[Topic 2: Prompts, context and output](../README.md#topic-2-prompts-context-and-output)** · **Sub-topic 7 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Prompts, context and output](../README.md#topic-2-prompts-context-and-output)** · **Sub-topic 7 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Structured output](06_structured_output.md) · **Next:** [8: Reliability and errors](../topic_03_llm_applications/08_reliability_and_errors.md)
 
@@ -388,3 +388,5 @@ question + tools -> model -> tool_use? -> check, run -> tool_result -> model -> 
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Prompts, context and output.
 
 **Previous:** [6: Structured output](06_structured_output.md) · **Next:** [8: Reliability and errors](../topic_03_llm_applications/08_reliability_and_errors.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2006_llm_engineering/topic_02_prompts_and_context/07_tool_calling.md)*

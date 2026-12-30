@@ -1,6 +1,6 @@
 # 3: Metrics and the statistics you need
 
-**[Topic 1: Measuring quality](../README.md#topic-1-measuring-quality)** · **Sub-topic 3 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Measuring quality](../README.md#topic-1-measuring-quality)** · **Sub-topic 3 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: Building evaluation datasets](02_eval_datasets.md) · **Next:** [4: LLM as a judge](04_llm_as_judge.md)
 
@@ -8,7 +8,7 @@
 
 ## Overview
 
-A result such as "82 percent" is only the beginning. 82 percent of what? How certain is this with 50 cases? And is 85 percent really better, or only luck? This sub-topic brings the few measures and the little statistics that you need every week for this. As a data analyst, you know some of it already. New is how it's applied to AI features.
+A result such as "82 percent" is only the beginning. 82 percent of what? How certain is this with 50 cases? And is 85 percent really better, or only luck? This sub-topic brings the few measures and the little statistics that you need every week for this. If you've worked with data before, you know some of it already. New is how it's applied to AI features.
 
 **After this sub-topic you can**
 
@@ -415,3 +415,5 @@ F1        = both together
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Measuring quality.
 
 **Previous:** [2: Building evaluation datasets](02_eval_datasets.md) · **Next:** [4: LLM as a judge](04_llm_as_judge.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2008_evals_and_observability/topic_01_measuring_quality/03_metrics_and_statistics.md)*

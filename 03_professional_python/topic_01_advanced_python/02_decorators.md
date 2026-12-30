@@ -1,6 +1,6 @@
 # 2: Decorators
 
-**[Topic 1: Advanced Python](../README.md#topic-1-advanced-python)** · **Sub-topic 2 of 18** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Advanced Python](../README.md#topic-1-advanced-python)** · **Sub-topic 2 of 18** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: Iterators and generators](01_iterators_and_generators.md) · **Next:** [3: Context managers](03_context_managers.md)
 
@@ -673,3 +673,5 @@ def my_decorator(function):
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Advanced Python.
 
 **Previous:** [1: Iterators and generators](01_iterators_and_generators.md) · **Next:** [3: Context managers](03_context_managers.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2003_professional_python/topic_01_advanced_python/02_decorators.md)*

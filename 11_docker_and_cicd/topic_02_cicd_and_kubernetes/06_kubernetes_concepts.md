@@ -1,6 +1,6 @@
 # 6: Kubernetes concepts
 
-**[Topic 2: CI/CD and Kubernetes](../README.md#topic-2-cicd-and-kubernetes)** · **Sub-topic 6 of 6** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: CI/CD and Kubernetes](../README.md#topic-2-cicd-and-kubernetes)** · **Sub-topic 6 of 6** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: Deployment and releases](05_deployment_strategies.md) · **Next:** [Set up your AWS account (AWS for AI engineering)](../../12_aws/topic_01_foundations_and_iam/00_set_up_aws.md)
 
@@ -375,3 +375,5 @@ After ten minutes, it's running. The platform team only has to look at your pull
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of CI/CD and Kubernetes.
 
 **Previous:** [5: Deployment and releases](05_deployment_strategies.md) · **Next:** [Set up your AWS account (AWS for AI engineering)](../../12_aws/topic_01_foundations_and_iam/00_set_up_aws.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2011_docker_and_cicd/topic_02_cicd_and_kubernetes/06_kubernetes_concepts.md)*

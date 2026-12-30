@@ -1,6 +1,6 @@
 # 6: Serving models with vLLM
 
-**[Topic 2: LLMOps](../README.md#topic-2-llmops)** · **Sub-topic 6 of 7** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: LLMOps](../README.md#topic-2-llmops)** · **Sub-topic 6 of 7** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: Quantization](05_quantization.md) · **Next:** [7: The LLMOps lifecycle](07_llmops_lifecycle.md)
 
@@ -335,3 +335,5 @@ The test with both: chats have a TTFT of 0.9 seconds at p95, and the batch is st
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of LLMOps.
 
 **Previous:** [5: Quantization](05_quantization.md) · **Next:** [7: The LLMOps lifecycle](07_llmops_lifecycle.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2014_fine_tuning_and_llmops/topic_02_llmops/06_serving_with_vllm.md)*

@@ -1,6 +1,6 @@
 # 30: Amazon SageMaker AI and SageMaker Studio
 
-**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 30 of 42** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
+**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 30 of 42** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [29: Application Load Balancer and Auto Scaling](../topic_06_containers_on_aws/29_load_balancing_scaling.md) · **Next:** [31: Training Jobs, Processing Jobs, Model Deployment and Inference](31_sagemaker_workloads.md)
 
@@ -78,7 +78,7 @@ If you try it out alone, there's a quick setup that does all this with sensible 
 
 **SageMaker Studio** is a website on which you find everything together: your notebooks, training jobs, models and endpoints.
 
-You can choose how you want to work. **JupyterLab** is the notebook environment that you know from data analysis. **Code Editor** looks and behaves like VS Code. You can also connect the VS Code on your own laptop with a machine in Studio. Then you write in your familiar environment, but the code runs on a large machine at AWS.
+You can choose how you want to work. **JupyterLab** is the notebook environment that many people use for data analysis. **Code Editor** looks and behaves like VS Code. You can also connect the VS Code on your own laptop with a machine in Studio. Then you write in your familiar environment, but the code runs on a large machine at AWS.
 
 Each of these runs in a **space**. A space is a small workplace with its own machine and its own storage. You can stop it, and your files are still there the next day.
 
@@ -672,3 +672,5 @@ For many GPU types, new accounts have a quota of zero. If you want to train on F
 **Practise:** [the exercises for Topic 7](exercises/tasks.md) cover all the sub-topics of Amazon SageMaker AI.
 
 **Previous:** [29: Application Load Balancer and Auto Scaling](../topic_06_containers_on_aws/29_load_balancing_scaling.md) · **Next:** [31: Training Jobs, Processing Jobs, Model Deployment and Inference](31_sagemaker_workloads.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_07_sagemaker/30_sagemaker_overview.md)*

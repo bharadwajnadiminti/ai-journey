@@ -1,6 +1,6 @@
 # 4: Preference tuning and distillation
 
-**[Topic 1: Fine-tuning](../README.md#topic-1-fine-tuning)** · **Sub-topic 4 of 7** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fine-tuning](../README.md#topic-1-fine-tuning)** · **Sub-topic 4 of 7** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: LoRA and QLoRA](03_lora_and_qlora.md) · **Next:** [5: Quantization](../topic_02_llmops/05_quantization.md)
 
@@ -390,3 +390,5 @@ The employees write the training data every day, without having to do anything e
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Fine-tuning.
 
 **Previous:** [3: LoRA and QLoRA](03_lora_and_qlora.md) · **Next:** [5: Quantization](../topic_02_llmops/05_quantization.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2014_fine_tuning_and_llmops/topic_01_fine_tuning/04_alignment_and_distillation.md)*

@@ -1,6 +1,6 @@
 # 2: Arrays and hashing
 
-**[Topic 1: Big-O, arrays and hashing](../README.md#topic-1-big-o-arrays-and-hashing)** · **Sub-topic 2 of 16** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Big-O, arrays and hashing](../README.md#topic-1-big-o-arrays-and-hashing)** · **Sub-topic 2 of 16** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: Solving problems and Big-O](01_problem_solving_and_big_o.md) · **Next:** [3: Two pointers](../topic_02_pointers_windows_stacks/03_two_pointers.md)
 
@@ -343,3 +343,5 @@ You find the same pattern when joining: 20,000 search results, and the titles co
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Big-O, arrays and hashing.
 
 **Previous:** [1: Solving problems and Big-O](01_problem_solving_and_big_o.md) · **Next:** [3: Two pointers](../topic_02_pointers_windows_stacks/03_two_pointers.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2017_dsa/topic_01_arrays_and_hashing/02_arrays_and_hashing.md)*

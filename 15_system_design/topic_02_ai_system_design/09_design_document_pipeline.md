@@ -1,6 +1,6 @@
 # 9: Design: a document processing pipeline
 
-**[Topic 2: AI system design](../README.md#topic-2-ai-system-design)** · **Sub-topic 9 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: AI system design](../README.md#topic-2-ai-system-design)** · **Sub-topic 9 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [8: Design: enterprise search with permissions](08_design_enterprise_search.md) · **Next:** [10: Design: an LLM inference platform](10_design_llm_inference.md)
 
@@ -343,3 +343,5 @@ After three months, it's 83% automatic. The reason wasn't a better model: the co
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of AI system design.
 
 **Previous:** [8: Design: enterprise search with permissions](08_design_enterprise_search.md) · **Next:** [10: Design: an LLM inference platform](10_design_llm_inference.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2015_system_design/topic_02_ai_system_design/09_design_document_pipeline.md)*

@@ -1,6 +1,6 @@
 # 3: Tables, keys and constraints
 
-**[Topic 2: PostgreSQL for applications](../README.md#topic-2-postgresql-for-applications)** · **Sub-topic 3 of 9** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: PostgreSQL for applications](../README.md#topic-2-postgresql-for-applications)** · **Sub-topic 3 of 9** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: CTEs and window functions](../topic_01_sql_queries/02_ctes_and_window_functions.md) · **Next:** [4: Indexes and query plans](04_indexes_and_query_plans.md)
 
@@ -354,3 +354,5 @@ Now the question is a normal query with two joins. Generally, for every answer, 
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of PostgreSQL for applications.
 
 **Previous:** [2: CTEs and window functions](../topic_01_sql_queries/02_ctes_and_window_functions.md) · **Next:** [4: Indexes and query plans](04_indexes_and_query_plans.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2004_sql_and_data/topic_02_postgres_for_applications/03_tables_keys_constraints.md)*

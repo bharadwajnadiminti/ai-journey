@@ -1,6 +1,6 @@
 # 32: Model Monitoring and SageMaker Pipelines
 
-**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 32 of 42** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
+**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 32 of 42** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [31: Training Jobs, Processing Jobs, Model Deployment and Inference](31_sagemaker_workloads.md) · **Next:** [33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](../topic_08_monitoring_and_security/33_observability_aws.md)
 
@@ -843,3 +843,5 @@ A solution is to assign a small part of the messages, for example 2 percent, by 
 **Practise:** [the exercises for Topic 7](exercises/tasks.md) cover all the sub-topics of Amazon SageMaker AI.
 
 **Previous:** [31: Training Jobs, Processing Jobs, Model Deployment and Inference](31_sagemaker_workloads.md) · **Next:** [33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](../topic_08_monitoring_and_security/33_observability_aws.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_07_sagemaker/32_sagemaker_operations.md)*

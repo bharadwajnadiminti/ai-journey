@@ -1,6 +1,6 @@
 # 7: Separating customers
 
-**[Topic 2: Authorisation: what may you do?](../README.md#topic-2-authorisation-what-may-you-do)** · **Sub-topic 7 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Authorisation: what may you do?](../README.md#topic-2-authorisation-what-may-you-do)** · **Sub-topic 7 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Roles, attributes and scopes](06_rbac_abac_scopes.md) · **Next:** [8: Login and roles in FastAPI](08_fastapi_auth_project.md)
 
@@ -370,3 +370,5 @@ In the questionnaire of the bank, instead of "we always think of it", there's no
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Authorisation: what may you do?.
 
 **Previous:** [6: Roles, attributes and scopes](06_rbac_abac_scopes.md) · **Next:** [8: Login and roles in FastAPI](08_fastapi_auth_project.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2010_auth_and_ai_security/topic_02_authorization/07_multi_tenant_isolation.md)*

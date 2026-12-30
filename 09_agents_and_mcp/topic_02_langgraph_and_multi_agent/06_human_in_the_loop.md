@@ -1,6 +1,6 @@
 # 6: Human approval and guardrails
 
-**[Topic 2: LangGraph and several agents](../README.md#topic-2-langgraph-and-several-agents)** · **Sub-topic 6 of 10** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: LangGraph and several agents](../README.md#topic-2-langgraph-and-several-agents)** · **Sub-topic 6 of 10** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: LangGraph basics](05_langgraph_basics.md) · **Next:** [7: Several agents](07_multi_agent.md)
 
@@ -410,3 +410,5 @@ After three months, 44 percent of the mails go out automatically. The error rate
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of LangGraph and several agents.
 
 **Previous:** [5: LangGraph basics](05_langgraph_basics.md) · **Next:** [7: Several agents](07_multi_agent.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2009_agents_and_mcp/topic_02_langgraph_and_multi_agent/06_human_in_the_loop.md)*

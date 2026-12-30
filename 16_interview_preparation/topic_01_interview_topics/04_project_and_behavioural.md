@@ -1,6 +1,6 @@
 # 4: Talking about projects and behaviour
 
-**[Topic 1: Preparing for interviews](../README.md#topic-1-preparing-for-interviews)** · **Sub-topic 4 of 5** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Preparing for interviews](../README.md#topic-1-preparing-for-interviews)** · **Sub-topic 4 of 5** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Question bank: backend, data and cloud](03_backend_question_bank.md) · **Next:** [5: Product thinking for AI Engineers](05_product_thinking.md)
 
@@ -238,3 +238,5 @@ It wasn't luck. There were eleven such "why?" questions about the project, and t
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Preparing for interviews.
 
 **Previous:** [3: Question bank: backend, data and cloud](03_backend_question_bank.md) · **Next:** [5: Product thinking for AI Engineers](05_product_thinking.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2016_interview_preparation/topic_01_interview_topics/04_project_and_behavioural.md)*

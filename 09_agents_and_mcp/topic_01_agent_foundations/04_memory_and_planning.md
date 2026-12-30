@@ -1,6 +1,6 @@
 # 4: Memory and planning
 
-**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 4 of 10** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 4 of 10** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Designing good tools](03_tools_design.md) · **Next:** [5: LangGraph basics](../topic_02_langgraph_and_multi_agent/05_langgraph_basics.md)
 
@@ -382,3 +382,5 @@ No vector database for the memory, no mysterious behaviour. After a month, 80 pe
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Agent foundations.
 
 **Previous:** [3: Designing good tools](03_tools_design.md) · **Next:** [5: LangGraph basics](../topic_02_langgraph_and_multi_agent/05_langgraph_basics.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2009_agents_and_mcp/topic_01_agent_foundations/04_memory_and_planning.md)*

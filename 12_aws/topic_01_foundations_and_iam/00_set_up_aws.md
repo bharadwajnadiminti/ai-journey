@@ -1,6 +1,6 @@
 # 0: Set up your AWS account
 
-**[Topic 1: Foundations and access](../README.md#topic-1-foundations-and-access)** · **Before you start** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Foundations and access](../README.md#topic-1-foundations-and-access)** · **Before you start** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [Kubernetes concepts (Docker and CI/CD)](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/06_kubernetes_concepts.md) · **Next:** [1: AWS Global Infrastructure: Regions, Availability Zones and Edge Locations](01_global_infrastructure.md)
 
@@ -342,3 +342,5 @@ One honest note: all commands were checked with the AWS CLI, which knows the nam
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Foundations and access.
 
 **Previous:** [Kubernetes concepts (Docker and CI/CD)](../../11_docker_and_cicd/topic_02_cicd_and_kubernetes/06_kubernetes_concepts.md) · **Next:** [1: AWS Global Infrastructure: Regions, Availability Zones and Edge Locations](01_global_infrastructure.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_01_foundations_and_iam/00_set_up_aws.md)*

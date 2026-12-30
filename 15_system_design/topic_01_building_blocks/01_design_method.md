@@ -1,6 +1,6 @@
 # 1: A method for design questions
 
-**[Topic 1: Building blocks](../README.md#topic-1-building-blocks)** · **Sub-topic 1 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Building blocks](../README.md#topic-1-building-blocks)** · **Sub-topic 1 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [The LLMOps lifecycle (Fine-tuning and LLMOps)](../../14_fine_tuning_and_llmops/topic_02_llmops/07_llmops_lifecycle.md) · **Next:** [2: Scaling and load balancing](02_scaling_and_load_balancing.md)
 
@@ -328,3 +328,5 @@ clarify -> estimate -> interface -> data -> diagram -> go deeper -> weak points
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Building blocks.
 
 **Previous:** [The LLMOps lifecycle (Fine-tuning and LLMOps)](../../14_fine_tuning_and_llmops/topic_02_llmops/07_llmops_lifecycle.md) · **Next:** [2: Scaling and load balancing](02_scaling_and_load_balancing.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2015_system_design/topic_01_building_blocks/01_design_method.md)*

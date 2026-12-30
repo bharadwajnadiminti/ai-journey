@@ -1,6 +1,6 @@
 # 3: Databases at scale
 
-**[Topic 1: Building blocks](../README.md#topic-1-building-blocks)** · **Sub-topic 3 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Building blocks](../README.md#topic-1-building-blocks)** · **Sub-topic 3 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: Scaling and load balancing](02_scaling_and_load_balancing.md) · **Next:** [4: Caching strategies](04_caching_strategies.md)
 
@@ -454,3 +454,5 @@ index -> bigger -> cache -> replicas -> move out -> partition -> shard
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Building blocks.
 
 **Previous:** [2: Scaling and load balancing](02_scaling_and_load_balancing.md) · **Next:** [4: Caching strategies](04_caching_strategies.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2015_system_design/topic_01_building_blocks/03_databases_at_scale.md)*

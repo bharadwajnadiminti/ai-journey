@@ -1,6 +1,6 @@
 # 38: Scalable LLM Applications and AI Agent Deployment
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 38 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 38 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [37: Enterprise RAG Architecture](37_enterprise_rag_architecture.md) · **Next:** [39: Multi-Tenant AI Applications and Asynchronous Processing](39_multitenancy_async.md)
 
@@ -938,3 +938,5 @@ Usually, it's not the model but the number of rounds. Look at a trace and ask fo
 **Practise:** [the exercises for Topic 9](exercises/tasks.md) cover all the sub-topics of Production AI architecture.
 
 **Previous:** [37: Enterprise RAG Architecture](37_enterprise_rag_architecture.md) · **Next:** [39: Multi-Tenant AI Applications and Asynchronous Processing](39_multitenancy_async.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_09_production_architecture/38_scalable_llm_agents.md)*

@@ -1,6 +1,6 @@
 # 10: Design: an LLM inference platform
 
-**[Topic 2: AI system design](../README.md#topic-2-ai-system-design)** · **Sub-topic 10 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: AI system design](../README.md#topic-2-ai-system-design)** · **Sub-topic 10 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [9: Design: a document processing pipeline](09_design_document_pipeline.md) · **Next:** [11: Design: a multi-tenant AI product](11_design_multi_tenant_ai_saas.md)
 
@@ -321,3 +321,5 @@ GPUs = (prefill tokens / prefill capacity + decode tokens / decode capacity) / 0
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of AI system design.
 
 **Previous:** [9: Design: a document processing pipeline](09_design_document_pipeline.md) · **Next:** [11: Design: a multi-tenant AI product](11_design_multi_tenant_ai_saas.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2015_system_design/topic_02_ai_system_design/10_design_llm_inference.md)*

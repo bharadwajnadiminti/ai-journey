@@ -1,6 +1,6 @@
 # 12: async and await
 
-**[Topic 4: Performance and data](../README.md#topic-4-performance-and-data)** · **Sub-topic 12 of 18** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Performance and data](../README.md#topic-4-performance-and-data)** · **Sub-topic 12 of 18** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [11: Clean code and design patterns](../topic_03_testing_and_design/11_clean_code_and_design_patterns.md) · **Next:** [13: Threads, processes and the GIL](13_threads_processes_gil.md)
 
@@ -592,3 +592,5 @@ In a notebook, `asyncio.run` gives an error, because a loop is already running t
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Performance and data.
 
 **Previous:** [11: Clean code and design patterns](../topic_03_testing_and_design/11_clean_code_and_design_patterns.md) · **Next:** [13: Threads, processes and the GIL](13_threads_processes_gil.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2003_professional_python/topic_04_performance_and_data/12_async.md)*

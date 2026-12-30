@@ -1,6 +1,6 @@
 # 9: Spark, Kafka and NoSQL
 
-**[Topic 3: Data pipelines](../README.md#topic-3-data-pipelines)** · **Sub-topic 9 of 9** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Data pipelines](../README.md#topic-3-data-pipelines)** · **Sub-topic 9 of 9** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [8: ETL pipelines](08_etl_pipelines.md) · **Next:** [HTTP methods and status codes (APIs with FastAPI)](../../05_fastapi/topic_01_http_and_rest/01_http_methods_and_status_codes.md)
 
@@ -278,3 +278,5 @@ The last sentence is the most important one. You've shown that you know Spark, a
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Data pipelines.
 
 **Previous:** [8: ETL pipelines](08_etl_pipelines.md) · **Next:** [HTTP methods and status codes (APIs with FastAPI)](../../05_fastapi/topic_01_http_and_rest/01_http_methods_and_status_codes.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2004_sql_and_data/topic_03_data_pipelines/09_spark_kafka_nosql.md)*

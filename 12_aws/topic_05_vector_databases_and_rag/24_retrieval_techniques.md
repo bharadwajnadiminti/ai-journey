@@ -1,6 +1,6 @@
 # 24: Embeddings, Semantic Search, Hybrid Search and Reranking
 
-**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 24 of 42** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
+**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 24 of 42** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [23: Aurora PostgreSQL and pgvector](23_aurora_pgvector.md) · **Next:** [25: Production RAG Architecture](25_production_rag_aws.md)
 
@@ -689,3 +689,5 @@ For each question, store: the original question, the rewritten one, the found pa
 **Practise:** [the exercises for Topic 5](exercises/tasks.md) cover all the sub-topics of Vector databases and RAG on AWS.
 
 **Previous:** [23: Aurora PostgreSQL and pgvector](23_aurora_pgvector.md) · **Next:** [25: Production RAG Architecture](25_production_rag_aws.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_05_vector_databases_and_rag/24_retrieval_techniques.md)*

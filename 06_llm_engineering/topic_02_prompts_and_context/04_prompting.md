@@ -1,6 +1,6 @@
 # 4: Prompting
 
-**[Topic 2: Prompts, context and output](../README.md#topic-2-prompts-context-and-output)** · **Sub-topic 4 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Prompts, context and output](../README.md#topic-2-prompts-context-and-output)** · **Sub-topic 4 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Tokens, cost and latency](../topic_01_llm_foundations/03_tokens_cost_latency.md) · **Next:** [5: Context engineering](05_context_engineering.md)
 
@@ -379,3 +379,5 @@ The new prompt is shorter, cheaper, better and understandable. And from now on, 
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Prompts, context and output.
 
 **Previous:** [3: Tokens, cost and latency](../topic_01_llm_foundations/03_tokens_cost_latency.md) · **Next:** [5: Context engineering](05_context_engineering.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2006_llm_engineering/topic_02_prompts_and_context/04_prompting.md)*

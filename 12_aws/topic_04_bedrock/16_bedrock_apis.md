@@ -1,6 +1,6 @@
 # 16: Bedrock Model Access and APIs: Converse API and InvokeModel API
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 16 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 16 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [15: Amazon Bedrock Architecture and Foundation Models](15_bedrock_architecture.md) · **Next:** [17: Amazon Titan Embeddings](17_bedrock_embeddings.md)
 
@@ -436,8 +436,8 @@ def text_of(response: dict) -> str:
     return "".join(block["text"] for block in blocks if "text" in block)
 
 history = [
-    {"role": "user", "content": [{"text": "My name is Bharadwaj."}]},
-    {"role": "assistant", "content": [{"text": "Nice to meet you, Bharadwaj!"}]},
+    {"role": "user", "content": [{"text": "My name is Meera."}]},
+    {"role": "assistant", "content": [{"text": "Nice to meet you, Meera!"}]},
     {"role": "user", "content": [{"text": "What's my name?"}]},
 ]
 resp = rt.converse(
@@ -834,3 +834,5 @@ As soon as a model may use tools, texts have consequences. If a customer writes,
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Amazon Bedrock.
 
 **Previous:** [15: Amazon Bedrock Architecture and Foundation Models](15_bedrock_architecture.md) · **Next:** [17: Amazon Titan Embeddings](17_bedrock_embeddings.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_04_bedrock/16_bedrock_apis.md)*

@@ -1,6 +1,6 @@
 # 18: Environments, uv and logging
 
-**[Topic 5: Environments and debugging](../README.md#topic-5-environments-and-debugging)** · **Sub-topic 18 of 19** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
+**[Topic 5: Environments and debugging](../README.md#topic-5-environments-and-debugging)** · **Sub-topic 18 of 19** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [17: Class methods, static methods and the MRO](../topic_04_oop/17_class_static_methods_mro.md) · **Next:** [19: Debugging](19_debugging.md)
 
@@ -494,3 +494,5 @@ This only works if you wrote these things into the log beforehand. So think abou
 **Practise:** [the exercises for Topic 5](exercises/tasks.md) cover all the sub-topics of Environments and debugging.
 
 **Previous:** [17: Class methods, static methods and the MRO](../topic_04_oop/17_class_static_methods_mro.md) · **Next:** [19: Debugging](19_debugging.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_05_environments_and_debugging/18_environments_uv_logging.md)*

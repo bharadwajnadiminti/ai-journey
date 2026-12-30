@@ -1,6 +1,6 @@
 # 7: Good commits and code review
 
-**[Topic 3: Working like a team](../README.md#topic-3-working-like-a-team)** · **Sub-topic 7 of 8** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Working like a team](../README.md#topic-3-working-like-a-team)** · **Sub-topic 7 of 8** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Merge conflicts and rebase](../topic_02_branches_and_github/06_conflicts_and_rebase.md) · **Next:** [8: Working with coding agents](08_coding_agents.md)
 
@@ -258,3 +258,5 @@ This review doesn't simply say no. It shows a real problem with examples, offers
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Working like a team.
 
 **Previous:** [6: Merge conflicts and rebase](../topic_02_branches_and_github/06_conflicts_and_rebase.md) · **Next:** [8: Working with coding agents](08_coding_agents.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2002_git_and_command_line/topic_03_working_like_a_team/07_commits_and_code_review.md)*

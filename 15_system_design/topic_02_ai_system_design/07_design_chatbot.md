@@ -1,6 +1,6 @@
 # 7: Design: a support chatbot
 
-**[Topic 2: AI system design](../README.md#topic-2-ai-system-design)** · **Sub-topic 7 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: AI system design](../README.md#topic-2-ai-system-design)** · **Sub-topic 7 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Reliability](../topic_01_building_blocks/06_reliability.md) · **Next:** [8: Design: enterprise search with permissions](08_design_enterprise_search.md)
 
@@ -356,3 +356,5 @@ The most important decision was made by a number: 71% of the first messages are 
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of AI system design.
 
 **Previous:** [6: Reliability](../topic_01_building_blocks/06_reliability.md) · **Next:** [8: Design: enterprise search with permissions](08_design_enterprise_search.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2015_system_design/topic_02_ai_system_design/07_design_chatbot.md)*

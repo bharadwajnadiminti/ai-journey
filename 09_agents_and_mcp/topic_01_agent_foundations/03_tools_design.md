@@ -1,6 +1,6 @@
 # 3: Designing good tools
 
-**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 3 of 10** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 3 of 10** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: An agent without a framework](02_agent_from_scratch.md) · **Next:** [4: Memory and planning](04_memory_and_planning.md)
 
@@ -377,3 +377,5 @@ An agent for the HR department has 14 tools from an existing API. Success rate 6
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Agent foundations.
 
 **Previous:** [2: An agent without a framework](02_agent_from_scratch.md) · **Next:** [4: Memory and planning](04_memory_and_planning.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2009_agents_and_mcp/topic_01_agent_foundations/03_tools_design.md)*

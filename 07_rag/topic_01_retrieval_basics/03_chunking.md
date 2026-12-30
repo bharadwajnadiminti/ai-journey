@@ -1,6 +1,6 @@
 # 3: Loading and chunking documents
 
-**[Topic 1: Search with meaning](../README.md#topic-1-search-with-meaning)** · **Sub-topic 3 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Search with meaning](../README.md#topic-1-search-with-meaning)** · **Sub-topic 3 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: Embeddings](02_embeddings.md) · **Next:** [4: Vector databases](04_vector_databases.md)
 
@@ -391,3 +391,5 @@ The measures: title and headings in each chunk, tables as sentences per row, onl
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Search with meaning.
 
 **Previous:** [2: Embeddings](02_embeddings.md) · **Next:** [4: Vector databases](04_vector_databases.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2007_rag/topic_01_retrieval_basics/03_chunking.md)*

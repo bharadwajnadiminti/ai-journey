@@ -1,6 +1,6 @@
 # 26: Docker and Amazon ECR
 
-**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 26 of 42** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md)
+**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 26 of 42** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [25: Production RAG Architecture](../topic_05_vector_databases_and_rag/25_production_rag_aws.md) · **Next:** [27: Amazon ECS and AWS Fargate](27_ecs_fargate.md)
 
@@ -728,3 +728,5 @@ Storage is the only direct cost, and lifecycle policies keep it low. Pulling ima
 **Practise:** [the exercises for Topic 6](exercises/tasks.md) cover all the sub-topics of Containers on AWS.
 
 **Previous:** [25: Production RAG Architecture](../topic_05_vector_databases_and_rag/25_production_rag_aws.md) · **Next:** [27: Amazon ECS and AWS Fargate](27_ecs_fargate.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_06_containers_on_aws/26_docker_ecr.md)*

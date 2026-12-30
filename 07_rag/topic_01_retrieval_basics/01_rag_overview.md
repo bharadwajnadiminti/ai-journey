@@ -1,6 +1,6 @@
 # 1: What RAG is and when to use it
 
-**[Topic 1: Search with meaning](../README.md#topic-1-search-with-meaning)** · **Sub-topic 1 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Search with meaning](../README.md#topic-1-search-with-meaning)** · **Sub-topic 1 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [A first LLM application with simple evals (LLM engineering)](../../06_llm_engineering/topic_03_llm_applications/12_first_llm_app_and_evals.md) · **Next:** [2: Embeddings](02_embeddings.md)
 
@@ -328,3 +328,5 @@ Test yourself: go through each box and say what can go wrong there. Reading: the
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Search with meaning.
 
 **Previous:** [A first LLM application with simple evals (LLM engineering)](../../06_llm_engineering/topic_03_llm_applications/12_first_llm_app_and_evals.md) · **Next:** [2: Embeddings](02_embeddings.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2007_rag/topic_01_retrieval_basics/01_rag_overview.md)*

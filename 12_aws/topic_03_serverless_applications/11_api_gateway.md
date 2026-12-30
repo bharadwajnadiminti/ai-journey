@@ -1,6 +1,6 @@
 # 11: Amazon API Gateway
 
-**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 11 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 11 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [10: AWS Lambda](10_lambda.md) · **Next:** [12: Amazon DynamoDB](12_dynamodb.md)
 
@@ -779,3 +779,5 @@ API Gateway is usually a small part of the bill for an AI application, because t
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Serverless applications.
 
 **Previous:** [10: AWS Lambda](10_lambda.md) · **Next:** [12: Amazon DynamoDB](12_dynamodb.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_03_serverless_applications/11_api_gateway.md)*

@@ -1,6 +1,6 @@
 # 7: Evals in CI
 
-**[Topic 3: Evals in production](../README.md#topic-3-evals-in-production)** · **Sub-topic 7 of 9** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Evals in production](../README.md#topic-3-evals-in-production)** · **Sub-topic 7 of 9** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Evaluating agents](../topic_02_evaluating_systems/06_agent_evaluation.md) · **Next:** [8: Tracing and monitoring](08_tracing_and_monitoring.md)
 
@@ -406,3 +406,5 @@ Costs: about 0.60 dollars per pull request, around 70 per month. In return, thre
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Evals in production.
 
 **Previous:** [6: Evaluating agents](../topic_02_evaluating_systems/06_agent_evaluation.md) · **Next:** [8: Tracing and monitoring](08_tracing_and_monitoring.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2008_evals_and_observability/topic_03_evals_in_production/07_evals_in_ci.md)*

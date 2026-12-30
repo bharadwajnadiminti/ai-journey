@@ -1,6 +1,6 @@
 # 1: HTTP methods and status codes
 
-**[Topic 1: HTTP and FastAPI basics](../README.md#topic-1-http-and-fastapi-basics)** · **Sub-topic 1 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: HTTP and FastAPI basics](../README.md#topic-1-http-and-fastapi-basics)** · **Sub-topic 1 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [Spark, Kafka and NoSQL (SQL and databases)](../../04_sql_and_data/topic_03_data_pipelines/09_spark_kafka_nosql.md) · **Next:** [2: REST design](02_rest_design.md)
 
@@ -328,3 +328,5 @@ Think about the third line. If you passed on the 401 of the provider, the app wo
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of HTTP and FastAPI basics.
 
 **Previous:** [Spark, Kafka and NoSQL (SQL and databases)](../../04_sql_and_data/topic_03_data_pipelines/09_spark_kafka_nosql.md) · **Next:** [2: REST design](02_rest_design.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2005_fastapi/topic_01_http_and_rest/01_http_methods_and_status_codes.md)*

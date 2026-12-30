@@ -1,6 +1,6 @@
 # 10: Exceptions
 
-**[Topic 3: Data and errors](../README.md#topic-3-data-and-errors)** · **Sub-topic 10 of 19** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Data and errors](../README.md#topic-3-data-and-errors)** · **Sub-topic 10 of 19** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [9: Comprehensions](09_comprehensions.md) · **Next:** [11: Files and paths](11_files_and_paths.md)
 
@@ -561,3 +561,5 @@ The most common bad answer isn't in the picture: `except: pass`. It makes the er
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Data and errors.
 
 **Previous:** [9: Comprehensions](09_comprehensions.md) · **Next:** [11: Files and paths](11_files_and_paths.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_03_data_and_errors/10_exceptions.md)*

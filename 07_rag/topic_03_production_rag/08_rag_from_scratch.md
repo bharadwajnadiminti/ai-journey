@@ -1,6 +1,6 @@
 # 8: RAG built without a framework
 
-**[Topic 3: RAG in production](../README.md#topic-3-rag-in-production)** · **Sub-topic 8 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: RAG in production](../README.md#topic-3-rag-in-production)** · **Sub-topic 8 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [7: Prompts, sources and refusals](../topic_02_better_retrieval/07_rag_answers.md) · **Next:** [9: RAG with LangChain and LlamaIndex](09_rag_frameworks.md)
 
@@ -514,3 +514,5 @@ split -> update(index) -> search = vectors + words -> prompt -> generate -> chec
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of RAG in production.
 
 **Previous:** [7: Prompts, sources and refusals](../topic_02_better_retrieval/07_rag_answers.md) · **Next:** [9: RAG with LangChain and LlamaIndex](09_rag_frameworks.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2007_rag/topic_03_production_rag/08_rag_from_scratch.md)*

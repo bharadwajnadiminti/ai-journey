@@ -1,6 +1,6 @@
 # 1: Joins, grouping and subqueries
 
-**[Topic 1: SQL for analysis](../README.md#topic-1-sql-for-analysis)** · **Sub-topic 1 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: SQL for analysis](../README.md#topic-1-sql-for-analysis)** · **Sub-topic 1 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [0: SQL from zero](00_sql_from_zero.md) · **Next:** [2: CTEs and window functions](02_ctes_and_window_functions.md)
 
@@ -497,3 +497,5 @@ Before you send the number, check it against a simple one: `SELECT sum(cost_usd)
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of SQL for analysis.
 
 **Previous:** [0: SQL from zero](00_sql_from_zero.md) · **Next:** [2: CTEs and window functions](02_ctes_and_window_functions.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2004_sql_and_data/topic_01_sql_queries/01_joins_and_grouping.md)*

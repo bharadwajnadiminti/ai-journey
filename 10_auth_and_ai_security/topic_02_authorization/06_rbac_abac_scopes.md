@@ -1,6 +1,6 @@
 # 6: Roles, attributes and scopes
 
-**[Topic 2: Authorisation: what may you do?](../README.md#topic-2-authorisation-what-may-you-do)** · **Sub-topic 6 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Authorisation: what may you do?](../README.md#topic-2-authorisation-what-may-you-do)** · **Sub-topic 6 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: OAuth 2.0, OpenID Connect and SSO](../topic_01_authentication/05_oauth_and_oidc.md) · **Next:** [7: Separating customers](07_multi_tenant_isolation.md)
 
@@ -363,3 +363,5 @@ The first two are about the **kind** of action, and the third is about this **on
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Authorisation: what may you do?.
 
 **Previous:** [5: OAuth 2.0, OpenID Connect and SSO](../topic_01_authentication/05_oauth_and_oidc.md) · **Next:** [7: Separating customers](07_multi_tenant_isolation.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2010_auth_and_ai_security/topic_02_authorization/06_rbac_abac_scopes.md)*

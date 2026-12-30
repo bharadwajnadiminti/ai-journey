@@ -1,6 +1,6 @@
 # 2: REST design
 
-**[Topic 1: HTTP and FastAPI basics](../README.md#topic-1-http-and-fastapi-basics)** · **Sub-topic 2 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: HTTP and FastAPI basics](../README.md#topic-1-http-and-fastapi-basics)** · **Sub-topic 2 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: HTTP methods and status codes](01_http_methods_and_status_codes.md) · **Next:** [3: First FastAPI application](03_fastapi_first_app.md)
 
@@ -254,3 +254,5 @@ And people like it too.
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of HTTP and FastAPI basics.
 
 **Previous:** [1: HTTP methods and status codes](01_http_methods_and_status_codes.md) · **Next:** [3: First FastAPI application](03_fastapi_first_app.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2005_fastapi/topic_01_http_and_rest/02_rest_design.md)*

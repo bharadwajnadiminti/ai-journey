@@ -1,6 +1,6 @@
 # 8: ETL pipelines
 
-**[Topic 3: Data pipelines](../README.md#topic-3-data-pipelines)** · **Sub-topic 8 of 9** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Data pipelines](../README.md#topic-3-data-pipelines)** · **Sub-topic 8 of 9** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [7: JSONB and pgvector](../topic_02_postgres_for_applications/07_jsonb_and_pgvector.md) · **Next:** [9: Spark, Kafka and NoSQL](09_spark_kafka_nosql.md)
 
@@ -302,3 +302,5 @@ The ten test questions in step 7 are worth the effort. They find mistakes that n
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Data pipelines.
 
 **Previous:** [7: JSONB and pgvector](../topic_02_postgres_for_applications/07_jsonb_and_pgvector.md) · **Next:** [9: Spark, Kafka and NoSQL](09_spark_kafka_nosql.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2004_sql_and_data/topic_03_data_pipelines/08_etl_pipelines.md)*

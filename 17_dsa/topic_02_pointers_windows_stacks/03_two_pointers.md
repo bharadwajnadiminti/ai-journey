@@ -1,6 +1,6 @@
 # 3: Two pointers
 
-**[Topic 2: Pointers, windows, stacks and search](../README.md#topic-2-pointers-windows-stacks-and-search)** · **Sub-topic 3 of 16** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Pointers, windows, stacks and search](../README.md#topic-2-pointers-windows-stacks-and-search)** · **Sub-topic 3 of 16** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: Arrays and hashing](../topic_01_arrays_and_hashing/02_arrays_and_hashing.md) · **Next:** [4: Sliding window](04_sliding_window.md)
 
@@ -390,3 +390,5 @@ And in the evaluation, there are two logs sorted by time: the model calls and th
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Pointers, windows, stacks and search.
 
 **Previous:** [2: Arrays and hashing](../topic_01_arrays_and_hashing/02_arrays_and_hashing.md) · **Next:** [4: Sliding window](04_sliding_window.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2017_dsa/topic_02_pointers_windows_stacks/03_two_pointers.md)*

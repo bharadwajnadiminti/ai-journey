@@ -1,6 +1,6 @@
 # 1: Solving problems and Big-O
 
-**[Topic 1: Big-O, arrays and hashing](../README.md#topic-1-big-o-arrays-and-hashing)** · **Sub-topic 1 of 16** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Big-O, arrays and hashing](../README.md#topic-1-big-o-arrays-and-hashing)** · **Sub-topic 1 of 16** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Next:** [2: Arrays and hashing](02_arrays_and_hashing.md)
 
@@ -343,3 +343,5 @@ understand -> example -> simple -> what's done twice? -> pattern -> write -> tes
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Big-O, arrays and hashing.
 
 **Next:** [2: Arrays and hashing](02_arrays_and_hashing.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2017_dsa/topic_01_arrays_and_hashing/01_problem_solving_and_big_o.md)*

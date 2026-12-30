@@ -1,6 +1,6 @@
 # 2: An agent without a framework
 
-**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 2 of 10** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 2 of 10** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: Agents and workflows](01_what_agents_are.md) · **Next:** [3: Designing good tools](03_tools_design.md)
 
@@ -435,3 +435,5 @@ stop: end_turn, steps, dollars, seconds
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Agent foundations.
 
 **Previous:** [1: Agents and workflows](01_what_agents_are.md) · **Next:** [3: Designing good tools](03_tools_design.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2009_agents_and_mcp/topic_01_agent_foundations/02_agent_from_scratch.md)*

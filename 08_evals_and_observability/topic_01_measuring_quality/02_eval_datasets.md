@@ -1,6 +1,6 @@
 # 2: Building evaluation datasets
 
-**[Topic 1: Measuring quality](../README.md#topic-1-measuring-quality)** · **Sub-topic 2 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Measuring quality](../README.md#topic-1-measuring-quality)** · **Sub-topic 2 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: Why evals, and error analysis](01_why_evals.md) · **Next:** [3: Metrics and the statistics you need](03_metrics_and_statistics.md)
 
@@ -364,3 +364,5 @@ After two weeks, there are 700 cases, divided into dev and test, with a version.
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Measuring quality.
 
 **Previous:** [1: Why evals, and error analysis](01_why_evals.md) · **Next:** [3: Metrics and the statistics you need](03_metrics_and_statistics.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2008_evals_and_observability/topic_01_measuring_quality/02_eval_datasets.md)*

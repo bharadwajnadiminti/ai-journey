@@ -1,6 +1,6 @@
 # 10: Tries
 
-**[Topic 4: Trees, tries and heaps](../README.md#topic-4-trees-tries-and-heaps)** · **Sub-topic 10 of 16** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Trees, tries and heaps](../README.md#topic-4-trees-tries-and-heaps)** · **Sub-topic 10 of 16** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [9: Trees, BFS and DFS](09_trees.md) · **Next:** [11: Heaps](11_heaps.md)
 
@@ -290,3 +290,5 @@ print(find_names("Does Cloud Backup Pro work with Mail Guard, or only Cloud Back
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Trees, tries and heaps.
 
 **Previous:** [9: Trees, BFS and DFS](09_trees.md) · **Next:** [11: Heaps](11_heaps.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2017_dsa/topic_04_trees_and_heaps/10_tries.md)*

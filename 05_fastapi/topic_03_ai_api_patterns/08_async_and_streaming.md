@@ -1,6 +1,6 @@
 # 8: async endpoints and streaming
 
-**[Topic 3: Patterns for AI APIs](../README.md#topic-3-patterns-for-ai-apis)** · **Sub-topic 8 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Patterns for AI APIs](../README.md#topic-3-patterns-for-ai-apis)** · **Sub-topic 8 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [7: Testing APIs](../topic_02_structure_and_data/07_testing_apis.md) · **Next:** [9: Background jobs and queues](09_background_jobs_and_queues.md)
 
@@ -395,3 +395,5 @@ Sending the sources first is a nice trick. The user sees after half a second wha
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Patterns for AI APIs.
 
 **Previous:** [7: Testing APIs](../topic_02_structure_and_data/07_testing_apis.md) · **Next:** [9: Background jobs and queues](09_background_jobs_and_queues.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2005_fastapi/topic_03_ai_api_patterns/08_async_and_streaming.md)*

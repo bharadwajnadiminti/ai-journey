@@ -1,6 +1,6 @@
 # 3: Lists and copies
 
-**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 3 of 19** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 3 of 19** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: Numbers and strings](02_numbers_and_strings.md) · **Next:** [4: Conditions and loops](04_conditions_and_loops.md)
 
@@ -304,10 +304,7 @@ print(len(chat_d))                  # 1   separated
 - Using `scores[99]` without knowing whether the list is that long.
 - Copying a list of dicts with `.copy()` and then changing a value **inside** one of the dicts. The dicts are still shared.
 - Creating a list of lists with `[[]] * 3`. That's three times the same inner list. Write `[[] for _ in range(3)]`.
-
-## Mistakes I made (from code review)
-
-- Used `reverse= True`. Keyword arguments are written `reverse=True`, without spaces.
+- Writing `reverse= True`. Arguments with a name are written without spaces: `reverse=True`.
 
 ## Interview questions with answers
 
@@ -406,3 +403,5 @@ Don't use `deepcopy` everywhere just to be safe. With large data, it takes a not
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Fundamentals.
 
 **Previous:** [2: Numbers and strings](02_numbers_and_strings.md) · **Next:** [4: Conditions and loops](04_conditions_and_loops.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_01_fundamentals/03_lists_and_copies.md)*

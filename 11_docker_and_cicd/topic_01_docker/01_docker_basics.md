@@ -1,6 +1,6 @@
 # 1: Containers and images
 
-**[Topic 1: Docker](../README.md#topic-1-docker)** · **Sub-topic 1 of 6** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Docker](../README.md#topic-1-docker)** · **Sub-topic 1 of 6** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [Personal data, budgets and audit logs (Authentication, authorisation and AI security)](../../10_auth_and_ai_security/topic_03_api_and_ai_security/12_privacy_and_audit.md) · **Next:** [2: A good Dockerfile for an AI application](02_dockerfile_for_ai_apps.md)
 
@@ -376,3 +376,5 @@ ps -a, logs -f, exec -it, inspect, stats, system df
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Docker.
 
 **Previous:** [Personal data, budgets and audit logs (Authentication, authorisation and AI security)](../../10_auth_and_ai_security/topic_03_api_and_ai_security/12_privacy_and_audit.md) · **Next:** [2: A good Dockerfile for an AI application](02_dockerfile_for_ai_apps.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2011_docker_and_cicd/topic_01_docker/01_docker_basics.md)*

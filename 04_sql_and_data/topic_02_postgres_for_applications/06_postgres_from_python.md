@@ -1,6 +1,6 @@
 # 6: PostgreSQL from Python
 
-**[Topic 2: PostgreSQL for applications](../README.md#topic-2-postgresql-for-applications)** · **Sub-topic 6 of 9** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: PostgreSQL for applications](../README.md#topic-2-postgresql-for-applications)** · **Sub-topic 6 of 9** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [5: Transactions and locks](05_transactions_and_locks.md) · **Next:** [7: JSONB and pgvector](07_jsonb_and_pgvector.md)
 
@@ -418,3 +418,5 @@ This has two benefits. Most tests run without a database and are fast. And if a 
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of PostgreSQL for applications.
 
 **Previous:** [5: Transactions and locks](05_transactions_and_locks.md) · **Next:** [7: JSONB and pgvector](07_jsonb_and_pgvector.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2004_sql_and_data/topic_02_postgres_for_applications/06_postgres_from_python.md)*

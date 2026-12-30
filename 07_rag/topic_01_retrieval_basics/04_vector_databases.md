@@ -1,6 +1,6 @@
 # 4: Vector databases
 
-**[Topic 1: Search with meaning](../README.md#topic-1-search-with-meaning)** · **Sub-topic 4 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Search with meaning](../README.md#topic-1-search-with-meaning)** · **Sub-topic 4 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Loading and chunking documents](03_chunking.md) · **Next:** [5: Hybrid search and reranking](../topic_02_better_retrieval/05_hybrid_search_reranking.md)
 
@@ -327,3 +327,5 @@ The migration takes two days. If the company has 20 million chunks one day, it'l
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Search with meaning.
 
 **Previous:** [3: Loading and chunking documents](03_chunking.md) · **Next:** [5: Hybrid search and reranking](../topic_02_better_retrieval/05_hybrid_search_reranking.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2007_rag/topic_01_retrieval_basics/04_vector_databases.md)*

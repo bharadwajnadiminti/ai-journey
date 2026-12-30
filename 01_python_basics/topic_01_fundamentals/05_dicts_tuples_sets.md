@@ -1,6 +1,6 @@
 # 5: Dicts, tuples and sets
 
-**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 5 of 19** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 5 of 19** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: Conditions and loops](04_conditions_and_loops.md) · **Next:** [6: Functions and arguments](../topic_02_functions_and_modules/06_functions_and_arguments.md)
 
@@ -424,11 +424,7 @@ The set in the third step is a security feature. The user only sees documents th
 - Reading a nested value with `answer["a"]["b"]` when the outer key can be missing. Use `.get("a", {}).get("b")`.
 - Changing the size of a dict while looping over it. Loop over `list(d)` instead.
 - Forgetting the comma in a tuple with one element. `("a")` is just text, `("a",)` is a tuple.
-
-## Mistakes I made (from code review)
-
-- Counted correct answers by starting at the total and subtracting. It works, but counting up from 0 is easier to read.
-- No guard against an empty list: `x / len(items)` crashes.
+- Counting the correct answers by starting with the total and subtracting. It works, but counting up from 0 is easier to read.
 
 ## Interview questions with answers
 
@@ -505,3 +501,5 @@ print(Counter(words).most_common(1))    # [('rag', 2)]
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Fundamentals.
 
 **Previous:** [4: Conditions and loops](04_conditions_and_loops.md) · **Next:** [6: Functions and arguments](../topic_02_functions_and_modules/06_functions_and_arguments.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_01_fundamentals/05_dicts_tuples_sets.md)*

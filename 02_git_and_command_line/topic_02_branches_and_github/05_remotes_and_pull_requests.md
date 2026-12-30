@@ -1,6 +1,6 @@
 # 5: Remotes and pull requests
 
-**[Topic 2: Branches and GitHub](../README.md#topic-2-branches-and-github)** · **Sub-topic 5 of 8** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Branches and GitHub](../README.md#topic-2-branches-and-github)** · **Sub-topic 5 of 8** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: Branches and merging](04_branches_and_merging.md) · **Next:** [6: Merge conflicts and rebase](06_conflicts_and_rebase.md)
 
@@ -334,3 +334,5 @@ The first question prevents a serious failure. The tests only checked that the c
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Branches and GitHub.
 
 **Previous:** [4: Branches and merging](04_branches_and_merging.md) · **Next:** [6: Merge conflicts and rebase](06_conflicts_and_rebase.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2002_git_and_command_line/topic_02_branches_and_github/05_remotes_and_pull_requests.md)*

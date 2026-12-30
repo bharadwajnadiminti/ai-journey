@@ -1,6 +1,6 @@
 # 12: Personal data, budgets and audit logs
 
-**[Topic 3: API and AI security](../README.md#topic-3-api-and-ai-security)** · **Sub-topic 12 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: API and AI security](../README.md#topic-3-api-and-ai-security)** · **Sub-topic 12 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [11: Prompt injection and AI risks](11_prompt_injection.md) · **Next:** [Containers and images (Docker and CI/CD)](../../11_docker_and_cicd/topic_01_docker/01_docker_basics.md)
 
@@ -364,3 +364,5 @@ In the conversation afterwards, the customer's data protection officer says: "Yo
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of API and AI security.
 
 **Previous:** [11: Prompt injection and AI risks](11_prompt_injection.md) · **Next:** [Containers and images (Docker and CI/CD)](../../11_docker_and_cicd/topic_01_docker/01_docker_basics.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2010_auth_and_ai_security/topic_03_api_and_ai_security/12_privacy_and_audit.md)*

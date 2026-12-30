@@ -1,6 +1,6 @@
 # 7: The LLMOps lifecycle
 
-**[Topic 2: LLMOps](../README.md#topic-2-llmops)** · **Sub-topic 7 of 7** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: LLMOps](../README.md#topic-2-llmops)** · **Sub-topic 7 of 7** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Serving models with vLLM](06_serving_with_vllm.md) · **Next:** [A method for design questions (System design)](../../15_system_design/topic_01_building_blocks/01_design_method.md)
 
@@ -377,3 +377,5 @@ The comparison of the two indexes: 1,900 instead of 2,300 documents. A supplier'
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of LLMOps.
 
 **Previous:** [6: Serving models with vLLM](06_serving_with_vllm.md) · **Next:** [A method for design questions (System design)](../../15_system_design/topic_01_building_blocks/01_design_method.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2014_fine_tuning_and_llmops/topic_02_llmops/07_llmops_lifecycle.md)*

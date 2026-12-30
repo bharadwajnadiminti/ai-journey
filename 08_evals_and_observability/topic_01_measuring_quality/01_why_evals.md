@@ -1,6 +1,6 @@
 # 1: Why evals, and error analysis
 
-**[Topic 1: Measuring quality](../README.md#topic-1-measuring-quality)** · **Sub-topic 1 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Measuring quality](../README.md#topic-1-measuring-quality)** · **Sub-topic 1 of 9** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [Advanced RAG (Retrieval-augmented generation)](../../07_rag/topic_03_production_rag/11_advanced_rag.md) · **Next:** [2: Building evaluation datasets](02_eval_datasets.md)
 
@@ -371,3 +371,5 @@ The answer to "how good is it?" is now "78 percent of the conversations are with
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Measuring quality.
 
 **Previous:** [Advanced RAG (Retrieval-augmented generation)](../../07_rag/topic_03_production_rag/11_advanced_rag.md) · **Next:** [2: Building evaluation datasets](02_eval_datasets.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2008_evals_and_observability/topic_01_measuring_quality/01_why_evals.md)*

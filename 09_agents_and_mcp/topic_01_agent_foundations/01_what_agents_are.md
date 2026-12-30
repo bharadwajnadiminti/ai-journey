@@ -1,6 +1,6 @@
 # 1: Agents and workflows
 
-**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 1 of 10** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 1 of 10** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [A/B tests and user feedback (Evals and observability)](../../08_evals_and_observability/topic_03_evals_in_production/09_ab_tests_and_feedback.md) · **Next:** [2: An agent without a framework](02_agent_from_scratch.md)
 
@@ -345,3 +345,5 @@ After two months, 70 percent of the cases take 3 instead of 20 minutes. It costs
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Agent foundations.
 
 **Previous:** [A/B tests and user feedback (Evals and observability)](../../08_evals_and_observability/topic_03_evals_in_production/09_ab_tests_and_feedback.md) · **Next:** [2: An agent without a framework](02_agent_from_scratch.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2009_agents_and_mcp/topic_01_agent_foundations/01_what_agents_are.md)*

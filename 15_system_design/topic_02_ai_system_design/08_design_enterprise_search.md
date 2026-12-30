@@ -1,6 +1,6 @@
 # 8: Design: enterprise search with permissions
 
-**[Topic 2: AI system design](../README.md#topic-2-ai-system-design)** · **Sub-topic 8 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: AI system design](../README.md#topic-2-ai-system-design)** · **Sub-topic 8 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [7: Design: a support chatbot](07_design_chatbot.md) · **Next:** [9: Design: a document processing pipeline](09_design_document_pipeline.md)
 
@@ -318,3 +318,5 @@ The next source is Jira, because 30% of the questions without a result were abou
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of AI system design.
 
 **Previous:** [7: Design: a support chatbot](07_design_chatbot.md) · **Next:** [9: Design: a document processing pipeline](09_design_document_pipeline.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2015_system_design/topic_02_ai_system_design/08_design_enterprise_search.md)*

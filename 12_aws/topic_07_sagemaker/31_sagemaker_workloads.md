@@ -1,6 +1,6 @@
 # 31: Training Jobs, Processing Jobs, Model Deployment and Inference
 
-**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 31 of 42** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md)
+**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 31 of 42** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [30: Amazon SageMaker AI and SageMaker Studio](30_sagemaker_overview.md) · **Next:** [32: Model Monitoring and SageMaker Pipelines](32_sagemaker_operations.md)
 
@@ -794,3 +794,5 @@ Try these in this order, because the first ones cost the least:
 **Practise:** [the exercises for Topic 7](exercises/tasks.md) cover all the sub-topics of Amazon SageMaker AI.
 
 **Previous:** [30: Amazon SageMaker AI and SageMaker Studio](30_sagemaker_overview.md) · **Next:** [32: Model Monitoring and SageMaker Pipelines](32_sagemaker_operations.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2012_aws/topic_07_sagemaker/31_sagemaker_workloads.md)*

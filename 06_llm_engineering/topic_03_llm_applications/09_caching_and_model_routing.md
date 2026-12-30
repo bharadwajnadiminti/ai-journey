@@ -1,6 +1,6 @@
 # 9: Caching and model routing
 
-**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 9 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 9 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [8: Reliability and errors](08_reliability_and_errors.md) · **Next:** [10: Images, PDFs and audio](10_multimodal_input.md)
 
@@ -337,3 +337,5 @@ tools | rules | documents | history | date, user | question
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Building LLM applications.
 
 **Previous:** [8: Reliability and errors](08_reliability_and_errors.md) · **Next:** [10: Images, PDFs and audio](10_multimodal_input.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2006_llm_engineering/topic_03_llm_applications/09_caching_and_model_routing.md)*

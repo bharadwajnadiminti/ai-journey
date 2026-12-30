@@ -1,6 +1,6 @@
 # 3: Tokens, cost and latency
 
-**[Topic 1: How LLMs work and first calls](../README.md#topic-1-how-llms-work-and-first-calls)** · **Sub-topic 3 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: How LLMs work and first calls](../README.md#topic-1-how-llms-work-and-first-calls)** · **Sub-topic 3 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: Calling LLM APIs](02_calling_llm_apis.md) · **Next:** [4: Prompting](../topic_02_prompts_and_context/04_prompting.md)
 
@@ -351,3 +351,5 @@ duration = TTFT + output tokens / tokens per second
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of How LLMs work and first calls.
 
 **Previous:** [2: Calling LLM APIs](02_calling_llm_apis.md) · **Next:** [4: Prompting](../topic_02_prompts_and_context/04_prompting.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2006_llm_engineering/topic_01_llm_foundations/03_tokens_cost_latency.md)*

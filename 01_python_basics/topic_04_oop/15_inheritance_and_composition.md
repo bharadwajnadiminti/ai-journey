@@ -1,6 +1,6 @@
 # 15: Inheritance and composition
 
-**[Topic 4: Object-oriented programming](../README.md#topic-4-object-oriented-programming)** · **Sub-topic 15 of 19** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Object-oriented programming](../README.md#topic-4-object-oriented-programming)** · **Sub-topic 15 of 19** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [14: Dataclasses](14_dataclasses.md) · **Next:** [16: Dunder methods](16_dunder_methods.md)
 
@@ -447,3 +447,5 @@ All three have the same method, so they can be combined in any order. Each layer
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Object-oriented programming.
 
 **Previous:** [14: Dataclasses](14_dataclasses.md) · **Next:** [16: Dunder methods](16_dunder_methods.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_04_oop/15_inheritance_and_composition.md)*

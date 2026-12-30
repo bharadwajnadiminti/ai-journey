@@ -1,6 +1,6 @@
 # 11: Services and production
 
-**[Topic 3: Patterns for AI APIs](../README.md#topic-3-patterns-for-ai-apis)** · **Sub-topic 11 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: Patterns for AI APIs](../README.md#topic-3-patterns-for-ai-apis)** · **Sub-topic 11 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [10: Caching with Redis](10_redis_caching.md) · **Next:** [How LLMs work (LLM engineering)](../../06_llm_engineering/topic_01_llm_foundations/01_how_llms_work.md)
 
@@ -372,3 +372,5 @@ None of the steps had anything to do with AI. That's typical: when an AI applica
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Patterns for AI APIs.
 
 **Previous:** [10: Caching with Redis](10_redis_caching.md) · **Next:** [How LLMs work (LLM engineering)](../../06_llm_engineering/topic_01_llm_foundations/01_how_llms_work.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2005_fastapi/topic_03_ai_api_patterns/11_services_and_production.md)*

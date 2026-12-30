@@ -1,6 +1,6 @@
 # 17: Mini project: an evaluation tool
 
-**[Topic 5: Project and interviews](../README.md#topic-5-project-and-interviews)** · **Sub-topic 17 of 18** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
+**[Topic 5: Project and interviews](../README.md#topic-5-project-and-interviews)** · **Sub-topic 17 of 18** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [16: Pandas](../topic_04_performance_and_data/16_pandas.md) · **Next:** [18: Python interview preparation](18_interview_prep.md)
 
@@ -172,3 +172,5 @@ People will ask you about this project. These questions come up almost every tim
 **Practise:** [the exercises for Topic 5](exercises/tasks.md) cover all the sub-topics of Project and interviews.
 
 **Previous:** [16: Pandas](../topic_04_performance_and_data/16_pandas.md) · **Next:** [18: Python interview preparation](18_interview_prep.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2003_professional_python/topic_05_python_project_and_interviews/17_mini_project.md)*

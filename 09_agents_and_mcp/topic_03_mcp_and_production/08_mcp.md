@@ -1,6 +1,6 @@
 # 8: Model Context Protocol
 
-**[Topic 3: MCP and production](../README.md#topic-3-mcp-and-production)** · **Sub-topic 8 of 10** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: MCP and production](../README.md#topic-3-mcp-and-production)** · **Sub-topic 8 of 10** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [7: Several agents](../topic_02_langgraph_and_multi_agent/07_multi_agent.md) · **Next:** [9: MCP servers with login and safety](09_mcp_security.md)
 
@@ -373,3 +373,5 @@ transport: stdio (local), streamable HTTP (network)
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of MCP and production.
 
 **Previous:** [7: Several agents](../topic_02_langgraph_and_multi_agent/07_multi_agent.md) · **Next:** [9: MCP servers with login and safety](09_mcp_security.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2009_agents_and_mcp/topic_03_mcp_and_production/08_mcp.md)*

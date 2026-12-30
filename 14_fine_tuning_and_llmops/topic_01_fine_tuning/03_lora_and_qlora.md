@@ -1,6 +1,6 @@
 # 3: LoRA and QLoRA
 
-**[Topic 1: Fine-tuning](../README.md#topic-1-fine-tuning)** · **Sub-topic 3 of 7** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Fine-tuning](../README.md#topic-1-fine-tuning)** · **Sub-topic 3 of 7** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: Preparing training data](02_training_data.md) · **Next:** [4: Preference tuning and distillation](04_alignment_and_distillation.md)
 
@@ -375,3 +375,5 @@ W + A @ B * alpha / r      r = 16, all-linear, rate 1e-4, 1 to 3 epochs
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Fine-tuning.
 
 **Previous:** [2: Preparing training data](02_training_data.md) · **Next:** [4: Preference tuning and distillation](04_alignment_and_distillation.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2014_fine_tuning_and_llmops/topic_01_fine_tuning/03_lora_and_qlora.md)*

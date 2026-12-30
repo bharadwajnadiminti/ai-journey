@@ -1,6 +1,6 @@
 # 4: Branches and merging
 
-**[Topic 2: Branches and GitHub](../README.md#topic-2-branches-and-github)** · **Sub-topic 4 of 8** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Branches and GitHub](../README.md#topic-2-branches-and-github)** · **Sub-topic 4 of 8** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Undoing changes safely](../topic_01_command_line_and_git_basics/03_undoing_changes.md) · **Next:** [5: Remotes and pull requests](05_remotes_and_pull_requests.md)
 
@@ -322,3 +322,5 @@ If you compare many settings, a file with a list of settings and one program tha
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Branches and GitHub.
 
 **Previous:** [3: Undoing changes safely](../topic_01_command_line_and_git_basics/03_undoing_changes.md) · **Next:** [5: Remotes and pull requests](05_remotes_and_pull_requests.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2002_git_and_command_line/topic_02_branches_and_github/04_branches_and_merging.md)*

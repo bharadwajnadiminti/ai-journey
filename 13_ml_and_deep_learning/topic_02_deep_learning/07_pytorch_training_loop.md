@@ -1,6 +1,6 @@
 # 7: PyTorch and the training loop
 
-**[Topic 2: Deep learning with PyTorch](../README.md#topic-2-deep-learning-with-pytorch)** · **Sub-topic 7 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: Deep learning with PyTorch](../README.md#topic-2-deep-learning-with-pytorch)** · **Sub-topic 7 of 11** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Neural networks](06_neural_networks.md) · **Next:** [8: Training well](08_training_well.md)
 
@@ -392,3 +392,5 @@ model.eval() + torch.inference_mode() for evaluating
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of Deep learning with PyTorch.
 
 **Previous:** [6: Neural networks](06_neural_networks.md) · **Next:** [8: Training well](08_training_well.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2013_ml_and_deep_learning/topic_02_deep_learning/07_pytorch_training_loop.md)*

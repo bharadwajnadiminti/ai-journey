@@ -1,6 +1,6 @@
 # 2: Scaling and load balancing
 
-**[Topic 1: Building blocks](../README.md#topic-1-building-blocks)** · **Sub-topic 2 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Building blocks](../README.md#topic-1-building-blocks)** · **Sub-topic 2 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: A method for design questions](01_design_method.md) · **Next:** [3: Databases at scale](03_databases_at_scale.md)
 
@@ -351,3 +351,5 @@ In the meeting: a peak of 11 per second, p95 for the first token 1.4 seconds. 38
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Building blocks.
 
 **Previous:** [1: A method for design questions](01_design_method.md) · **Next:** [3: Databases at scale](03_databases_at_scale.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2015_system_design/topic_01_building_blocks/02_scaling_and_load_balancing.md)*

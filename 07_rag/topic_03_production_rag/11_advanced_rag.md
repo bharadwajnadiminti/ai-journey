@@ -1,6 +1,6 @@
 # 11: Advanced RAG
 
-**[Topic 3: RAG in production](../README.md#topic-3-rag-in-production)** · **Sub-topic 11 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md)
+**[Topic 3: RAG in production](../README.md#topic-3-rag-in-production)** · **Sub-topic 11 of 11** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [10: Permissions, updates and deletion](10_permission_aware_rag.md) · **Next:** [Why evals, and error analysis (Evals and observability)](../../08_evals_and_observability/topic_01_measuring_quality/01_why_evals.md)
 
@@ -364,3 +364,5 @@ No question needs a graph. You show the customer the table. Instead of a knowled
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of RAG in production.
 
 **Previous:** [10: Permissions, updates and deletion](10_permission_aware_rag.md) · **Next:** [Why evals, and error analysis (Evals and observability)](../../08_evals_and_observability/topic_01_measuring_quality/01_why_evals.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2007_rag/topic_03_production_rag/11_advanced_rag.md)*

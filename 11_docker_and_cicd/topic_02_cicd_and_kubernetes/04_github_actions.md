@@ -1,6 +1,6 @@
 # 4: CI with GitHub Actions
 
-**[Topic 2: CI/CD and Kubernetes](../README.md#topic-2-cicd-and-kubernetes)** · **Sub-topic 4 of 6** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md)
+**[Topic 2: CI/CD and Kubernetes](../README.md#topic-2-cicd-and-kubernetes)** · **Sub-topic 4 of 6** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Docker Compose](../topic_01_docker/03_docker_compose.md) · **Next:** [5: Deployment and releases](05_deployment_strategies.md)
 
@@ -246,12 +246,14 @@ The role in AWS says who may take it. This condition is the decisive point:
 {
   "StringEquals": {
     "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-    "token.actions.githubusercontent.com:sub": "repo:example-org/chat-api:ref:refs/heads/main"
+    "token.actions.githubusercontent.com:sub": "repo:example-org@111111/chat-api@222222:ref:refs/heads/main"
   }
 }
 ```
 
-If the `sub` condition is missing or too wide (`repo:example-org/*`), any repository could take on the role. In this small check, you can see the effect:
+The numbers after the `@` are the IDs of the owner and of the repository in GitHub. They're there because a name can be deleted and then registered by a stranger, but a number is never given away twice. Repositories that were created before 15 July 2026 still have the older form without numbers, `repo:example-org/chat-api:...`. Many instructions on the internet only show this old form. If you copy it for a new repository, AWS refuses the login.
+
+If the `sub` condition is missing or too wide (`repo:example-org@111111/*`), any repository of the organisation could take on the role. In this small check, you can see the effect:
 
 ```python
 from fnmatch import fnmatchcase
@@ -259,16 +261,17 @@ from fnmatch import fnmatchcase
 def may_assume(pattern: str, sub: str) -> bool:
     return fnmatchcase(sub, pattern)
 
-SUBJECTS = ["repo:example-org/chat-api:ref:refs/heads/main", "repo:example-org/chat-api:pull_request",
-            "repo:example-org/toy:ref:refs/heads/main"]
-for pattern in ("repo:example-org/chat-api:ref:refs/heads/main", "repo:example-org/chat-api:*", "repo:example-org/*"):
+CHAT_API = "repo:example-org@111111/chat-api@222222"
+TOY = "repo:example-org@111111/toy@333333"
+SUBJECTS = [f"{CHAT_API}:ref:refs/heads/main", f"{CHAT_API}:pull_request", f"{TOY}:ref:refs/heads/main"]
+for pattern in (f"{CHAT_API}:ref:refs/heads/main", f"{CHAT_API}:*", "repo:example-org@111111/*"):
     print(pattern, [may_assume(pattern, s) for s in SUBJECTS])
 ```
 
 ```text
-repo:example-org/chat-api:ref:refs/heads/main [True, False, False]
-repo:example-org/chat-api:* [True, True, False]
-repo:example-org/* [True, True, True]
+repo:example-org@111111/chat-api@222222:ref:refs/heads/main [True, False, False]
+repo:example-org@111111/chat-api@222222:* [True, True, False]
+repo:example-org@111111/* [True, True, True]
 ```
 
 The second pattern lets every pull request in, so also code that nobody has checked yet. For an environment, `sub` ends in `:environment:production`. The full setup on the AWS side is in [Authentication, Authorisation and CI/CD for AI Applications](../../12_aws/topic_09_production_architecture/40_auth_cicd_aws.md).
@@ -403,3 +406,5 @@ Before: one release every two weeks, 45 minutes, and tension. After: four a day,
 **Practise:** [the exercises for Topic 2](exercises/tasks.md) cover all the sub-topics of CI/CD and Kubernetes.
 
 **Previous:** [3: Docker Compose](../topic_01_docker/03_docker_compose.md) · **Next:** [5: Deployment and releases](05_deployment_strategies.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2011_docker_and_cicd/topic_02_cicd_and_kubernetes/04_github_actions.md)*

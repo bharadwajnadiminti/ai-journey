@@ -1,6 +1,6 @@
 # 14: Dataclasses
 
-**[Topic 4: Object-oriented programming](../README.md#topic-4-object-oriented-programming)** · **Sub-topic 14 of 19** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
+**[Topic 4: Object-oriented programming](../README.md#topic-4-object-oriented-programming)** · **Sub-topic 14 of 19** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [13: Classes and objects](13_classes_and_objects.md) · **Next:** [15: Inheritance and composition](15_inheritance_and_composition.md)
 
@@ -381,3 +381,5 @@ The search returns `Passage` objects, the prompt builder receives them, and the 
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Object-oriented programming.
 
 **Previous:** [13: Classes and objects](13_classes_and_objects.md) · **Next:** [15: Inheritance and composition](15_inheritance_and_composition.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_04_oop/14_dataclasses.md)*

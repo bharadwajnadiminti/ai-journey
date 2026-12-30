@@ -1,6 +1,6 @@
 # 19: Debugging
 
-**[Topic 5: Environments and debugging](../README.md#topic-5-environments-and-debugging)** · **Sub-topic 19 of 19** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md)
+**[Topic 5: Environments and debugging](../README.md#topic-5-environments-and-debugging)** · **Sub-topic 19 of 19** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [18: Environments, uv and logging](18_environments_uv_logging.md) · **Next:** [Command line basics (Git and the command line)](../../02_git_and_command_line/topic_01_command_line_and_git_basics/01_command_line_basics.md)
 
@@ -307,3 +307,5 @@ In the debugger: `n` next line, `s` into the function, `p x` show a value, `c` c
 **Practise:** [the exercises for Topic 5](exercises/tasks.md) cover all the sub-topics of Environments and debugging.
 
 **Previous:** [18: Environments, uv and logging](18_environments_uv_logging.md) · **Next:** [Command line basics (Git and the command line)](../../02_git_and_command_line/topic_01_command_line_and_git_basics/01_command_line_basics.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2001_python_basics/topic_05_environments_and_debugging/19_debugging.md)*

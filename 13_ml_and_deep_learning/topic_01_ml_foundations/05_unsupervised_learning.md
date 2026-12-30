@@ -1,6 +1,6 @@
 # 5: Clustering and dimension reduction
 
-**[Topic 1: Machine learning foundations](../README.md#topic-1-machine-learning-foundations)** · **Sub-topic 5 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
+**[Topic 1: Machine learning foundations](../README.md#topic-1-machine-learning-foundations)** · **Sub-topic 5 of 11** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: Metrics and validation](04_ml_metrics.md) · **Next:** [6: Neural networks](../topic_02_deep_learning/06_neural_networks.md)
 
@@ -381,3 +381,5 @@ From each group, you take 5 questions for the eval dataset. For the first time, 
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Machine learning foundations.
 
 **Previous:** [4: Metrics and validation](04_ml_metrics.md) · **Next:** [6: Neural networks](../topic_02_deep_learning/06_neural_networks.md)
+
+*Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2013_ml_and_deep_learning/topic_01_ml_foundations/05_unsupervised_learning.md)*
