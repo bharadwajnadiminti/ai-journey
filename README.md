@@ -19,7 +19,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 3 | [Professional Python](03_professional_python/README.md) | Turns scripts into software that others can use and trust | 18 | 8 |
 | 4 | [SQL and databases](04_sql_and_data/README.md) | The data of almost every application is in a database, and an AI feature reads and writes there too | 9 | 4 |
 | 5 | [APIs with FastAPI](05_fastapi/README.md) | The way an AI feature reaches a website, an app or another team | 11 | 6 |
-| 6 | [LLM engineering](06_llm_engineering/README.md) | The heart of the job, and the basis for RAG and agents | 12 | 9 |
+| 6 | [LLM engineering](06_llm_engineering/README.md) | The heart of the job, and the basis for RAG and agents | 13 | 10 |
 | 7 | [Retrieval-augmented generation](07_rag/README.md) | Lets a model answer from your own documents | 11 | 7 |
 | 8 | [Evals and observability](08_evals_and_observability/README.md) | Proves that an AI feature works, and shows when it stops working | 9 | 6 |
 | 9 | [Agents and MCP](09_agents_and_mcp/README.md) | Easier to build safely once quality can be measured | 12 | 6 |
@@ -239,7 +239,7 @@ The notes with **core** behind them are for the first round.
 ### 6. LLM engineering
 
 <details>
-<summary>3 topics, 12 sub-topics</summary>
+<summary>3 topics, 13 sub-topics</summary>
 
 **Topic 1: How LLMs work and first calls**
 
@@ -263,6 +263,7 @@ The notes with **core** behind them are for the first round.
 - [10. Images, PDFs and audio](06_llm_engineering/topic_03_llm_applications/10_multimodal_input.md)
 - [11. Open models](06_llm_engineering/topic_03_llm_applications/11_open_models.md)
 - [12. A first LLM application with simple evals](06_llm_engineering/topic_03_llm_applications/12_first_llm_app_and_evals.md) · **core**
+- [13. A chat page with Streamlit](06_llm_engineering/topic_03_llm_applications/13_streamlit_chat.md) · **core**
 - [Exercises](06_llm_engineering/topic_03_llm_applications/exercises/tasks.md)
 
 </details>

@@ -1,6 +1,6 @@
 # 9: Caching and model routing
 
-**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 9 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 9 of 13** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [8: Reliability and errors](08_reliability_and_errors.md) · **Next:** [10: Images, PDFs and audio](10_multimodal_input.md)
 

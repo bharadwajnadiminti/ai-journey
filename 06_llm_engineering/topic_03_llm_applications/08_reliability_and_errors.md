@@ -1,6 +1,6 @@
 # 8: Reliability and errors
 
-**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 8 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 8 of 13** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [7: Tool calling](../topic_02_prompts_and_context/07_tool_calling.md) · **Next:** [9: Caching and model routing](09_caching_and_model_routing.md)
 

@@ -1,6 +1,6 @@
 # 2: Calling LLM APIs
 
-**[Topic 1: How LLMs work and first calls](../README.md#topic-1-how-llms-work-and-first-calls)** · **Sub-topic 2 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 1: How LLMs work and first calls](../README.md#topic-1-how-llms-work-and-first-calls)** · **Sub-topic 2 of 13** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: How LLMs work](01_how_llms_work.md) · **Next:** [3: Tokens, cost and latency](03_tokens_cost_latency.md)
 

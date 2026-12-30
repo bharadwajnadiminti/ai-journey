@@ -150,8 +150,10 @@ print(f"one conversation with 60 steps:   {read_tokens(60):,} tokens")
 print(f"four conversations with 15 steps: {4 * read_tokens(15):,} tokens")
 ```
 
+```text
 one conversation with 60 steps:   6,510,000 tokens
 four conversations with 15 steps: 2,460,000 tokens
+```
 
 It's the same work, but the long conversation reads more than two and a half times as much. [Prompt caching](../../06_llm_engineering/topic_03_llm_applications/09_caching_and_model_routing.md) makes this reading cheaper, not free. The quality suffers too: failed attempts from the morning still influence the answers in the afternoon.
 
@@ -206,11 +208,13 @@ for tool, values in STEPS:
     print("forbidden" if run.returncode == 2 else "allowed  ", *values.values())
 ```
 
+```text
 allowed   /work/bot/src/cut.py
 forbidden /work/bot/evals/cases.jsonl
 allowed   uv run pytest -q
 forbidden git push origin main --force
 allowed   sed -i s/300/400/ evals/cases.jsonl
+```
 
 Look at the last line. The command changes the protected file, and the hook lets it through, because it only looks at the tools for editing. A hook sees the call and not the intention. So it's good against mistakes, and it isn't enough against somebody who wants to get around it. For this, you need the sandbox from section 4, in which the file simply can't be written.
 
@@ -389,8 +393,10 @@ for task in sorted(Path("tasks").iterdir()):
     print(solve(task, stand_in))
 ```
 
+```text
 {'task': 'rounding', 'says': 'Done, everything works.', 'solved': True}
 {'task': 'title', 'says': 'Done, everything works.', 'solved': False}
+```
 
 Both times, the agent says "Done, everything works." Only one task is solved. That's the reason for the hidden tests.
 

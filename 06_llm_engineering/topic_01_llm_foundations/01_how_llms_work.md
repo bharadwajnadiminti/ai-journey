@@ -1,6 +1,6 @@
 # 1: How LLMs work
 
-**[Topic 1: How LLMs work and first calls](../README.md#topic-1-how-llms-work-and-first-calls)** · **Sub-topic 1 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 1: How LLMs work and first calls](../README.md#topic-1-how-llms-work-and-first-calls)** · **Sub-topic 1 of 13** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [Services and production (APIs with FastAPI)](../../05_fastapi/topic_03_ai_api_patterns/11_services_and_production.md) · **Next:** [2: Calling LLM APIs](02_calling_llm_apis.md)
 

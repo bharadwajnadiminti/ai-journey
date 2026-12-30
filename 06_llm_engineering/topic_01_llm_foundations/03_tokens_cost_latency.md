@@ -1,6 +1,6 @@
 # 3: Tokens, cost and latency
 
-**[Topic 1: How LLMs work and first calls](../README.md#topic-1-how-llms-work-and-first-calls)** · **Sub-topic 3 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 1: How LLMs work and first calls](../README.md#topic-1-how-llms-work-and-first-calls)** · **Sub-topic 3 of 13** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: Calling LLM APIs](02_calling_llm_apis.md) · **Next:** [4: Prompting](../topic_02_prompts_and_context/04_prompting.md)
 

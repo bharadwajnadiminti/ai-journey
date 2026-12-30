@@ -1,6 +1,6 @@
 # 4: Prompting
 
-**[Topic 2: Prompts, context and output](../README.md#topic-2-prompts-context-and-output)** · **Sub-topic 4 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 2: Prompts, context and output](../README.md#topic-2-prompts-context-and-output)** · **Sub-topic 4 of 13** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Tokens, cost and latency](../topic_01_llm_foundations/03_tokens_cost_latency.md) · **Next:** [5: Context engineering](05_context_engineering.md)
 

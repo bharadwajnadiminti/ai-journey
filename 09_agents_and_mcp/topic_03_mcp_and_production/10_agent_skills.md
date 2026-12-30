@@ -214,8 +214,10 @@ print("list:", tokens(catalog(skills)), "tokens")
 print("all instructions:", sum(tokens(s.body) for s in skills.values()), "tokens")
 ```
 
+```text
 list: 135 tokens
 all instructions: 261 tokens
+```
 
 With two short skills, the difference is small. With 20 long ones, it's the difference from section 1.
 
@@ -246,7 +248,9 @@ FUNCTIONS = {"activate_skill": activate_skill, "read_skill_file": read_skill_fil
 print(read_skill_file("release-notes", "../../.env"))
 ```
 
+```text
 Only files from the folder of this skill can be read.
+```
 
 Two details are important:
 
@@ -286,9 +290,11 @@ model = scripted(
 print(run(model, "How good was the assistant last week?"))
 ```
 
+```text
 activate_skill {'name': 'rag-quality-report'} -> 230 tokens
 read_skill_file {'name': 'rag-quality-report', 'file': 'references/fields.md'} -> 55 tokens
 Of 412 questions, 371 were answered.
+```
 
 With a real model, you only exchange the function:
 
@@ -341,12 +347,14 @@ for question, wanted, used in RUNS:
 print(f"{passed} of {len(RUNS)} passed")
 ```
 
+```text
 ok     100% How good was the assistant last week?
 ok      67% I need numbers for the Monday meeting
 FAILED  33% Which questions couldn't it answer?
 FAILED  67% Write a report about our server costs
 ok       0% How do I read a JSON log in Python?
 3 of 5 passed
+```
 
 There are two different mistakes here. The third question should have led to the skill, so the description is too narrow. The fourth one shouldn't have, so it's too wide in another place. For the correction, don't simply copy the words of the failed questions into the description. Look for what they have in common: here "quality of the answers", and not "any report". Keep back a few questions that you only use at the very end. Otherwise, you'll have a description that fits your list and nothing else.
 
@@ -432,7 +440,9 @@ def look_closely(folder: Path) -> None:
 look_closely(Path("downloads/pdf-helper"))
 ```
 
+```text
 SKILL.md, line 6: network, hidden code, keeps something secret
+```
 
 The program finds the usual tricks and not the clever ones. If it reports nothing, that doesn't mean that the skill is safe. Reading remains your job. In addition:
 

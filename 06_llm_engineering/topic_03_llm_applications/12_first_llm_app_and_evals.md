@@ -1,8 +1,8 @@
 # 12: A first LLM application with simple evals
 
-**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 12 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 3: Building LLM applications](../README.md#topic-3-building-llm-applications)** · **Sub-topic 12 of 13** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
-**Previous:** [11: Open models](11_open_models.md) · **Next:** [What RAG is and when to use it (Retrieval-augmented generation)](../../07_rag/topic_01_retrieval_basics/01_rag_overview.md)
+**Previous:** [11: Open models](11_open_models.md) · **Next:** [13: A chat page with Streamlit](13_streamlit_chat.md)
 
 ---
 
@@ -265,7 +265,7 @@ With 30 cases, a difference of one or two is chance. 24 against 27 is a hint, no
 ## 8. Before it goes live
 
 1. **In the shadows.** The assistant makes suggestions for real tickets, but nobody sees them. You compare them with what the team really answered.
-2. **With five people** from the team, who may edit the suggestion. Store what they change. The difference between the suggestion and the sent text is the best rating you can get for free.
+2. **With five people** from the team, who may edit the suggestion. They need a page for it, and in the next sub-topic, you build one in Python: [13: A chat page with Streamlit](13_streamlit_chat.md). Store what they change. The difference between the suggestion and the sent text is the best rating you can get for free.
 3. **For everybody**, with a switch to turn it off.
 4. **Then** think about whether very safe cases can be sent automatically.
 
@@ -380,6 +380,6 @@ test set -> measure -> read the mistakes -> change one thing -> measure
 
 **Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of Building LLM applications.
 
-**Previous:** [11: Open models](11_open_models.md) · **Next:** [What RAG is and when to use it (Retrieval-augmented generation)](../../07_rag/topic_01_retrieval_basics/01_rag_overview.md)
+**Previous:** [11: Open models](11_open_models.md) · **Next:** [13: A chat page with Streamlit](13_streamlit_chat.md)
 
 *Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2006_llm_engineering/topic_03_llm_applications/12_first_llm_app_and_evals.md)*
