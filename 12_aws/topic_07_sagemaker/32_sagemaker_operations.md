@@ -537,7 +537,7 @@ You don't need SageMaker for this. A job in your CI system or a Step Functions w
 
 ## PART F: Practical Implementation
 
-> **⚠️ Cost:** each pipeline run starts several jobs that together run for about 10 to 15 minutes on normal machines. That's a few cents to a few tens of cents. Pipelines and the registry themselves have no separate charge. Don't set up a timetable for practising, or delete it immediately afterwards.
+> **Cost:** each pipeline run starts several jobs that together run for about 10 to 15 minutes on normal machines. That's a few cents to a few tens of cents. Pipelines and the registry themselves have no separate charge. Don't set up a timetable for practising, or delete it immediately afterwards.
 
 ### Step 1: Prerequisites
 

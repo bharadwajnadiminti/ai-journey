@@ -56,8 +56,6 @@ A better search has several effects at once. The answers become more correct. Th
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. Searching by meaning: strengths and weaknesses
@@ -225,8 +223,6 @@ If the user should see the first word after two seconds, you can't do everything
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -284,8 +280,6 @@ Both boxes answer the same question: does this text fit the question? But they d
 So the first is fast but superficial, and the second is slow but precise. That's exactly why you use both one after the other: the first for the million, the second for the best 50.
 
 Official reference: [Supported Regions and models for reranking in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/rerank-supported.html)
-
----
 
 ---
 
@@ -353,8 +347,6 @@ The documents are confidential and must stay in the approved Region. As Bedrock 
 
 ---
 
----
-
 ## PART E: Integration with AI Engineering Technologies
 
 ### Bedrock Rerank API
@@ -399,9 +391,10 @@ def rewrite(history: list[str], question: str) -> str:
     convo = "\n".join(history[-6:])
     prompt = (f"Conversation so far:\n{convo}\n\nRewrite the last question as a standalone search query. "
               f"Keep codes and names exactly. Return only the query.\nLast question: {question}")
-    r = rt.converse(modelId="<small-model-id>", messages=[{"role": "user", "content": [{"text": prompt}]}],
-                    inferenceConfig={"maxTokens": 80, "temperature": 0})
-    return r["output"]["message"]["content"][0]["text"].strip()
+    r = rt.converse(modelId="in.anthropic.claude-haiku-5-5",
+                    messages=[{"role": "user", "content": [{"text": prompt}]}],
+                    inferenceConfig={"maxTokens": 1000})
+    return "".join(b["text"] for b in r["output"]["message"]["content"] if "text" in b).strip()
 ```
 
 ### MMR diversification (simple)
@@ -456,7 +449,7 @@ kb.retrieve(knowledgeBaseId="<KB_ID>", retrievalQuery={"text": "PX-2041 storage 
 ### LangChain / LangGraph
 
 - LangChain: `EnsembleRetriever` (weighted RRF over a BM25 retriever and a vector retriever), `ContextualCompressionRetriever` with a reranker, `MultiQueryRetriever`, `ParentDocumentRetriever`, `max_marginal_relevance_search`.
-- LangGraph: nodes for rewrite → retrieve → grade → (rewrite again | generate); this "corrective RAG" loop stops after N attempts.
+- LangGraph: nodes for rewriting, retrieving and grading, and then either rewriting again or generating; this "corrective RAG" loop stops after N attempts.
 
 ### FastAPI and Docker
 
@@ -470,20 +463,20 @@ Expose `/retrieve` returning chunks, scores and ranks per stage (debug mode) so 
 
 ### 1. Prerequisites
 
-A vector store with sample data (local pgvector is easiest), 30–50 labelled questions with relevant chunk IDs, access to a reranker in some Region (or skip that step).
+A vector store with sample data (local pgvector is easiest), 30 to 50 labelled questions with relevant chunk IDs, access to a reranker in some Region (or skip that step).
 
 ### 2. Experiment plan (the core skill)
 
-1. **Baseline:** dense top-5 → measure recall@5 and MRR.
-2. **Hybrid:** add BM25/full-text; fuse with RRF → measure.
-3. **Rerank:** retrieve 30 with hybrid, rerank to 5 → measure + latency.
-4. **Query rewriting:** for follow-up questions only → measure.
-5. **Chunking variants:** 300 vs 800 tokens; with contextual headers → measure.
+1. **Baseline:** dense top-5. Measure recall@5 and MRR.
+2. **Hybrid:** add BM25/full-text; fuse with RRF. Measure.
+3. **Rerank:** retrieve 30 with hybrid, rerank to 5. Measure the quality and the latency.
+4. **Query rewriting:** for follow-up questions only. Measure.
+5. **Chunking variants:** 300 vs 800 tokens; with contextual headers. Measure.
 6. Record a results table with quality, latency and cost per query.
 
 ### 3. Console
 
-- Bedrock console → model catalog: check reranker availability per Region.
+- Look in the model catalog of the Bedrock console to see in which Regions a reranker is available.
 - Knowledge Base test panel: toggle hybrid search and reranking (if available) and compare retrieved chunks.
 
 ### 4. CLI
@@ -532,7 +525,7 @@ For each failing question log: rewritten query, filters, dense ranks, BM25 ranks
 
 ### 11. Cost
 
-Rerank only the top 20–50; skip rewriting for first-turn questions; cache query embeddings and rerank results for popular queries; small models for rewriting.
+Rerank only the top 20 to 50; skip rewriting for first-turn questions; cache query embeddings and rerank results for popular queries; small models for rewriting.
 
 ### 12. Cleanup
 
@@ -573,7 +566,7 @@ Empirically on a labelled evaluation set: grid-search weights (or compare to RRF
 **Question 2: What does a reranker do and why not just use it for everything?**
 
 **Answer:**
-A reranker, usually a cross-encoder, reads the query and each candidate chunk together and outputs a relevance score, which is more accurate than comparing independently computed embeddings. It's used as a second stage: retrieve 30–100 candidates cheaply, rerank, and keep the top few for the LLM. You can't rerank the whole corpus because it runs one model inference per (query, chunk) pair at query time, which is far too slow and expensive for millions of chunks; embeddings can be precomputed and indexed, rerank scores can't.
+A reranker, usually a cross-encoder, reads the query and each candidate chunk together and outputs a relevance score, which is more accurate than comparing independently computed embeddings. It's used as a second stage: retrieve 30 to 100 candidates cheaply, rerank, and keep the top few for the LLM. You can't rerank the whole corpus because it runs one model inference per (query, chunk) pair at query time, which is far too slow and expensive for millions of chunks; embeddings can be precomputed and indexed, rerank scores can't.
 
 **Why:**
 Tests understanding of bi-encoders vs cross-encoders and latency trade-offs.
@@ -623,7 +616,7 @@ Adding rewriting raised follow-up question accuracy from 40% to 85% in an HR bot
 What's the risk of rewriting?
 
 **Follow-up answer:**
-The rewrite can change the meaning or drop details. Mitigate by keeping the original query as an additional search, constraining the rewrite prompt, using low temperature, and evaluating rewrites.
+The rewrite can change the meaning or drop details. Mitigate by keeping the original query as an additional search, writing strict rules into the rewrite prompt, and evaluating the rewrites.
 
 ---
 
@@ -664,8 +657,6 @@ For each question, store: the original question, the rewritten one, the found pa
 | Follow-up questions fail | No rewriting, or not enough of the conversation passed on |
 | The results contain the same thing several times | Duplicates in the documents |
 | Good numbers, unhappy users | The test questions don't resemble the real ones |
-
----
 
 ---
 

@@ -530,10 +530,10 @@ Powertools for AWS Lambda ([sub-topic 10](10_lambda.md)) uses a DynamoDB table t
 
 ### Step 1: Create the table in the console
 
-1. Open **DynamoDB → Tables → Create table**.
+1. Open **DynamoDB > Tables > Create table**.
 2. Name it `assistant-lab`. Set the partition key to `pk` (String) and the sort key to `sk` (String).
 3. Keep the default settings, which use on-demand mode.
-4. After it's active, open **Additional settings → Time to Live**, turn it on and enter `expires_at`.
+4. After it's active, open **Additional settings > Time to Live**, turn it on and enter `expires_at`.
 
 You define only the key attributes. `role`, `text` and all others can be added by your code whenever you like.
 
@@ -567,7 +567,7 @@ print(chat("shop-a", SESSION, "What do I sell?", daily_limit=20000))
 ```powershell
 $env:AWS_PROFILE = "learn"
 $env:AWS_REGION = "ap-south-1"
-$env:MODEL_ID = "<a model or inference profile ID you can use>"
+$env:MODEL_ID = "in.anthropic.claude-haiku-5-5"
 python try_chat.py
 ```
 

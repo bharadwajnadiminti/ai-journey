@@ -575,7 +575,7 @@ The order matters. `lru_cache` is on the outside, so the third message is answer
 
 - `speak = shout()` instead of `speak = shout`. With brackets, you store the result and not the function.
 - Forgetting `return result` in the wrapper. Then every decorated function suddenly returns `None`.
-- Forgetting `return wrapper` at the end of the decorator → `TypeError: 'NoneType' object is not callable`.
+- Forgetting `return wrapper` at the end of the decorator. You get `TypeError: 'NoneType' object is not callable`.
 - Writing `@retry` although the decorator expects settings. Then it has to be `@retry()`, with brackets.
 - Leaving out `@functools.wraps`.
 - Putting `lru_cache` on a method. The cache then keeps every object alive, and the memory fills up.

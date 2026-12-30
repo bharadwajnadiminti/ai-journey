@@ -401,7 +401,7 @@ metadata:
   name: rag-api-config
   namespace: ai-dev
 data:
-  MODEL_ID: "<your-model-id>"
+  MODEL_ID: "in.anthropic.claude-haiku-5-5"
   AWS_REGION: "ap-south-1"
 ---
 apiVersion: v1
@@ -521,7 +521,7 @@ spec:
 
 ## PART F: Practical Implementation
 
-> **⚠️ This costs money per hour.** An EKS cluster costs 0.10 US dollars per hour in standard support, about 73 dollars per month, even if nothing runs on it. In addition, there are the machines, the load balancer and the NAT gateway. **For learning, use the free way on your laptop first.** You practise the same commands and files there.
+> **This costs money per hour.** An EKS cluster costs 0.10 US dollars per hour in standard support, about 73 dollars per month, even if nothing runs on it. In addition, there are the machines, the load balancer and the NAT gateway. **For learning, use the free way on your laptop first.** You practise the same commands and files there.
 
 ### Way 1: Free on your laptop
 

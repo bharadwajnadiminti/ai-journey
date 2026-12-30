@@ -42,8 +42,6 @@ You don't need KMS to store passwords. That's what Secrets Manager is for, and i
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. Three kinds of keys, depending on who's in charge
@@ -206,8 +204,6 @@ And there's **CloudHSM**, a hardware device only for you, for companies with spe
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -303,8 +299,6 @@ Official reference: [Key policies in AWS KMS](https://docs.aws.amazon.com/kms/la
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -368,8 +362,6 @@ Without separate keys, someone would have to search through every backup by hand
 **When 500,000 documents are loaded, KMS slows down.** The S3 Bucket Key was switched off. After it was switched on, the problem was gone. It applies only to newly written files.
 
 **Someone switches off the wrong key.** A customer can't work any more. An alarm reports within minutes that a key was switched off. It's switched on again, and no data is lost. With an immediate deletion, this would've been a catastrophe.
-
----
 
 ---
 
@@ -448,11 +440,11 @@ SSO profile, boto3, `cryptography` package for the envelope example.
 
 ### 2. Console
 
-1. KMS → **Customer managed keys** → **Create key** → Symmetric, Encrypt and decrypt, single-Region.
+1. KMS > **Customer managed keys** > **Create key**. Choose Symmetric, Encrypt and decrypt, single-Region.
 2. Alias `rag-lab-key`, description, tag `project=rag-lab`.
 3. Key administrators: your SSO admin role. Key users: your SSO admin role (lab only; production separates them).
-4. Review the generated **key policy** JSON: find the "Enable IAM User Permissions", admin and user statements → Finish.
-5. Open the key → **Key rotation** tab → enable automatic rotation (note the configurable period).
+4. Review the generated **key policy** JSON: find the "Enable IAM User Permissions", admin and user statements. Then choose **Finish**.
+5. Open the key > **Key rotation** tab, and enable automatic rotation (note the configurable period).
 
 ### 3. CLI
 
@@ -665,8 +657,6 @@ Know one more trap: if you change the encryption of a bucket, it applies only to
 Sometimes, you want to encrypt a single field, for example an identity number, before you store it in DynamoDB. Don't build the procedure yourself. Encryption that's almost right is wrong. Use the **AWS Encryption SDK**. It does envelope encryption, checks whether something was changed and can reuse data keys for a short time.
 
 And think about searching first. An encrypted field can't be searched. An encrypted text can't be compared by meaning either, so the vector search needs the readable text at the moment the embedding is created.
-
----
 
 ---
 

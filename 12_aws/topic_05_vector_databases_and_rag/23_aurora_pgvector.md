@@ -56,8 +56,6 @@ A simple rule: **if your data is already in PostgreSQL, start with pgvector.** C
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. Setting it up: three commands
@@ -245,8 +243,6 @@ If you don't want to write the pipeline yourself, Bedrock Knowledge Bases can us
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -305,8 +301,6 @@ Official reference: [Running pgvector in production on Amazon Aurora PostgreSQL 
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -361,8 +355,6 @@ Why not calculate the vector immediately when saving? Because then the employee 
 **After a year, the search is slower.** The index no longer fits into the memory. The team changes to `halfvec` and has room again.
 
 **The Lambda function fails for a day.** New products don't have a vector yet. They don't appear in the search for meaning, but do in the word search. An alarm reports when the list of open changes gets too long.
-
----
 
 ---
 
@@ -517,7 +509,7 @@ Develop locally, then point to Aurora via config.
 
 ## PART F: Practical Implementation
 
-> **⚠️ BILLABLE:** Aurora bills instance hours or ACU-hours plus storage and I/O. Aurora Serverless can be configured to scale to **0 ACUs** when idle (check your engine version supports it), but storage is always billed. **For learning, use local Docker Postgres with pgvector first (free).** If you create Aurora, delete the cluster the same day and skip the final snapshot.
+> **BILLABLE:** Aurora bills instance hours or ACU-hours plus storage and I/O. Aurora Serverless can be configured to scale to **0 ACUs** when idle (check your engine version supports it), but storage is always billed. **For learning, use local Docker Postgres with pgvector first (free).** If you create Aurora, delete the cluster the same day and skip the final snapshot.
 
 ### 1. Prerequisites
 
@@ -532,11 +524,11 @@ Docker Desktop (local lab), Python packages `psycopg[binary]`, `pgvector`, `nump
 
 ### 3. Console (Aurora, optional)
 
-1. RDS → Create database → Aurora (PostgreSQL Compatible) → version supporting pgvector 0.8.0.
+1. Open **RDS > Create database**, and choose Aurora (PostgreSQL Compatible) in a version that supports pgvector 0.8.0.
 2. Template: Dev/Test; **Aurora Serverless**, min/max ACUs (min 0 for labs if supported); enable **RDS Data API** if you'll use the query editor or Bedrock KBs.
 3. Credentials: managed in Secrets Manager.
 4. Connectivity: your VPC, private subnets, security group allowing 5432 only from your app SG (or use the query editor via Data API).
-5. Create → Query editor → `CREATE EXTENSION vector;` → create table and indexes.
+5. Create the database. Then open the **Query editor**, run `CREATE EXTENSION vector;`, and create the table and the indexes.
 
 ### 4. CLI
 
@@ -717,8 +709,6 @@ Cosine distances and `ts_rank` values are on different, query-dependent scales; 
 | Timeout when connecting | Security group on port 5432, or a wrong subnet |
 | The first request takes many seconds | Aurora Serverless is waking up from 0 |
 | Building the index takes hours | Increase `maintenance_work_mem`, use a larger server for a short time |
-
----
 
 ---
 

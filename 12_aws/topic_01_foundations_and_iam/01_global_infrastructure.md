@@ -46,8 +46,6 @@ But distance has a price. Copying data between zones costs a little, and between
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. A Region
@@ -224,8 +222,6 @@ Companies often allow only a few Regions with a company-wide rule (an SCP, [3: I
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. AWS's own maps are on the linked pages.
@@ -317,8 +313,6 @@ Official whitepaper with AWS's own diagrams: [Disaster recovery options in the c
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -390,8 +384,6 @@ Because then up to 24 hours of new documents would be missing in the search, and
 
 ---
 
----
-
 ## PART E: Integration with AI Engineering Technologies
 
 ### Python/boto3: always set the Region explicitly
@@ -444,11 +436,11 @@ AWS account secured as in [2: IAM](02_iam_fundamentals.md) (root MFA, Identity C
 ### 2. Console steps
 
 1. Sign in through your access portal. Open **EC2**.
-2. Region selector (top right) → **Asia Pacific (Mumbai)**; note `ap-south-1`.
-3. EC2 dashboard → **Service health** panel → note zone names and zone IDs.
+2. Region selector (top right) > **Asia Pacific (Mumbai)**; note `ap-south-1`.
+3. EC2 dashboard > **Service health** panel. Note the names and IDs of the zones.
 4. Switch to **Singapore** and see that the console context changes; nothing moves.
 5. Open **IAM**: the selector says **Global**.
-6. Account menu → **Account** → **AWS Regions**: see Hyderabad listed as disabled by default (opt-in). Don't enable unless needed.
+6. Account menu > **Account** > **AWS Regions**: see Hyderabad listed as disabled by default (opt-in). Don't enable unless needed.
 
 ### 3. CLI commands
 
@@ -530,7 +522,7 @@ None.
 | `OptInRequired` / `AuthFailure` in a Region | Region not enabled | Enable it if needed |
 | Resource "missing" in console | Wrong Region selected | Switch Region |
 | Bedrock `ValidationException`/model not found | Model not offered in that Region, or wrong model/profile ID | Check model availability per Region |
-| EBS volume can't attach | Volume and instance in different AZs | Snapshot → new volume in correct AZ |
+| EBS volume can't attach | Volume and instance in different AZs | Take a snapshot and create a new volume from it in the correct AZ |
 
 ### 10. Debugging techniques
 
@@ -604,7 +596,7 @@ High availability minimises downtime from common failures through redundancy and
 It shows you can map business requirements to architecture and cost.
 
 **Real-world example:**
-RTO 1 hour, RPO 15 minutes for a claims chatbot → warm standby in Hyderabad with S3 replication and DynamoDB global tables.
+A claims chatbot has an RTO of 1 hour and an RPO of 15 minutes. That leads to a warm standby in Hyderabad with S3 replication and DynamoDB global tables.
 
 **Possible follow-up question:**
 Pilot light vs warm standby?
@@ -665,8 +657,6 @@ Generally not usefully: responses are personalised and requests are POSTs. Seman
 | Hyderabad refuses your login | The Region isn't switched on in your account |
 | The bill for data transfer grows | Are the data and the servers in different zones or Regions? |
 | The switch to the second Region didn't happen | The health check in Route 53, and how long DNS answers are remembered |
-
----
 
 ---
 

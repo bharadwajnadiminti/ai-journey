@@ -21,13 +21,17 @@ import boto3
 
 bedrock = boto3.client("bedrock-runtime", region_name="ap-south-1")
 response = bedrock.converse(
-    modelId="your-model-id",
+    modelId="in.anthropic.claude-haiku-5-5",
     messages=[{"role": "user", "content": [{"text": "Explain RAG in two sentences."}]}],
 )
-print(response["output"]["message"]["content"][0]["text"])
+for block in response["output"]["message"]["content"]:
+    if "text" in block:
+        print(block["text"])
 ```
 
 That's all you need to use an LLM. You installed no driver and started no machine.
+
+The model in this example is Claude Haiku 5.5, a small and cheap model from Anthropic. The `in.` at the beginning means that the request is processed in India. If you work with another Region, for example in the USA or Europe, you write `us.` or `eu.` instead (more about this in [section 4](#4-where-your-request-is-processed)). The loop at the end is there because the answer consists of several parts. Many newer models think before they answer, and then the first part contains the thinking and not the text.
 
 Models that can do many different things, such as answering, summarising, translating and writing code, are called **foundation models**. In Bedrock, you find models from many companies: from Amazon itself (Nova and Titan), Anthropic (Claude), Meta (Llama), Mistral, Cohere, DeepSeek, Qwen and others. You call them all in the same way.
 
@@ -53,8 +57,6 @@ You don't have to use them. Many teams use only the models and write the rest th
 ### When something else is the better choice
 
 Bedrock isn't always right. If you want to run a model that isn't available there, with your own settings down to the last detail, you need SageMaker ([sub-topic 30](../topic_07_sagemaker/30_sagemaker_overview.md)) or your own servers ([5: Amazon EC2](../topic_02_storage_compute_network/05_amazon_ec2.md)). If you have a very high and constant amount of work around the clock, your own servers can also be cheaper. For most business applications, neither is the case, and Bedrock is the sensible starting point.
-
----
 
 ---
 
@@ -84,7 +86,9 @@ And now look at where the money goes. About three quarters are for the **input**
 
 ### 3. The names of the models
 
-You tell Bedrock which model you want with a **model ID**, such as `amazon.titan-embed-text-v2:0`. It contains the provider, the name and the version.
+You tell Bedrock which model you want with a **model ID**, such as `amazon.titan-embed-text-v2:0` or `anthropic.claude-haiku-5-5`. It contains the provider, the name and the version.
+
+For the examples in these notes, we take two models: Claude Haiku 5.5 for texts and Titan Text Embeddings V2 for vectors. Both are cheap, and both can be called from Mumbai. By the time you read this, there may be a newer one. Then look in the **model catalog** of the Bedrock console. The page of each model shows its exact ID and the Regions in which it's available.
 
 Don't write this ID in 20 places in your code. Models are replaced often: a better one appears, and an old one is switched off after a notice period. If the ID is in the configuration ([14: Step Functions and AppConfig](../topic_03_serverless_applications/14_step_functions_appconfig.md)), changing it takes a minute.
 
@@ -94,17 +98,17 @@ Not every model exists in every Region. An error message that says the model ide
 
 You already know from [1: Regions and Availability Zones](../topic_01_foundations_and_iam/01_global_infrastructure.md) that there are three possibilities. In Bedrock, you recognise them by the ID:
 
-- `amazon.nova-...` without a prefix: the request stays in the Region you call.
-- `apac.amazon.nova-...`, `eu....` or `us....`: Bedrock may choose a Region in this part of the world.
-- `global....`: Bedrock may choose a Region worldwide.
+- `amazon.titan-embed-text-v2:0` without a prefix: the request stays in the Region you call.
+- `in.anthropic.claude-haiku-5-5`, or with `us.`, `eu.`, `jp.`, `au.` and others at the front: Bedrock may choose a Region in this country or part of the world. With `in.`, that's Mumbai or Hyderabad, so your text stays in India.
+- `global.anthropic.claude-haiku-5-5`: Bedrock may choose a Region worldwide. AWS charges about 10 percent less for this.
 
-An ID with such a prefix belongs to an **inference profile**. Its advantage is that if one Region is busy, another takes over. You often get higher limits. Some newer models are offered **only** this way.
+An ID with such a prefix belongs to an **inference profile**. Its advantage is that if one Region is busy, another takes over. You often get higher limits. Many newer models are offered **only** this way. If you call Claude Haiku 5.5 in Mumbai as `anthropic.claude-haiku-5-5`, without a prefix, you get an error.
 
 There are two things to consider. First, data protection: the text may be processed in another Region. Second, permissions: your role must be allowed to use the profile **and** the model in all the Regions that belong to it. If you forget the second part, you get `AccessDeniedException` for some requests and not for others, depending on where they were sent. This is a very confusing error if you don't know the reason.
 
 ### 5. Who may use which model
 
-In the past, you had to request each model on a page called "Model access". You'll still find this in many older tutorials. **Today, that's no longer necessary for most models.** They're available from the beginning. For Anthropic models, you fill in a short form about your use case once.
+In the past, you had to request each model on a page called "Model access". You'll still find this in many older tutorials. **Today, that's no longer necessary for most models.** They're available from the beginning. Only for older Claude models, up to version 4.6, you have to fill in a short form about your use case once.
 
 So the control now lies completely with IAM. Without the permission `bedrock:InvokeModel`, a role can't call any model. You should always name the permitted models. A role with `"Resource": "*"` can also use the most expensive one, and a typing error in the configuration then becomes a high bill.
 
@@ -185,7 +189,7 @@ If you exceed them, you get a `ThrottlingException`. This isn't a bug in your co
 
 **Ask for a higher limit** in time. It can take days. Don't do it on the day of the launch.
 
-Here's something few people know: when checking the limit, Bedrock may also count the space you reserve for the answer with `maxTokens`. If you always write 8,000 although your answers have 300 tokens, you can reach your limit much earlier than necessary.
+Here's something few people know: when checking the limit, Bedrock may also count the space you reserve for the answer with `maxTokens`. If you always write 8,000 although your answers have 300 tokens, you can reach your limit much earlier than necessary. Don't make it too small either, because with models that think first, the thinking needs space as well.
 
 ### 10. Not paying for the same text again and again
 
@@ -226,8 +230,6 @@ CloudTrail, on the other hand, records **who** called which model and when, but 
 AWS takes care of the machines and the models. You're still responsible for the rest: which data you send, who may use your application, whether the answers are right, and what happens with them.
 
 A model can invent things in a convincing tone. This is called **hallucination**. Bedrock doesn't change that. RAG, guardrails, evaluation and sometimes a human who checks are your tools for it.
-
----
 
 ---
 
@@ -308,11 +310,9 @@ Follow the request from left to right.
 
 For your code, nothing changes. You always get the answer from Mumbai. The advantage is that you're refused less often when it's busy.
 
-But there's a question that you have to answer first: may these data leave India? Your text is processed in the other Region, although it isn't stored there. With a bank or a hospital, that may be forbidden. If it isn't allowed for your data, use a model ID without a prefix.
+But there's a question that you have to answer first: may these data leave India? Your text is processed in the other Region, although it isn't stored there. With a bank or a hospital, that may be forbidden. If it isn't allowed for your data, use a model ID without a prefix, or one that begins with `in.` and stays in Mumbai and Hyderabad.
 
 Official reference: [Cross-Region inference](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html) and [Data protection in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html)
-
----
 
 ---
 
@@ -375,8 +375,6 @@ It would work and be simple. But calculate: sorting with the large model in norm
 
 ---
 
----
-
 ## PART E: Integration with AI Engineering Technologies
 
 ### boto3: discover models
@@ -398,13 +396,16 @@ for p in bedrock.list_inference_profiles()["inferenceProfileSummaries"]:
 
 ```python
 runtime = session.client("bedrock-runtime")
+MODEL_ID = "in.anthropic.claude-haiku-5-5"     # outside India: us., eu., jp., au. or global. at the front
+
 resp = runtime.converse(
-    modelId="<model-or-inference-profile-id>",
+    modelId=MODEL_ID,
     system=[{"text": "You are a concise insurance assistant."}],
     messages=[{"role": "user", "content": [{"text": "Summarise this claim: ..."}]}],
-    inferenceConfig={"maxTokens": 400, "temperature": 0.2},
+    inferenceConfig={"maxTokens": 1000},
 )
-print(resp["output"]["message"]["content"][0]["text"])
+blocks = resp["output"]["message"]["content"]
+print("".join(block["text"] for block in blocks if "text" in block))
 print(resp["usage"])          # inputTokens, outputTokens, totalTokens
 ```
 
@@ -418,10 +419,9 @@ Create the `bedrock-runtime` client once at startup, read model IDs from config,
 # pip install langchain-aws
 from langchain_aws import ChatBedrockConverse, BedrockEmbeddings
 
-llm = ChatBedrockConverse(model="<model-or-inference-profile-id>", region_name="ap-south-1",
-                          temperature=0.2, max_tokens=400)
+llm = ChatBedrockConverse(model="in.anthropic.claude-haiku-5-5", region_name="ap-south-1", max_tokens=1000)
 emb = BedrockEmbeddings(model_id="amazon.titan-embed-text-v2:0", region_name="ap-south-1")
-print(llm.invoke("Hello").content)
+print(llm.invoke("Hello").text)
 ```
 
 ### LangGraph
@@ -450,9 +450,9 @@ SSO profile `learn`; boto3 recent enough to include the Converse API (`pip insta
 
 1. Open **Amazon Bedrock** in `ap-south-1` (or a Region with the model you want).
 2. **Model catalog**: filter by provider/modality; open a model card: see model ID, context window, supported features, Regions, pricing link, EULA.
-3. For Anthropic models, submit the one-time use-case form if prompted.
-4. **Playgrounds → Chat**: select a model, send a prompt, adjust temperature/max tokens. Use **View API request** to see the equivalent API call.
-5. **Settings → Model invocation logging**: see where logging would be configured (leave off for now).
+3. For older Anthropic models, submit the one-time use-case form if prompted.
+4. **Playgrounds > Chat**: select a model, send a prompt, adjust the maximum length and, if the model has it, the temperature. Use **View API request** to see the equivalent API call.
+5. **Settings > Model invocation logging**: see where logging would be configured (leave off for now).
 
 ### 3. CLI
 
@@ -464,9 +464,9 @@ aws bedrock list-inference-profiles --region ap-south-1 --profile learn `
   --query "inferenceProfileSummaries[].inferenceProfileId" --output table
 
 aws bedrock-runtime converse --region ap-south-1 --profile learn `
-  --model-id "<model-or-inference-profile-id>" `
+  --model-id "in.anthropic.claude-haiku-5-5" `
   --messages '[{\"role\":\"user\",\"content\":[{\"text\":\"Explain RAG in one sentence.\"}]}]' `
-  --inference-config '{\"maxTokens\":200,\"temperature\":0.3}'
+  --inference-config '{\"maxTokens\":1000}'
 ```
 
 | Command | Meaning |
@@ -494,7 +494,7 @@ from botocore.config import Config
 from botocore.exceptions import ClientError
 
 REGION = os.getenv("AWS_REGION", "ap-south-1")
-MODEL_ID = os.environ["MODEL_ID"]   # set to a model/inference profile ID from list_models.py
+MODEL_ID = os.getenv("MODEL_ID", "in.anthropic.claude-haiku-5-5")   # any ID from list_models.py
 
 runtime = boto3.Session(profile_name="learn").client(
     "bedrock-runtime", region_name=REGION,
@@ -506,14 +506,14 @@ def ask(question: str) -> str:
         r = runtime.converse(
             modelId=MODEL_ID,
             messages=[{"role": "user", "content": [{"text": question}]}],
-            inferenceConfig={"maxTokens": 300, "temperature": 0.2},
+            inferenceConfig={"maxTokens": 1000},
         )
     except ClientError as e:
         code = e.response["Error"]["Code"]
         raise RuntimeError(f"Bedrock error {code}: {e.response['Error']['Message']}") from e
     u = r["usage"]
     print(f"[tokens in={u['inputTokens']} out={u['outputTokens']} latency={r['metrics']['latencyMs']} ms]")
-    return r["output"]["message"]["content"][0]["text"]
+    return "".join(block["text"] for block in r["output"]["message"]["content"] if "text" in block)
 
 if __name__ == "__main__":
     print(ask("Give three uses of embeddings in a RAG system."))
@@ -529,9 +529,9 @@ if __name__ == "__main__":
     {"Effect": "Allow",
      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
      "Resource": [
-       "arn:aws:bedrock:ap-south-1::foundation-model/<model-id>",
-       "arn:aws:bedrock:ap-south-1:<ACCOUNT_ID>:inference-profile/<profile-id>",
-       "arn:aws:bedrock:*::foundation-model/<model-id>"
+       "arn:aws:bedrock:ap-south-1::foundation-model/amazon.titan-embed-text-v2:0",
+       "arn:aws:bedrock:ap-south-1:<ACCOUNT_ID>:inference-profile/in.anthropic.claude-haiku-5-5",
+       "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5"
      ]}
   ]
 }
@@ -556,7 +556,7 @@ Laptop: public endpoint. Private subnets: interface endpoint `com.amazonaws.ap-s
 
 | Error | Cause | Fix |
 |---|---|---|
-| `AccessDeniedException` | IAM/SCP, or Anthropic use-case form not submitted | Check policy ARNs; submit form |
+| `AccessDeniedException` | IAM/SCP, or, for older Claude models, the use-case form wasn't submitted | Check policy ARNs; submit form |
 | `ValidationException: ... model identifier is invalid` / "on-demand throughput isn't supported" | Wrong ID, model not in Region, or model requires an inference profile | Use a listed model ID or the profile ID |
 | `ThrottlingException` | Over RPM/TPM quota | Backoff + jitter, profiles, quota increase, batch |
 | `ModelTimeoutException` / read timeout | Long generation | Increase client `read_timeout`, stream, reduce `maxTokens` |
@@ -703,8 +703,6 @@ No prompt protects you completely against this. What protects you is that the mo
 ### Where you can save
 
 In this order: a smaller model for simple tasks, fewer and better text passages, prompt caching for what's always the same, batch for everything that can wait, and shorter answers.
-
----
 
 ---
 

@@ -27,33 +27,39 @@ Write four generators that clean, remove duplicates, cut and group, and connect 
 ```text
 Write four generator functions. None of them may build a full list of all documents.
 
-  1. clean(lines)               strips each line and skips empty ones
-  2. without_duplicates(lines)  passes each text on only the first time it appears
-                                (compare in lower case, but pass on the original text)
-  3. split_words(lines, size)   cuts each text into chunks of `size` words, joined with spaces
-  4. batched(items, size)       groups items into lists of `size`, including the leftover
+  1. clean(lines)                   strips each line, and skips empty ones and comments
+                                    (lines that start with #)
+  2. without_duplicates(lines)      passes each text on only the first time it appears
+                                    (compare in lower case, but pass on the original text)
+  3. split_words(lines, size)       cuts each text into chunks of `size` words, joined with spaces
+  4. batch_by_words(chunks, limit)  groups chunks into lists. All the chunks of one list together
+                                    have at most `limit` words, because an embedding API only
+                                    accepts so much text per request.
 
 Then:
-  1. Connect all four:  batched(split_words(without_duplicates(clean(raw_lines)), 5), 3)
+  1. Connect all four:
+     batch_by_words(split_words(without_duplicates(clean(raw_lines)), 5), 12)
      Loop over it and print each batch with its number, starting at 1.
   2. Print the total number of chunks. Careful: the generator from step 1 is used up.
      Explain in a comment what you did about that.
   3. Prove that it's lazy: write a generator endless() that yields "doc 0", "doc 1", ...
-     forever (while True). Send it through batched(..., 2) and print only the first two
-     batches with next(). If your program hangs, one of your functions isn't lazy.
+     forever (while True). Send it through batch_by_words(..., 4) and print only the first
+     two batches with next(). If your program hangs, one of your functions isn't lazy.
   4. Compare sys.getsizeof() of a list comprehension and a generator expression over
      range(100_000). Print both with a label.
 
 Hints:
   - For without_duplicates, keep a set of what you've already seen.
   - For split_words: words = text.split(), then range(0, len(words), size).
-  - The leftover of a batch comes after the for loop.
+  - For batch_by_words, remember the chunks of the current batch and how many words they have.
+    Before you add a chunk, check whether it still fits.
+  - The last batch comes after the for loop.
 ```
 
 **Expected result**
 
-- 7 chunks in 3 batches, with 3, 3 and 1 chunks.
-- The endless generator prints two batches of 2 and the program ends.
+- 7 chunks in 3 batches, with 2, 2 and 3 chunks.
+- The endless generator prints two batches with two documents each, and the program ends.
 - The generator expression needs about 200 bytes, the list about 800,000.
 
 ---
@@ -62,7 +68,7 @@ Hints:
 
 **File:** [`ex2.py`](ex2.py) · **Sub-topics:** [2](../02_decorators.md)
 
-Write a decorator that logs, one that counts, and one that repeats and has a setting.
+Write a decorator that logs, one that counts, and one that has a setting and replaces an error with a friendly answer.
 
 **The full task**
 
@@ -77,33 +83,36 @@ Write a decorator that logs, one that counts, and one that repeats and has a set
    Counts how often the function was called. The counter is stored on the wrapper itself:
        ask_model.calls   -> 0, 1, 2, ...
 
-3. retry(times)
-   A decorator WITH a setting. Tries again when a ConnectionError happens, at most
-   `times` attempts in total. After the last attempt, the error is passed on.
-   Other errors (for example ValueError) must NOT be retried.
+3. fallback(answer)
+   A decorator WITH a setting. If the function raises a ConnectionError, it prints the name
+   of the function and the error, and returns `answer` instead. So the user gets a friendly
+   text and not a crash. Other errors (for example ValueError) must NOT be caught.
 
 Then:
   1. Put @log_call on count_tokens below and call it once.
      Print count_tokens.__name__ and count_tokens.__doc__. Both must still be right.
   2. Put @count_calls on a function of your own, call it three times, and print the count.
-  3. Put @retry(times=3) on flaky_model and call it. It fails twice and then works.
-  4. Write a function that always raises ConnectionError, use @retry(times=2) on it, and
-     catch the error outside with try/except. Print how many attempts were made.
-  5. In a comment, write @retry(times=3) above def flaky_model in the long form,
-     without the @ sign.
+  3. Put @fallback("Please try again in a minute.") on flaky_model and call it three times.
+     It fails twice and then works.
+  4. Write a function that always raises ValueError, use @fallback("never shown") on it, and
+     show with try/except outside that the error still arrives.
+  5. In a comment, write @fallback("Please try again in a minute.") above def flaky_model
+     in the long form, without the @ sign.
 
 Hints:
   - Start each decorator from the standard shape in the notes (section 7).
   - Functions can have attributes: wrapper.calls = 0 goes AFTER the wrapper is defined
     and before you return it.
-  - retry needs three layers: settings, function, arguments.
+  - fallback needs three layers: settings, function, arguments. The notes show this shape
+    with retry (section 9).
 ```
 
 **Expected result**
 
 - count_tokens.__name__ is still "count_tokens", and the docstring is still there.
 - Your counted function shows 3 calls.
-- flaky_model answers on the third attempt. The function that always fails is called exactly 2 times.
+- flaky_model returns your friendly text twice, and the real answer the third time.
+- The ValueError isn't caught by the decorator. It arrives in your try/except outside.
 
 ---
 

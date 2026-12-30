@@ -52,8 +52,6 @@ On your laptop, an agent is finished in an hour. In production, questions arise 
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. The loop, in a few lines of code
@@ -223,8 +221,6 @@ In the old system, an agent consisted of **instructions**, **action groups** (to
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -323,8 +319,6 @@ Official reference: [Amazon Bedrock Agents Classic maintenance mode](https://doc
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -389,8 +383,6 @@ No one wrote this path down in advance. The agent found it itself, within fixed 
 
 ---
 
----
-
 ## PART E: Integration with AI Engineering Technologies
 
 ### Strands agent with Bedrock and tools
@@ -412,7 +404,7 @@ def apply_credit(customer_id: str, amount_inr: int, reason: str) -> str:
         return "DENIED: credits above 500 INR need human approval"
     return f"Credited {amount_inr} INR to {customer_id}"
 
-model = BedrockModel(model_id="<model-or-inference-profile-id>", region_name="ap-south-1", temperature=0)
+model = BedrockModel(model_id="in.anthropic.claude-haiku-5-5", region_name="ap-south-1")
 agent = Agent(
     model=model,
     tools=[get_plan_usage, apply_credit],
@@ -684,8 +676,6 @@ If your agent has all three, take away one. For example, it may only send to add
 ### Shorten the results of tools
 
 A common hidden cost: a tool returns the complete customer record with 200 fields. The agent needs three of them. But all 200 are sent along with **every** further step. Return only what's needed.
-
----
 
 ---
 

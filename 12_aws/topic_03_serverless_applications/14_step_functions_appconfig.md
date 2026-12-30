@@ -631,7 +631,7 @@ On ECS, the AppConfig Agent runs as a second container next to yours, and the ad
 
 First learn how it works, then add the model.
 
-1. Open **Step Functions → Create state machine → Blank**, and choose the type **Standard**.
+1. Open **Step Functions > Create state machine > Blank**, and choose the type **Standard**.
 2. Switch to the **Code** view and paste this:
 
 ```json
@@ -706,7 +706,7 @@ If the CLI doesn't know the type `AWS.AppConfig.AIPrompt`, update it, or create 
 
 ### Step 5: Read it from Lambda
 
-1. In your Lambda function, choose **Layers → Add a layer → AWS layers** and pick the AWS AppConfig extension.
+1. In your Lambda function, choose **Layers > Add a layer > AWS layers** and pick the AWS AppConfig extension.
 2. Give the function's role the permissions `appconfig:StartConfigurationSession` and `appconfig:GetLatestConfiguration`.
 3. Use `read_config("system-prompt")` from [Part E](#part-e-integration-with-ai-engineering-technologies) and run the function.
 4. Save a second version of the prompt, for example "Answer like a formal letter", and deploy version 2. Run the function again after a minute. The answer changes, and you didn't touch the code.

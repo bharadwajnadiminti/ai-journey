@@ -43,8 +43,6 @@ It also makes mistakes in both directions. Sometimes, it stops a harmless questi
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. Filters for harmful content
@@ -198,8 +196,6 @@ Then change **one** setting and measure again. Both numbers matter. A guardrail 
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -267,8 +263,6 @@ Official reference: [Use the ApplyGuardrail API](https://docs.aws.amazon.com/bed
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -331,8 +325,6 @@ In the first week, the number of interventions for "investment advice" rises. Th
 
 ---
 
----
-
 ## PART E: Integration with AI Engineering Technologies
 
 ### boto3: create a guardrail
@@ -385,7 +377,7 @@ sources = "Late payment fee is ₹500 if minimum due isn't paid by the due date.
 question = "What is the late payment fee?"
 
 r = rt.converse(
-    modelId="<model-or-inference-profile-id>",
+    modelId="in.anthropic.claude-haiku-5-5",
     messages=[{"role": "user", "content": [
         {"guardContent": {"text": {"text": sources, "qualifiers": ["grounding_source"]}}},
         {"guardContent": {"text": {"text": question, "qualifiers": ["query"]}}},
@@ -394,7 +386,7 @@ r = rt.converse(
     guardrailConfig={"guardrailIdentifier": gid, "guardrailVersion": ver, "trace": "enabled"},
 )
 print(r["stopReason"])                       # 'guardrail_intervened' if blocked
-print(r["output"]["message"]["content"][0]["text"])
+print("".join(b["text"] for b in r["output"]["message"]["content"] if "text" in b))
 ```
 
 ### boto3: ApplyGuardrail (any model)
@@ -431,7 +423,7 @@ def chat(body: dict):
 
 ```python
 from langchain_aws import ChatBedrockConverse
-llm = ChatBedrockConverse(model="<model-id>", region_name="ap-south-1",
+llm = ChatBedrockConverse(model="in.anthropic.claude-haiku-5-5", region_name="ap-south-1",
                           guardrail_config={"guardrailIdentifier": gid, "guardrailVersion": ver, "trace": "enabled"})
 ```
 
@@ -457,14 +449,14 @@ No extra infrastructure: just API calls from Lambda/ECS.
 
 ### 2. Console steps
 
-1. Bedrock → **Guardrails** → Create guardrail.
+1. Bedrock > **Guardrails** > Create guardrail.
 2. Set blocked messages.
 3. Content filters: enable all categories at Medium/High; enable prompt attack on input.
 4. Denied topic: "Investment advice" with definition and 3 examples.
 5. Word filter: enable profanity.
-6. Sensitive information: card number → Block; email, phone → Mask; add a regex.
+6. Sensitive information: block card numbers, mask emails and phone numbers, and add a regex.
 7. Contextual grounding: grounding 0.8, relevance 0.6.
-8. Create → use the **Test** panel with a model: try a jailbreak, an investment question, a message with an email, and a grounded vs ungrounded answer. Inspect the trace.
+8. Create the guardrail, and use the **Test** panel with a model: try a jailbreak, an investment question, a message with an email, and a grounded vs ungrounded answer. Inspect the trace.
 9. **Create version** when satisfied.
 
 ### 3. CLI
@@ -488,7 +480,7 @@ guardrails-lab/
 
 ### 5. Measure, don't guess
 
-Build 50–100 labelled cases (benign questions that look risky, real attacks, PII examples). Run them through ApplyGuardrail and compute false positives (benign blocked) and false negatives (bad allowed). Tune strengths and topic definitions; version each change.
+Build 50 to 100 labelled cases (benign questions that look risky, real attacks, PII examples). Run them through ApplyGuardrail and compute false positives (benign blocked) and false negatives (bad allowed). Tune strengths and topic definitions; version each change.
 
 ### 6. IAM: require a guardrail
 
@@ -656,8 +648,6 @@ If the answer to "What happens if the guardrail fails?" is "everything", your de
 | A phone number is still visible | Is this kind turned on for the output? Is streaming asynchronous? Do you need your own pattern? |
 | `AccessDenied` when calling the model | The IAM rule requires another guardrail or another version |
 | Answers became noticeably slower | Too many rules, or checks where they aren't needed |
-
----
 
 ---
 

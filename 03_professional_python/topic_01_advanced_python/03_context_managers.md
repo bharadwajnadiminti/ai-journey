@@ -158,29 +158,29 @@ Three things are possible, and you should decide on one of them deliberately:
 from contextlib import contextmanager
 
 @contextmanager
-def step(name):
+def transaction(name):
     try:
         yield
     except ValueError as error:
-        print(f"{name} failed: {error}")
+        print(f"{name}: undone because of: {error}")
         raise                              # tell the caller as well
     else:
-        print(f"{name} ok")
+        print(f"{name}: saved")
     finally:
-        print(f"{name} tidied up")
+        print(f"{name}: connection closed")
 
-with step("load"):
+with transaction("new user"):
     pass
-# load ok
-# load tidied up
+# new user: saved
+# new user: connection closed
 
 try:
-    with step("parse"):
+    with transaction("new order"):
         raise ValueError("broken line")
 except ValueError:
     print("the caller knows about it")
-# parse failed: broken line
-# parse tidied up
+# new order: undone because of: broken line
+# new order: connection closed
 # the caller knows about it
 ```
 

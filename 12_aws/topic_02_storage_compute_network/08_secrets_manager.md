@@ -63,8 +63,6 @@ And the best secret is the one that doesn't exist. For Bedrock, S3 or DynamoDB, 
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. A secret has a name and a value
@@ -204,8 +202,6 @@ You pay a small amount per secret and month, and a very small amount per 10,000 
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -288,8 +284,6 @@ Official reference: [Pass Secrets Manager secrets to ECS containers](https://doc
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -343,8 +337,6 @@ In the diagram, there's no secret on the arrow to Bedrock. The program uses its 
 **Secrets Manager can't be reached when starting.** Then the program should stop with a clear message, instead of starting and failing with each request.
 
 **Someone saves an invalid value by hand.** With `AWSPREVIOUS`, you can go back.
-
----
 
 ---
 
@@ -456,11 +448,11 @@ SSO profile, boto3.
 
 ### 2. Console
 
-1. Secrets Manager → **Store a new secret** → **Other type of secret**.
-2. Key/value: `api_key` = `dummy-value-for-lab` → Encryption key `aws/secretsmanager` → Next.
-3. Name `dev/rag-lab/llm-key`, description, tag `project=rag-lab` → Next.
-4. Rotation: leave off (no rotation Lambda for a dummy key) → Next → Store.
-5. Open the secret → **Retrieve secret value**. Note the ARN suffix and the **Sample code** section.
+1. Secrets Manager > **Store a new secret** > **Other type of secret**.
+2. Key/value: `api_key` = `dummy-value-for-lab`. Encryption key: `aws/secretsmanager`. Then **Next**.
+3. Name `dev/rag-lab/llm-key`, description, tag `project=rag-lab`. Then **Next**.
+4. Rotation: leave off (no rotation Lambda for a dummy key). Then **Next** and **Store**.
+5. Open the secret, and choose **Retrieve secret value**. Note the ARN suffix and the **Sample code** section.
 
 ### 3. CLI
 
@@ -693,8 +685,6 @@ Speed counts more than finding out who's to blame. First, make it useless: creat
 | `ResourceNotFoundException` | Wrong name, wrong Region or wrong account |
 | The name can't be used again | The old one is still waiting for its final deletion |
 | The value looks strange | It's JSON. Use `json.loads` before you take the password out |
-
----
 
 ---
 

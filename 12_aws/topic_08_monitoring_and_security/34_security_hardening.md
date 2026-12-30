@@ -410,8 +410,8 @@ This is a realistic policy for a RAG API. Read it slowly, statement by statement
       "Effect": "Allow",
       "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
       "Resource": [
-        "arn:aws:bedrock:ap-south-1:111122223333:inference-profile/YOUR_PROFILE_ID",
-        "arn:aws:bedrock:*::foundation-model/YOUR_MODEL_ID"
+        "arn:aws:bedrock:ap-south-1:111122223333:inference-profile/in.anthropic.claude-haiku-5-5",
+        "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5"
       ]
     },
     {
@@ -618,7 +618,7 @@ This finds spelling mistakes in actions, missing resources and dangerously wide 
 
 ### Step 3: Create a policy from real use
 
-In the console: **IAM → Roles → your role → Permissions → Generate policy based on CloudTrail events**. Choose a period in which all functions were used, for example 14 days. You need a CloudTrail trail for this ([sub-topic 33](33_observability_aws.md)).
+In the console: **IAM > Roles > your role > Permissions > Generate policy based on CloudTrail events**. Choose a period in which all functions were used, for example 14 days. You need a CloudTrail trail for this ([sub-topic 33](33_observability_aws.md)).
 
 The result is a **suggestion** and not a finished policy. Things that happen rarely, such as a monthly report, may be missing. And for some services, it lists only the actions and not the individual files. So read it through and replace placeholders with real ARNs.
 
@@ -951,7 +951,7 @@ First in Count mode. I look at the matches for some days, find false alarms, add
 
 ### If a role has been taken over
 
-Temporary credentials remain valid until they expire, even if you change the role's trust policy. So you need another way. In the console, there's a function for this: **IAM → Roles → Revoke sessions**. It attaches a policy that refuses all credentials issued before this moment. Your application gets new ones automatically and continues to work. The attacker's stop working.
+Temporary credentials remain valid until they expire, even if you change the role's trust policy. So you need another way. In the console, there's a function for this: **IAM > Roles > Revoke sessions**. It attaches a policy that refuses all credentials issued before this moment. Your application gets new ones automatically and continues to work. The attacker's stop working.
 
 ### When something doesn't work
 

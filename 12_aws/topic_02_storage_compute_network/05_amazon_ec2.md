@@ -54,8 +54,6 @@ With Lambda, you do none of that. So the honest advice is: use EC2 when you need
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. What you decide when you start an instance
@@ -231,8 +229,6 @@ The most expensive beginner's mistake in all of AWS is a **forgotten GPU server*
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -326,8 +322,6 @@ Official reference: [What is Amazon EC2 Auto Scaling?](https://docs.aws.amazon.c
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -391,8 +385,6 @@ Would Bedrock have been enough? With Bedrock, your data also isn't used to train
 
 ---
 
----
-
 ## PART E: Integration with AI Engineering Technologies
 
 ### boto3: launch and manage instances
@@ -453,11 +445,11 @@ SSO profile `learn`; a default VPC in `ap-south-1` (new accounts have one); an I
 
 ### 2. Create the SSM role (console)
 
-IAM → Roles → Create role → AWS service → **EC2** → attach `AmazonSSMManagedInstanceCore` → name `lab-ssm-role`. (The console automatically creates an instance profile with the same name.)
+Open **IAM > Roles > Create role**, choose **AWS service** and **EC2**, attach `AmazonSSMManagedInstanceCore`, and name the role `lab-ssm-role`. (The console automatically creates an instance profile with the same name.)
 
 ### 3. Launch an instance (console)
 
-1. EC2 → **Launch instance** → Name `lab-box`.
+1. EC2 > **Launch instance** > Name `lab-box`.
 2. AMI: **Amazon Linux 2023**. Instance type: **t3.micro** (or t4g.micro for ARM).
 3. Key pair: **Proceed without a key pair** (we'll use Session Manager).
 4. Network: default VPC, a subnet, auto-assign public IP enabled (needed for SSM without VPC endpoints), security group with **no inbound rules**.
@@ -471,7 +463,7 @@ dnf install -y python3-pip
 pip3 install fastapi uvicorn
 ```
 
-8. Launch. After a couple of minutes: select instance → **Connect** → **Session Manager** → Connect.
+8. Launch. After a couple of minutes: select the instance and choose **Connect > Session Manager > Connect**.
 
 ### 4. CLI
 
@@ -686,8 +678,6 @@ Measure before you choose a larger machine. If the GPU is hardly busy, look for 
 | Session Manager can't connect | The role is missing `AmazonSSMManagedInstanceCore`, or the server has no path to the service |
 | The script didn't run at the start | Read `/var/log/cloud-init-output.log` on the server |
 | Costs although everything is stopped | Disks, backups, public IP addresses, and machines in other Regions |
-
----
 
 ---
 

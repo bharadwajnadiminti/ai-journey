@@ -30,7 +30,8 @@ def ask(model_id: str, question: str) -> str:
         modelId=model_id,
         messages=[{"role": "user", "content": [{"text": question}]}],
     )
-    return response["output"]["message"]["content"][0]["text"]
+    blocks = response["output"]["message"]["content"]
+    return "".join(block["text"] for block in blocks if "text" in block)
 ```
 
 This function works with all chat models in Bedrock. For an AI Engineer who's supposed to compare models regularly, this is a big advantage.
@@ -48,8 +49,6 @@ There's a third way for a special case. If you already have a program that uses 
 You could say: "I'll use LangChain, it does all that for me." That's true until something goes wrong. The answer stops in the middle. The agent calls the same tool ten times. The costs double. LangChain, LangGraph and Strands all use exactly these APIs in the background. If you know them, you can read the logs and find the cause.
 
 In interviews, "What's the difference between Converse and InvokeModel?" and "How does tool use work?" are among the most common questions about Bedrock.
-
----
 
 ---
 
@@ -78,6 +77,8 @@ This surprises almost everyone: **the model has no memory.** After it has answer
 There are two consequences. You have to store the conversation yourself, for example in DynamoDB ([sub-topic 12](../topic_03_serverless_applications/12_dynamodb.md)). And the longer it gets, the more tokens you send. The twentieth message contains the 19 before it. This is why long chats become slow and expensive.
 
 So real applications keep only the last ten messages, for example, or let a small model write a summary of the older ones.
+
+If you shorten the history, save and send only the **text** of the earlier answers, and leave out the blocks with the model's thinking. With current Claude models, a block with thinking belongs to exactly the conversation in which it was written. If something in front of it is missing, the request can fail with an error.
 
 ```text
 request 1   user: "I'm Asha"                                                -> "Hello Asha"
@@ -117,15 +118,42 @@ With `inferenceConfig`, you influence how the model writes.
 
 **`maxTokens`** is the maximum length. When it's reached, the model stops immediately, even in the middle of a sentence. It isn't an instruction to "write briefly". For that, you have to ask in the prompt.
 
-**`temperature`** determines how much chance is involved. With 0, the model almost always chooses the most probable next word. With higher values, it's more varied. For answers from documents and for extracting data, take 0 to 0.3. For ideas and advertising texts, take more.
+Many newer models think before they answer. This thinking also counts towards `maxTokens`, and you pay for it like for the answer. If you set 10 because you're expecting a single word, the thinking can use up the space, and you get an empty answer. So leave enough room, for example 1,000. You only pay for what's really written.
+
+**`temperature`** determines how much chance is involved. With 0, the model almost always chooses the most probable next word. With higher values, it's more varied. For answers from documents and for extracting data, people take 0 to 0.3. For ideas and advertising texts, they take more.
 
 Many people think that temperature 0 makes the answers correct. It only makes them **more consistent**. The model can also be consistently wrong.
 
 **`topP`** has a similar effect. Change only one of the two. Some newer models don't even accept both together.
 
+**Not every model has these two settings any more.** Claude models from version 4.7 on don't support `temperature`, `topP` and `topK`. If you send them anyway, you get a `ValidationException`. Many other models, for example Nova and Llama, still have them. That's why the code in these notes leaves them out: it then works with all models. How strictly the model should keep to the facts, you say in the prompt: "Use only the passages below. If the answer isn't there, say so."
+
+With Claude, there's another setting instead, the **effort**. It says how thoroughly the model should think, from `low` to `max`. Because only some models have it, it isn't in `inferenceConfig` but in a separate field:
+
+```python
+response = bedrock.converse(
+    modelId="in.anthropic.claude-haiku-5-5",
+    messages=messages,
+    inferenceConfig={"maxTokens": 1000},
+    additionalModelRequestFields={"output_config": {"effort": "low"}},
+)
+```
+
+For simple tasks, such as sorting e-mails, `low` is faster and cheaper. For difficult ones, take `medium` or `high`, and measure whether the answers really get better.
+
 **`stopSequences`** are texts at which the model should stop.
 
 ### 5. What's in the answer
+
+The answer is a list of content blocks, just like your messages. There's often only one block in it, with the text. But a model that thinks first puts a block with its thinking in front (`reasoningContent`), and a model that wants to use a tool adds a block with this wish. So never simply take the first block. Take all the blocks that contain text:
+
+```python
+def text_of(response: dict) -> str:
+    blocks = response["output"]["message"]["content"]
+    return "".join(block["text"] for block in blocks if "text" in block)
+```
+
+In many older tutorials, you'll see `content[0]["text"]` instead. This works with one model and stops with `KeyError: 'text'` with the next.
 
 Besides the text, the response contains two pieces of information that you should always read.
 
@@ -250,8 +278,6 @@ If you have a long system prompt and ten tools, you send the same thing each tim
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -342,8 +368,6 @@ The seconds here are only an example. And streaming isn't always right: if your 
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -397,8 +421,6 @@ The customer writes, "Where is 1234?" FastAPI loads the last messages from Dynam
 
 ---
 
----
-
 ## PART E: Integration with AI Engineering Technologies
 
 ### boto3: Converse with system prompt and history
@@ -407,7 +429,11 @@ The customer writes, "Where is 1234?" FastAPI loads the last messages from Dynam
 import boto3
 
 rt = boto3.Session(profile_name="learn").client("bedrock-runtime", region_name="ap-south-1")
-MODEL_ID = "<model-or-inference-profile-id>"
+MODEL_ID = "in.anthropic.claude-haiku-5-5"     # outside India: us., eu., jp., au. or global. at the front
+
+def text_of(response: dict) -> str:
+    blocks = response["output"]["message"]["content"]
+    return "".join(block["text"] for block in blocks if "text" in block)
 
 history = [
     {"role": "user", "content": [{"text": "My name is Bharadwaj."}]},
@@ -418,9 +444,9 @@ resp = rt.converse(
     modelId=MODEL_ID,
     system=[{"text": "You are a helpful, brief assistant."}],
     messages=history,
-    inferenceConfig={"maxTokens": 200, "temperature": 0.2},
+    inferenceConfig={"maxTokens": 1000},
 )
-print(resp["stopReason"], resp["output"]["message"]["content"][0]["text"])
+print(resp["stopReason"], text_of(resp))
 ```
 
 ### boto3: ConverseStream
@@ -429,7 +455,7 @@ print(resp["stopReason"], resp["output"]["message"]["content"][0]["text"])
 stream = rt.converse_stream(
     modelId=MODEL_ID,
     messages=[{"role": "user", "content": [{"text": "Explain vector databases in 5 lines."}]}],
-    inferenceConfig={"maxTokens": 300},
+    inferenceConfig={"maxTokens": 1000},
 )
 for event in stream["stream"]:
     if "contentBlockDelta" in event:
@@ -458,11 +484,11 @@ tool_config = {"tools": [{"toolSpec": {
 messages = [{"role": "user", "content": [{"text": "Where is order 1234?"}]}]
 while True:
     r = rt.converse(modelId=MODEL_ID, messages=messages, toolConfig=tool_config,
-                    inferenceConfig={"maxTokens": 400})
+                    inferenceConfig={"maxTokens": 1000})
     msg = r["output"]["message"]
-    messages.append(msg)
+    messages.append(msg)                                   # everything, also the thinking
     if r["stopReason"] != "tool_use":
-        print(msg["content"][0]["text"])
+        print(text_of(r))
         break
     results = []
     for block in msg["content"]:
@@ -486,7 +512,7 @@ r = rt.converse(
     outputConfig={"textFormat": {"type": "json_schema",
                                  "structure": {"jsonSchema": {"schema": json.dumps(schema), "name": "ticket"}}}},
 )
-print(json.loads(r["output"]["message"]["content"][0]["text"]))
+print(json.loads(text_of(r)))
 ```
 
 ### boto3: InvokeModel for embeddings
@@ -516,7 +542,7 @@ def chat(req: Ask):
     def gen():
         s = rt.converse_stream(modelId=MODEL_ID,
                                messages=[{"role": "user", "content": [{"text": req.question}]}],
-                               inferenceConfig={"maxTokens": 500})
+                               inferenceConfig={"maxTokens": 1000})
         for ev in s["stream"]:
             if "contentBlockDelta" in ev:
                 yield ev["contentBlockDelta"]["delta"].get("text", "")
@@ -536,7 +562,7 @@ def get_order_status(order_id: str) -> str:
     """Look up an order's status."""
     return "shipped"
 
-llm = ChatBedrockConverse(model=MODEL_ID, region_name="ap-south-1", temperature=0)
+llm = ChatBedrockConverse(model=MODEL_ID, region_name="ap-south-1")
 llm_tools = llm.bind_tools([get_order_status])
 print(llm_tools.invoke("Where is order 1234?").tool_calls)
 ```
@@ -549,7 +575,7 @@ print(llm_tools.invoke("Where is order 1234?").tool_calls)
 # pip install openai ; set OPENAI_API_KEY to a short-term Bedrock API key
 from openai import OpenAI
 client = OpenAI(base_url="https://bedrock-runtime.ap-south-1.amazonaws.com/openai/v1")
-r = client.chat.completions.create(model="<supported-model-id>",
+r = client.chat.completions.create(model="openai.gpt-oss-20b-1:0",
                                    messages=[{"role": "user", "content": "Hi"}])
 print(r.choices[0].message.content)
 ```
@@ -568,13 +594,13 @@ Check model support and Region for the OpenAI-compatible endpoints before relyin
 
 ### 2. Console
 
-Playground → Chat → choose model → enter a system prompt → send → **View API request** to see the Converse JSON. Try changing temperature and max tokens and compare outputs.
+Open **Playgrounds > Chat**, choose a model, enter a system prompt and send a message. With **View API request**, you see the JSON for Converse. Try changing the maximum length and the system prompt, and compare the outputs.
 
 ### 3. CLI
 
 ```powershell
 aws bedrock-runtime converse --profile learn --region ap-south-1 `
-  --model-id "<model-id>" `
+  --model-id "in.anthropic.claude-haiku-5-5" `
   --system '[{\"text\":\"Answer in one sentence.\"}]' `
   --messages '[{\"role\":\"user\",\"content\":[{\"text\":\"What is an embedding?\"}]}]'
 
@@ -613,9 +639,9 @@ cfg = Config(retries={"max_attempts": 8, "mode": "adaptive"},
   "Effect": "Allow",
   "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
   "Resource": [
-    "arn:aws:bedrock:*::foundation-model/<chat-model-id>",
+    "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5",
     "arn:aws:bedrock:ap-south-1::foundation-model/amazon.titan-embed-text-v2:0",
-    "arn:aws:bedrock:ap-south-1:<ACCOUNT_ID>:inference-profile/<profile-id>"
+    "arn:aws:bedrock:ap-south-1:<ACCOUNT_ID>:inference-profile/in.anthropic.claude-haiku-5-5"
   ]
 }
 ```
@@ -775,8 +801,6 @@ As soon as a model may use tools, texts have consequences. If a customer writes,
 | Streaming fails, normal calls work | `bedrock:InvokeModelWithResponseStream` is missing |
 | JSON can't be read | Cut off, or no schema used |
 | Each message in the chat gets more expensive | The history grows. Shorten or summarise it |
-
----
 
 ---
 

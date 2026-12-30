@@ -485,7 +485,7 @@ In LangGraph, `rerank` is a normal function that you call in the node for search
 
 ## PART F: Practical Implementation
 
-> **⚠️ Cost:** the training job in this lab runs for a few minutes and costs a few cents. The **serverless** endpoint costs nothing without requests. Don't create a real-time endpoint for practising unless you delete it immediately afterwards.
+> **Cost:** the training job in this lab runs for a few minutes and costs a few cents. The **serverless** endpoint costs nothing without requests. Don't create a real-time endpoint for practising unless you delete it immediately afterwards.
 
 ### Step 1: Prerequisites
 

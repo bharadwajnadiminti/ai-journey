@@ -136,9 +136,9 @@ Look at the case with the 30 days of leave:
 POST /ask                                              2.4 s
 ├── rewrite question   "How many days of leave do I get?"
 ├── retrieve           5 passages
-│     1. leave-policy-2023.pdf   score 0.82   ← old version!
+│     1. leave-policy-2023.pdf   score 0.82   <- old version!
 │     2. leave-policy-2026.pdf   score 0.81
-├── generate           prompt v7, 1,840 → 96 tokens, end_turn
+├── generate           prompt v7, 1,840 tokens in, 96 out, end_turn
 │     "You have 30 days of leave ..."
 └── check              supported by passages: yes
 ```
@@ -541,7 +541,7 @@ def ask(question: Question):
         request_id=request_id,
         feature="handbook",
         prompt_version=PROMPT_VERSION,
-        model="YOUR_MODEL_ID",
+        model="in.anthropic.claude-haiku-5-5",
         question=question.text,
         passage_ids=[p.id for p in passages],
     )
@@ -617,7 +617,8 @@ def judge(question: str, passages: list[str], answer: str, model: str) -> dict:
             }
         },
     )
-    return json.loads(response["output"]["message"]["content"][0]["text"])
+    blocks = response["output"]["message"]["content"]
+    return json.loads("".join(block["text"] for block in blocks if "text" in block))
 ```
 
 Look at the design of the instructions, because the quality of your measurements depends on it.
@@ -738,7 +739,7 @@ An entry looks like this (shortened):
 {
   "timestamp": "2026-12-22T05:20:00Z",
   "operation": "ConverseStream",
-  "modelId": "YOUR_MODEL_ID",
+  "modelId": "in.anthropic.claude-haiku-5-5",
   "identity": {"arn": "arn:aws:sts::111122223333:assumed-role/chat-api/task"},
   "requestMetadata": {"feature": "handbook", "prompt_version": "handbook-v7"},
   "input": {"inputBodyJson": {}, "inputTokenCount": 1840},
@@ -820,7 +821,7 @@ The numbers in the last column are starting values. After two weeks, you know wh
 
 ### Step 7: Look at agents in CloudWatch
 
-If you've set up traces as in [33: CloudWatch, CloudTrail and X-Ray](33_observability_aws.md) and switched on Transaction Search, open **CloudWatch → GenAI Observability**. Under **Model Invocations**, you see tokens, latency and the individual calls. Model invocation logging has to be switched on with CloudWatch Logs as the destination for the contents. Under **Bedrock AgentCore**, you see your agents with their sessions and the course of each conversation, also for agents that run outside AgentCore if they send their data as described in the documentation.
+If you've set up traces as in [33: CloudWatch, CloudTrail and X-Ray](33_observability_aws.md) and switched on Transaction Search, open **CloudWatch > GenAI Observability**. Under **Model Invocations**, you see tokens, latency and the individual calls. Model invocation logging has to be switched on with CloudWatch Logs as the destination for the contents. Under **Bedrock AgentCore**, you see your agents with their sessions and the course of each conversation, also for agents that run outside AgentCore if they send their data as described in the documentation.
 
 ### Step 8: IAM permissions
 

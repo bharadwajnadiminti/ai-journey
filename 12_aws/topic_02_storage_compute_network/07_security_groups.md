@@ -44,8 +44,6 @@ Security groups are free. There's no reason to save on them.
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. The three parts of a rule
@@ -180,8 +178,6 @@ A call to Bedrock through an endpoint must pass both. If the security group bloc
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -260,8 +256,6 @@ Port 49152 is a random number that the container chose for this connection. With
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -329,8 +323,6 @@ The team builds a separate process for reading documents. The first test ends in
 
 ---
 
----
-
 ## PART E: Integration with AI Engineering Technologies
 
 ### boto3: create SGs with references
@@ -390,8 +382,8 @@ A VPC (default VPC is fine), SSO profile, boto3.
 
 ### 2. Console
 
-1. EC2 → **Security Groups** → **Create security group**: `lab-app-sg`, VPC default, no inbound rules → Create.
-2. Create `lab-db-sg` → **Inbound rules** → Add rule: Type **PostgreSQL** (5432), Source: **Custom** → select `lab-app-sg` → Description "From app" → Save.
+1. EC2 > **Security Groups** > **Create security group**: `lab-app-sg`, default VPC, no inbound rules. Then create it.
+2. Create `lab-db-sg`. Under **Inbound rules**, add a rule with the type **PostgreSQL** (5432). As the source, choose **Custom**, select `lab-app-sg`, and write "From app" as the description. Then save.
 3. Observe the source shows `sg-...` rather than an IP.
 4. Look at the default **outbound** rule (all traffic) on both.
 
@@ -603,8 +595,6 @@ If it's a timeout, check these things in this order:
 4. Has someone limited the outbound rules of the caller?
 
 Another typical case: the load balancer reports your containers as "unhealthy", although the application runs. Then `sg-api` probably doesn't allow the health check port from `sg-alb`.
-
----
 
 ---
 

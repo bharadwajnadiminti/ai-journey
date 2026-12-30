@@ -590,7 +590,7 @@ docker buildx build --platform linux/arm64 -t "$IMAGE" --push .
 
 ```bash
 docker run --rm -p 8080:8080 \
-  -e AWS_REGION -e MODEL_ID=YOUR_MODEL_ID -e CHECKPOINT_TABLE=agent-checkpoints \
+  -e AWS_REGION -e MODEL_ID=in.anthropic.claude-haiku-5-5 -e CHECKPOINT_TABLE=agent-checkpoints \
   -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN \
   "$IMAGE"
 ```
@@ -633,7 +633,7 @@ runtime = control.create_agent_runtime(
     roleArn=ROLE_ARN,
     networkConfiguration={"networkMode": "PUBLIC"},
     environmentVariables={
-        "MODEL_ID": "YOUR_MODEL_ID",
+        "MODEL_ID": "in.anthropic.claude-haiku-5-5",
         "CHECKPOINT_TABLE": "agent-checkpoints",
         "AWS_REGION": "ap-south-1",
     },

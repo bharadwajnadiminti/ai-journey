@@ -515,7 +515,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--timeou
 
 ## PART F: Practical Implementation
 
-> **⚠️ This costs money per hour.** An ALB costs from about 17 US dollars per month even without traffic, and each Fargate task is charged separately. Carry out this lab together with the one from [27: ECS and Fargate](27_ecs_fargate.md), and delete everything on the same day.
+> **This costs money per hour.** An ALB costs from about 17 US dollars per month even without traffic, and each Fargate task is charged separately. Carry out this lab together with the one from [27: ECS and Fargate](27_ecs_fargate.md), and delete everything on the same day.
 
 ### Step 1: Prerequisites
 

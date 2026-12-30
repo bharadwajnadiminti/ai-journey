@@ -81,10 +81,10 @@ import json
 
 | Function | Direction | Works with |
 |---|---|---|
-| `json.dumps(obj)` | Python → JSON **string** | strings ("dump **s**tring") |
-| `json.loads(text)` | JSON string → Python | strings ("load **s**tring") |
-| `json.dump(obj, f)` | Python → JSON **file** | open files |
-| `json.load(f)` | JSON file → Python | open files |
+| `json.dumps(obj)` | Python to JSON **string** | strings ("dump **s**tring") |
+| `json.loads(text)` | JSON string to Python | strings ("load **s**tring") |
+| `json.dump(obj, f)` | Python to JSON **file** | open files |
+| `json.load(f)` | JSON file to Python | open files |
 
 Memory trick: the **s** stands for **string**.
 

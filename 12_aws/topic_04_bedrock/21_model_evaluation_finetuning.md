@@ -47,8 +47,6 @@ Most projects never reach step 4. That isn't a failure but a sign of good engine
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. The evaluation set: your most valuable file
@@ -225,8 +223,6 @@ Your base model will eventually be replaced by a newer one. Then you train again
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -285,8 +281,6 @@ Fine-tuning is only one of five ends. Many teams begin with it, although a bette
 **How to use it:** the answer depends on the **kind** of mistake. So read 30 wrong answers first and sort them by cause. If 25 of them are missing facts, you know what to do.
 
 Official reference: [Customize your model to improve its performance](https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html)
-
----
 
 ---
 
@@ -357,8 +351,6 @@ They'd have trained with contradictory examples for "delayed" and "lost", been d
 
 ---
 
----
-
 ## PART E: Integration with AI Engineering Technologies
 
 ### Python: a minimal evaluation harness (works with any model)
@@ -370,14 +362,17 @@ import boto3
 rt = boto3.Session(profile_name="learn").client("bedrock-runtime", region_name="ap-south-1")
 INTENTS = ["track_order", "refund", "address_change", "complaint", "other"]
 
-def classify(model_id: str, email: str) -> str:
+def text_of(response: dict) -> str:
+    return "".join(b["text"] for b in response["output"]["message"]["content"] if "text" in b)
+
+def classify(model_id: str, email: str) -> tuple[str, dict]:
     r = rt.converse(
         modelId=model_id,
         system=[{"text": f"Classify the email into one of {INTENTS}. Reply with the label only."}],
         messages=[{"role": "user", "content": [{"text": email}]}],
-        inferenceConfig={"maxTokens": 10, "temperature": 0},
+        inferenceConfig={"maxTokens": 1000},            # one word, but some models think first
     )
-    return r["output"]["message"]["content"][0]["text"].strip().lower(), r["usage"]
+    return text_of(r).strip().lower(), r["usage"]
 
 def evaluate(model_id: str, path: str = "test.jsonl") -> dict:
     correct = total = tokens = 0
@@ -392,21 +387,21 @@ def evaluate(model_id: str, path: str = "test.jsonl") -> dict:
     return {"model": model_id, "accuracy": round(correct / total, 3),
             "avg_tokens": tokens // total, "seconds": round(time.time() - start, 1)}
 
-for m in ["<large-model-id>", "<small-model-id>"]:
+for m in ["in.anthropic.claude-sonnet-5-6", "in.anthropic.claude-haiku-5-5"]:      # a large and a small one
     print(evaluate(m))
 ```
 
 ### LLM-as-a-judge (simple version)
 
 ```python
-JUDGE = "<judge-model-id>"
+JUDGE = "in.anthropic.claude-sonnet-5-6"
 
 def judge(question: str, reference: str, answer: str) -> int:
     prompt = (f"Question: {question}\nReference answer: {reference}\nCandidate answer: {answer}\n"
               "Score the candidate 1-5 for correctness against the reference. Reply with the number only.")
     r = rt.converse(modelId=JUDGE, messages=[{"role": "user", "content": [{"text": prompt}]}],
-                    inferenceConfig={"maxTokens": 5, "temperature": 0})
-    return int(r["output"]["message"]["content"][0]["text"].strip()[0])
+                    inferenceConfig={"maxTokens": 1000})
+    return int(text_of(r).strip()[0])
 ```
 
 Use a judge model different from the model being tested where possible, and spot-check judge scores against human labels.
@@ -459,7 +454,7 @@ dep = bedrock.create_custom_model_deployment(
 
 ### FastAPI, LangChain, LangGraph
 
-- FastAPI: keep the model ID in config so switching base → custom is a config change after evaluation.
+- FastAPI: keep the model ID in config so that switching from the base model to your own is only a change in the configuration after the evaluation.
 - LangChain: `ChatBedrockConverse(model="<custom-deployment-arn>")` works like any model; evaluation frameworks (RAGAS, DeepEval, LangSmith) can wrap Bedrock models as candidates or judges.
 - LangGraph: evaluate full graphs on task datasets (end-to-end success), not only single LLM calls.
 
@@ -471,22 +466,22 @@ Evaluation scripts run fine in CI (GitHub Actions/CodeBuild) with an IAM role; B
 
 ## PART F: Practical Implementation
 
-> **⚠️ BILLABLE:** evaluations cost model tokens (plus judge tokens). Fine-tuning jobs cost per training token × epochs and custom models have monthly storage fees. **Provisioned Throughput is billed hourly and can be very expensive. Don't buy it for learning.** For this lab, do the evaluation harness only; read through the fine-tuning steps without running them unless you've set a budget.
+> **BILLABLE:** evaluations cost model tokens (plus judge tokens). Fine-tuning jobs cost per training token × epochs and custom models have monthly storage fees. **Provisioned Throughput is billed hourly and can be very expensive. Don't buy it for learning.** For this lab, do the evaluation harness only; read through the fine-tuning steps without running them unless you've set a budget.
 
 ### 1. Prerequisites
 
-[16: Bedrock APIs](16_bedrock_apis.md) lab; a small JSONL test set (30–50 labelled examples you write yourself, no confidential data); two candidate models.
+[16: Bedrock APIs](16_bedrock_apis.md) lab; a small JSONL test set (30 to 50 labelled examples you write yourself, no confidential data); two candidate models.
 
 ### 2. Console (evaluation)
 
-1. Bedrock → **Evaluations** → Create → Model evaluation (automatic or LLM-as-judge).
+1. Bedrock > **Evaluations** > Create > Model evaluation (automatic or LLM-as-judge).
 2. Choose model(s), task type, metrics, dataset (S3 JSONL or built-in), output S3 location, service role.
 3. Run; open the report: scores per metric, example-level explanations from the judge.
 4. Try a **RAG evaluation** with a Knowledge Base if you still have one from [sub-topic 18](18_bedrock_knowledge_bases.md) (remember its cost).
 
 ### 3. Console (customisation, read-only walkthrough)
 
-Bedrock → **Custom models** → Customize model → choose method (fine-tuning, distillation, etc.) → base model → data, hyperparameters, output, role, optional VPC/KMS → review cost estimate. Then deployment options (on-demand or Provisioned Throughput).
+Open **Bedrock > Custom models > Customize model**. There you choose the method (fine-tuning, distillation and so on), the base model, the data, the hyperparameters, the output, the role and, if you want, a VPC and a KMS key. At the end, you see an estimate of the costs. Then deployment options (on-demand or Provisioned Throughput).
 
 ### 4. CLI
 
@@ -546,7 +541,7 @@ Delete custom model deployments, Provisioned Throughput (if any, immediately), u
 | Ad-hoc test prompts | Versioned evaluation datasets |
 | Manual comparison | Automated evaluation gates in CI/CD |
 | Single metric | Quality + safety + latency + cost |
-| Fine-tune first | Prompt → RAG → tools → fine-tune, each evaluated |
+| Fine-tune first | First the prompt, then RAG, then tools, then fine-tuning, and each step is evaluated |
 
 ---
 
@@ -593,7 +588,7 @@ Fine-tuned facts go stale and require retraining to update, the model can still 
 **Question 3: Explain the customisation options in Amazon Bedrock.**
 
 **Answer:**
-Supervised fine-tuning trains on labelled prompt–response pairs to improve specific tasks. Reinforcement fine-tuning improves alignment using reward functions (for example Lambda functions scoring responses) or invocation logs, instead of fixed labels. Distillation uses a larger teacher model to generate responses for your prompts and fine-tunes a smaller student model to match it. Continued pre-training adapts a model to a domain with large unlabelled text. Separately, Custom Model Import lets you bring weights of supported open architectures trained elsewhere. Custom models are served via on-demand custom model deployment (for supported models) or Provisioned Throughput. Supported methods vary by base model and Region.
+Supervised fine-tuning trains on labelled pairs of prompt and response to improve specific tasks. Reinforcement fine-tuning improves alignment using reward functions (for example Lambda functions scoring responses) or invocation logs, instead of fixed labels. Distillation uses a larger teacher model to generate responses for your prompts and fine-tunes a smaller student model to match it. Continued pre-training adapts a model to a domain with large unlabelled text. Separately, Custom Model Import lets you bring weights of supported open architectures trained elsewhere. Custom models are served via on-demand custom model deployment (for supported models) or Provisioned Throughput. Supported methods vary by base model and Region.
 
 **Why:**
 Tests AWS-specific knowledge.
@@ -665,8 +660,6 @@ Real questions from users contain personal data. Remove it before you store them
 | Almost 100 percent in the test | Suspicious. Did test examples get into the training? |
 | Customisation job fails immediately | Format of the JSONL file, rights of the service role, Region |
 | An unexpectedly high bill | Provisioned Throughput is still running |
-
----
 
 ---
 

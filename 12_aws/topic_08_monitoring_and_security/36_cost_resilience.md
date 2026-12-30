@@ -481,7 +481,8 @@ def ask(messages, models: list[str], deadline_seconds=45, attempts_per_model=2, 
                     inferenceConfig={"maxTokens": max_tokens},
                 )
                 breaker.success()
-                return response["output"]["message"]["content"][0]["text"], model
+                blocks = response["output"]["message"]["content"]
+                return "".join(b["text"] for b in blocks if "text" in b), model
             except Exception as error:
                 if not can_be_retried(error):
                     raise
@@ -672,7 +673,7 @@ aws ce get-cost-and-usage \
   --output text | sort -t$'\t' -k2 -rn | head -10
 ```
 
-Each call of this API costs one cent. In the console, it's free, and for the beginning, it's clearer: **Billing and Cost Management → Cost Explorer**.
+Each call of this API costs one cent. In the console, it's free, and for the beginning, it's clearer: **Billing and Cost Management > Cost Explorer**.
 
 Models from other providers on Bedrock may appear as separate entries, because they're billed through the AWS Marketplace. So don't only look for "Bedrock".
 
@@ -683,11 +684,11 @@ An **application inference profile** is a label for a model. You call the profil
 ```bash
 aws bedrock create-inference-profile \
   --inference-profile-name research-chat \
-  --model-source copyFrom=arn:aws:bedrock:ap-south-1::foundation-model/YOUR_MODEL_ID \
+  --model-source copyFrom=arn:aws:bedrock:ap-south-1:YOUR_ACCOUNT_ID:inference-profile/in.anthropic.claude-haiku-5-5 \
   --tags key=project,value=research key=feature,value=chat
 ```
 
-The answer contains an ARN that you use as `modelId`. Then activate the tags under **Billing → Cost allocation tags**. They appear in Cost Explorer after about a day and only for new costs. So do this at the beginning.
+The answer contains an ARN that you use as `modelId`. Then activate the tags under **Billing > Cost allocation tags**. They appear in Cost Explorer after about a day and only for new costs. So do this at the beginning.
 
 As a simpler alternative, Bedrock can now assign costs to the **IAM role** that made the call. If each application has its own role, as [34: Security hardening and WAF](34_security_hardening.md) recommends, you get this almost for free. For this, you tag the role and activate the tag for billing.
 
@@ -731,11 +732,13 @@ The input file has one request per line:
 aws bedrock create-model-invocation-job \
   --job-name articles-2026-12 \
   --role-arn "$BATCH_ROLE_ARN" \
-  --model-id YOUR_MODEL_ID \
+  --model-id global.amazon.nova-2-lite-v1:0 \
   --model-invocation-type Converse \
   --input-data-config '{"s3InputDataConfig": {"s3Uri": "s3://YOUR_BUCKET/input/articles.jsonl"}}' \
   --output-data-config '{"s3OutputDataConfig": {"s3Uri": "s3://YOUR_BUCKET/output/"}}'
 ```
+
+This example uses Amazon Nova 2 Lite, because not every model can work in batches. Claude Haiku 5.5, for example, can't. The page of each model in the Bedrock documentation has a section about this. The prefix `global.` means that the job may be processed in any Region. If that isn't allowed for your data, look for a model that your own Region offers for batches.
 
 A job needs a minimum number of records, which depends on the model and is listed in Service Quotas. The order in the output can be different, so assign the results using the `recordId`. Individual lines can fail even if the job as a whole is successful.
 
@@ -954,7 +957,7 @@ It's only updated a few times a day. Until the message arrives, a loop can run f
 
 - Set time limits for **every** call to another system. Search your code for calls without one.
 - Do retries in exactly one place.
-- Set `maxTokens` realistically, about 1.5 times the longest normal answer.
+- Set `maxTokens` realistically, about 1.5 times the highest `outputTokens` of your normal answers. If the model thinks first, the thinking is already included in this number.
 - Write down which plan B applies to each building block, and test it.
 - Discuss costs once a month, with the number "cost per answer" and not only the total.
 - Tag all resources with project and environment from the first day.

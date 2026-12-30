@@ -961,7 +961,7 @@ While making a prompt friendlier, somebody deleted the sentence "Only answer fro
 How do you deal with the evaluation being random?
 
 **Follow-up answer:**
-I use temperature 0 where possible, enough questions, and compare with a tolerance instead of exact numbers. For borderline cases, I repeat the question three times and count the majority. For must-pass cases, there's no tolerance.
+I use enough questions, and compare with a tolerance instead of exact numbers. If the model still has the setting, I take temperature 0, which makes the answers more even but never identical. For borderline cases, I repeat the question three times and count the majority. For must-pass cases, there's no tolerance.
 
 ---
 

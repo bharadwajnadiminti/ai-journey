@@ -211,8 +211,8 @@ def safe_average(nums):
         return None
 
 safe_average([1, 2, 3])     # 2.0
-safe_average([])            # Empty list, returning 0  → 0.0
-safe_average([1, "two"])    # List contains something... → None
+safe_average([])            # prints: Empty list, returning 0, and returns 0.0
+safe_average([1, "two"])    # prints: List contains something..., and returns None
 ```
 Python checks the `except` blocks top to bottom and runs the first one that matches.
 
@@ -313,12 +313,12 @@ Use this when you want to record that something happened but can't actually fix 
 ```python
 total = 2 + 2
 assert total == 4                       # True, nothing happens
-assert total == 5, "maths is broken"    # False → AssertionError: maths is broken
+assert total == 5, "maths is broken"    # False, so AssertionError: maths is broken
 ```
 
 How it reads: `assert <condition>, <optional message>`.
-- Condition True → nothing happens, the program continues.
-- Condition False → Python raises `AssertionError` with your message.
+- If the condition is True, nothing happens, and the program continues.
+- If the condition is False, Python raises an `AssertionError` with your message.
 
 **When to use it:**
 - Quick self-tests, like the one in `llm_utils.py`: `assert estimate_tokens("Hello") == 2`.
@@ -421,9 +421,9 @@ def call_with_retry(func, max_attempts=3):
             time.sleep(wait)
 ```
 Other real cases:
-- The LLM returns text that isn't valid JSON → catch `json.JSONDecodeError` ([12: JSON and JSONL](12_json_and_jsonl.md)).
-- An API key is missing → `raise ValueError("OPENAI_API_KEY is not set")` at startup.
-- A user uploads an empty document → validate and raise before you waste money embedding it.
+- The LLM returns text that isn't valid JSON. Catch `json.JSONDecodeError` ([12: JSON and JSONL](12_json_and_jsonl.md)).
+- An API key is missing. Use `raise ValueError("OPENAI_API_KEY is not set")` at startup.
+- A user uploads an empty document. Check it and raise an error before you waste money embedding it.
 
 ## How an AI Engineer uses this
 

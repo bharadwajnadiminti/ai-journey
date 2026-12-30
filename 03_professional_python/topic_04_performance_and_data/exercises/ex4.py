@@ -2,11 +2,13 @@
 #
 # Each row of vectors is the embedding of the document with the same position.
 #
-# 1. normalise(matrix)              every row gets the length 1. A row of only zeros must not
-#                                   cause a division by zero; it stays zeros.
-# 2. search(query, vectors, k=2)    the k best as a list of (document, score), best first.
-#                                   Without a loop for the calculation.
-# 3. search_filtered(query, vectors, allowed, k=2)
+# 1. normalise(matrix)              every row gets the length 1, as in the notes. But here, a row
+#                                   of only zeros must not cause a division by zero; it stays zeros.
+# 2. search(query, vectors, k=2, min_score=0.2)
+#                                   the k best as a list of (document, score), best first. Leave
+#                                   out everything below min_score, so that a question that fits
+#                                   nothing gets an empty list. No loop for the calculation.
+# 3. search_filtered(query, vectors, allowed, k=2, min_score=0.2)
 #                                   only documents whose department is in the set allowed.
 # 4. recall_at_k(tests, k)          the share of test questions where the right document is
 #                                   among the first k.
@@ -16,7 +18,8 @@
 #   2. Print the best two for "leave question".
 #   3. The same search, but the user may only see "it" and "finance".
 #      Why must the filter come BEFORE picking the best k, and not after it? (comment)
-#   4. Print recall_at_k for k=1 and k=3.
+#   4. Search with np.array([-1.0, 0.0, 0.0]), a question that fits none of the documents.
+#   5. Print recall_at_k for k=1 and k=3.
 #
 # Hints:
 #   - np.linalg.norm(matrix, axis=1, keepdims=True)

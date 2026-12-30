@@ -145,7 +145,7 @@ A **trace** records the complete way of one request. It consists of **spans**. A
 ```text
 POST /ask                       9.1 s
 ├── create embedding            0.2 s
-├── search in database          6.3 s   ← here's the problem
+├── search in database          6.3 s   <- here's the problem
 ├── build the prompt            0.01 s
 └── call the model              2.5 s
 ```
@@ -515,7 +515,8 @@ def ask(question: Question):
         {"Service": "handbook-api"},
         stop_reason=response["stopReason"],
     )
-    return {"answer": response["output"]["message"]["content"][0]["text"]}
+    blocks = response["output"]["message"]["content"]
+    return {"answer": "".join(block["text"] for block in blocks if "text" in block)}
 ```
 
 **The middleware** is a function that runs around every request. It creates the ID, passes the request on and writes one line at the end with the duration. The `finally` makes sure that this line is also written if something crashes.
@@ -624,7 +625,7 @@ It only allows writing traces and not reading them. Your application has no reas
 
 ### Step 3: Switch on Transaction Search
 
-This is a setting for the whole account and region. The easiest way is the console: **CloudWatch → Application Signals → Transaction Search → Enable**. The console then also sets up the necessary permission for X-Ray to write into CloudWatch Logs.
+This is a setting for the whole account and region. The easiest way is the console: **CloudWatch > Application Signals > Transaction Search > Enable**. The console then also sets up the necessary permission for X-Ray to write into CloudWatch Logs.
 
 Afterwards, check with the CLI:
 
@@ -636,7 +637,7 @@ The answer should contain `"Destination": "CloudWatchLogs"` and `"Status": "ACTI
 
 ### Step 4: Ask questions about your logs
 
-Open **CloudWatch → Logs Insights** and select your log group. These four queries cover most situations.
+Open **CloudWatch > Logs Insights** and select your log group. These four queries cover most situations.
 
 The complete story of one request:
 
@@ -731,7 +732,7 @@ end = datetime.now(timezone.utc)
 result = cloudwatch.get_metric_statistics(
     Namespace="AWS/Bedrock",
     MetricName="OutputTokenCount",
-    Dimensions=[{"Name": "ModelId", "Value": "YOUR_MODEL_ID"}],
+    Dimensions=[{"Name": "ModelId", "Value": "in.anthropic.claude-haiku-5-5"}],
     StartTime=end - timedelta(hours=24),
     EndTime=end,
     Period=3600,

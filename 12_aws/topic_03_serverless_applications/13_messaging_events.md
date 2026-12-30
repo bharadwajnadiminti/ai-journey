@@ -544,8 +544,8 @@ You received the message and never deleted it, so SQS assumed that you had crash
 
 ### Step 3: Connect S3 to the queue through EventBridge
 
-1. In your bucket, open **Properties → Amazon EventBridge** and turn on notifications.
-2. In **EventBridge → Rules**, create a rule on the **default** bus with the pattern from [Part B](#part-b-important-concepts-explained-one-at-a-time). Use your own bucket name.
+1. In your bucket, open **Properties > Amazon EventBridge** and turn on notifications.
+2. In **EventBridge > Rules**, create a rule on the **default** bus with the pattern from [Part B](#part-b-important-concepts-explained-one-at-a-time). Use your own bucket name.
 3. Choose `lab-queue` as the target. The console adds the permission that allows EventBridge to write to the queue.
 4. Upload one PDF to `contracts/` and one text file. Check that only the PDF produces a message.
 

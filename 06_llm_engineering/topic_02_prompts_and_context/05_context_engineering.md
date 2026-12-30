@@ -95,7 +95,7 @@ Log which parts were used and how many were left out. If the answer is wrong, yo
 
 A conversation of 60 messages doesn't have to be sent completely each time. There are four ways:
 
-**a) The last N messages.** Simple, and enough for many cases. Make sure that you don't begin with an answer whose question is missing, and don't separate tool calls from their results.
+**a) The last N messages.** Simple, and enough for many cases. Make sure that you don't begin with an answer whose question is missing, and don't separate tool calls from their results. If your history contains the complete answers with their blocks, as in [2: Calling LLM APIs](../topic_01_llm_foundations/02_calling_llm_apis.md), keep only the text of the older ones. Current Claude models refuse a block with thinking if something in front of it has been removed.
 
 **b) As many as fit in the budget**, counted from the newest one backwards.
 

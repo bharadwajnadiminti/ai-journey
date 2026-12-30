@@ -418,7 +418,7 @@ def handler(event, context):
             modelId=MODEL_ID,
             system=[{"text": "You answer HR policy questions. Be short and clear."}],
             messages=[{"role": "user", "content": [{"text": question}]}],
-            inferenceConfig={"maxTokens": 500, "temperature": 0.2},
+            inferenceConfig={"maxTokens": 1000},
         )
     except ReadTimeoutError:
         return reply(504, {"error": "The answer took too long. Try a shorter question."})
@@ -515,12 +515,12 @@ You need the SSO profile `learn`, access to one text model in Bedrock, and the a
 1. Create a Python 3.13, arm64 function called `ask-api-lab`.
 2. Paste the handler from [Part E](#part-e-integration-with-ai-engineering-technologies). For this lab we have no login yet, so replace the `claims` and `user_id` lines with `user_id = "lab-user"`.
 3. Set the handler to `lambda_function.handler`, the timeout to 28 seconds and the memory to 512 MB.
-4. Add the environment variable `MODEL_ID` with a model or inference profile ID you have access to.
-5. Allow the function's role to call `bedrock:InvokeModel` on that model.
+4. Add the environment variable `MODEL_ID` with the value `in.anthropic.claude-haiku-5-5`. Outside India, use the prefix of your area, for example `us.` or `eu.`.
+5. Allow the function's role to call `bedrock:InvokeModel` on this profile and on the model behind it. How the policy looks is in [15: Bedrock](../topic_04_bedrock/15_bedrock_architecture.md).
 
 ### Step 3: Create the API in the console
 
-1. Open **API Gateway → Create API → HTTP API → Build**.
+1. Open **API Gateway > Create API > HTTP API > Build**.
 2. Add an integration of type **Lambda** and choose `ask-api-lab`. Name the API `ask-api-lab`.
 3. Add the route `POST /ask`.
 4. Keep the `$default` stage with automatic deployment on.
@@ -539,7 +539,7 @@ Now send an empty question and check that you get `400`. Then send ten requests 
 ### Step 5: Add login checks
 
 1. Create a Cognito user pool with one test user, and an app client.
-2. In the API, open **Authorization → Manage authorizers → Create** and choose **JWT**.
+2. In the API, open **Authorization > Manage authorizers > Create** and choose **JWT**.
 3. Set the issuer to `https://cognito-idp.ap-south-1.amazonaws.com/<user-pool-id>` and the audience to the app client ID.
 4. Attach the authoriser to `POST /ask`, and restore the `claims` lines in the function.
 5. Call the API without a token. You should get `401`, and CloudWatch should show that Lambda did **not** run.

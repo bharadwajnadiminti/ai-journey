@@ -366,12 +366,13 @@ LABELS = ["delivery", "refund", "invoice", "other"]
 
 def ask_llm(text: str) -> str:
     response = bedrock.converse(
-        modelId="<your-model-id>",
+        modelId="in.anthropic.claude-haiku-5-5",
         system=[{"text": f"Classify the message. Answer with exactly one word from: {', '.join(LABELS)}."}],
         messages=[{"role": "user", "content": [{"text": text}]}],
-        inferenceConfig={"maxTokens": 10, "temperature": 0},
+        inferenceConfig={"maxTokens": 1000},      # one word, but the model may think first
     )
-    answer = response["output"]["message"]["content"][0]["text"].strip().lower()
+    blocks = response["output"]["message"]["content"]
+    answer = "".join(block["text"] for block in blocks if "text" in block).strip().lower()
     return answer if answer in LABELS else "other"
 
 
@@ -409,7 +410,7 @@ Your FastAPI service on ECS calls the endpoint with `classify`, as shown above. 
 
 ## PART F: Practical Implementation
 
-> **⚠️ This costs money per hour.** A small notebook machine costs a few cents per hour, and a GPU machine from about one dollar. Notebooks and endpoints run until you stop them. Set up a budget alarm first, and don't use a GPU in this lab.
+> **This costs money per hour.** A small notebook machine costs a few cents per hour, and a GPU machine from about one dollar. Notebooks and endpoints run until you stop them. Set up a budget alarm first, and don't use a GPU in this lab.
 
 ### Step 1: Prerequisites
 

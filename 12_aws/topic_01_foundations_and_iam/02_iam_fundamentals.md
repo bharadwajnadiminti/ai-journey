@@ -65,8 +65,6 @@ IAM is free. It works for your whole account, in all Regions at once. Its main d
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. The root user: the login you should almost never use
@@ -312,8 +310,6 @@ So you open the policy of `rag-query-role`, and you see that it allows only the 
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -373,8 +369,6 @@ This is a sequence diagram. The columns are the participants, time runs from top
 **Remember:** the trust policy is checked once at the beginning, the permissions policy for every call after that.
 
 Official reference: [IAM identities](https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html)
-
----
 
 ---
 
@@ -441,8 +435,6 @@ The function called three services and never handled a password.
 
 ---
 
----
-
 ## PART E: Integration with AI Engineering Technologies
 
 ### Python / boto3
@@ -505,7 +497,7 @@ import boto3
 from langchain_aws import ChatBedrockConverse
 
 client = boto3.client("bedrock-runtime", region_name="ap-south-1")
-llm = ChatBedrockConverse(model="<model-or-inference-profile-id>", client=client)
+llm = ChatBedrockConverse(model="in.anthropic.claude-haiku-5-5", client=client)
 ```
 
 For LangGraph agents with tools, give the **runtime role** only the permissions the tools need. The agent's tools are code running under that role, so an LLM tricked into calling a tool can never exceed it.
@@ -546,11 +538,11 @@ pip install boto3
 
 ### 3. Console: create a least-privilege role for a Lambda function
 
-1. IAM console → **Policies** → **Create policy** → **JSON** tab.
+1. In the IAM console, open **Policies > Create policy**, and choose the **JSON** tab.
 2. Paste the permissions policy from [Part B section 4](#4-the-two-sides-of-a-role) (change the bucket name). **Next**, name it `RagLambdaPermissions`, **Create policy**.
-3. **Roles** → **Create role** → Trusted entity: **AWS service** → Use case: **Lambda** → **Next**.
+3. **Roles** > **Create role** > Trusted entity: **AWS service**, use case: **Lambda**. Then **Next**.
 4. Attach `RagLambdaPermissions` and the AWS managed `AWSLambdaBasicExecutionRole` (for CloudWatch Logs). **Next**.
-5. Name it `rag-lambda-role` → **Create role**.
+5. Name it `rag-lambda-role`, and choose **Create role**.
 6. Open the role and look at the **Trust relationships** tab: you'll see the trust policy AWS generated for `lambda.amazonaws.com`.
 
 ### 4. CLI: the same thing
@@ -833,8 +825,6 @@ A tool called **IAM Access Analyzer** helps in two ways. It shows which permissi
 | Listing files works, reading fails | `/*` is missing at the end of the bucket address |
 | Fails right after a change, then works | The change needed some seconds to spread |
 | The function can't use the role at all | The trust policy is wrong |
-
----
 
 ---
 

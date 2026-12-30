@@ -53,8 +53,6 @@ They understand meaning but not exact characters. For the search "error E-4012",
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. A vector and its dimensions
@@ -154,7 +152,7 @@ With Titan V2, you use InvokeModel and send four fields at most:
 - `normalize`: `true`.
 - `embeddingTypes`: only if you want something special (see [section 8](#8-binary-vectors-when-the-numbers-become-huge)).
 
-Back come the vector in `embedding`, and in `inputTextTokenCount` the number of tokens you pay for. There's no temperature, because nothing is invented here. The same text always gives practically the same vector.
+You get back the vector in `embedding`, and in `inputTextTokenCount` the number of tokens you pay for. There's no temperature, because nothing is invented here. The same text always gives practically the same vector.
 
 One call processes **one** text. For 10,000 chunks, you make 10,000 calls. So you need a loop that does several at the same time and waits when you're too fast.
 
@@ -208,8 +206,6 @@ If you also want to search images, you need a **multimodal** model. It puts text
 Creating embeddings is cheap. An entire collection of company documents often costs less than a few dollars. More expensive are the database in which they're stored, and the repeated recalculation if nobody uses hashes.
 
 And another point that many overlook: a vector looks like meaningless numbers, but it isn't anonymous. Researchers have shown that a part of the original text can be reconstructed from it. In addition, the text is usually stored next to it. So treat a vector database with the same care as the documents themselves.
-
----
 
 ---
 
@@ -288,8 +284,6 @@ Official reference: [Nova Multimodal Embeddings model card](https://docs.aws.ama
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -347,8 +341,6 @@ Before going live, they collect 60 real questions and note which section contain
 **A policy is changed, but the cache still returns the old answer.** That's why each saved answer notes which documents it came from. If one changes, the answers belonging to it are deleted.
 
 **A PDF consists only of scanned images.** No text can be read, and the chunk is empty. First, you need text recognition, for example with Amazon Textract. Check when reading whether enough text came out, and report documents without text.
-
----
 
 ---
 
@@ -457,7 +449,7 @@ Embedding calls need only boto3 and an IAM role. Bulk ingestion: Lambda fan-out 
 
 ### 2. Console
 
-Model catalog → search "Titan Text Embeddings V2" → open the card (model ID, dimensions, Regions, pricing). The chat playground doesn't apply to embeddings; use code.
+Open the **Model catalog**, search for "Titan Text Embeddings V2", and open its card. There you'll find the model ID, the dimensions, the Regions and the price. The chat playground doesn't apply to embeddings; use code.
 
 ### 3. CLI
 
@@ -591,7 +583,7 @@ A team found half their index used an old model's vectors after a partial migrat
 What's a reranker?
 
 **Follow-up answer:**
-A cross-encoder model (for example Cohere Rerank or Amazon Rerank on Bedrock) that scores each query–chunk pair jointly. You retrieve, say, 50 candidates by vectors and rerank to the best 5, improving precision at modest cost. Covered in [24: Hybrid search and reranking](../topic_05_vector_databases_and_rag/24_retrieval_techniques.md).
+A cross-encoder model (for example Cohere Rerank or Amazon Rerank on Bedrock) that scores the query and a chunk together as a pair. You retrieve, say, 50 candidates by vectors and rerank to the best 5, improving precision at modest cost. Covered in [24: Hybrid search and reranking](../topic_05_vector_databases_and_rag/24_retrieval_techniques.md).
 
 ---
 
@@ -651,8 +643,6 @@ Go through it in this order:
 | Good in English, weak in Hindi | Test a model for several languages |
 | `ThrottlingException` while loading | Too many calls at once. Slow down or use batch |
 | Results became random after an update | Someone changed the model without calculating the documents again |
-
----
 
 ---
 

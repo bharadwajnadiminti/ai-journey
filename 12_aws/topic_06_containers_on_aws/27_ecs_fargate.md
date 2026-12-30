@@ -368,7 +368,7 @@ A developer improves the prompt and merges the change. The pipeline builds the i
       "essential": true,
       "portMappings": [{"containerPort": 8080, "protocol": "tcp"}],
       "environment": [
-        {"name": "MODEL_ID", "value": "<your-model-id>"},
+        {"name": "MODEL_ID", "value": "in.anthropic.claude-haiku-5-5"},
         {"name": "AWS_REGION", "value": "ap-south-1"}
       ],
       "secrets": [
@@ -495,7 +495,7 @@ If your main goal is to run agents, also look at Bedrock AgentCore Runtime ([sub
 
 ## PART F: Practical Implementation
 
-> **⚠️ This costs money per hour.** A load balancer and a running Fargate task are charged for as long as they exist, even if nobody uses them. Set up a budget alarm in AWS Budgets first, do the lab in one sitting, and carry out the cleanup step on the same day.
+> **This costs money per hour.** A load balancer and a running Fargate task are charged for as long as they exist, even if nobody uses them. Set up a budget alarm in AWS Budgets first, do the lab in one sitting, and carry out the cleanup step on the same day.
 
 ### Step 1: Prerequisites
 
@@ -534,7 +534,10 @@ The same trust document, but different permissions. Save this as `task-permissio
   "Statement": [{
     "Effect": "Allow",
     "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
-    "Resource": "arn:aws:bedrock:ap-south-1::foundation-model/<your-model-id>"
+    "Resource": [
+      "arn:aws:bedrock:ap-south-1:<account-id>:inference-profile/in.anthropic.claude-haiku-5-5",
+      "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5"
+    ]
   }]
 }
 ```
@@ -544,7 +547,7 @@ aws iam create-role --role-name rag-api-task --assume-role-policy-document file:
 aws iam put-role-policy --role-name rag-api-task --policy-name bedrock-access --policy-document file://task-permissions.json --profile learn
 ```
 
-If you use an inference profile, you also need its ARN and those of the models in the Regions behind it ([15: Bedrock](../topic_04_bedrock/15_bedrock_architecture.md)).
+There are two lines under `Resource`, because the model ID with the prefix `in.` is an inference profile. The role needs the profile **and** the model in all the Regions behind it. The star stands for these Regions ([15: Bedrock](../topic_04_bedrock/15_bedrock_architecture.md)).
 
 ### Step 4: Create the infrastructure role for Express Mode
 
@@ -558,7 +561,7 @@ Save this as `container.json`:
 {
   "image": "<account-id>.dkr.ecr.ap-south-1.amazonaws.com/rag-api:<tag>",
   "containerPort": 8080,
-  "environment": [{"name": "MODEL_ID", "value": "<your-model-id>"}]
+  "environment": [{"name": "MODEL_ID", "value": "in.anthropic.claude-haiku-5-5"}]
 }
 ```
 

@@ -433,7 +433,12 @@ from ask_docs_stack import DEV, PROD, AskDocsStack
 
 app = cdk.App()
 image_tag = app.node.try_get_context("image_tag") or "1.0.0"
-model_arns = ["arn:aws:bedrock:ap-south-1::foundation-model/YOUR_MODEL_ID"]
+MODEL = "anthropic.claude-haiku-5-5"
+model_arns = [
+    "arn:aws:bedrock:ap-south-1:*:inference-profile/in." + MODEL,      # the profile that you call
+    "arn:aws:bedrock:ap-south-1::foundation-model/" + MODEL,           # and the model in both Indian Regions
+    "arn:aws:bedrock:ap-south-2::foundation-model/" + MODEL,
+]
 
 AskDocsStack(
     app, DEV, image_tag, model_arns,

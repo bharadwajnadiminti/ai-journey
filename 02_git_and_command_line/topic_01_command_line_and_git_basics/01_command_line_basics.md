@@ -201,7 +201,7 @@ Every command writes text. You can send this text into a file, or into the next 
 |---|---|---|
 | `>` | Write into a file and replace what was there | `python report.py > report.txt` |
 | `>>` | Append to a file | `python report.py >> report.txt` |
-| `|` | Pass the output to the next command | `cat app.log | sls "ERROR"` |
+| `\|` | Pass the output to the next command | `cat app.log \| sls "ERROR"` |
 | `2>` | Write only the error messages into a file | `python report.py 2> errors.txt` |
 
 The sign `|` is called a **pipe**. Say your service writes one line per request, and you want to know which errors occur most often. In Bash, you build the answer step by step:

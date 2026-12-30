@@ -56,8 +56,6 @@ There's a clever way in between. You use the Knowledge Base **only for searching
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. The four parts
@@ -210,8 +208,6 @@ Classic mistake: you try out OpenSearch Serverless Classic on Friday, forget to 
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -276,8 +272,6 @@ Official reference: [How content chunking works for knowledge bases](https://doc
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -339,8 +333,6 @@ An employee in India asks, "Can I carry forward my leave?" The API recognises th
 
 ---
 
----
-
 ## PART E: Integration with AI Engineering Technologies
 
 ### boto3: Retrieve (you generate)
@@ -352,7 +344,7 @@ s = boto3.Session(profile_name="learn", region_name="ap-south-1")
 kb_rt = s.client("bedrock-agent-runtime")
 rt = s.client("bedrock-runtime")
 KB_ID = "<knowledge-base-id>"
-MODEL_ID = "<model-or-inference-profile-id>"
+MODEL_ID = "in.anthropic.claude-haiku-5-5"     # outside India: us., eu., jp., au. or global. at the front
 
 def retrieve(question: str, country: str, k: int = 5):
     r = kb_rt.retrieve(
@@ -372,14 +364,14 @@ def answer(question: str, country: str) -> str:
               f"If the answer isn't there, say you don't know.\n\n{context}\n\nQuestion: {question}")
     r = rt.converse(modelId=MODEL_ID,
                     messages=[{"role": "user", "content": [{"text": prompt}]}],
-                    inferenceConfig={"maxTokens": 500, "temperature": 0})
-    return r["output"]["message"]["content"][0]["text"]
+                    inferenceConfig={"maxTokens": 1000})
+    return "".join(block["text"] for block in r["output"]["message"]["content"] if "text" in block)
 ```
 
 ### boto3: RetrieveAndGenerate (Bedrock generates)
 
 ```python
-model_arn = "arn:aws:bedrock:ap-south-1::foundation-model/<model-id>"   # or an inference profile ARN
+model_arn = f"arn:aws:bedrock:ap-south-1:<ACCOUNT_ID>:inference-profile/{MODEL_ID}"
 r = kb_rt.retrieve_and_generate(
     input={"text": "How many days of annual leave do I get?"},
     retrieveAndGenerateConfiguration={
@@ -437,10 +429,10 @@ from langchain_core.prompts import ChatPromptTemplate
 retriever = AmazonKnowledgeBasesRetriever(
     knowledge_base_id=KB_ID, region_name="ap-south-1",
     retrieval_config={"vectorSearchConfiguration": {"numberOfResults": 5}})
-llm = ChatBedrockConverse(model=MODEL_ID, region_name="ap-south-1", temperature=0)
+llm = ChatBedrockConverse(model=MODEL_ID, region_name="ap-south-1")
 prompt = ChatPromptTemplate.from_template("Use only this context:\n{context}\n\nQuestion: {q}")
 docs = retriever.invoke("leave carry forward")
-print(llm.invoke(prompt.format(context="\n".join(d.page_content for d in docs), q="Can I carry forward leave?")).content)
+print(llm.invoke(prompt.format(context="\n".join(d.page_content for d in docs), q="Can I carry forward leave?")).text)
 ```
 
 ### LangGraph
@@ -459,21 +451,21 @@ KB querying is just API calls: Lambda or a small Fargate service is enough.
 
 ## PART F: Practical Implementation
 
-> **⚠️ BILLABLE:** an OpenSearch Serverless **Classic** collection has a minimum capacity charge per hour even when idle, which can add up to thousands of rupees a month. **NextGen** collections scale compute to zero when idle but still bill storage, and the first request after idling takes about 10 seconds. For learning, prefer **S3 Vectors** as the vector store, and **delete the knowledge base and vector store the same day** if you use OpenSearch Serverless. Embedding and generation calls are cheap for a few documents.
+> **BILLABLE:** an OpenSearch Serverless **Classic** collection has a minimum capacity charge per hour even when idle, which can add up to thousands of rupees a month. **NextGen** collections scale compute to zero when idle but still bill storage, and the first request after idling takes about 10 seconds. For learning, prefer **S3 Vectors** as the vector store, and **delete the knowledge base and vector store the same day** if you use OpenSearch Serverless. Embedding and generation calls are cheap for a few documents.
 
 ### 1. Prerequisites
 
-SSO admin profile for setup; embedding model and a generation model available in your Region; an S3 bucket with 3–5 small PDFs or text files (no confidential data).
+SSO admin profile for setup; embedding model and a generation model available in your Region; an S3 bucket with 3 to 5 small PDFs or text files (no confidential data).
 
 ### 2. Console steps
 
 1. S3: create `kb-lab-<account>-aps1`, upload documents; optionally add `file.pdf.metadata.json` sidecars.
-2. Bedrock → **Knowledge Bases** → Create → *Knowledge Base with vector store*.
+2. Bedrock > **Knowledge Bases** > Create > *Knowledge Base with vector store*.
 3. Name it, let Bedrock **create a new service role**.
-4. Data source: S3 → choose bucket. Parsing: default. Chunking: default (try hierarchical in a second KB later).
+4. Data source: S3, and choose your bucket. Parsing: default. Chunking: default (try hierarchical in a second KB later).
 5. Embedding model: Titan Text Embeddings V2 (1,024 dims).
 6. Vector store: **S3 Vectors** (quick create) for low cost, or OpenSearch Serverless quick create.
-7. Create → open the data source → **Sync**. Wait until complete; check the sync history for failures.
+7. Create the Knowledge Base, open the data source, and choose **Sync**. Wait until complete; check the sync history for failures.
 8. **Test knowledge base** panel: ask a question; toggle "Generate responses"; inspect citations and retrieved chunks.
 
 ### 3. CLI
@@ -676,8 +668,6 @@ This simple distinction saves an enormous amount of time. It's also an excellent
 | High costs without users | OpenSearch Serverless Classic with its minimum amount |
 | Slow answers | Large model, many passages, reranking. Show the text piece by piece |
 | "The dimension doesn't match" | The index was created for a different embedding model |
-
----
 
 ---
 

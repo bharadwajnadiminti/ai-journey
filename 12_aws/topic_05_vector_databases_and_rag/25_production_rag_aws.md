@@ -51,8 +51,6 @@ Start as simply as possible. If you're asked in an interview, name all three and
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. Processing documents: what happens when a file arrives
@@ -233,8 +231,6 @@ An answer depends on many things: the prompt, the model, the guardrail, the sear
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -317,8 +313,6 @@ Official reference: [Fully managed RAG option with Amazon Bedrock Knowledge Base
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -392,8 +386,6 @@ After 1.6 seconds, the first word was there.
 
 ---
 
----
-
 ## PART E: Integration with AI Engineering Technologies
 
 ### Grounded prompt builder
@@ -457,7 +449,7 @@ def ask(body: dict, user=Depends(current_user)):          # current_user verifie
         resp = rt.converse_stream(
             modelId=settings.MODEL_ID, system=[{"text": SYSTEM}],
             messages=build_messages(question, top),
-            inferenceConfig={"maxTokens": 600, "temperature": 0},
+            inferenceConfig={"maxTokens": 1000},
             guardrailConfig={"guardrailIdentifier": settings.GR_ID, "guardrailVersion": settings.GR_VER})
         for ev in resp["stream"]:
             if "contentBlockDelta" in ev:
@@ -507,7 +499,7 @@ Package FastAPI with `uvicorn`/`gunicorn` in a slim Python image; run on ECS Far
 
 ## PART F: Practical Implementation
 
-> **⚠️ BILLABLE:** a full production stack (OpenSearch/Aurora, ECS, ALB, NAT gateways, Step Functions, SageMaker endpoints) costs real money every hour. For learning, build the **"mini-production" version** below with local pgvector or a short-lived vector store, run the API locally, and only deploy to AWS briefly. Tear down the same day.
+> **BILLABLE:** a full production stack (OpenSearch/Aurora, ECS, ALB, NAT gateways, Step Functions, SageMaker endpoints) costs real money every hour. For learning, build the **"mini-production" version** below with local pgvector or a short-lived vector store, run the API locally, and only deploy to AWS briefly. Tear down the same day.
 
 ### 1. Prerequisites
 
@@ -515,11 +507,11 @@ Package FastAPI with `uvicorn`/`gunicorn` in a slim Python image; run on ECS Far
 
 ### 2. Mini-production build plan
 
-1. **Ingestion script**: S3 (or local folder) → parse → structure-aware chunks → Titan embeddings → upsert into pgvector with metadata (`doc_id`, `section`, `version`, `audience`, `hash`).
+1. **Ingestion script**: read from S3 or a local folder, parse, cut into chunks along the structure, create Titan embeddings, and write them into pgvector with metadata (`doc_id`, `section`, `version`, `audience`, `hash`).
 2. **Retrieval module**: hybrid (pgvector + full-text, RRF) + optional rerank + threshold.
 3. **Generation module**: grounded prompt, Converse streaming, guardrail, citation check.
 4. **API**: FastAPI `/ask` with a fake auth dependency that sets `audience`.
-5. **Evaluation**: 30–50 labelled questions; script computing recall@5, citation accuracy and judge-scored faithfulness.
+5. **Evaluation**: 30 to 50 labelled questions; script computing recall@5, citation accuracy and judge-scored faithfulness.
 6. **Observability**: structured JSON logs per request (trace ID, chunk IDs, token usage, latencies).
 7. **Change test**: change chunk size or prompt; re-run evaluation; compare.
 
@@ -533,7 +525,7 @@ Bedrock (model, guardrail), OpenSearch/Aurora (vector store), ECS (service), Clo
 aws bedrock list-guardrails --profile learn --region ap-south-1
 aws logs tail /ecs/rag-api --follow --profile learn --region ap-south-1
 aws cloudwatch get-metric-statistics --namespace AWS/Bedrock --metric-name InputTokenCount `
-  --dimensions Name=ModelId,Value=<model-id> --start-time 2026-12-22T00:00:00Z --end-time 2026-12-22T23:59:59Z `
+  --dimensions Name=ModelId,Value=in.anthropic.claude-haiku-5-5 --start-time 2026-12-22T00:00:00Z --end-time 2026-12-22T23:59:59Z `
   --period 3600 --statistics Sum --profile learn --region ap-south-1
 ```
 
@@ -545,7 +537,7 @@ policy-copilot/
 │   ├── parse.py  chunk.py  embed.py  upsert.py  pipeline.py
 ├── app/
 │   ├── main.py            # FastAPI
-│   ├── auth.py            # JWT verification → user context
+│   ├── auth.py            # check the JWT, return the user
 │   ├── retrieval.py       # hybrid, rerank, thresholds
 │   ├── generation.py      # prompts (versioned), converse stream, citations
 │   └── settings.py        # model IDs, prompt version, guardrail ID (env/Parameter Store)
@@ -632,7 +624,7 @@ Store ACLs as metadata referencing groups (not individual users), resolve the us
 **Question 2: How do you reduce hallucinations in a production RAG system?**
 
 **Answer:**
-Improve retrieval first (hybrid search, reranking, better chunking, filters) because missing context causes most hallucinations. Use a grounded prompt that restricts answers to provided sources, requires citations and allows "I don't know". Apply relevance thresholds so weak evidence leads to a refusal, not a guess. Add guardrail contextual grounding checks to block ungrounded responses, validate citations programmatically, use low temperature, and measure faithfulness continuously with evaluation datasets and sampled LLM-judge reviews of production traffic.
+Improve retrieval first (hybrid search, reranking, better chunking, filters) because missing context causes most hallucinations. Use a grounded prompt that restricts answers to provided sources, requires citations and allows "I don't know". Apply relevance thresholds so weak evidence leads to a refusal, not a guess. Add guardrail contextual grounding checks to block ungrounded responses, validate citations programmatically, and measure faithfulness continuously with evaluation datasets and sampled LLM-judge reviews of production traffic.
 
 **Why:**
 Hallucination control is the top RAG concern.
@@ -734,8 +726,6 @@ Only in the last case do you have to change the prompt or the model. In practice
 | Good in the test, bad in reality | Test questions aren't like the real ones |
 | New documents appear late | Queue and dead-letter queue |
 | The answer names a source that doesn't fit | Check the source numbers after answering |
-
----
 
 ---
 

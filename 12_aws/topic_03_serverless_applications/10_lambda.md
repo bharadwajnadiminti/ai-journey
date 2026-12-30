@@ -354,7 +354,7 @@ Each function has its own role. The ingest worker can read `uploads/`, call Text
 
 ## PART E: Integration with AI Engineering Technologies
 
-### A real ingestion worker in Python (SQS → S3 → Bedrock)
+### A real ingestion worker in Python (SQS, S3 and Bedrock)
 
 Read the comments. They explain why each part is written the way it is.
 
@@ -505,20 +505,20 @@ You need the SSO profile `learn` from [Topic 1](../README.md#topic-1-foundations
 
 ### Step 2: Create the function in the console
 
-1. Open **Lambda → Create function → Author from scratch**.
+1. Open **Lambda > Create function > Author from scratch**.
 2. Name it `rag-ingest-lab`, choose runtime **Python 3.13** and architecture **arm64**. Let the console create a new execution role.
 3. Paste the worker code from [Part E](#part-e-integration-with-ai-engineering-technologies) into `lambda_function.py` and set the handler to `lambda_function.handler`. Click **Deploy**.
-4. Under **Configuration → General configuration**, set memory to 512 MB and timeout to 60 seconds. The default timeout is only 3 seconds, which is too short for any Bedrock call.
-5. Under **Configuration → Environment variables**, add `EMBED_MODEL_ID = amazon.titan-embed-text-v2:0`.
-6. Under **Configuration → Permissions**, open the role. Attach the AWS managed policy `AWSLambdaSQSQueueExecutionRole`, which lets Lambda read and delete messages from your queue. Then add an inline policy allowing `s3:GetObject` on `arn:aws:s3:::<your-bucket>/uploads/*` and `bedrock:InvokeModel` on `arn:aws:bedrock:ap-south-1::foundation-model/amazon.titan-embed-text-v2:0`.
+4. Under **Configuration > General configuration**, set memory to 512 MB and timeout to 60 seconds. The default timeout is only 3 seconds, which is too short for any Bedrock call.
+5. Under **Configuration > Environment variables**, add `EMBED_MODEL_ID = amazon.titan-embed-text-v2:0`.
+6. Under **Configuration > Permissions**, open the role. Attach the AWS managed policy `AWSLambdaSQSQueueExecutionRole`, which lets Lambda read and delete messages from your queue. Then add an inline policy allowing `s3:GetObject` on `arn:aws:s3:::<your-bucket>/uploads/*` and `bedrock:InvokeModel` on `arn:aws:bedrock:ap-south-1::foundation-model/amazon.titan-embed-text-v2:0`.
 
 ### Step 3: Create the queues and connect everything
 
 1. In **SQS**, create a standard queue `rag-ingest-dlq`. Then create a standard queue `rag-ingest-queue` with visibility timeout 360 seconds (six times the function timeout) and a redrive policy that sends messages to `rag-ingest-dlq` after 5 receives.
 2. Edit the queue's access policy so your S3 bucket is allowed to send messages to it.
-3. In your **S3 bucket → Properties → Event notifications**, create a notification for "All object create events" with prefix `uploads/` and destination `rag-ingest-queue`.
-4. Back in Lambda, choose **Add trigger → SQS → rag-ingest-queue**, set batch size 5, and tick **Report batch item failures**. Set **Maximum concurrency** on the trigger (for example 5) so you can see the throttling protection in action.
-5. Upload a `.txt` file to `uploads/` and open **Monitor → View CloudWatch logs** to see the chunk IDs printed.
+3. In your **S3 bucket > Properties > Event notifications**, create a notification for "All object create events" with prefix `uploads/` and destination `rag-ingest-queue`.
+4. Back in Lambda, choose **Add trigger > SQS > rag-ingest-queue**, set batch size 5, and tick **Report batch item failures**. Set **Maximum concurrency** on the trigger (for example 5) so you can see the throttling protection in action.
+5. Upload a `.txt` file to `uploads/` and open **Monitor > View CloudWatch logs** to see the chunk IDs printed.
 
 ### Step 4: The same steps from the command line
 

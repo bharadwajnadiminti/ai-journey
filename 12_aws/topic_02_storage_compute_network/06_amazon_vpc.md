@@ -42,8 +42,6 @@ And there are costs. The VPC itself is free. But two of its parts, the NAT gatew
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. Addresses, and what `10.0.0.0/16` means
@@ -220,8 +218,6 @@ Here's a real pattern of an unpleasant surprise. A process in a private subnet r
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -321,8 +317,6 @@ Official overview: [AWS PrivateLink and VPC endpoints](https://docs.aws.amazon.c
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -375,8 +369,6 @@ For this bank, yes. But look at the price: six interface endpoints in three zone
 ### What can go wrong later
 
 A developer adds a tool that calls a weather API. It works on their laptop. In production, it ends in a timeout. That isn't a bug. The network does exactly what it should. Now a conscious decision is needed: is there a controlled way out for this one address, or does the tool stay out?
-
----
 
 ---
 
@@ -434,13 +426,13 @@ SSO profile `learn`; boto3.
 
 ### 2. Console: create a VPC with "VPC and more"
 
-1. VPC console → **Create VPC** → **VPC and more**.
+1. VPC console > **Create VPC** > **VPC and more**.
 2. Name `rag-lab`, IPv4 CIDR `10.0.0.0/16`.
 3. Number of AZs: **2**; public subnets: **2**; private subnets: **2**.
 4. NAT gateways: **None** (to stay free). VPC endpoints: **S3 Gateway**.
-5. DNS hostnames and resolution: enabled → **Create VPC**.
+5. DNS hostnames and resolution: enabled. Then choose **Create VPC**.
 6. Open the **Resource map** tab: see subnets, route tables, IGW and endpoint wired together.
-7. Inspect each route table: public has `0.0.0.0/0 → igw`; private has the S3 prefix list → `vpce`.
+7. Inspect each route table: the public one sends `0.0.0.0/0` to the `igw`, and the private one sends the S3 prefix list to the `vpce`.
 
 ### 3. CLI (core pieces by hand)
 
@@ -467,7 +459,7 @@ aws ec2 create-vpc-endpoint --vpc-id $VPC --service-name com.amazonaws.ap-south-
 | `create-vpc` | The private network |
 | `create-subnet` | A range in one AZ |
 | `create/attach-internet-gateway` | The door to the internet |
-| `create-route` 0.0.0.0/0 → IGW | Makes the subnet public |
+| `create-route` 0.0.0.0/0 to the IGW | Makes the subnet public |
 | `associate-route-table` | Applies routes to the subnet |
 | `create-vpc-endpoint` Gateway | Free private path to S3 |
 
@@ -538,7 +530,7 @@ vpc-lab/
 - **VPC Reachability Analyzer:** checks a path between two resources and tells you which component blocks it.
 - **Flow logs:** `REJECT` entries reveal SG/NACL blocks.
 - From an instance: `nslookup bedrock-runtime.ap-south-1.amazonaws.com` (private IP = endpoint working), `curl -v https://...` for TLS/connectivity.
-- Check route table → NACL → security group → DNS → endpoint policy, in that order.
+- Check in this order: route table, NACL, security group, DNS, endpoint policy.
 
 ### 11. Cost considerations
 
@@ -546,7 +538,7 @@ NAT gateways (hourly + per GB) and interface endpoints (hourly per AZ + per GB) 
 
 ### 12. Cleanup
 
-Console: **VPC** → select `rag-lab` → **Delete VPC** (it deletes subnets, route tables, IGW, endpoints with it after you confirm). If deletion fails, delete NAT gateways, endpoints, ENIs and load balancers first. Release unused Elastic IPs.
+In the console, open **VPC**, select `rag-lab`, and choose **Delete VPC** (it deletes subnets, route tables, IGW, endpoints with it after you confirm). If deletion fails, delete NAT gateways, endpoints, ENIs and load balancers first. Release unused Elastic IPs.
 
 ### Development vs production
 
@@ -682,8 +674,6 @@ Also remember the difference between errors. A **timeout** almost always means a
 | New containers don't start, "no free IP addresses" | The subnet is too small |
 | The NAT gateway is the largest item on the bill | Traffic to S3 or ECR passes through it. Create endpoints |
 | Two VPCs can't be connected | Their address ranges overlap |
-
----
 
 ---
 

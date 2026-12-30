@@ -49,8 +49,6 @@ Take OpenSearch when you need word search and meaning together, with many filter
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. An index is like a table
@@ -255,8 +253,6 @@ Without an alias, you'd have to change the name in the code and deploy all the a
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official page for each one is linked underneath it.
@@ -320,8 +316,6 @@ Official reference: [The next generation of Amazon OpenSearch Serverless (AWS Bi
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -375,8 +369,6 @@ All the customers are in **one** index. Only the `tenant_id` separates them. Tha
 **The filter is outside the `knn` part.** Small customers suddenly get no results. The team finds the cause because the test with a small customer fails.
 
 **The company changes the embedding model.** It builds a second index, fills it over two days, compares both with 300 questions and only then switches.
-
----
 
 ---
 
@@ -490,7 +482,7 @@ Point a KB at an OpenSearch Serverless or managed index (field mapping for vecto
 
 ## PART F: Practical Implementation
 
-> **⚠️ BILLABLE:** OpenSearch Serverless bills OCU-hours and storage. **Classic** collections bill a minimum capacity every hour even when idle; **NextGen** collections scale compute to zero after ~10 idle minutes but still bill storage. A managed domain bills instance hours continuously (a small dev domain may be Free Tier-eligible on some instance types; check). **Delete the collection and its policies after the lab.**
+> **BILLABLE:** OpenSearch Serverless bills OCU-hours and storage. **Classic** collections bill a minimum capacity every hour even when idle; **NextGen** collections scale compute to zero after ~10 idle minutes but still bill storage. A managed domain bills instance hours continuously (a small dev domain may be Free Tier-eligible on some instance types; check). **Delete the collection and its policies after the lab.**
 
 ### 1. Prerequisites
 
@@ -498,7 +490,7 @@ SSO profile; Titan embeddings access; Python packages `opensearch-py`, `boto3`.
 
 ### 2. Console steps (Serverless)
 
-1. OpenSearch Service → **Serverless → Collections → Create collection**.
+1. OpenSearch Service > **Serverless > Collections > Create collection**.
 2. Type: **Vector search**. Use **Express Create** for the quickest start (policies can be added later) or standard create to set encryption, network and data access policies.
 3. Data access policy: grant your SSO role (and later app roles) `aoss:*Index` and `aoss:*Document` permissions on the collection's indexes.
 4. Note the collection endpoint.
@@ -559,7 +551,7 @@ NextGen Serverless for spiky workloads; managed domains with reserved instances 
 
 ### 11. Cleanup
 
-Delete index → collection → data access, network and encryption policies (and collection group for NextGen) → VPC endpoints if created.
+Delete in this order: the index, the collection, the policies for data access, network and encryption (and the collection group for NextGen), and the VPC endpoints if you created any.
 
 ### Development vs production
 
@@ -678,8 +670,6 @@ You can check whether the approximate search misses too much. Take 100 questions
 | The filter finds too much or nothing | The field is `text` instead of `keyword` |
 | The first search in the morning is very slow | NextGen was switched off. Send a test search beforehand |
 | High costs without use | A Classic collection with minimum capacity |
-
----
 
 ---
 

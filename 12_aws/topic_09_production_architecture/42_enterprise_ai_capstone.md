@@ -348,9 +348,9 @@ When would we reconsider? If there are more than five different kinds of request
 
 | Stage | Contents | Continue if |
 |---|---|---|
-| Weeks 1–2 | 500 maintenance documents, 10 technicians, no agent | At least 7 of 10 want to keep using it |
-| Weeks 3–10 | One plant, login, permissions, 200 test questions, monitoring | 85 percent correct, search under 3 minutes |
-| Weeks 11–20 | All plants, HR questions, limits, emergency plan, load test | All goals fulfilled |
+| Weeks 1 to 2 | 500 maintenance documents, 10 technicians, no agent | At least 7 of 10 want to keep using it |
+| Weeks 3 to 10 | One plant, login, permissions, 200 test questions, monitoring | 85 percent correct, search under 3 minutes |
+| Weeks 11 to 20 | All plants, HR questions, limits, emergency plan, load test | All goals fulfilled |
 | After that | Holiday requests, more languages, more sources | Driven by the questions that couldn't be answered |
 
 ### How the example continued

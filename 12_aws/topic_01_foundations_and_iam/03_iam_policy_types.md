@@ -43,8 +43,6 @@ Such rules exist, and they work differently from normal policies. They never giv
 
 ---
 
----
-
 ## PART B: Important Concepts, Explained One at a Time
 
 ### 1. An identity-based policy, read as a sentence
@@ -260,8 +258,6 @@ When you need to give access to something, go through these questions:
 
 ---
 
----
-
 ## PART C: Visual Learning
 
 > These are Mermaid diagrams, which GitHub draws for you. The official AWS page for each one is linked underneath it.
@@ -326,8 +322,6 @@ Official reference: [Cross-account policy evaluation logic](https://docs.aws.ama
 
 ---
 
----
-
 ## PART D: AI Engineering Use Case
 
 ### The business problem
@@ -388,8 +382,6 @@ Copying would be easier: one job each night, and no permissions between accounts
 | Files are listed but can't be read | `kms:Decrypt`, on one of the two sides |
 | It worked for months and then stopped | The role was deleted and created again. The bucket policy still points to the old one, even though the name is the same |
 | The error mentions a service control policy | A company-wide rule. Talk to the security team |
-
----
 
 ---
 
@@ -460,9 +452,9 @@ Cross-account image pulls: the ECR repository policy in the CI account allows th
 
 ### 2. Console: add a bucket policy
 
-1. S3 → **Create bucket** → name `yourname-policy-lab-<random>` → Region `ap-south-1` → keep **Block all public access** ON → Create.
-2. Open the bucket → **Permissions** → **Bucket policy** → **Edit**.
-3. Paste the `DenyInsecureTransport` policy (replace the bucket name) → **Save**.
+1. S3 > **Create bucket**. Name it `yourname-policy-lab-<random>`, choose the Region `ap-south-1`, keep **Block all public access** on, and create it.
+2. Open the bucket > **Permissions** > **Bucket policy** > **Edit**.
+3. Paste the `DenyInsecureTransport` policy (replace the bucket name), and choose **Save**.
 4. Note the **Policy generator** link and the **Access Analyzer** findings shown on this page.
 
 ### 3. CLI
@@ -624,7 +616,7 @@ Configure the bucket's event notification to the function, and add a resource-ba
 The `SourceArn`/`SourceAccount` conditions prevent the confused deputy problem: without them, any bucket (including someone else's with a similar setup) could invoke the function.
 
 **Real-world example:**
-Upload a PDF to `incoming/` → Lambda extracts text, chunks it, calls Titan Embeddings and writes vectors.
+Upload a PDF to `incoming/`. Lambda extracts the text, cuts it into chunks, calls Titan Embeddings and writes the vectors.
 
 **Possible follow-up question:**
 Why might bucket names make `SourceAccount` important?
@@ -689,8 +681,6 @@ Take the time to read the end of an `AccessDenied` message. It often names the k
 | "no permissions boundary allows" | The role has a maximum that's too small |
 
 If the message doesn't help, search for the failed request in CloudTrail ([sub-topic 33](../topic_08_monitoring_and_security/33_observability_aws.md)). With two accounts, look in both.
-
----
 
 ---
 

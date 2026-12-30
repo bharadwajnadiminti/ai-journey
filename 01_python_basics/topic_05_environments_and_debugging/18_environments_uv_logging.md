@@ -312,33 +312,42 @@ API keys, passwords, tokens, and as a rule also the complete questions of your u
 
 ## 11. Logs that a program can read
 
-A sentence such as `answered question in 1.2 seconds` is fine for people. But if you want to know the average over 10,000 requests, a program has to read the logs. That's why logs are often written as JSON on a server, one object per line:
+A sentence such as `answered question in 1.2 seconds` is fine for people. But if you want to know the average over 10,000 requests, a program has to read the logs. That's why logs on a server have a fixed form. A simple one is `key=value`:
 
 ```python
-import json
 import logging
 
-class JsonFormatter(logging.Formatter):
+class KeyValueFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        entry = {"level": record.levelname, "logger": record.name, "message": record.getMessage()}
-        entry |= getattr(record, "details", {})
-        return json.dumps(entry)
+        parts = {"level": record.levelname, "logger": record.name, "message": record.getMessage()}
+        parts |= getattr(record, "details", {})
+        return " ".join(f'{key}="{value}"' if " " in str(value) else f"{key}={value}" for key, value in parts.items())
 
-json_logger = logging.getLogger("hr_assistant")
-json_logger.propagate = False            # don't hand it on to other handlers as well
+assistant_logger = logging.getLogger("hr_assistant")
+assistant_logger.propagate = False            # don't hand it on to other handlers as well
 handler = logging.StreamHandler()
-handler.setFormatter(JsonFormatter())
-json_logger.addHandler(handler)
-json_logger.setLevel(logging.INFO)
+handler.setFormatter(KeyValueFormatter())
+assistant_logger.addHandler(handler)
+assistant_logger.setLevel(logging.INFO)
 
-json_logger.info("question answered", extra={"details": {"request_id": "r-17", "seconds": 1.2, "tokens": 512}})
+assistant_logger.info("question answered", extra={"details": {"request_id": "r-17", "seconds": 1.2, "tokens": 512}})
 ```
 
 The output is one line:
 
+```text
+level=INFO logger=hr_assistant message="question answered" request_id=r-17 seconds=1.2 tokens=512
+```
+
+A **formatter** decides what a line looks like. Python hands it the **record**, which holds everything about this one message: the level, the name of the logger, the time and the text. Whatever you pass in with `extra` becomes an attribute of the record, here `record.details`.
+
+On most servers, you'll see the same information as **JSON**, with one object per line:
+
 ```json
 {"level": "INFO", "logger": "hr_assistant", "message": "question answered", "request_id": "r-17", "seconds": 1.2, "tokens": 512}
 ```
+
+JSON is more to type for people, but every programming language can read it without special rules for spaces and quotation marks. You'll write the formatter for it yourself in [the exercises for Environments and debugging](exercises/tasks.md). The way is the same as above.
 
 In a tool such as CloudWatch, you can then ask for "all the requests with more than 5 seconds" or "everything about `r-17`". The `request_id` is the most important field. All the lines that belong to one request carry the same ID, so you can follow its whole way through the application.
 

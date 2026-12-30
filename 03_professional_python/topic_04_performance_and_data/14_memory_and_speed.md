@@ -167,7 +167,7 @@ The question isn't "how many seconds?" but "what happens if there's ten times as
 | O(log n) | Halves the rest each time | a little longer | Binary search |
 | O(n) | Looks at everything once | 10 times | Searching a list |
 | O(n log n) | Sorting | a bit more than 10 times | `sorted` |
-| O(n²) | Everything with everything | **100 times** | Two nested loops |
+| O(n^2) | Everything with everything | **100 times** | Two nested loops |
 
 For Python's own types, you should know this by heart:
 
@@ -375,7 +375,7 @@ print(slow > fast * 50)                # True   at least 50 times as fast
 
 What to take from it:
 
-- The first version is O(n²), the second O(n). The more data there is, the larger the difference.
+- The first version is O(n^2), the second O(n). The more data there is, the larger the difference.
 - `normalise` was called again and again for the same text. The second version does it once per text.
 - **The results were compared.** A faster program that calculates something else isn't an improvement.
 - No threads, no processes. The better data structure was enough. That's how it usually is.
@@ -394,7 +394,7 @@ def total(items):                 # O(n): one loop
         result += item
     return result
 
-def pairs(items):                 # O(n²): a loop inside a loop
+def pairs(items):                 # O(n^2): a loop inside a loop
     return [(a, b) for a in items for b in items]
 
 def steps_to_one(n):              # O(log n): the rest is halved each time
@@ -488,7 +488,7 @@ It's different with jobs that process large amounts of data, without a model cal
 | O(log n) | 10 | 20 |
 | O(n) | 1,000 | 1,000,000 |
 | O(n log n) | 10,000 | 20,000,000 |
-| O(n²) | 1,000,000 | 1,000,000,000,000 |
+| O(n^2) | 1,000,000 | 1,000,000,000,000 |
 
 The order when improving: measure, better algorithm, better data structure, cache, finished libraries, and only then more computers.
 
@@ -496,7 +496,7 @@ The order when improving: measure, better algorithm, better data structure, cach
 
 1. What does `del x` do?
 2. When is the garbage collector needed, although there's reference counting?
-3. Your loop over 1,000 elements takes 1 second and is O(n²). How long do 10,000 take?
+3. Your loop over 1,000 elements takes 1 second and is O(n^2). How long do 10,000 take?
 4. What's the first step when a program is slow?
 
 <details>

@@ -219,14 +219,14 @@ Keep talking. The interviewer can only judge what they hear. A simple solution t
 ### Problem 1: Two numbers with a given sum
 
 Given a list of numbers and a target. Return the positions of the two numbers that add up to it.
-`[2, 7, 11, 15]`, target 9 → `(0, 1)`
+`[2, 7, 11, 15]` with the target 9 gives `(0, 1)`.
 
 **Hint:** when you see 7, which number would you have had to see before?
 
 <details>
 <summary>Solution</summary>
 
-The simple way compares every number with every other, so O(n²). It's better to remember in a dict what you've already seen:
+The simple way compares every number with every other, so O(n^2). It's better to remember in a dict what you've already seen:
 
 ```python
 def two_sum(numbers, target):
@@ -249,7 +249,7 @@ O(n) time, O(n) memory. It's important to check first and store afterwards. Othe
 
 ### Problem 2: Are the brackets correct?
 
-`"{[()]}"` → `True`, `"(]"` → `False`. You need this idea to check whether the JSON of a model was cut off.
+`"{[()]}"` gives `True`, `"(]"` gives `False`. You need this idea to check whether the JSON of a model was cut off.
 
 **Hint:** the bracket opened last has to be closed first. Which data structure works like that?
 
@@ -282,7 +282,7 @@ O(n). The last line, `return not stack`, is often forgotten. Without it, `"(("` 
 
 ### Problem 3: Cut a text into overlapping chunks
 
-`chunk("a b c d e", size=3, overlap=1)` → `["a b c", "c d e"]`. This one is typical for AI interviews.
+`chunk("a b c d e", size=3, overlap=1)` gives `["a b c", "c d e"]`. This one is typical for AI interviews.
 
 **Hint:** how far does the start move forward each time?
 
@@ -384,7 +384,7 @@ print(cache.get("b"), cache.get("a"), cache.get("c"))    # None 1 3
 
 ### Problem 6: Longest stretch without a repeated character
 
-`"abcabcbb"` → `3` (`abc`)
+`"abcabcbb"` gives `3` (`abc`).
 
 **Hint:** a window with a left and a right edge. When does the left one have to move?
 
@@ -486,10 +486,10 @@ print(accuracy_by_topic(rows))     # [('it', 0.5, 2), ('hr', 1.0, 1)]
 
 These five are the exercises of this topic. The files with starting data and hints are in [exercises/tasks.md](exercises/tasks.md).
 
-1. Group words that consist of the same letters: `["eat", "tea", "tan"]` → `[["eat", "tea"], ["tan"]]`.
-2. Merge overlapping time ranges: `[[1, 3], [2, 6], [8, 10]]` → `[[1, 6], [8, 10]]`.
+1. Group words that consist of the same letters: `["eat", "tea", "tan"]` becomes `[["eat", "tea"], ["tan"]]`.
+2. Merge overlapping time ranges: `[[1, 3], [2, 6], [8, 10]]` becomes `[[1, 6], [8, 10]]`.
 3. Trim a chat history so that it fits within a token limit. The system message always stays.
-4. Flatten a nested dict: `{"a": {"b": 1}}` → `{"a.b": 1}`.
+4. Flatten a nested dict: `{"a": {"b": 1}}` becomes `{"a.b": 1}`.
 5. Read a JSONL file of any size and return the number of valid and broken lines, without loading it completely.
 
 ---
@@ -524,7 +524,7 @@ First, whether there are more requests or whether each one has become more expen
 |---|---|
 | You need a moment | "Let me think about this for a moment." |
 | The task is unclear | "Can the list be empty? Can there be duplicates?" |
-| You start with the simple solution | "The straightforward way is O(n²). I'll write down the better one straight away if that's all right." |
+| You start with the simple solution | "The straightforward way is O(n^2). I'll write down the better one straight away if that's all right." |
 | You don't know something | "I haven't used that yet. From the name, I'd guess that... I'd look it up in the documentation." |
 | You notice a mistake | "That's not right for an empty input. I'll fix it." |
 
