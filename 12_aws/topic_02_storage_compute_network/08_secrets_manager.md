@@ -1,6 +1,6 @@
 # 8: AWS Secrets Manager
 
-**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 8 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 8 of 43** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [7: AWS Security Groups](07_security_groups.md) · **Next:** [9: AWS KMS](09_aws_kms.md)
 

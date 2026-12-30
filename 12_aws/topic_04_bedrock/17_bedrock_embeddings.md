@@ -1,6 +1,6 @@
 # 17: Amazon Titan Embeddings
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 17 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 17 of 43** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [16: Bedrock Model Access and APIs: Converse API and InvokeModel API](16_bedrock_apis.md) · **Next:** [18: Bedrock Knowledge Bases](18_bedrock_knowledge_bases.md)
 

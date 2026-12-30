@@ -2,7 +2,7 @@
 
 [All topics](../../README.md)
 
-**Sub-topics:** [37: Enterprise RAG Architecture](../37_enterprise_rag_architecture.md) · [38: Scalable LLM Applications and AI Agent Deployment](../38_scalable_llm_agents.md) · [39: Multi-Tenant AI Applications and Asynchronous Processing](../39_multitenancy_async.md) · [40: Authentication, Authorisation and CI/CD for AI Applications](../40_auth_cicd_aws.md) · [41: Infrastructure as Code, High Availability and Disaster Recovery](../41_iac_ha_dr.md) · [42: Enterprise AI System Design Capstone](../42_enterprise_ai_capstone.md)
+**Sub-topics:** [37: Enterprise RAG Architecture](../37_enterprise_rag_architecture.md) · [38: Scalable LLM Applications and AI Agent Deployment](../38_scalable_llm_agents.md) · [39: Multi-Tenant AI Applications and Asynchronous Processing](../39_multitenancy_async.md) · [40: Authentication, Authorisation and CI/CD for AI Applications](../40_auth_cicd_aws.md) · [41: Infrastructure as Code, High Availability and Disaster Recovery](../41_iac_ha_dr.md) · [42: Enterprise AI System Design Capstone](../42_enterprise_ai_capstone.md) · [43: Azure and Google Cloud, If You Know AWS](../43_azure_and_google_cloud.md)
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 

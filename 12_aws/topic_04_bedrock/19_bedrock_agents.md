@@ -1,6 +1,6 @@
 # 19: Bedrock Agents
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 19 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 19 of 43** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [18: Bedrock Knowledge Bases](18_bedrock_knowledge_bases.md) · **Next:** [20: Bedrock Guardrails](20_bedrock_guardrails.md)
 

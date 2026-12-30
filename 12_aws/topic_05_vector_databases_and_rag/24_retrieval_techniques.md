@@ -1,6 +1,6 @@
 # 24: Embeddings, Semantic Search, Hybrid Search and Reranking
 
-**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 24 of 42** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 24 of 43** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [23: Aurora PostgreSQL and pgvector](23_aurora_pgvector.md) · **Next:** [25: Production RAG Architecture](25_production_rag_aws.md)
 

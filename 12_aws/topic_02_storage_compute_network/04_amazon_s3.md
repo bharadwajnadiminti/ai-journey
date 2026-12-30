@@ -1,6 +1,6 @@
 # 4: Amazon S3
 
-**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 4 of 42** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 2: Storage, compute and network](../README.md#topic-2-storage-compute-and-network)** · **Sub-topic 4 of 43** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Identity-Based vs Resource-Based Policies](../topic_01_foundations_and_iam/03_iam_policy_types.md) · **Next:** [5: Amazon EC2](05_amazon_ec2.md)
 

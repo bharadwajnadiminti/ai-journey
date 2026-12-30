@@ -1,6 +1,6 @@
 # 14: AWS Step Functions and AWS AppConfig
 
-**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 14 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 14 of 43** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [13: Amazon SQS, SNS and EventBridge](13_messaging_events.md) · **Next:** [15: Amazon Bedrock Architecture and Foundation Models](../topic_04_bedrock/15_bedrock_architecture.md)
 

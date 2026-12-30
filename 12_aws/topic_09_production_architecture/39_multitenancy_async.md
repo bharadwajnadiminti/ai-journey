@@ -1,6 +1,6 @@
 # 39: Multi-Tenant AI Applications and Asynchronous Processing
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 39 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 39 of 43** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [38: Scalable LLM Applications and AI Agent Deployment](38_scalable_llm_agents.md) · **Next:** [40: Authentication, Authorisation and CI/CD for AI Applications](40_auth_cicd_aws.md)
 

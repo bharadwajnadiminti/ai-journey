@@ -1,6 +1,6 @@
 # 20: Bedrock Guardrails
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 20 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 20 of 43** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [19: Bedrock Agents](19_bedrock_agents.md) · **Next:** [21: Model Evaluation and Fine-tuning](21_model_evaluation_finetuning.md)
 

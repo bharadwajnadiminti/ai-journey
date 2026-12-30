@@ -63,7 +63,7 @@ For the few exercises that need a graphics card, there are free offers in the br
 
 ## The core notes
 
-There are 220 sub-topics here, and nobody needs all of them for a first application. 101 of them are the **core**. With these, you can build an assistant for your own documents, measure how good it is, give it tools, protect it, and run it on AWS. The others are for a second round, or for the day on which you need them at work. At the top of every note, you see to which group it belongs.
+There are 221 sub-topics here, and nobody needs all of them for a first application. 101 of them are the **core**. With these, you can build an assistant for your own documents, measure how good it is, give it tools, protect it, and run it on AWS. The others are for a second round, or for the day on which you need them at work. At the top of every note, you see to which group it belongs.
 
 | Subject | Core notes |
 |---|---|
@@ -86,6 +86,8 @@ There are 220 sub-topics here, and nobody needs all of them for a first applicat
 | 17. [Data structures and algorithms](17_dsa/README.md) | [Solving problems and Big-O](17_dsa/topic_01_arrays_and_hashing/01_problem_solving_and_big_o.md), [Arrays and hashing](17_dsa/topic_01_arrays_and_hashing/02_arrays_and_hashing.md) |
 
 **Two subjects depend on your goal.** You need [Data structures and algorithms](17_dsa/README.md) if you want to apply for jobs with coding tests, and the two core notes help everybody. [Interview preparation](16_interview_preparation/README.md) is for the time when you begin to apply.
+
+**Your company uses Azure or Google Cloud?** The notes about the cloud use AWS. The parts are the same everywhere, only the names are different. [Azure and Google Cloud, If You Know AWS](12_aws/topic_09_production_architecture/43_azure_and_google_cloud.md) translates them and shows what's really different.
 
 **How long does it take?** The core has about 300,000 words, not counting the code. That's around 35 hours of reading, but the reading is the small part. Most of your time goes into typing the examples and solving the exercises, and that's where you learn. So count in months and not in weeks.
 
@@ -110,6 +112,7 @@ After subjects 7, 9 and 12, build something of your own. The [three projects](RE
 | Python in the notes | Run with Python 3.13, apart from short fragments and a few examples that need something special, such as a large download or a graphics card. Where a program calls a model, a small stand-in answered in its place. A real model will answer in different words |
 | SQL | Run on PostgreSQL 16, except for the few lines that need the extension pgvector |
 | AWS commands and boto3 calls | Compared with the official descriptions inside the AWS CLI and boto3, so the names of commands and settings exist. They were **not run in a real account**. If something is missing there, such as a permission or a quota, you may see an error that the note doesn't mention |
+| The note about Azure and Google Cloud | The commands were **not run**. The call of a model was tested against a stand-in for all three clouds |
 | Docker, Kubernetes and everything that needs a graphics card | **Not run.** The commands follow the official documentation |
 | The chat page with Streamlit | Run with a stand-in for the model, and tried out in a browser. The login with `st.login` wasn't tried |
 | Commands of Claude Code and Codex | **Not run.** They follow the official documentation. The programs around them, such as the hook and the small test bench, were run |

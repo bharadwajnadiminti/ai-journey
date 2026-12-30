@@ -1,6 +1,6 @@
 # 31: Training Jobs, Processing Jobs, Model Deployment and Inference
 
-**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 31 of 42** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 31 of 43** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [30: Amazon SageMaker AI and SageMaker Studio](30_sagemaker_overview.md) · **Next:** [32: Model Monitoring and SageMaker Pipelines](32_sagemaker_operations.md)
 

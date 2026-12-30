@@ -1,6 +1,6 @@
 # 22: Amazon OpenSearch and Vector Engine
 
-**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 22 of 42** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 22 of 43** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [21: Model Evaluation and Fine-tuning](../topic_04_bedrock/21_model_evaluation_finetuning.md) · **Next:** [23: Aurora PostgreSQL and pgvector](23_aurora_pgvector.md)
 

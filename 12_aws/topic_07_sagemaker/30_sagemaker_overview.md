@@ -1,6 +1,6 @@
 # 30: Amazon SageMaker AI and SageMaker Studio
 
-**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 30 of 42** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 30 of 43** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [29: Application Load Balancer and Auto Scaling](../topic_06_containers_on_aws/29_load_balancing_scaling.md) · **Next:** [31: Training Jobs, Processing Jobs, Model Deployment and Inference](31_sagemaker_workloads.md)
 

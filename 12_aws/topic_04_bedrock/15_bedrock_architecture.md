@@ -1,6 +1,6 @@
 # 15: Amazon Bedrock Architecture and Foundation Models
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 15 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 15 of 43** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [14: AWS Step Functions and AWS AppConfig](../topic_03_serverless_applications/14_step_functions_appconfig.md) · **Next:** [16: Bedrock Model Access and APIs: Converse API and InvokeModel API](16_bedrock_apis.md)
 

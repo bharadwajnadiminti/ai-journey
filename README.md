@@ -25,7 +25,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 9 | [Agents and MCP](09_agents_and_mcp/README.md) | Easier to build safely once quality can be measured | 12 | 6 |
 | 10 | [Authentication, authorisation and AI security](10_auth_and_ai_security/README.md) | Protects the applications built so far | 12 | 6 |
 | 11 | [Docker and CI/CD](11_docker_and_cicd/README.md) | Packages the applications and tests every change automatically | 6 | 4 |
-| 12 | [AWS for AI engineering](12_aws/README.md) | Now there are real applications to deploy | 42 | 14 |
+| 12 | [AWS for AI engineering](12_aws/README.md) | Now there are real applications to deploy | 43 | 14 |
 | 13 | [Machine learning and deep learning](13_ml_and_deep_learning/README.md) | Explains what happens inside the models, needed for fine-tuning | 11 | 3 |
 | 14 | [Fine-tuning and LLMOps](14_fine_tuning_and_llmops/README.md) | Builds directly on transformers and evals | 7 | 1 |
 | 15 | [System design](15_system_design/README.md) | Combines everything into complete systems | 11 | 3 |
@@ -412,7 +412,7 @@ The notes with **core** behind them are for the first round.
 ### 12. AWS for AI engineering
 
 <details>
-<summary>9 topics, 42 sub-topics</summary>
+<summary>9 topics, 43 sub-topics</summary>
 
 **Topic 1: Foundations and access**
 
@@ -491,6 +491,7 @@ The notes with **core** behind them are for the first round.
 - [40. Authentication, Authorisation and CI/CD for AI Applications](12_aws/topic_09_production_architecture/40_auth_cicd_aws.md)
 - [41. Infrastructure as Code, High Availability and Disaster Recovery](12_aws/topic_09_production_architecture/41_iac_ha_dr.md)
 - [42. Enterprise AI System Design Capstone](12_aws/topic_09_production_architecture/42_enterprise_ai_capstone.md)
+- [43. Azure and Google Cloud, If You Know AWS](12_aws/topic_09_production_architecture/43_azure_and_google_cloud.md)
 - [Exercises](12_aws/topic_09_production_architecture/exercises/tasks.md)
 
 </details>

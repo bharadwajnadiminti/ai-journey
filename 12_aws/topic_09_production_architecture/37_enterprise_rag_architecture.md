@@ -1,6 +1,6 @@
 # 37: Enterprise RAG Architecture
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 37 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 37 of 43** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [36: Cost Optimisation, Fault Tolerance and Resilience](../topic_08_monitoring_and_security/36_cost_resilience.md) · **Next:** [38: Scalable LLM Applications and AI Agent Deployment](38_scalable_llm_agents.md)
 

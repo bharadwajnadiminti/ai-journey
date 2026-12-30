@@ -1,6 +1,6 @@
 # 28: Amazon EKS
 
-**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 28 of 42** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 28 of 43** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [27: Amazon ECS and AWS Fargate](27_ecs_fargate.md) · **Next:** [29: Application Load Balancer and Auto Scaling](29_load_balancing_scaling.md)
 

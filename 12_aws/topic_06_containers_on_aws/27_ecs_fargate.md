@@ -1,6 +1,6 @@
 # 27: Amazon ECS and AWS Fargate
 
-**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 27 of 42** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 27 of 43** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [26: Docker and Amazon ECR](26_docker_ecr.md) · **Next:** [28: Amazon EKS](28_eks.md)
 

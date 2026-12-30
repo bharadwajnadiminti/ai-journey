@@ -1,6 +1,6 @@
 # 34: IAM Security Best Practices, KMS Encryption and AWS WAF
 
-**[Topic 8: Monitoring, security and cost](../README.md#topic-8-monitoring-security-and-cost)** · **Sub-topic 34 of 42** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 8: Monitoring, security and cost](../README.md#topic-8-monitoring-security-and-cost)** · **Sub-topic 34 of 43** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](33_observability_aws.md) · **Next:** [35: LLM Observability, Logging and Monitoring](35_llm_observability_aws.md)
 

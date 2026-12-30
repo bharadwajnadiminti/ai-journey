@@ -1,6 +1,6 @@
 # 23: Aurora PostgreSQL and pgvector
 
-**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 23 of 42** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 23 of 43** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [22: Amazon OpenSearch and Vector Engine](22_opensearch_vector_engine.md) · **Next:** [24: Embeddings, Semantic Search, Hybrid Search and Reranking](24_retrieval_techniques.md)
 

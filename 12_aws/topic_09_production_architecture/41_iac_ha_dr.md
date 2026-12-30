@@ -1,6 +1,6 @@
 # 41: Infrastructure as Code, High Availability and Disaster Recovery
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 41 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 41 of 43** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [40: Authentication, Authorisation and CI/CD for AI Applications](40_auth_cicd_aws.md) · **Next:** [42: Enterprise AI System Design Capstone](42_enterprise_ai_capstone.md)
 

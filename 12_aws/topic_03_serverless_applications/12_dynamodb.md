@@ -1,6 +1,6 @@
 # 12: Amazon DynamoDB
 
-**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 12 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 12 of 43** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [11: Amazon API Gateway](11_api_gateway.md) · **Next:** [13: Amazon SQS, SNS and EventBridge](13_messaging_events.md)
 

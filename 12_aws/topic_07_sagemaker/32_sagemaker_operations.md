@@ -1,6 +1,6 @@
 # 32: Model Monitoring and SageMaker Pipelines
 
-**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 32 of 42** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 7: Amazon SageMaker AI](../README.md#topic-7-amazon-sagemaker-ai)** · **Sub-topic 32 of 43** · [All topics](../README.md) · [Exercises for Topic 7](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [31: Training Jobs, Processing Jobs, Model Deployment and Inference](31_sagemaker_workloads.md) · **Next:** [33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray](../topic_08_monitoring_and_security/33_observability_aws.md)
 

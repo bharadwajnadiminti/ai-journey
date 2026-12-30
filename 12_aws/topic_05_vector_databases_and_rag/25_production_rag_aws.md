@@ -1,6 +1,6 @@
 # 25: Production RAG Architecture
 
-**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 25 of 42** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 5: Vector databases and RAG on AWS](../README.md#topic-5-vector-databases-and-rag-on-aws)** · **Sub-topic 25 of 43** · [All topics](../README.md) · [Exercises for Topic 5](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [24: Embeddings, Semantic Search, Hybrid Search and Reranking](24_retrieval_techniques.md) · **Next:** [26: Docker and Amazon ECR](../topic_06_containers_on_aws/26_docker_ecr.md)
 

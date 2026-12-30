@@ -1,6 +1,6 @@
 # 26: Docker and Amazon ECR
 
-**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 26 of 42** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 6: Containers on AWS](../README.md#topic-6-containers-on-aws)** · **Sub-topic 26 of 43** · [All topics](../README.md) · [Exercises for Topic 6](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [25: Production RAG Architecture](../topic_05_vector_databases_and_rag/25_production_rag_aws.md) · **Next:** [27: Amazon ECS and AWS Fargate](27_ecs_fargate.md)
 

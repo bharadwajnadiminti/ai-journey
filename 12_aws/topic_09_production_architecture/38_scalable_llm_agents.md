@@ -1,6 +1,6 @@
 # 38: Scalable LLM Applications and AI Agent Deployment
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 38 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 38 of 43** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [37: Enterprise RAG Architecture](37_enterprise_rag_architecture.md) · **Next:** [39: Multi-Tenant AI Applications and Asynchronous Processing](39_multitenancy_async.md)
 

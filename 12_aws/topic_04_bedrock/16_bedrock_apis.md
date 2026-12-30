@@ -1,6 +1,6 @@
 # 16: Bedrock Model Access and APIs: Converse API and InvokeModel API
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 16 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 16 of 43** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [15: Amazon Bedrock Architecture and Foundation Models](15_bedrock_architecture.md) · **Next:** [17: Amazon Titan Embeddings](17_bedrock_embeddings.md)
 

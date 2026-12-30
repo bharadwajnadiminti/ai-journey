@@ -1,6 +1,6 @@
 # 13: Amazon SQS, SNS and EventBridge
 
-**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 13 of 42** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 3: Serverless applications](../README.md#topic-3-serverless-applications)** · **Sub-topic 13 of 43** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [12: Amazon DynamoDB](12_dynamodb.md) · **Next:** [14: AWS Step Functions and AWS AppConfig](14_step_functions_appconfig.md)
 

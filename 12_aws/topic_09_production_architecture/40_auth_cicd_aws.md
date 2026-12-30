@@ -1,6 +1,6 @@
 # 40: Authentication, Authorisation and CI/CD for AI Applications
 
-**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 40 of 42** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 9: Production AI architecture](../README.md#topic-9-production-ai-architecture)** · **Sub-topic 40 of 43** · [All topics](../README.md) · [Exercises for Topic 9](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [39: Multi-Tenant AI Applications and Asynchronous Processing](39_multitenancy_async.md) · **Next:** [41: Infrastructure as Code, High Availability and Disaster Recovery](41_iac_ha_dr.md)
 

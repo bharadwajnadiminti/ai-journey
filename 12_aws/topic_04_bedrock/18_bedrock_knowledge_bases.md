@@ -1,6 +1,6 @@
 # 18: Bedrock Knowledge Bases
 
-**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 18 of 42** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 4: Amazon Bedrock](../README.md#topic-4-amazon-bedrock)** · **Sub-topic 18 of 43** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [17: Amazon Titan Embeddings](17_bedrock_embeddings.md) · **Next:** [19: Bedrock Agents](19_bedrock_agents.md)
 

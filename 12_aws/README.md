@@ -38,7 +38,7 @@ The numbered sub-topics all have the same nine parts:
 | [6. Containers on AWS](#topic-6-containers-on-aws) | 26 to 29 | [5 exercises](topic_06_containers_on_aws/exercises/tasks.md) |
 | [7. Amazon SageMaker AI](#topic-7-amazon-sagemaker-ai) | 30 to 32 | [5 exercises](topic_07_sagemaker/exercises/tasks.md) |
 | [8. Monitoring, security and cost](#topic-8-monitoring-security-and-cost) | 33 to 36 | [5 exercises](topic_08_monitoring_and_security/exercises/tasks.md) |
-| [9. Production AI architecture](#topic-9-production-ai-architecture) | 37 to 42 | [5 exercises](topic_09_production_architecture/exercises/tasks.md) |
+| [9. Production AI architecture](#topic-9-production-ai-architecture) | 37 to 43 | [5 exercises](topic_09_production_architecture/exercises/tasks.md) |
 
 ## Topic 1: Foundations and access
 
@@ -143,5 +143,6 @@ The numbered sub-topics all have the same nine parts:
 | [40. Authentication, Authorisation and CI/CD for AI Applications](topic_09_production_architecture/40_auth_cicd_aws.md) | Cognito, tokens, pipelines, evals before release | later |
 | [41. Infrastructure as Code, High Availability and Disaster Recovery](topic_09_production_architecture/41_iac_ha_dr.md) | CDK, Terraform, several zones, recovery plans | later |
 | [42. Enterprise AI System Design Capstone](topic_09_production_architecture/42_enterprise_ai_capstone.md) | From a vague wish to a complete design | later |
+| [43. Azure and Google Cloud, If You Know AWS](topic_09_production_architecture/43_azure_and_google_cloud.md) | The same parts under other names, what's really different, one model in three clouds, moving an application | later |
 
 **Exercises:** [tasks for Production AI architecture](topic_09_production_architecture/exercises/tasks.md)

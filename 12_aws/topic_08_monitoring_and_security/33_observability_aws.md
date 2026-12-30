@@ -1,6 +1,6 @@
 # 33: Amazon CloudWatch, AWS CloudTrail and AWS X-Ray
 
-**[Topic 8: Monitoring, security and cost](../README.md#topic-8-monitoring-security-and-cost)** · **Sub-topic 33 of 42** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 8: Monitoring, security and cost](../README.md#topic-8-monitoring-security-and-cost)** · **Sub-topic 33 of 43** · [All topics](../README.md) · [Exercises for Topic 8](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [32: Model Monitoring and SageMaker Pipelines](../topic_07_sagemaker/32_sagemaker_operations.md) · **Next:** [34: IAM Security Best Practices, KMS Encryption and AWS WAF](34_security_hardening.md)
 
