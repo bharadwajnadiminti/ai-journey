@@ -1,8 +1,8 @@
 # 9: MCP servers with login and safety
 
-**[Topic 3: MCP and production](../README.md#topic-3-mcp-and-production)** · **Sub-topic 9 of 10** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 3: MCP, skills and production](../README.md#topic-3-mcp-skills-and-production)** · **Sub-topic 9 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
-**Previous:** [8: Model Context Protocol](08_mcp.md) · **Next:** [10: Agents in production](10_agents_in_production.md)
+**Previous:** [8: Model Context Protocol](08_mcp.md) · **Next:** [10: Agent Skills](10_agent_skills.md)
 
 ---
 
@@ -390,8 +390,8 @@ You write down these three decisions with reasons on one page. When the fourth r
 
 ---
 
-**Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of MCP and production.
+**Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of MCP, skills and production.
 
-**Previous:** [8: Model Context Protocol](08_mcp.md) · **Next:** [10: Agents in production](10_agents_in_production.md)
+**Previous:** [8: Model Context Protocol](08_mcp.md) · **Next:** [10: Agent Skills](10_agent_skills.md)
 
 *Last checked: December 2026 · [What was tested](../../START_HERE.md#what-was-tested-and-what-wasnt) · [Report a mistake](https://github.com/bharadwajnadiminti/ai-journey/issues/new?title=Mistake%20in%2009_agents_and_mcp/topic_03_mcp_and_production/09_mcp_security.md)*

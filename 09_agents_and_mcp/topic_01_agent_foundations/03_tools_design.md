@@ -1,6 +1,6 @@
 # 3: Designing good tools
 
-**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 3 of 10** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 3 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [2: An agent without a framework](02_agent_from_scratch.md) · **Next:** [4: Memory and planning](04_memory_and_planning.md)
 

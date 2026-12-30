@@ -160,7 +160,7 @@ for knew in (True, True, False, True, True):
 
 **23. How do you prevent an agent from running endlessly or causing damage?**
 
-**Answer:** Limits in the code: maximum steps, time, costs, and recognition of repeated identical calls. Tools with the smallest rights. Reading freely, writing with checks, and what can't be undone only after confirmation by a person. Actions idempotent. Everything traced. The model may suggest anything, but the program decides what's allowed. More: [Agents in production](../../09_agents_and_mcp/topic_03_mcp_and_production/10_agents_in_production.md)
+**Answer:** Limits in the code: maximum steps, time, costs, and recognition of repeated identical calls. Tools with the smallest rights. Reading freely, writing with checks, and what can't be undone only after confirmation by a person. Actions idempotent. Everything traced. The model may suggest anything, but the program decides what's allowed. More: [Agents in production](../../09_agents_and_mcp/topic_03_mcp_and_production/12_agents_in_production.md)
 
 **24. How do you design good tools?**
 

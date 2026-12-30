@@ -1,6 +1,6 @@
 # 7: Several agents
 
-**[Topic 2: LangGraph and several agents](../README.md#topic-2-langgraph-and-several-agents)** · **Sub-topic 7 of 10** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 2: LangGraph and several agents](../README.md#topic-2-langgraph-and-several-agents)** · **Sub-topic 7 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [6: Human approval and guardrails](06_human_in_the_loop.md) · **Next:** [8: Model Context Protocol](../topic_03_mcp_and_production/08_mcp.md)
 

@@ -111,6 +111,8 @@ RAG assistant for support staff. FastAPI, PostgreSQL with pgvector, Python 3.13.
 
 Keep the file short. Everything in it is sent along with every task and takes up space in the context. The best source for entries is mistakes: when the agent does something wrong for the second time, write a rule. If a tool can check a rule (the format, for example), leave it to the tool.
 
+A longer procedure that's only needed sometimes, for example a release, doesn't belong in this file. It goes into a **skill**, a folder that the agent only opens when the task fits ([Agent Skills](../../09_agents_and_mcp/topic_03_mcp_and_production/10_agent_skills.md)).
+
 Such a file also helps new colleagues. They need exactly the same information.
 
 ## 4. Working with Git as a safety net
@@ -199,6 +201,8 @@ The task: every answer of the assistant should be stored with its cost. You coul
 
 The agent typed for perhaps twenty minutes. The value came from steps 1, 3 and 5. That's your part, and it needs exactly the knowledge from these notes.
 
+This is enough for tasks of an hour or two. How you handle changes that take several days, rules that must never be broken, several agents at the same time, and runs where nobody's watching comes later, in [Coding agents in depth](../../09_agents_and_mcp/topic_03_mcp_and_production/11_coding_agents_in_depth.md).
+
 ## Common mistakes
 
 - Giving a big task all at once ("build me a RAG application"). Divide it into steps that can each be checked.
@@ -234,7 +238,7 @@ The agent typed for perhaps twenty minutes. The value came from steps 1, 3 and 5
 ### More questions, short answers
 
 1. **What makes a coding agent different from autocompletion?** It takes several steps on its own, runs commands and reacts to the results.
-2. **What belongs in `AGENTS.md`?** Commands, structure, and rules that can't be seen from the code. Short.
+2. **What belongs in `AGENTS.md`?** Commands, decisions, and rules that can't be seen from the code. Short.
 3. **Why a branch of its own?** So that you can see all changes and throw them away in one go.
 4. **What's the most important help for an agent?** A test that it can run by itself.
 

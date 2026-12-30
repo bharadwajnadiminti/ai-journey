@@ -22,7 +22,7 @@ Each subject uses what came before it. There are no dates and no deadlines: a to
 | 6 | [LLM engineering](06_llm_engineering/README.md) | The heart of the job, and the basis for RAG and agents | 12 | 9 |
 | 7 | [Retrieval-augmented generation](07_rag/README.md) | Lets a model answer from your own documents | 11 | 7 |
 | 8 | [Evals and observability](08_evals_and_observability/README.md) | Proves that an AI feature works, and shows when it stops working | 9 | 6 |
-| 9 | [Agents and MCP](09_agents_and_mcp/README.md) | Easier to build safely once quality can be measured | 10 | 6 |
+| 9 | [Agents and MCP](09_agents_and_mcp/README.md) | Easier to build safely once quality can be measured | 12 | 6 |
 | 10 | [Authentication, authorisation and AI security](10_auth_and_ai_security/README.md) | Protects the applications built so far | 12 | 6 |
 | 11 | [Docker and CI/CD](11_docker_and_cicd/README.md) | Packages the applications and tests every change automatically | 6 | 4 |
 | 12 | [AWS for AI engineering](12_aws/README.md) | Now there are real applications to deploy | 42 | 14 |
@@ -328,7 +328,7 @@ The notes with **core** behind them are for the first round.
 ### 9. Agents and MCP
 
 <details>
-<summary>3 topics, 10 sub-topics</summary>
+<summary>3 topics, 12 sub-topics</summary>
 
 **Topic 1: Agent foundations**
 
@@ -345,11 +345,13 @@ The notes with **core** behind them are for the first round.
 - [7. Several agents](09_agents_and_mcp/topic_02_langgraph_and_multi_agent/07_multi_agent.md)
 - [Exercises](09_agents_and_mcp/topic_02_langgraph_and_multi_agent/exercises/tasks.md)
 
-**Topic 3: MCP and production**
+**Topic 3: MCP, skills and production**
 
 - [8. Model Context Protocol](09_agents_and_mcp/topic_03_mcp_and_production/08_mcp.md) · **core**
 - [9. MCP servers with login and safety](09_agents_and_mcp/topic_03_mcp_and_production/09_mcp_security.md)
-- [10. Agents in production](09_agents_and_mcp/topic_03_mcp_and_production/10_agents_in_production.md)
+- [10. Agent Skills](09_agents_and_mcp/topic_03_mcp_and_production/10_agent_skills.md)
+- [11. Coding agents in depth](09_agents_and_mcp/topic_03_mcp_and_production/11_coding_agents_in_depth.md)
+- [12. Agents in production](09_agents_and_mcp/topic_03_mcp_and_production/12_agents_in_production.md)
 - [Exercises](09_agents_and_mcp/topic_03_mcp_and_production/exercises/tasks.md)
 
 </details>

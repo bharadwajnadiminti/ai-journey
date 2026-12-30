@@ -1,6 +1,6 @@
 # 4: Memory and planning
 
-**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 4 of 10** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
+**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 4 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [For later](../../START_HERE.md#the-core-notes)
 
 **Previous:** [3: Designing good tools](03_tools_design.md) · **Next:** [5: LangGraph basics](../topic_02_langgraph_and_multi_agent/05_langgraph_basics.md)
 

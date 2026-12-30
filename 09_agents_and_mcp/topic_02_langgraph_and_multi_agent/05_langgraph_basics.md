@@ -1,6 +1,6 @@
 # 5: LangGraph basics
 
-**[Topic 2: LangGraph and several agents](../README.md#topic-2-langgraph-and-several-agents)** · **Sub-topic 5 of 10** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 2: LangGraph and several agents](../README.md#topic-2-langgraph-and-several-agents)** · **Sub-topic 5 of 12** · [All topics](../README.md) · [Exercises for Topic 2](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [4: Memory and planning](../topic_01_agent_foundations/04_memory_and_planning.md) · **Next:** [6: Human approval and guardrails](06_human_in_the_loop.md)
 

@@ -1,6 +1,6 @@
 # 8: Model Context Protocol
 
-**[Topic 3: MCP and production](../README.md#topic-3-mcp-and-production)** · **Sub-topic 8 of 10** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 3: MCP, skills and production](../README.md#topic-3-mcp-skills-and-production)** · **Sub-topic 8 of 12** · [All topics](../README.md) · [Exercises for Topic 3](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [7: Several agents](../topic_02_langgraph_and_multi_agent/07_multi_agent.md) · **Next:** [9: MCP servers with login and safety](09_mcp_security.md)
 
@@ -285,6 +285,8 @@ Never ask for passwords this way. The specification forbids it.
 
 **An ordinary function is enough** when only your own application needs it. A call within the program is faster, simpler to test, and has no network that can fail. You can always make it an MCP server later, because the function remains the same.
 
+**A skill is better** when the agent isn't missing an ability, but knowledge: how your team answers a ticket, or which steps belong to a release. That's a folder with instructions and needs no server ([10: Agent Skills](10_agent_skills.md)).
+
 Before you write a server, look whether there's already one. For GitHub, Slack, databases, browsers and many others, there are official ones. But read [9: MCP servers with login and safety](09_mcp_security.md) first: an MCP server is foreign code that your agent trusts.
 
 ## How an AI Engineer uses this
@@ -370,7 +372,7 @@ transport: stdio (local), streamable HTTP (network)
 
 ---
 
-**Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of MCP and production.
+**Practise:** [the exercises for Topic 3](exercises/tasks.md) cover all the sub-topics of MCP, skills and production.
 
 **Previous:** [7: Several agents](../topic_02_langgraph_and_multi_agent/07_multi_agent.md) · **Next:** [9: MCP servers with login and safety](09_mcp_security.md)
 

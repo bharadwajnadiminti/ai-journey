@@ -1,6 +1,6 @@
 # 2: An agent without a framework
 
-**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 2 of 10** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
+**[Topic 1: Agent foundations](../README.md#topic-1-agent-foundations)** · **Sub-topic 2 of 12** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md) · [Core note](../../START_HERE.md#the-core-notes)
 
 **Previous:** [1: Agents and workflows](01_what_agents_are.md) · **Next:** [3: Designing good tools](03_tools_design.md)
 

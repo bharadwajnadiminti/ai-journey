@@ -1,8 +1,8 @@
-# Exercises for Topic 3: MCP and production
+# Exercises for Topic 3: MCP, skills and production
 
 [All topics](../../README.md)
 
-**Sub-topics:** [8: Model Context Protocol](../08_mcp.md) · [9: MCP servers with login and safety](../09_mcp_security.md) · [10: Agents in production](../10_agents_in_production.md)
+**Sub-topics:** [8: Model Context Protocol](../08_mcp.md) · [9: MCP servers with login and safety](../09_mcp_security.md) · [10: Agent Skills](../10_agent_skills.md) · [11: Coding agents in depth](../11_coding_agents_in_depth.md) · [12: Agents in production](../12_agents_in_production.md)
 
 Write your code directly in the files. Run them from inside this folder, for example with `python ex1.py`. Read the hints only after you've tried for ten minutes. Files that are empty, or that only have a title and "My notes", are blank on purpose: that's where your answer goes.
 
@@ -11,8 +11,8 @@ Write your code directly in the files. Run them from inside this folder, for exa
 | Exercise 1 | Your first MCP server | [8](../08_mcp.md) | [`server.py`](server.py), [`test_server.py`](test_server.py), [`ex1.md`](ex1.md) |
 | Exercise 2 | MCP in your own agent | [8](../08_mcp.md), [2](../../topic_01_agent_foundations/02_agent_from_scratch.md) | [`ex2.py`](ex2.py), [`test_ex2.py`](test_ex2.py) |
 | Exercise 3 | Secure it and attack it | [9](../09_mcp_security.md) | [`ex3_server.py`](ex3_server.py), [`evil_server.py`](evil_server.py), [`review.py`](review.py), [`test_ex3.py`](test_ex3.py), [`ex3.md`](ex3.md) |
-| Exercise 4 | Survive the crash | [10](../10_agents_in_production.md) | [`ex4_api.py`](ex4_api.py), [`ex4_worker.py`](ex4_worker.py), [`test_ex4.py`](test_ex4.py) |
-| Bonus | Project 2, an agent with permission to act | [10](../10_agents_in_production.md), [6](../../topic_02_langgraph_and_multi_agent/06_human_in_the_loop.md), [8](../08_mcp.md), [3](../../topic_01_agent_foundations/03_tools_design.md) | [`bonus.md`](bonus.md) |
+| Exercise 4 | Survive the crash | [12](../12_agents_in_production.md) | [`ex4_api.py`](ex4_api.py), [`ex4_worker.py`](ex4_worker.py), [`test_ex4.py`](test_ex4.py) |
+| Bonus | Project 2, an agent with permission to act | [12](../12_agents_in_production.md), [6](../../topic_02_langgraph_and_multi_agent/06_human_in_the_loop.md), [8](../08_mcp.md), [3](../../topic_01_agent_foundations/03_tools_design.md) | [`bonus.md`](bonus.md) |
 
 ---
 
@@ -100,7 +100,7 @@ Build the login, and then try to break your own system.
 
 ## Exercise 4: Survive the crash
 
-**File:** [`ex4_api.py`](ex4_api.py), [`ex4_worker.py`](ex4_worker.py), [`test_ex4.py`](test_ex4.py) · **Sub-topics:** [10](../10_agents_in_production.md)
+**File:** [`ex4_api.py`](ex4_api.py), [`ex4_worker.py`](ex4_worker.py), [`test_ex4.py`](test_ex4.py) · **Sub-topics:** [12](../12_agents_in_production.md)
 
 Turn your agent into a service that you can switch off at any time.
 
@@ -127,7 +127,7 @@ Turn your agent into a service that you can switch off at any time.
 
 ## Bonus: Project 2, an agent with permission to act
 
-**File:** [`bonus.md`](bonus.md) · **Sub-topics:** [10](../10_agents_in_production.md), [6](../../topic_02_langgraph_and_multi_agent/06_human_in_the_loop.md), [8](../08_mcp.md), [3](../../topic_01_agent_foundations/03_tools_design.md)
+**File:** [`bonus.md`](bonus.md) · **Sub-topics:** [12](../12_agents_in_production.md), [6](../../topic_02_langgraph_and_multi_agent/06_human_in_the_loop.md), [8](../08_mcp.md), [3](../../topic_01_agent_foundations/03_tools_design.md)
 
 Your second project for the portfolio: an agent that really does something, and that somebody would trust.
 

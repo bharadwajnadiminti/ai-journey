@@ -311,7 +311,7 @@ If a leaked system prompt is only embarrassing and not dangerous, you've done ev
 | 3 | Excessive Agency | [Designing good tools](../../09_agents_and_mcp/topic_01_agent_foundations/03_tools_design.md), [Human approval and guardrails](../../09_agents_and_mcp/topic_02_langgraph_and_multi_agent/06_human_in_the_loop.md) |
 | 4 | Supply Chain | Models, packages and MCP servers from strangers ([MCP servers with login and safety](../../09_agents_and_mcp/topic_03_mcp_and_production/09_mcp_security.md)) |
 | 5 | Data and Model Poisoning | Manipulated documents or training data |
-| 6 | Unbounded Consumption | [9: API security and OWASP](09_api_security.md), [Agents in production](../../09_agents_and_mcp/topic_03_mcp_and_production/10_agents_in_production.md) |
+| 6 | Unbounded Consumption | [9: API security and OWASP](09_api_security.md), [Agents in production](../../09_agents_and_mcp/topic_03_mcp_and_production/12_agents_in_production.md) |
 | 7 | Misinformation | [Prompts, sources and refusals](../../07_rag/topic_02_better_retrieval/07_rag_answers.md), [Evaluating RAG](../../08_evals_and_observability/topic_02_evaluating_systems/05_rag_evaluation.md) |
 | 8 | Hidden Context Exposure | Section 6 |
 | 9 | Vector and Embedding Weaknesses | [7: Separating customers](../topic_02_authorization/07_multi_tenant_isolation.md) |

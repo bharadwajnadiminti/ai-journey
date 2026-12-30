@@ -231,6 +231,7 @@ An agent calls tools, and every result ends up in the history. After 30 steps, t
 - **Drop old results.** What was read 20 steps ago is replaced by "[result removed, can be fetched again]".
 - **Write notes.** The agent keeps a file with its goal, plan and findings. This survives every shortening.
 - **References instead of contents.** `report_17.csv (12,000 rows)` in the context, and the content only when it's needed. This is called **just in time**.
+- **Instructions only when they're needed.** The model sees a list of short descriptions and opens the one that fits. This is what skills are for ([Agent Skills](../../09_agents_and_mcp/topic_03_mcp_and_production/10_agent_skills.md)).
 - **Helpers with their own window.** A subordinate agent reads 40 files and returns half a page ([Several agents](../../09_agents_and_mcp/topic_02_langgraph_and_multi_agent/07_multi_agent.md)).
 
 ```python

@@ -10,7 +10,7 @@ Easier to build safely once quality can be measured.
 |---|---|---|
 | [1. Agent foundations](#topic-1-agent-foundations) | 1 to 4 | [5 exercises](topic_01_agent_foundations/exercises/tasks.md) |
 | [2. LangGraph and several agents](#topic-2-langgraph-and-several-agents) | 5 to 7 | [5 exercises](topic_02_langgraph_and_multi_agent/exercises/tasks.md) |
-| [3. MCP and production](#topic-3-mcp-and-production) | 8 to 10 | [5 exercises](topic_03_mcp_and_production/exercises/tasks.md) |
+| [3. MCP, skills and production](#topic-3-mcp-skills-and-production) | 8 to 12 | [5 exercises](topic_03_mcp_and_production/exercises/tasks.md) |
 
 ## Topic 1: Agent foundations
 
@@ -33,12 +33,14 @@ Easier to build safely once quality can be measured.
 
 **Exercises:** [tasks for LangGraph and several agents](topic_02_langgraph_and_multi_agent/exercises/tasks.md)
 
-## Topic 3: MCP and production
+## Topic 3: MCP, skills and production
 
 | Sub-topic | What's inside | First round |
 |---|---|---|
 | [8. Model Context Protocol](topic_03_mcp_and_production/08_mcp.md) | Server, client, tools, resources, prompts, building a server in Python | core |
 | [9. MCP servers with login and safety](topic_03_mcp_and_production/09_mcp_security.md) | Transports, authorisation, untrusted servers, tool poisoning | later |
-| [10. Agents in production](topic_03_mcp_and_production/10_agents_in_production.md) | Long runs, state, limits, audit log, cost, a checklist | later |
+| [10. Agent Skills](topic_03_mcp_and_production/10_agent_skills.md) | Folders with instructions that an agent opens when it needs them, support in your own agent, testing, safety | later |
+| [11. Coding agents in depth](topic_03_mcp_and_production/11_coding_agents_in_depth.md) | Plans in a file, hooks, sandbox, subagents, several agents, runs without you, measuring with your own tasks | later |
+| [12. Agents in production](topic_03_mcp_and_production/12_agents_in_production.md) | Long runs, state, limits, audit log, cost, a checklist | later |
 
-**Exercises:** [tasks for MCP and production](topic_03_mcp_and_production/exercises/tasks.md)
+**Exercises:** [tasks for MCP, skills and production](topic_03_mcp_and_production/exercises/tasks.md)

@@ -63,7 +63,7 @@ For the few exercises that need a graphics card, there are free offers in the br
 
 ## The core notes
 
-There are 217 sub-topics here, and nobody needs all of them for a first application. 100 of them are the **core**. With these, you can build an assistant for your own documents, measure how good it is, give it tools, protect it, and run it on AWS. The others are for a second round, or for the day on which you need them at work. At the top of every note, you see to which group it belongs.
+There are 219 sub-topics here, and nobody needs all of them for a first application. 100 of them are the **core**. With these, you can build an assistant for your own documents, measure how good it is, give it tools, protect it, and run it on AWS. The others are for a second round, or for the day on which you need them at work. At the top of every note, you see to which group it belongs.
 
 | Subject | Core notes |
 |---|---|
