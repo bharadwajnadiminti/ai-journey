@@ -443,7 +443,7 @@ log.add(1.2)
 log.add(1.8)
 print(log.average)    # 1.5, no brackets!
 ```
-`@property` turns a method into something you read like an attribute. Use it for values that are **calculated** from other attributes, so they can never get out of sync. (The `@` syntax is a "decorator", covered properly in [Decorators](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_01_advanced_python/02_decorators.md). For now, treat `@property` as "read this like a value".)
+`@property` turns a method into something you read like an attribute. Use it for values that are **calculated** from other attributes, so they can never get out of sync. (The `@` syntax is a "decorator", covered properly in [Decorators](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_01_advanced_python/02_decorators.md). For now, treat `@property` as "read this like a value".)
 
 ## 11. Where classes show up in AI work
 
@@ -453,7 +453,7 @@ client = OpenAI()                                  # an object of class OpenAI
 response = client.chat.completions.create(...)     # calling a method
 response.choices[0].message.content                # reading attributes
 ```
-Your own code will have classes like `Conversation`, `Retriever`, `EvalRunner`, `Agent`, `Tool`. FastAPI request/response models and Pydantic models ([Pydantic](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_03_testing_and_design/09_pydantic.md)) are classes too.
+Your own code will have classes like `Conversation`, `Retriever`, `EvalRunner`, `Agent`, `Tool`. FastAPI request/response models and Pydantic models ([Pydantic](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_03_testing_and_design/09_pydantic.md)) are classes too.
 
 ## How an AI Engineer uses this
 

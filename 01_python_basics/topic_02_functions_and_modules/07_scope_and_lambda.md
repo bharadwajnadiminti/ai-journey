@@ -122,7 +122,7 @@ other = make_counter()
 print(other())             # 1
 ```
 
-`next_number` remembers `count`, even though `make_counter` finished long ago. A function that remembers variables from its surroundings is called a **closure**. Each call of `make_counter` creates its own `count`, which is why `other` starts at 1 again. Closures are the basis of decorators, and you'll see them in detail in [Decorators](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_01_advanced_python/02_decorators.md).
+`next_number` remembers `count`, even though `make_counter` finished long ago. A function that remembers variables from its surroundings is called a **closure**. Each call of `make_counter` creates its own `count`, which is why `other` starts at 1 again. Closures are the basis of decorators, and you'll see them in detail in [Decorators](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_01_advanced_python/02_decorators.md).
 
 You only need `nonlocal` if you **assign** a new value. For reading, or for `items.append(...)`, it isn't necessary.
 

@@ -369,7 +369,7 @@ with Timer() as timer:
 print(timer.seconds > 0)       # True
 ```
 
-`__enter__` runs at the start of the block. `__exit__` runs at the end, **even if there was an error**. Files, database connections and HTTP clients work this way. If `__exit__` returns `True`, the error is swallowed. You almost never want that. [Context managers](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_01_advanced_python/03_context_managers.md) has more about it, and a shorter way to write it.
+`__enter__` runs at the start of the block. `__exit__` runs at the end, **even if there was an error**. Files, database connections and HTTP clients work this way. If `__exit__` returns `True`, the error is swallowed. You almost never want that. [Context managers](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_01_advanced_python/03_context_managers.md) has more about it, and a shorter way to write it.
 
 ```mermaid
 flowchart LR
@@ -473,7 +473,7 @@ There's also `__del__`, which runs when an object is removed from memory. Don't 
 | `x(...)` | `__call__` | Use like a function |
 | `with x as y:` | `__enter__`, `__exit__` | Set up, tidy up |
 | `x.unknown` | `__getattr__` | Missing attribute |
-| `await x`, `async with x` | `__await__`, `__aenter__`, `__aexit__` | [async and await](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_04_performance_and_data/12_async.md) |
+| `await x`, `async with x` | `__await__`, `__aenter__`, `__aexit__` | [async and await](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_04_performance_and_data/12_async.md) |
 
 **Three rules for your own classes:**
 

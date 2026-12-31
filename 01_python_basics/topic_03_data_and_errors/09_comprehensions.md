@@ -249,7 +249,7 @@ Round brackets instead of square ones give a **generator**: it produces items on
 ```python
 total = sum(len(w) for w in words)   # no [] needed inside a function call
 ```
-For a few items it makes no difference. For millions of rows it saves a lot of memory. Generators are covered properly in [Iterators and generators](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_01_advanced_python/01_iterators_and_generators.md).
+For a few items it makes no difference. For millions of rows it saves a lot of memory. Generators are covered properly in [Iterators and generators](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_01_advanced_python/01_iterators_and_generators.md).
 
 ```mermaid
 flowchart LR

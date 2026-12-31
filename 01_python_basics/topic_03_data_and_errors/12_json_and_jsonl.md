@@ -179,7 +179,7 @@ parse_answer('{"confidence": 0.9}')                       # None (no answer key)
 ```
 `isinstance(data, dict)` checks the type: valid JSON could also be a list or a number.
 
-Later, Pydantic ([Pydantic](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_03_testing_and_design/09_pydantic.md)) does this validation for you, and LLM APIs offer "structured output" modes. But the idea is exactly this.
+Later, Pydantic ([Pydantic](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_03_testing_and_design/09_pydantic.md)) does this validation for you, and LLM APIs offer "structured output" modes. But the idea is exactly this.
 
 ## 7. JSON Lines (.jsonl): one record per line
 
@@ -369,7 +369,7 @@ print(parse_reply("I'm not sure."))          # None
 print(parse_reply('{"topic": "leave",'))     # None
 ```
 
-It's better if the text can't come out wrong in the first place. Many model providers offer **structured output**: you describe the fields, and the provider makes sure that valid JSON comes back. You'll combine this with Pydantic in [Pydantic](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_03_testing_and_design/09_pydantic.md). Even then, check the content, because valid JSON can still contain a wrong number.
+It's better if the text can't come out wrong in the first place. Many model providers offer **structured output**: you describe the fields, and the provider makes sure that valid JSON comes back. You'll combine this with Pydantic in [Pydantic](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_03_testing_and_design/09_pydantic.md). Even then, check the content, because valid JSON can still contain a wrong number.
 
 ## Common mistakes
 

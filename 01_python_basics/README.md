@@ -4,7 +4,7 @@
 
 Every later subject is written in Python, so this comes first.
 
-This branch holds the topics I've finished and the one I'm working on. The complete subject is in [full-notes](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/01_python_basics/README.md).
+This branch holds the topics I've finished and the one I'm working on. The complete subject is on the branch [main](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/README.md).
 
 ## Topics
 

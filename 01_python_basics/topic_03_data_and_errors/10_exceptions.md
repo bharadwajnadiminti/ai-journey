@@ -302,7 +302,7 @@ except TimeoutError:
     raise                         # bare raise = send the same error on up
 ```
 
-**Read more:** [18: Environments, uv and logging](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/01_python_basics/topic_05_environments_and_debugging/18_environments_uv_logging.md)
+**Read more:** [18: Environments, uv and logging](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/topic_05_environments_and_debugging/18_environments_uv_logging.md)
 
 Use this when you want to record that something happened but can't actually fix it here.
 
@@ -322,7 +322,7 @@ How it reads: `assert <condition>, <optional message>`.
 
 **When to use it:**
 - Quick self-tests, like the one in `llm_utils.py`: `assert estimate_tokens("Hello") == 2`.
-- Tests. `pytest` ([Testing with pytest](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_03_testing_and_design/08_pytest.md)) is built entirely around `assert`.
+- Tests. `pytest` ([Testing with pytest](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_03_testing_and_design/08_pytest.md)) is built entirely around `assert`.
 - Checking your own assumptions while developing.
 
 **When NOT to use it:**

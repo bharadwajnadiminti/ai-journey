@@ -208,7 +208,7 @@ show(1, 2, model="small", stream=True)
 # {'model': 'small', 'stream': True}
 ```
 
-`*args` collects all the arguments without a name in a tuple. `**kwargs` collects all those with a name in a dict. The names are only a convention; what counts are the stars. You need this when a function passes on arguments that it doesn't know itself. In [Decorators](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_01_advanced_python/02_decorators.md), every decorator will use it.
+`*args` collects all the arguments without a name in a tuple. `**kwargs` collects all those with a name in a dict. The names are only a convention; what counts are the stars. You need this when a function passes on arguments that it doesn't know itself. In [Decorators](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_01_advanced_python/02_decorators.md), every decorator will use it.
 
 The stars also work in the **other direction**, when calling:
 
@@ -348,7 +348,7 @@ def cut(text: str, size: int = 500) -> list[str]:
 print(cut("abcdefg", 3))      # ['abc', 'def', 'g']
 ```
 
-`text: str` says "text should be a string", and `-> list[str]` says "a list of strings comes back". Python doesn't check it, but your editor warns you, and libraries such as FastAPI and Pydantic work with it. More in [Type hints](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_01_advanced_python/04_type_hints.md).
+`text: str` says "text should be a string", and `-> list[str]` says "a list of strings comes back". Python doesn't check it, but your editor warns you, and libraries such as FastAPI and Pydantic work with it. More in [Type hints](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_01_advanced_python/04_type_hints.md).
 
 ## Checklist for a good function
 

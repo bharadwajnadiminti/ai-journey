@@ -2,7 +2,7 @@
 
 **[Topic 4: Object-oriented programming](../README.md#topic-4-object-oriented-programming)** · **Sub-topic 17 of 19** · [All topics](../README.md) · [Exercises for Topic 4](exercises/tasks.md)
 
-**Previous:** [16: Dunder methods](16_dunder_methods.md) · **Next:** [18: Environments, uv and logging](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/01_python_basics/topic_05_environments_and_debugging/18_environments_uv_logging.md)
+**Previous:** [16: Dunder methods](16_dunder_methods.md) · **Next:** [18: Environments, uv and logging](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/topic_05_environments_and_debugging/18_environments_uv_logging.md)
 
 ---
 
@@ -512,4 +512,4 @@ The MRO: the class itself, then the parents from left to right, and a common gra
 
 **Practise:** [the exercises for Topic 4](exercises/tasks.md) cover all the sub-topics of Object-oriented programming.
 
-**Previous:** [16: Dunder methods](16_dunder_methods.md) · **Next:** [18: Environments, uv and logging](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/01_python_basics/topic_05_environments_and_debugging/18_environments_uv_logging.md)
+**Previous:** [16: Dunder methods](16_dunder_methods.md) · **Next:** [18: Environments, uv and logging](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/topic_05_environments_and_debugging/18_environments_uv_logging.md)

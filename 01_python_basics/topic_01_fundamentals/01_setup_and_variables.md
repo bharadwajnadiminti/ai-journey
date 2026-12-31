@@ -150,7 +150,7 @@ Read the `=` as "gets the name" and not as "is equal to". On the right, there's 
 
 Why bother? Suppose the model name appears in ten places in your program, and next month you change the model. With a variable, you change one line.
 
-`small-model` isn't a real model. In these first topics, model names are only text to practise with, also `gpt-4o-mini`, which is an old model. The real names and your first real call come in [Calling LLM APIs](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/06_llm_engineering/topic_01_llm_foundations/02_calling_llm_apis.md).
+`small-model` isn't a real model. In these first topics, model names are only text to practise with, also `gpt-4o-mini`, which is an old model. The real names and your first real call come in [Calling LLM APIs](https://github.com/bharadwajnadiminti/ai-journey/blob/main/06_llm_engineering/topic_01_llm_foundations/02_calling_llm_apis.md).
 
 ## 6. The four basic types
 
@@ -187,7 +187,7 @@ value = "five"      # allowed
 print(value)        # five
 ```
 
-This is called **dynamic typing**. It's convenient, but mistakes are only noticed when the line runs. That's why larger projects add **type hints**, which you'll learn about in [06: Functions and arguments](../topic_02_functions_and_modules/06_functions_and_arguments.md) and [Type hints](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_01_advanced_python/04_type_hints.md).
+This is called **dynamic typing**. It's convenient, but mistakes are only noticed when the line runs. That's why larger projects add **type hints**, which you'll learn about in [06: Functions and arguments](../topic_02_functions_and_modules/06_functions_and_arguments.md) and [Type hints](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_01_advanced_python/04_type_hints.md).
 
 **In a picture:** the name is a label. It can be moved to another value, and the type stays with the value.
 
@@ -309,7 +309,7 @@ print(f"Calling {MODEL_NAME} (temperature={TEMPERATURE}, max_tokens={MAX_TOKENS}
 # Calling small-model (temperature=0.2, max_tokens=500)
 ```
 
-The names are in capital letters because these values don't change while the program runs. When you want to test another model, you change exactly one line. In sub-topic [18: Environments, uv and logging](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/01_python_basics/topic_05_environments_and_debugging/18_environments_uv_logging.md), these settings move out of the code into environment variables, but the idea stays the same.
+The names are in capital letters because these values don't change while the program runs. When you want to test another model, you change exactly one line. In sub-topic [18: Environments, uv and logging](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/topic_05_environments_and_debugging/18_environments_uv_logging.md), these settings move out of the code into environment variables, but the idea stays the same.
 
 Types matter here as well. Settings that come from a file or from the environment are always **text**. `"0.2"` isn't `0.2`, and `bool("False")` is `True`. So the first thing a program does with such values is convert them.
 

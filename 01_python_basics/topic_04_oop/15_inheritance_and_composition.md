@@ -402,7 +402,7 @@ All three have the same method, so they can be combined in any order. Each layer
 
 **Real example:** `BaseRetriever` requires `search(query, k)`. A colleague writes a new one and calls the method `find`. Creating the object fails immediately with a message that names `search`.
 
-**Follow-up:** What's the alternative? **Answer:** `typing.Protocol`. The classes then don't have to inherit from anything, and mypy checks whether they fit. More in [Type hints](https://github.com/bharadwajnadiminti/ai-journey/blob/full-notes/03_professional_python/topic_01_advanced_python/04_type_hints.md).
+**Follow-up:** What's the alternative? **Answer:** `typing.Protocol`. The classes then don't have to inherit from anything, and mypy checks whether they fit. More in [Type hints](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_01_advanced_python/04_type_hints.md).
 
 ### More questions, short answers
 
