@@ -93,7 +93,7 @@ There are 221 sub-topics here, and nobody needs all of them for a first applicat
 
 ## How to work with a topic
 
-1. **Get your own copy.** Click on **Code** and **Download ZIP** at the top of the repo. When you know Git from subject 2, make a fork instead (with the branch `full-notes`), and save your answers there.
+1. **Get your own copy.** Click on **Code** and **Download ZIP** at the top of the repo. When you know Git from subject 2, make a fork instead, and save your answers there.
 2. **Read one sub-topic, and type the examples yourself.** Change something in each one, and guess what will happen before you run it. A wrong guess teaches you more than ten pages of reading.
 3. **Take your time with the diagrams.** Below each one is a text that leads you through it step by step.
 4. **Do the exercises.** Open `exercises/tasks.md`, and write your code in the files next to it. In the Python and DSA topics, `python check.py 1` tests exercise 1. It tells you what's right and what isn't yet, but not the solution.

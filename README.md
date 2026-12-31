@@ -4,7 +4,7 @@ Notes for everyone who wants to become an AI Engineer: from the first line of Py
 
 **New here? [Start here](START_HERE.md).** The page shows what an AI Engineer does, what you need, what it costs, and where to begin as a beginner, with experience in data, or as a developer.
 
-This branch, `full-notes`, holds the notes for all 17 subjects, in the order in which they build on each other. The [`learning`](https://github.com/bharadwajnadiminti/ai-journey/tree/learning) branch is my own copy: it shows what I've finished and what I'm working on now.
+This branch, `main`, holds the notes for all 17 subjects, in the order in which they build on each other. The [`learning`](https://github.com/bharadwajnadiminti/ai-journey/tree/learning) branch is my own copy: it shows what I've finished and what I'm working on now.
 
 **Contents:** [Start here](START_HERE.md) · [The order](#the-order) · [How it's built](#how-its-built) · [All subjects](#all-subjects) · [Projects](#projects) · [Running the code](#running-the-code) · [Resources](#resources)
 
