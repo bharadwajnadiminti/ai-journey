@@ -8,50 +8,26 @@ This branch, `learning`, holds what I've finished and the topic I'm working on n
 
 ## Now
 
-**[Python basics](01_python_basics/README.md), Topic 4: Object-oriented programming**
+**[Python basics](01_python_basics/README.md), Topic 1: Fundamentals**
 
-- [13. Classes and objects](01_python_basics/topic_04_oop/13_classes_and_objects.md): `self`, `__init__`, methods, class and instance attributes, properties
-- [14. Dataclasses](01_python_basics/topic_04_oop/14_dataclasses.md): `field(default_factory=...)`, `__post_init__`, frozen, converting to JSON
-- [15. Inheritance and composition](01_python_basics/topic_04_oop/15_inheritance_and_composition.md): `super()`, polymorphism, abstract base classes, "has a" or "is a"
-- [16. Dunder methods](01_python_basics/topic_04_oop/16_dunder_methods.md): `__len__`, `__getitem__`, `__call__`, `__eq__` and `__hash__`, `__enter__`, `__new__`
-- [17. Class methods, static methods and the MRO](01_python_basics/topic_04_oop/17_class_static_methods_mro.md): `@classmethod`, `@staticmethod`, the diamond, what `super()` really does
-- [Exercises](01_python_basics/topic_04_oop/exercises/tasks.md)
+- [1. Setup and variables](01_python_basics/topic_01_fundamentals/01_setup_and_variables.md): How Python runs a file, virtual environment, variables, basic types, input and output
+- [2. Numbers and strings](01_python_basics/topic_01_fundamentals/02_numbers_and_strings.md): Calculating, rounding, token costs, strings, slicing, f-strings, building prompts
+- [3. Lists and copies](01_python_basics/topic_01_fundamentals/03_lists_and_copies.md): Indexing, slices, sorting, `==` and `is`, shallow and deep copies
+- [4. Conditions and loops](01_python_basics/topic_01_fundamentals/04_conditions_and_loops.md): if/elif/else, `match`, for and while, break and continue, nested loops
+- [5. Dicts, tuples and sets](01_python_basics/topic_01_fundamentals/05_dicts_tuples_sets.md): Looking things up, nested dicts, counting and grouping, tuples, sets
+- [Exercises](01_python_basics/topic_01_fundamentals/exercises/tasks.md)
 
-**After that:** [Environments and debugging](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/README.md#topic-5-environments-and-debugging) (Python basics)
+**After that:** [Functions and modules](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/README.md#topic-2-functions-and-modules) (Python basics)
 
 ## Covered
 
-3 topics with 12 sub-topics, and 20 exercises solved and reviewed.
-
-**[Python basics](01_python_basics/README.md), Topic 1: Fundamentals**
-
-- [x] [1. Setup and variables](01_python_basics/topic_01_fundamentals/01_setup_and_variables.md)
-- [x] [2. Numbers and strings](01_python_basics/topic_01_fundamentals/02_numbers_and_strings.md)
-- [x] [3. Lists and copies](01_python_basics/topic_01_fundamentals/03_lists_and_copies.md)
-- [x] [4. Conditions and loops](01_python_basics/topic_01_fundamentals/04_conditions_and_loops.md)
-- [x] [5. Dicts, tuples and sets](01_python_basics/topic_01_fundamentals/05_dicts_tuples_sets.md)
-- [x] [Exercises](01_python_basics/topic_01_fundamentals/exercises/tasks.md): 10 of 10
-
-**[Python basics](01_python_basics/README.md), Topic 2: Functions and modules**
-
-- [x] [6. Functions and arguments](01_python_basics/topic_02_functions_and_modules/06_functions_and_arguments.md)
-- [x] [7. Scope, lambda and functions as values](01_python_basics/topic_02_functions_and_modules/07_scope_and_lambda.md)
-- [x] [8. Modules and packages](01_python_basics/topic_02_functions_and_modules/08_modules_and_packages.md)
-- [x] [Exercises](01_python_basics/topic_02_functions_and_modules/exercises/tasks.md): 5 of 5
-
-**[Python basics](01_python_basics/README.md), Topic 3: Data and errors**
-
-- [x] [9. Comprehensions](01_python_basics/topic_03_data_and_errors/09_comprehensions.md)
-- [x] [10. Exceptions](01_python_basics/topic_03_data_and_errors/10_exceptions.md)
-- [x] [11. Files and paths](01_python_basics/topic_03_data_and_errors/11_files_and_paths.md)
-- [x] [12. JSON and JSONL](01_python_basics/topic_03_data_and_errors/12_json_and_jsonl.md)
-- [x] [Exercises](01_python_basics/topic_03_data_and_errors/exercises/tasks.md): 5 of 5
+Nothing yet. I'm working on the first topic.
 
 ## Progress
 
 | # | Subject | Topics covered |
 |---|---|---|
-| 1 | [Python basics](01_python_basics/README.md) | 3 of 5 |
+| 1 | [Python basics](01_python_basics/README.md) | 0 of 5 |
 | 2 | [Git and the command line](https://github.com/bharadwajnadiminti/ai-journey/blob/main/02_git_and_command_line/README.md) | 0 of 3 |
 | 3 | [Professional Python](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/README.md) | 0 of 5 |
 | 4 | [SQL and databases](https://github.com/bharadwajnadiminti/ai-journey/blob/main/04_sql_and_data/README.md) | 0 of 3 |

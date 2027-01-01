@@ -262,7 +262,7 @@ for start in range(0, len(texts), 10):
 # sending 3 texts
 ```
 
-**Read more:** [09: Comprehensions](../topic_03_data_and_errors/09_comprehensions.md)
+**Read more:** [09: Comprehensions](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/topic_03_data_and_errors/09_comprehensions.md)
 
 `start` takes the values 0, 10 and 20. The last slice goes beyond the end, and as you know from sub-topic [02: Numbers and strings](02_numbers_and_strings.md), a slice doesn't mind that.
 

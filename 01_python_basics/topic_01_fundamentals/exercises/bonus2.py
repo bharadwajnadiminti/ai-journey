@@ -18,29 +18,4 @@
 
 messages = []
 
-# ---- Solution ----
-
-# Step 1: keep asking until the user types exit.
-while True:
-    # Clean the input once, then use the clean value everywhere.
-    user_message = input("You (type 'exit' to quit): ").strip()
-
-    # Step 2: stop on "exit" in any case, for example "EXIT" or "  Exit ".
-    if user_message.lower() == "exit":
-        break
-
-    # Step 3: empty or spaces-only input: warn and ask again without saving.
-    if user_message == "":
-        print("Warning: please enter a message.")
-        continue
-
-    # Step 4: save it in the same shape chat APIs expect.
-    messages.append({"role": "user", "content": user_message})
-
-# Step 5: show the history and the total character count.
-total_chars = 0
-for number, message in enumerate(messages, start=1):
-    print(f"Message #{number}: {message['content']}")
-    total_chars += len(message["content"])
-
-print(f"Total characters: {total_chars}")
+# Write your code below

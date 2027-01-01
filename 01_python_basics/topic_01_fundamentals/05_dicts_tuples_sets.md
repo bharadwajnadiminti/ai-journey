@@ -2,7 +2,7 @@
 
 **[Topic 1: Fundamentals](../README.md#topic-1-fundamentals)** · **Sub-topic 5 of 19** · [All topics](../README.md) · [Exercises for Topic 1](exercises/tasks.md)
 
-**Previous:** [4: Conditions and loops](04_conditions_and_loops.md) · **Next:** [6: Functions and arguments](../topic_02_functions_and_modules/06_functions_and_arguments.md)
+**Previous:** [4: Conditions and loops](04_conditions_and_loops.md) · **Next:** [6: Functions and arguments](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/topic_02_functions_and_modules/06_functions_and_arguments.md)
 
 ---
 
@@ -504,4 +504,4 @@ print(Counter(words).most_common(1))    # [('rag', 2)]
 
 **Practise:** [the exercises for Topic 1](exercises/tasks.md) cover all the sub-topics of Fundamentals.
 
-**Previous:** [4: Conditions and loops](04_conditions_and_loops.md) · **Next:** [6: Functions and arguments](../topic_02_functions_and_modules/06_functions_and_arguments.md)
+**Previous:** [4: Conditions and loops](04_conditions_and_loops.md) · **Next:** [6: Functions and arguments](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/topic_02_functions_and_modules/06_functions_and_arguments.md)

@@ -187,7 +187,7 @@ value = "five"      # allowed
 print(value)        # five
 ```
 
-This is called **dynamic typing**. It's convenient, but mistakes are only noticed when the line runs. That's why larger projects add **type hints**, which you'll learn about in [06: Functions and arguments](../topic_02_functions_and_modules/06_functions_and_arguments.md) and [Type hints](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_01_advanced_python/04_type_hints.md).
+This is called **dynamic typing**. It's convenient, but mistakes are only noticed when the line runs. That's why larger projects add **type hints**, which you'll learn about in [06: Functions and arguments](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/topic_02_functions_and_modules/06_functions_and_arguments.md) and [Type hints](https://github.com/bharadwajnadiminti/ai-journey/blob/main/03_professional_python/topic_01_advanced_python/04_type_hints.md).
 
 **In a picture:** the name is a label. It can be moved to another value, and the type stays with the value.
 
@@ -278,7 +278,7 @@ name = input("Your name: ")
 age = int(input("Your age: "))
 ```
 
-If someone types `abc` for the age, the program stops with a `ValueError`. In [10: Exceptions](../topic_03_data_and_errors/10_exceptions.md), you'll learn to catch this.
+If someone types `abc` for the age, the program stops with a `ValueError`. In [10: Exceptions](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/topic_03_data_and_errors/10_exceptions.md), you'll learn to catch this.
 
 ## 11. Comments: explain why, not what
 

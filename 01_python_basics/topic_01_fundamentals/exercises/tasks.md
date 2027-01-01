@@ -10,16 +10,16 @@ Write your code directly in the files. Run them from inside this folder, for exa
 
 | Exercise | Title | Sub-topics | File | Status |
 |---|---|---|---|---|
-| Exercise 1 | Model config card | [1](../01_setup_and_variables.md) | [`ex1.py`](ex1.py) | solved and reviewed |
-| Exercise 2 | Token cost calculator | [2](../02_numbers_and_strings.md) | [`ex2.py`](ex2.py) | solved and reviewed |
-| Exercise 3 | Prompt builder | [2](../02_numbers_and_strings.md) | [`ex3.py`](ex3.py) | solved and reviewed |
-| Exercise 4 | Eval scores | [3](../03_lists_and_copies.md) | [`ex4.py`](ex4.py) | solved and reviewed |
-| Exercise 5 | Model router | [4](../04_conditions_and_loops.md) | [`ex5.py`](ex5.py) | solved and reviewed |
-| Exercise 6 | Batch token report | [4](../04_conditions_and_loops.md) | [`ex6.py`](ex6.py) | solved and reviewed |
-| Exercise 7 | Word counter | [5](../05_dicts_tuples_sets.md) | [`ex7.py`](ex7.py) | solved and reviewed |
-| Exercise 8 | Mini eval harness | [5](../05_dicts_tuples_sets.md) | [`ex8.py`](ex8.py) | solved and reviewed |
-| Bonus 1 | Rough token estimator | [2](../02_numbers_and_strings.md) | [`bonus1.py`](bonus1.py) | solved and reviewed |
-| Bonus 2 | Chat history loop | [4](../04_conditions_and_loops.md) | [`bonus2.py`](bonus2.py) | solved and reviewed |
+| Exercise 1 | Model config card | [1](../01_setup_and_variables.md) | [`ex1.py`](ex1.py) | to do |
+| Exercise 2 | Token cost calculator | [2](../02_numbers_and_strings.md) | [`ex2.py`](ex2.py) | to do |
+| Exercise 3 | Prompt builder | [2](../02_numbers_and_strings.md) | [`ex3.py`](ex3.py) | to do |
+| Exercise 4 | Eval scores | [3](../03_lists_and_copies.md) | [`ex4.py`](ex4.py) | to do |
+| Exercise 5 | Model router | [4](../04_conditions_and_loops.md) | [`ex5.py`](ex5.py) | to do |
+| Exercise 6 | Batch token report | [4](../04_conditions_and_loops.md) | [`ex6.py`](ex6.py) | to do |
+| Exercise 7 | Word counter | [5](../05_dicts_tuples_sets.md) | [`ex7.py`](ex7.py) | to do |
+| Exercise 8 | Mini eval harness | [5](../05_dicts_tuples_sets.md) | [`ex8.py`](ex8.py) | to do |
+| Bonus 1 | Rough token estimator | [2](../02_numbers_and_strings.md) | [`bonus1.py`](bonus1.py) | to do |
+| Bonus 2 | Chat history loop | [4](../04_conditions_and_loops.md) | [`bonus2.py`](bonus2.py) | to do |
 
 ---
 
@@ -51,8 +51,6 @@ gpt-4o-mini <class 'str'>
 True <class 'bool'>
 Model gpt-4o-mini | 500 tokens | temp 0.70 | streaming: True
 ```
-
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
 
 ---
 
@@ -90,8 +88,6 @@ Cost per request : $0.001005
 Daily cost       : $20.10
 Monthly cost     : Rs 51,255.00
 ```
-
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
 
 ---
 
@@ -132,8 +128,6 @@ Answer in exactly 3 bullet points.
 Question: What is a window function?
 Character count: 94
 ```
-
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
 
 ---
 
@@ -176,8 +170,6 @@ Above 0.75: 3
 Original : [0.72, 0.88, 0.65, 0.91, 0.79]
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
-
 ---
 
 ## Exercise 5: Model router
@@ -214,7 +206,7 @@ Hints:
     you'll learn how to write it once.
 ```
 
-**Read more:** [06: Functions and arguments](../../topic_02_functions_and_modules/06_functions_and_arguments.md)
+**Read more:** [06: Functions and arguments](https://github.com/bharadwajnadiminti/ai-journey/blob/main/01_python_basics/topic_02_functions_and_modules/06_functions_and_arguments.md)
 
 **Expected result**
 
@@ -223,8 +215,6 @@ Case 1: 9500 tokens, urgent=False, tier=free -> large-context-model
 Case 2: 1200 tokens, urgent=True, tier=premium -> fast-model
 Case 3: 300 tokens, urgent=False, tier=premium -> best-model
 ```
-
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
 
 ---
 
@@ -260,8 +250,6 @@ Total tokens               : 17950
 Heavy requests             : 2
 Average tokens per request : 2564.3
 ```
-
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
 
 ---
 
@@ -308,8 +296,6 @@ fine-tuning: 1
 Most frequent word: 'the' (3 times)
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
-
 ---
 
 ## Exercise 8: Mini eval harness
@@ -345,8 +331,6 @@ FAIL: Opposite of hot? | expected: cold | got: warm
 Accuracy: 60.00% (3/5)
 ```
 
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
-
 ---
 
 ## Bonus 1: Rough token estimator
@@ -380,8 +364,6 @@ Estimated tokens : 25
 Context limit    : 50
 Fits in limit?   : True
 ```
-
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
 
 ---
 
@@ -420,5 +402,3 @@ You (type 'exit' to quit): You (type 'exit' to quit): You (type 'exit' to quit):
 Message #2: Thanks
 Total characters: 18
 ```
-
-The file contains the finished solution with comments. Cover it, write your own version from memory, and then compare.
